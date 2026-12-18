@@ -141,7 +141,7 @@ function chFleetP(R,W,th=TH_LIGHT,H=130){
   tk.forEach(v=>it.push(['l',L0,y(v),R0,y(v),{s:th.grid,lw:.5}],['t',L0-4,y(v)+2.5,fmt(v,v<1?2:1)+'%',{z:6.3,c:th.muted,a:'r'}]));
   for(let t=0;t<=Y-3;t+=5)it.push(['t',x(t),B0+10,String(t),{z:6.3,c:th.muted,a:'c'}]);
   const pts=[];for(let t=0;t<=Y;t+=Y/60)pts.push([x(t),y(P(t)*100)]);it.push(['pl',[[x(0),y(0)],...pts,[x(Y),y(0)]],{f:PAL.bad,o:.12}],['pl',pts,{s:PAL.bad,lw:1.5}]);
-  it.push(['l',x(R.life),T0,x(R.life),B0,{s:PAL.accent,lw:1,d:[3,2]}],['c',x(R.life),y(P(R.life)*100),3,{f:PAL.accent}],['t',x(R.life)+5,y(P(R.life)*100)-5,`${L('görev sonu','end of mission')}: ${sci(P(R.life))}`,{z:7,c:PAL.accent,b:1}],['t',R0,B0+10,L('yıl','yr'),{z:6.3,c:th.muted,a:'r'}]);
+  it.push(['l',x(R.life),T0,x(R.life),B0,{s:PAL.accent,lw:1,d:[3,2]}],['c',x(R.life),y(P(R.life)*100),3,{f:PAL.accent}],['t',x(R.life)+5,y(P(R.life)*100)+11,`${L('görev sonu','end of mission')}: ${sci(P(R.life))}`,{z:7,c:PAL.accent,b:1}],['t',R0,B0+10,L('yıl','yr'),{z:6.3,c:th.muted,a:'r'}]);
   return {w:W,h:H,it}}
 // skor şelalesi: şimdiki skor + öncelikli adımlar
 function chWaterfall(R,W,th=TH_LIGHT,H=170){
@@ -153,7 +153,7 @@ function chWaterfall(R,W,th=TH_LIGHT,H=170){
   return {w:W,h:H,it}}
 // çarpışma şeması: iki yörünge, temas noktası, parça bulutları
 function chCollide(R,W,th=TH_LIGHT,H=190){
-  const P=CJ.cur;if(!P)return null;const cx=W*.42,cy=H*.52,it=[],rnd=rngS(97+(P.ob.n||'').length),ang=P.a||Math.PI/2,lim=d=>Math.min(W*.36,(H/2-12)/Math.max(Math.abs(d[1]),.05),(W*.6-30)/Math.max(Math.abs(d[0]),.05));
+  const P=CJ.cur;if(!P)return null;const cx=W*.42,cy=H*.52,it=[],rnd=rngS(97+(P.ob.n||'').length),ang=P.a||Math.PI/2,lim=d=>Math.min(W*.29,(H/2-12)/Math.max(Math.abs(d[1]),.05),(W*.6-30)/Math.max(Math.abs(d[0]),.05));
   const dA=[1,0],dB=[Math.cos(ang),-Math.sin(ang)],arc=(d,s,c,lw)=>{const len=lim(d),pts=[];for(let k=-20;k<=20;k++){const t=k/20*len,b=t*t*.0004*s;pts.push([cx+d[0]*t-d[1]*b,cy+d[1]*t+d[0]*b])}return ['pl',pts,{s:c,lw}]};
   it.push(arc(dA,1,PAL.accent,1.6),arc(dB,-1,th.muted,1.3));
   for(let i=0;i<140;i++){const side=i%2,d=side?dB:dA,len=lim(d),t=(rnd()*.9+.08)*len*(rnd()<.5?-1:1)*.75,sp=(rnd()-.5)*24*(Math.abs(t)/len+.2);it.push(['c',cx+d[0]*t-d[1]*sp,cy+d[1]*t+d[0]*sp,.5+rnd()*1.1,{f:side?'#7b8aa6':PAL.warn}])}
@@ -208,7 +208,7 @@ const K4=(l,v,u='',t)=>[l,v,u,t];
 // ±25 km kabuğundaki nesnelerin sınıf dağılımı (takip verisi varsa)
 function shellMix(R){if(!TLE||!TLE.objs.length)return null;const h=R.h,c={a:0,p:0,d:0};
   TLE.objs.forEach(q=>{const d=h<q.per?q.per-h:h>q.apo?h-q.apo:0;if(d<=25)c[q.cls]=(c[q.cls]||0)+1});const t=c.a+c.p+c.d||1;
-  return [['a',L('Aktif ve pasif uydular','Payloads'),'warn'],['p',L('Roket gövdeleri','Rocket bodies'),'muted'],['d',L('Enkaz parçaları','Debris fragments'),'bad']].map(([k,n,tn])=>[n,c[k],t,tn,`${fmt(c[k],0)} · %${fmt(c[k]/t*100,0)}`])}
+  return [['a',L('Aktif ve pasif uydular','Payloads'),'warn'],['p',L('Roket gövdeleri','Rocket bodies'),'muted'],['d',L('Enkaz parçaları','Debris fragments'),'bad']].map(([k,n,tn])=>[n,c[k],t,tn,`${fmt(c[k],0)} · ${pct(fmt(c[k]/t*100,0))}`])}
 // Ek: tüm girdiler (raporu yeniden üretmeye yetecek ayrıntıda)
 function inputRows(R){const m=S.m,e=S.eng,f=S.fin,su=S.sus,yn=v=>v?L('evet','yes'):L('hayır','no'),yr=L('yıl','yr'),U=cu();
   const st=Object.keys(ST).filter(k=>e.st[k]).map(k=>ST[k][0]).join(', ')||'–';
@@ -266,7 +266,9 @@ function execBlocks(R){
     (()=>{const g=str.length?str:[L('Henüz öne çıkan güçlü yön yok','No standout strength yet')],w=weak.length?weak:[L('Belirgin zayıf yön yok','No clear weakness')],n=Math.max(g.length,w.length);
       return {t:'table',cols:[[L('Güçlü yönler','Strengths'),.5],[L('Zayıf yönler','Weaknesses'),.5]],rows:Array.from({length:n},(_,i)=>[g[i]?{v:'+  '+g[i],t:str.length?'good':'muted'}:'',w[i]?{v:'–  '+w[i],t:weak.length?'bad':'muted'}:''])}})(),
     {t:'h',x:L('Öncelikli adımlar','Priority actions')},
-    A.length?{t:'table',cols:[['#',.06],[L('Adım','Action'),.74],[L('Skor kazancı','Score gain'),.2,'r']],rows:A.map((a,i)=>[String(i+1),L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}:{t:'p',x:L('İşaretlenecek açık madde kalmadı.','No open checklist items left.')}]}
+    A.length?{t:'table',cols:[['#',.06],[L('Adım','Action'),.74],[L('Skor kazancı','Score gain'),.2,'r']],rows:A.map((a,i)=>[String(i+1),L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}:{t:'p',x:L('İşaretlenecek açık madde kalmadı.','No open checklist items left.')},
+    ...(()=>{const I=insights(R),sn=[[L('Görev ve yörünge','Mission and orbit'),I.orbit],[L('Mühendislik','Engineering'),I.eng],[L('Sürdürülebilirlik','Sustainability'),I.sus],[L('Finans','Finance'),I.fin],[L('Mevzuat','Compliance'),I.reg],[L('Risk','Risk'),I.risk],[L('Plan','Plan'),I.plan]];
+      return [{t:'h',x:L('Bölüm bölüm sonuçlar','Results by section')},{t:'table',cols:[[L('Bölüm','Section'),.22],[L('Bulgular','Findings'),.78]],rows:sn.map(([n,a])=>[{v:n,b:1},a.join('\n')])}]})()]}
 function repBlocks(R,imgs,app=true){
   const o=R.o,F=R.fin,b=F.base,E=R.eng,X=R.x,T=R.T,f=S.fin,K=RISK(),LV=LVL(),B=[],cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')};
   const yr=L('yıl','yr'),mo=L('ay','mo'),M2=v=>cm(v)+' '+cu(),I=insights(R);
@@ -312,7 +314,9 @@ function repBlocks(R,imgs,app=true){
   B.push({t:'sec',n:3,title:L('Sürdürülebilirlik','Sustainability'),sub:L(`Skor ${fmt(R.sus.score,1)} / 100`,`Score ${fmt(R.sus.score,1)} / 100`)},{t:'key',items:I.sus},
     {t:'bars',items:R.sus.groups.map(([k,arr,max])=>{const g=arr.reduce((a,c)=>a+c[1],0);return [G2[k],g,max,sTone(g/max*100),`${fmt(g,1)} / ${max}`]})},
     {t:'table',cols:[[L('Ölçüt','Criterion'),.56],[L('Grup','Group'),.24],[L('Puan','Points'),.2,'r']],rows:R.sus.groups.flatMap(([k,arr])=>arr.map(([i,g,m])=>[L(SL[i][0],SL[i][1]),G2[k],{v:`${fmt(g,1)} / ${m}`,t:g>=m?'good':g>0?'warn':'bad',b:1}]))},
-    {t:'notes',items:R.flags.filter(x=>x.tab==='sustainability').map(x=>[x.t,L(x.tr,x.en)])});
+    {t:'notes',items:R.flags.filter(x=>x.tab==='sustainability').map(x=>[x.t,L(x.tr,x.en)])},
+    {t:'h',x:L('Yörüngeden çıkış kuralları','De-orbit rules')},{t:'table',cols:[[L('Kural','Rule'),.4],[L('Sınır','Limit'),.15,'r'],[L('Doğal ömür','Natural lifetime'),.2,'r'],[L('İtkisiz durum','Without propulsion'),.25,'r']],rows:[['FCC (2024)',5],['IADC',25]].map(([n,y])=>[n,y+' '+yr,fmtLife(o.decay),o.decay<=y?{v:L('sağlanıyor','met'),t:'good',b:1}:{v:L('aktif çıkış gerekir','active de-orbit needed'),t:'warn',b:1}])},
+    ...(()=>{const q=(R.acts||actions(S,R)).filter(a=>a.tab==='sustainability');return q.length?[{t:'h',x:L('İyileştirme fırsatları','Improvement opportunities')},{t:'table',cols:[[L('Adım','Action'),.75],[L('Genel skora katkı','Overall score gain'),.25,'r']],rows:q.map(a=>[L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}]:[]})());
   // 4 Finans
   const P3=FINP(),sc=[[L('Kötümser','Pessimistic'),F.pess,L('gelir −%25, yatırım +%20, büyüme −5 puan','revenue −25%, capex +20%, growth −5 pts')],[L('Baz','Base'),b,L('girilen değerler','your inputs')],[L('İyimser','Optimistic'),F.opt,L('gelir +%20, yatırım −%5, büyüme +5 puan','revenue +20%, capex −5%, growth +5 pts')]];
   const pbt=x=>x.payback==null?L('yok','none'):fmt(x.payback,1)+' '+yr;
@@ -334,12 +338,13 @@ function repBlocks(R,imgs,app=true){
     {t:'h',x:L('Yatırım ve gelir yapısı','Investment and revenue structure')},{t:'chart',f:chMix,cap:L(`Yatırım: fırlatma, geliştirme ve yer segmenti${nz(f.grant)?` (hibe ${M2(nz(f.grant))} düşülmeden)`:''}. Gelir: tam kapasitede ilk yıl. Gelir yoğunlaşma endeksi (HHI) ${fmt(F.hhi,2)}; 1'e yaklaştıkça tek müşteri/kalem riski artar.`,`Investment: launch, development and ground segment${nz(f.grant)?` (before the ${M2(nz(f.grant))} grant)`:''}. Revenue: first year at full capacity. Revenue concentration (HHI) ${fmt(F.hhi,2)}; closer to 1 means single-stream risk.`)},
     {t:'h',x:L('Yıllık nakit akışı','Year-by-year cash flow')},
     {t:'table',cols:[[L('Yıl','Year'),.1,'r'],[L('Gelir','Revenue'),.18,'r'],[L('Gider','Cost'),.18,'r'],['Net',.18,'r'],[L('Kümülatif','Cumulative'),.18,'r'],[L('İskontolu küm.','Discounted cum.'),.18,'r']],rows:b.rows.map(r=>[String(r.y),cm(r.rev),cm(r.cost),cm(r.net),{v:cm(r.cum),t:r.cum>=0?'good':'bad'},cm(r.dcum)])},
-    {t:'h',x:L('Girdiler ve varsayımlar','Inputs and assumptions')},
+    // ekler açıksa aynı bilgi Ek C'de
+    ...(app?[]:[{t:'h',x:L('Girdiler ve varsayımlar','Inputs and assumptions')},
     {t:'table',cols:[[L('Kalem','Item'),.34],[L('Değer','Value'),.16,'r'],[L('Kalem','Item'),.34],[L('Değer','Value'),.16,'r']],rows:[
       [L('Fırlatma','Launch'),M2(nz(f.launch)),L('Ana hizmet geliri','Core service revenue'),M2(nz(f.primary))+'/'+yr],[L('Geliştirme, üretim','Development, build'),M2(nz(f.dev)),L('Yan hizmetler','Secondary services'),M2(nz(f.secondary))+'/'+yr],
       [L('Yer segmenti','Ground segment'),M2(nz(f.ground)),L('Kamu sözleşmeleri','Government contracts'),M2(nz(f.gov))+'/'+yr],[L('Hibe ve teşvik','Grants'),M2(nz(f.grant)),L('Veri ve lisans','Data and licensing'),M2(nz(f.data))+'/'+yr],
       [L('Operasyon','Operations'),M2(nz(f.opex))+'/'+yr,L('Ortaklıklar','Partnerships'),M2(nz(f.partner))+'/'+yr],[L('Sigorta ve hukuk','Insurance and legal'),M2(nz(f.ins))+'/'+yr,L('Yıllık büyüme','Annual growth'),pct(f.growth)],
-      [L('İskonto oranı','Discount rate'),pct(f.discount),L('İlk yıl kapasite','First-year utilisation'),pct(f.ramp)],[L('Analiz ufku','Horizon'),f.horizon+' '+yr,L('Fırlatma başarı olasılığı','Launch success'),pct(f.succ)]]});
+      [L('İskonto oranı','Discount rate'),pct(f.discount),L('İlk yıl kapasite','First-year utilisation'),pct(f.ramp)],[L('Analiz ufku','Horizon'),f.horizon+' '+yr,L('Fırlatma başarı olasılığı','Launch success'),pct(f.succ)]]}]));
   // 5 Mevzuat
   const Rg=R.reg,st=STAT()[Rg.status],bd=BANDS[S.reg.band];
   B.push({t:'sec',n:5,title:L('Mevzuat uyumu','Regulatory compliance'),sub:`${st[0]} · ${L('skor','score')} ${fmt(Rg.score,1)} / 100`},
@@ -355,9 +360,9 @@ function repBlocks(R,imgs,app=true){
     {t:'table',cols:[[L('Risk','Risk'),.2],[L('Durum','Assessment'),.42],[L('Önlem','Mitigation'),.38]],rows:[...R.risk.list].sort((a,c)=>c.s-a.s).map(r=>[{v:K[r.k][0],b:1,t:tn(r.l)},strip(K[r.k][1](R)),strip(K[r.k][2](R))])},
     {t:'h',x:L('Çarpışma istatistiği','Collision statistics')},
     {t:'kpis',n:5,items:[K4(L('Ortalama bağıl hız','Mean relative speed'),fmt(cs.vr,1),'km/s'),K4(L('Yakın geçiş < 1 km','Approaches < 1 km'),fmt(cs.c1,cs.c1<10?1:0),'/'+yr),K4(L('Yakın geçiş < 200 m','Approaches < 200 m'),fmt(cs.c02,cs.c02<10?2:0),'/'+yr),K4(L('Kaçınma manevrası','Avoidance manoeuvres'),cs.pmax<=PC_TH?'0':cs.man<.01?sci(cs.man):fmt(cs.man,cs.man<10?2:0),'/'+yr),K4(L('Ömür boyu çarpışma','Lifetime collision'),sci(cs.pLife),'')]},
-    {t:'p',z:7.8,c:PAL.muted,x:L(`Kinetik gaz modeli: ±25 km kabukta ${fmt(cs.N,0)} nesne (${cs.src==='tle'?'güncel takip verisi':'temsili model'}), sert gövde yarıçapı ${fmt(cs.Rhb*1000,1)} m, konum belirsizliği σ = ${SIG*1000} m, ${R.life} yıl, ${R.count} uydu. Manevrasız uçuş varsayılır.`,`Kinetic gas model: ${fmt(cs.N,0)} objects in the ±25 km shell (${cs.src==='tle'?'current tracking data':'illustrative model'}), hard-body radius ${fmt(cs.Rhb*1000,1)} m, position uncertainty σ = ${SIG*1000} m, ${R.life} years, ${R.count} satellites. No manoeuvres assumed.`)},
+    {t:'p',z:7.8,c:PAL.muted,x:L(`Kinetik gaz modeli: ortalama irtifası ±25 km kabukta olan ${fmt(cs.N,0)} nesne (${cs.src==='tle'?'güncel takip verisi':'temsili model'}), sert gövde yarıçapı ${fmt(cs.Rhb*1000,1)} m, konum belirsizliği σ = ${SIG*1000} m, ${R.life} yıl, ${R.count} uydu. Manevrasız uçuş varsayılır.`,`Kinetic gas model: ${fmt(cs.N,0)} objects with mean altitude in the ±25 km shell (${cs.src==='tle'?'current tracking data':'illustrative model'}), hard-body radius ${fmt(cs.Rhb*1000,1)} m, position uncertainty σ = ${SIG*1000} m, ${R.life} years, ${R.count} satellites. No manoeuvres assumed.`)},
     {t:'h',x:L('Filo çarpışma olasılığının zamanla birikimi','Fleet collision probability over time')},{t:'chart',f:chFleetP,cap:L(`${R.count} uydunun tamamı için, manevrasız ve bugünkü nesne yoğunluğuyla. Yörüngede kalınan her yıl olasılığı artırır: görev sonunda yörüngeden çıkış bu eğriyi keser.`,`For all ${R.count} satellites, without manoeuvres and at today's object density. Every extra year in orbit adds risk: de-orbiting at end of mission cuts this curve.`)});
-  {const sh=shellMix(R);if(sh)B.push({t:'h',x:L('Kabuktaki nesne türleri (±25 km)','Objects in the shell by class (±25 km)')},{t:'bars',items:sh})}
+  {const sh=shellMix(R);if(sh)B.push({t:'h',x:L('Yörüngesi ±25 km kabuktan geçen nesneler','Objects whose orbits cross the ±25 km shell')},{t:'bars',items:sh})}
   if(CP)B.push({t:'h',x:L(`Örnek çarpışma senaryosu: ${CP.ob.n}`,`Sample collision scenario: ${CP.ob.n}`)},{t:'chart',f:chCollide,cap:L('Şematik: iki yörünge temas noktasında kesişir; parçalar kendi ana nesnelerinin yörüngesi boyunca yayılır. Değerler NASA Standart Parçalanma Modeli ile hesaplanmıştır.','Schematic: the two orbits cross at the contact point; fragments spread along their parent object\'s orbit. Values from the NASA Standard Breakup Model.')});
   if(CP)B.push({t:'table',cols:[[L('Örnek karşılaşma','Sample encounter'),.5],[L('Değer','Value'),.5,'r']],rows:[[L('Karşı nesne','Other object'),`${CP.ob.n} (${cn[CP.ob.cls]||''}, ${fmt(CP.m2,0)} kg)`],[L('Karşılaşma açısı / bağıl hız','Encounter angle / relative speed'),`${fmt(CP.a/D2R,0)}° · ${fmt(CP.vr,2)} km/s`],[L('Çarpma enerjisi','Impact energy'),`${fmt(CP.ke/1000,2)} GJ ≈ ${fmt(CP.ke/4184,2)} ${L('t TNT','t TNT')}`],['EMR',{v:`${fmt(CP.emr,0)} J/g · ${CP.cat?L('katastrofik','catastrophic'):L('katastrofik değil','non-catastrophic')}`,t:CP.cat?'bad':'warn',b:1}],[L('İzlenebilir parça ≥10 cm / öldürücü ≥1 cm','Trackable ≥10 cm / lethal ≥1 cm'),`${fmt(CP.N10,0)} / ${fmt(CP.N1,0)}`],[L('Parçaların yörüngede kalma süresi','Fragment orbital lifetime'),fmtLife(CP.life)]]});
   if(R.near.length)B.push({t:'h',x:L('Komşu nesneler (±50 km)','Neighbouring objects (±50 km)')},{t:'table',z:7.6,cols:[[L('Nesne','Object'),.42],[L('Tür','Class'),.16],[L('İrtifa','Altitude'),.14,'r'],['Δh',.14,'r'],['Δi',.14,'r']],rows:R.near.slice(0,15).map(x=>[x.n,cn[x.cls]||x.cls,fmt(x.alt,0)+' km',{v:fmt(x.d,0)+' km',t:x.d<=10?'bad':x.d<=25?'warn':'good'},fmt(x.di,1)+'°'])},
@@ -366,7 +371,10 @@ function repBlocks(R,imgs,app=true){
   const PL=R.plan,cv=CANVAS().filter(([k])=>(S.plan.canvas[k]||'').trim());
   B.push({t:'sec',n:7,title:L('Plan ve yol haritası','Plan and roadmap'),sub:PL.ok?L(`Fırlatma ${S.plan.launch} · ${PL.toL} ay sonra · geliştirme ${PL.dev} ay`,`Launch ${S.plan.launch} · in ${PL.toL} months · development ${PL.dev} months`):L('Fırlatma tarihi seçilmedi','No launch date chosen')},{t:'key',items:I.plan});
   if(PL.ok){const N={permit:L('Lisans ve izinler','Licences and permits'),dev:L('Geliştirme ve üretim','Development and build'),launch:L('Fırlatma ve devreye alma','Launch and commissioning'),ops:L('Operasyon','Operations'),disp:L('Yörüngeden çıkış','Disposal')},dt=m=>new Date(PL.now.getFullYear(),PL.now.getMonth()+m,1).toLocaleDateString(S.lang==='en'?'en-GB':'tr-TR',{year:'numeric',month:'short'});
-    B.push({t:'chart',f:chGantt},{t:'table',cols:[[L('Evre','Phase'),.4],[L('Başlangıç','Start'),.2,'r'],[L('Bitiş','End'),.2,'r'],[L('Süre','Duration'),.2,'r']],rows:PL.bars.map(([k,a,c])=>[N[k],c>a?dt(a):'–',c>a?dt(c):'–',c>a?(c-a)+' '+mo:L('tamamlandı','complete')])})}
+    B.push({t:'chart',f:chGantt},{t:'table',cols:[[L('Evre','Phase'),.4],[L('Başlangıç','Start'),.2,'r'],[L('Bitiş','End'),.2,'r'],[L('Süre','Duration'),.2,'r']],rows:PL.bars.map(([k,a,c])=>[N[k],c>a?dt(a):'–',c>a?dt(c):'–',c>a?(c-a)+' '+mo:L('tamamlandı','complete')])},
+    {t:'h',x:L('Takvim payı','Schedule margin')},{t:'table',cols:[[L('Süreç','Process'),.4],[L('Gereken','Needed'),.2,'r'],[L('Fırlatmaya kalan','Until launch'),.2,'r'],[L('Pay','Margin'),.2,'r']],rows:[[N.dev,PL.dev],[N.permit,R.reg.months]].map(([n,q])=>[n,q+' '+mo,PL.toL+' '+mo,{v:(PL.toL-q>0?'+':'')+(PL.toL-q)+' '+mo,t:PL.toL-q<0?'bad':PL.toL-q<6?'warn':'good',b:1}])},
+    {t:'h',x:L('Uzun süren izinler','Long-lead permits')},{t:'table',cols:[[L('İzin','Permit'),.5],[L('Tahmini süre','Typical time'),.25,'r'],[L('Durum','Status'),.25,'r']],rows:[[L('ITU frekans dosyalaması ve koordinasyonu','ITU filing and coordination'),18,S.reg.itu],[L('Ulusal lisans / yetkilendirme','National licence / authorisation'),9,S.reg.license],[L('Ulusal spektrum lisansı','National spectrum licence'),6,R.reg.items.find(i=>i.k==='spectrum').done]].map(([n,q,d])=>[n,'~'+q+' '+mo,d?{v:L('tamam','done'),t:'good',b:1}:{v:L('eksik','missing'),t:'bad',b:1}])},
+    {t:'p',z:7.8,c:PAL.muted,x:L('İzinlerin paralel yürüdüğü varsayılır: kalan süre, eksik izinlerin en uzunudur.','Permits are assumed to run in parallel: the remaining time is the longest missing one.')})}
   B.push({t:'notes',items:R.flags.filter(x=>x.tab==='plan').map(x=>[x.t,L(x.tr,x.en)])});
   if(cv.length)B.push({t:'h',x:L('İş modeli tuvali','Business model canvas')},{t:'table',cols:[[L('Alan','Block'),.28],[L('İçerik','Content'),.72]],rows:cv.map(([k,n])=>[{v:n,b:1},S.plan.canvas[k].trim()])});
   if((S.plan.notes||'').trim())B.push({t:'h',x:L('Notlar','Notes')},{t:'p',x:S.plan.notes.trim()});
@@ -388,9 +396,9 @@ function repBlocks(R,imgs,app=true){
         ['muted',L('Çarpışma','Collision'),L('Kinetik gaz akısı F = ρ·v_rel; tek karşılaşma Pc = R²/(2σ²)·exp(−d²/2σ²); NASA Standart Parçalanma Modeli (EMR ≥ 40 J/g yıkıcı, N(≥Lc) = 0,1·M^0,75·Lc^−1,71).','Kinetic gas flux F = ρ·v_rel; single-encounter Pc = R²/(2σ²)·exp(−d²/2σ²); NASA Standard Breakup Model (EMR ≥ 40 J/g catastrophic, N(≥Lc) = 0.1·M^0.75·Lc^−1.71).')],
         ['muted',L('Mühendislik','Engineering'),L('Bağlantı bütçesi serbest uzay kaybı ve bant kayıplarıyla; güç bütçesi gölge süresi ve hücre bozulmasıyla; yakıt Tsiolkovsky denklemiyle.','Link budget with free-space and band losses; power budget from eclipse time and cell degradation; propellant via the rocket equation.')],
         ['warn',L('Sınırlar','Limitations'),L('Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellerdir. Mühendislik kararları için görev analizi yazılımı, güncel efemeris ve CDM servisleri kullanılmalıdır.','Values come from approximate models for education and early feasibility. Use mission-analysis software, current ephemerides and CDM services for engineering decisions.')]]},
-      {t:'sec',n:'B',title:L('Sözlük','Glossary')},{t:'table',z:7.8,cols:[[L('Terim','Term'),.2],[L('Açıklama','Meaning'),.8]],rows:GLOSS.map(([t,tr,en])=>[{v:t,b:1},L(tr,en)])},
+      {t:'gap',h:22},{t:'sec',n:'B',flow:1,title:L('Sözlük','Glossary')},{t:'table',z:7.8,cols:[[L('Terim','Term'),.2],[L('Açıklama','Meaning'),.8]],rows:GLOSS.map(([t,tr,en])=>[{v:t,b:1},L(tr,en)])},
       {t:'sec',n:'C',title:L('Tüm girdiler','All inputs'),sub:L('Bu raporu yeniden üretmek için gereken değerler (tutarlar girildiği gibi, milyon USD)','The values needed to reproduce this report (amounts as entered, million USD)')},
-      ...inputRows(R).flatMap(([g,rows])=>[{t:'h',x:g},{t:'table',z:7.8,cols:[[L('Girdi','Input'),.5],[L('Değer','Value'),.5,'r']],rows}]),
+      ...inputRows(R).map(([g,rows])=>[g,rows.map(([a,v])=>[a,S.lang!=='en'&&/^[%\d]/.test(v)?v.replace(/(\d)\.(\d)/g,'$1,$2'):v])]).flatMap(([g,rows])=>[{t:'h',x:g},{t:'table',z:7.8,cols:[[L('Girdi','Input'),.5],[L('Değer','Value'),.5,'r']],rows}]),
       ...(S.scenarios.length?[{t:'sec',n:'D',title:L('Kayıtlı senaryolar','Saved scenarios'),sub:L(`${S.scenarios.length} kayıt · Karşılaştır adımından`,`${S.scenarios.length} saved · from the Compare step`)},
         {t:'table',z:7.6,cols:[[L('Senaryo','Scenario'),.24],[L('İrtifa / eğim','Alt. / incl.'),.14,'r'],[L('Genel','Overall'),.1,'r'],[L('Sürd.','Sust.'),.09,'r'],[L('Finans','Fin.'),.09,'r'],[L('Mevzuat','Comp.'),.09,'r'],[L('Dayan.','Resil.'),.09,'r'],['NPV',.16,'r']],
           rows:S.scenarios.map(c=>{const u=c.sum;return [{v:c.name+'\n'+c.ts,b:1},`${u.alt} km / ${fmt(u.inc,1)}°`,{v:fmt(u.overall,1),t:sTone(u.overall),b:1},fmt(u.sus,0),fmt(u.fin,0),fmt(u.reg,0),fmt(u.res,0),cm(u.npv)+' '+cu()]})}]:[]));
@@ -408,7 +416,7 @@ function pdfBlocks(doc,font,blocks,R,ctx){
   const pg=()=>doc.internal.getNumberOfPages(),brk=()=>{doc.addPage();y=ctx.top;ctx.pageSec[pg()]=ctx.cur},need=h=>{if(y+h>H-ctx.bottom)brk()};
   const F=(z,b,c)=>{doc.setFont(font,b?'bold':'normal');doc.setFontSize(z);doc.setTextColor(...rgb(c||PAL.ink))},wrap=(s,w)=>doc.splitTextToSize(TXT(s),w),col=t=>PAL[t]||PAL.ink;
   for(let bi=0;bi<blocks.length;bi++){const B=blocks[bi];if(!B)continue;switch(B.t){
-    case 'sec':{if(ctx.newPageSec!==false&&y>ctx.top+5)brk();else need(90);ctx.cur=B.title;ctx.pageSec[pg()]=B.title;ctx.secs.push([B.n,B.title,pg()]);const off=B.n==null?0:46;
+    case 'sec':{if(ctx.newPageSec!==false&&!B.flow&&y>ctx.top+5)brk();else need(90);ctx.cur=B.title;ctx.pageSec[pg()]=B.title;ctx.secs.push([B.n,B.title,pg()]);const off=B.n==null?0:46;
       if(B.n!=null){F(28,1,PAL.accent);doc.text(secNo(B.n),m,y+22)}F(18,1,PAL.ink);doc.text(TXT(B.title),m+off,y+14);if(B.sub){F(8.8,0,PAL.muted);doc.text(wrap(B.sub,cw-off)[0],m+off,y+28)}
       doc.setDrawColor(...rgb(PAL.accent));doc.setLineWidth(1.4);doc.line(m,y+37,m+36,y+37);doc.setDrawColor(...rgb(PAL.line));doc.setLineWidth(.6);doc.line(m+36,y+37,m+cw,y+37);y+=52;break}
     case 'h':{const nx=blocks[bi+1];let k=86;if(nx){if(nx.t==='table'&&nx.rows.length){const rr=(nx.z||8)*1.3+9.4,est=16+nx.rows.length*rr;k=28+(est<=330?est:16+3*rr)}
@@ -507,7 +515,7 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   const A=(R.acts||actions(S,R)),yr=L('yıl','yr'),nm=S.m.name||L('Adsız proje','Untitled project'),UP=t=>TXT(t).toLocaleUpperCase(S.lang==='en'?'en-US':'tr-TR');
   const C={bg:PAL.navy,card:'#16253f',card2:'#1d3050',line:'#2a3a57',ink:'#e7ecf5',soft:'#9fb0cc',dim:'#6f7f9c',acc:'#ff7a4d',good:'#4dc48c',warn:'#e2aa4c',bad:'#f07263',teal:'#4dbccb'};
   const dark=t=>({good:C.good,warn:C.warn,bad:C.bad,muted:C.soft}[t]||C.ink),tn=l=>l==='low'?'good':l==='med'?'warn':'bad';
-  const Fn=(z,bb,c)=>{doc.setFont(font,bb?'bold':'normal');doc.setFontSize(z);doc.setTextColor(...rgb(c))};
+  const Fn=(z,bb,c)=>{doc.setFont(font,bb?'bold':'normal');doc.setFontSize(z<10&&c!==C.dim?z+1.2:z);doc.setTextColor(...rgb(c))};
   const op=v=>{try{doc.setGState(new doc.GState({opacity:v,'stroke-opacity':v}))}catch(e){}};
   const wrapT=(s,w)=>doc.splitTextToSize(TXT(s),w);
   const titles=[];let n=0;
@@ -523,7 +531,8 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   const bars=(items,x,y,w,rh=30)=>{items.forEach(([l,v,mx,t,r],i)=>{const yy=y+i*rh;Fn(10.5,0,C.ink);doc.text(TXT(l),x,yy+10);doc.setFillColor(...rgb(C.line));doc.roundedRect(x,yy+16,w-80,7,3.5,3.5,'F');const fw=clamp(v/mx,0,1)*(w-80);if(fw>7){doc.setFillColor(...rgb(dark(t)));doc.roundedRect(x,yy+16,fw,7,3.5,3.5,'F')}Fn(10.5,1,dark(t));doc.text(TXT(r),x+w,yy+23,{align:'right'})})};
   const bullets=(arr,x,y,w,z=11,gap=8,col=C.ink,dot=C.acc)=>{arr.forEach(t=>{const ls=wrapT(t,w-16);doc.setFillColor(...rgb(dot));doc.circle(x+3,y-3.5,2.2,'F');Fn(z,0,col);doc.text(ls,x+14,y,{lineHeightFactor:1.35});y+=ls.length*z*1.35+gap});return y};
   const chart=(ch,x,y)=>{if(ch)pdfDraw(doc,font,ch.it,x,y)};
-  const big=(ch,k)=>ch?{...ch,it:ch.it.map(i=>i[0]==='t'?[i[0],i[1],i[2],i[3],{...i[4],z:(i[4].z||8)*k}]:i)}:null; // slayt okunurluğu için yazıları büyüt
+  const up={[PAL.bad]:C.bad,[PAL.good]:C.good,[PAL.warn]:C.warn,[PAL.accent]:C.acc,[PAL.teal]:C.teal};
+  const big=(ch,k)=>ch?{...ch,it:ch.it.map(i=>{const q=i[i.length-1],o={...q};if(up[o.s])o.s=up[o.s];if(i[0]==='t'){o.z=(o.z||8)*k;if(up[o.c])o.c=up[o.c]}else if(i[0]==='c'&&up[o.f])o.f=up[o.f];else if(i[0]==='r'&&o.f===PAL.navy2)o.f='#5b6f94';return [...i.slice(0,-1),o]})}:null; // slayt okunurluğu için yazıları büyüt
   const img=(im,x,y,w,h)=>{if(!im)return false;try{doc.addImage(im.src,'JPEG',x,y,w,h,undefined,'FAST');return true}catch(e){return false}};
   const ring=(v,cx,cy,r,lw)=>pdfDraw(doc,font,chRing(v,cx,cy,r,lw,'#2b3d5e',dark(sTone(v))),0,0);
 
@@ -542,7 +551,7 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
 
   // 2 · İçerik
   const agenda=[[L('Tek bakışta','At a glance'),L('Skor ve temel göstergeler','Score and key figures')],[L('Görev ve yörünge','Mission and orbit'),L('İrtifa, ömür, kapsama, ortam','Altitude, lifetime, coverage, environment')],[L('Mühendislik','Engineering'),L('Bağlantı, güç, yakıt','Link, power, propellant')],[L('Finans','Finance'),L('Nakit, senaryolar, belirsizlik','Cash, scenarios, uncertainty')],[L('Risk ve çarpışma','Risk and collision'),L('Uzay ortamı, örnek çarpışma','Space environment, sample collision')],[L('Uyum ve yol haritası','Compliance and roadmap'),L('Sürdürülebilirlik, mevzuat, takvim','Sustainability, regulation, schedule')],[L('Öneriler','Recommendations'),L('Skoru yükselten adımlar','Actions that lift the score')]];
-  slide(L('İçerik','Agenda'),nm);agenda.forEach(([t,d],i)=>{const col=i<4?0:1,row=i<4?i:i-4,x=m+col*430,y=128+row*86;Fn(34,1,C.acc);doc.text(String(i+1).padStart(2,'0'),x,y+30);Fn(16,1,'#ffffff');doc.text(TXT(t),x+66,y+14);Fn(10.5,0,C.soft);doc.text(TXT(d),x+66,y+33);doc.setDrawColor(...rgb(C.line));doc.setLineWidth(.6);doc.line(x+66,y+50,x+380,y+50)});
+  slide(L('İçerik','Agenda'),L('Sunum akışı','Outline'));agenda.forEach(([t,d],i)=>{const col=i<4?0:1,row=i<4?i:i-4,x=m+col*430,y=128+row*86;Fn(34,1,C.acc);doc.text(String(i+1).padStart(2,'0'),x,y+30);Fn(16,1,'#ffffff');doc.text(TXT(t),x+66,y+14);Fn(10.5,0,C.soft);doc.text(TXT(d),x+66,y+33);doc.setDrawColor(...rgb(C.line));doc.setLineWidth(.6);doc.line(x+66,y+50,x+380,y+50)});
 
   // 3 · Tek bakışta
   slide(L('Tek bakışta','At a glance'),L('Sayılarla proje','The project in numbers'));
@@ -553,10 +562,10 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
 
   // 4 · Yönetici özeti
   slide(L('Genel değerlendirme','Overall assessment'),L('Yönetici özeti','Executive summary'));
-  card(m,104,520,64,C.card2);doc.setFillColor(...rgb(dark(sTone(R.overall))));doc.rect(m,104,4,64,'F');Fn(16,1,dark(sTone(R.overall)));doc.text(TXT(`${V[0]} · ${fmt(R.overall,1)} / 100`),m+18,130);Fn(10,0,C.soft);doc.text(wrapT(V[1],490).slice(0,2),m+18,148,{lineHeightFactor:1.3});
-  bars(SC.map(([k,nm2,v])=>[`${nm2} · ${pct(WEIGHTS[k])}`,v,100,sTone(v),fmt(v,1)]),m,190,520,34);
-  bullets(I.narr.slice(1,4),m,342,520,10.5,6,C.ink);
-  chart(big(chRadar(radarVals(R),340,TH_DARK,290),1.25),W-m-340,108);
+  card(m,104,500,64,C.card2);doc.setFillColor(...rgb(dark(sTone(R.overall))));doc.rect(m,104,4,64,'F');Fn(16,1,dark(sTone(R.overall)));doc.text(TXT(`${V[0]} · ${fmt(R.overall,1)} / 100`),m+18,130);Fn(10,0,C.soft);doc.text(wrapT(V[1],470).slice(0,2),m+18,148,{lineHeightFactor:1.3});
+  bars(SC.map(([k,nm2,v])=>[`${nm2} · ${pct(WEIGHTS[k])}`,v,100,sTone(v),fmt(v,1)]),m,184,500,34);
+  chart(big(chRadar(radarVals(R),350,TH_DARK,230),1.2),W-m-340,100);
+  {const gw=(W-2*m-24)/2;[[L('Güçlü yönler','Strengths'),str,C.good],[L('Zayıf yönler','Weaknesses'),weak,C.bad]].forEach(([t,arr,c],i)=>{const x=m+i*(gw+24);card(x,336,gw,158);doc.setFillColor(...rgb(c));doc.rect(x,336,gw,3,'F');Fn(12,1,c);doc.text(TXT(t),x+16,360);let y=380;(arr.length?arr:['–']).slice(0,5).forEach(q=>{const h=wrapT(q,gw-48).length*14.2+5;if(y+h<500)y=bullets([q],x+16,y,gw-32,10.5,5,C.ink,c)})})}
 
   // 5 · Görev ve yörünge
   slide(L('Görev ve yörünge','Mission and orbit'),L(R.T.tr,R.T.en));
@@ -568,8 +577,8 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   slide(L('Yörünge ortamı','Orbital environment'),TLE?L(`${fmt(TLE.objs.length,0)} izlenen nesne`,`${fmt(TLE.objs.length,0)} tracked objects`):L('Temsili katalog','Illustrative catalogue'));
   if(imgs.globe){const h=380,w=h/imgs.globe.r;card(m,104,w,h,'#0b1526');img(imgs.globe,m,104,w,h)}
   const ex=imgs.globe?m+380/imgs.globe.r+28:m,ew=W-m-ex;
-  tiles([[L('±10 km içinde','Within ±10 km'),R.tle?fmt(R.tle.c10,0):'–',L('nesne','objects')],[L('±25 km içinde','Within ±25 km'),fmt(cs.N,0),L('nesne','objects')],[L('±50 km içinde','Within ±50 km'),R.tle?fmt(R.tle.c50,0):fmt(R.near.length,0),L('nesne','objects')],[L('Nesne yoğunluğu','Object density'),fmt(R.density,0),'/ 100',sTone(100-R.density)]],ex,104,ew,2,70,10);
-  const sh=shellMix(R);if(sh){Fn(11,1,'#ffffff');doc.text(TXT(L('Kabuktaki nesne türleri (±25 km)','Objects in your shell (±25 km)')),ex,282);bars(sh,ex,296,ew,30)}
+  tiles([[L('±10 km içinde','Within ±10 km'),R.tle?fmt(R.tle.c10,0):'–',L('nesne','objects')],[L('±25 km içinde','Within ±25 km'),fmt(R.tle?R.tle.c25:cs.N,0),L('nesne','objects')],[L('±50 km içinde','Within ±50 km'),R.tle?fmt(R.tle.c50,0):fmt(R.near.length,0),L('nesne','objects')],[L('Nesne yoğunluğu','Object density'),fmt(R.density,0),'/ 100',sTone(100-R.density)]],ex,104,ew,2,70,10);
+  const sh=shellMix(R);if(sh){Fn(11,1,'#ffffff');doc.text(TXT(L('Yörüngesi ±25 km kabuktan geçenler','Orbits crossing the ±25 km shell')),ex,282);bars(sh,ex,296,ew,30)}
   Fn(9.5,0,C.soft);doc.text(wrapT(L(`Yakın komşu: ${R.near[0]?R.near[0].n:'–'}. Görüntü rapor anındaki gerçek konumları gösterir (SGP4).`,`Nearest neighbour: ${R.near[0]?R.near[0].n:'–'}. The image shows real positions at report time (SGP4).`),ew),ex,sh?404:290,{lineHeightFactor:1.35});
 
   // 7 · Kapsama ve yer istasyonları
@@ -580,6 +589,7 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   let sy=196;Fn(11,1,'#ffffff');doc.text(TXT(L('Yer istasyonları','Ground stations')),kx,sy);sy+=12;
   E.st.slice(0,6).forEach(st=>{card(kx,sy,kw,34,C.card);Fn(10.5,1,C.ink);doc.text(TXT(st.n),kx+12,sy+21);Fn(9,0,C.soft);doc.text(TXT(st.passes?L(`${fmt(st.passes,1)} geçiş · ${fmt(st.min,0)} dk/gün`,`${fmt(st.passes,1)} passes · ${fmt(st.min,0)} min/day`):L('görünmüyor','not visible')),kx+kw-12,sy+21,{align:'right'});sy+=40});
   Fn(9.5,0,C.soft);doc.text(wrapT(E.con.cont?L('Kapsama kesintisiz.','Coverage is continuous.'):L(`Küresel süreklilik için ~${E.con.reqTotal} uydu (${E.con.reqP} × ${E.con.reqS}) gerekir.`,`Global continuity needs ~${E.con.reqTotal} satellites (${E.con.reqP} × ${E.con.reqS}).`),kw),kx,Math.min(sy+14,H-60),{lineHeightFactor:1.35});
+  {const by=imgs.map?Math.max(104+520*imgs.map.r+34,sy+50):sy+60;if(by<H-70){const hw=(W-2*m-24)/2;bullets(I.eng.slice(0,2),m,by,hw,11,7);bullets(I.orbit.slice(2,4),m+hw+24,by,hw,11,7)}}
 
   // 8 · Mühendislik
   slide(L('Mühendislik bütçeleri','Engineering budgets'),L('Bağlantı · güç · yakıt','Link · power · propellant'));
@@ -613,16 +623,18 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   tiles([[L('NPV > 0 olasılığı','P(NPV > 0)'),fmt(X.mc.prob*100,0),'%',sTone(X.mc.prob*100)],[L('P10 (kötü durum)','P10 (downside)'),cm(X.mc.p10),cu(),X.mc.p10>0?'good':'bad'],[L('P50 (medyan)','P50 (median)'),cm(X.mc.p50),cu()],[L('P90 (iyi durum)','P90 (upside)'),cm(X.mc.p90),cu()]],m,100,W-2*m,4,70,12);
   Fn(12,1,'#ffffff');doc.text(TXT(L('NPV dağılımı','NPV distribution')),m,202);chart(big(chMC(R,(W-2*m)/2-16,TH_DARK,240),1.2),m,214);
   Fn(12,1,'#ffffff');doc.text(TXT(L('Duyarlılık: NPV değişimi','Sensitivity: change in NPV')),W/2+8,202);chart(big(chTornado(R,(W-2*m)/2-8,TH_DARK),1.3),W/2+8,222);
-  Fn(10,0,C.soft);doc.text(wrapT(I.fin[2],(W-2*m)/2-8),W/2+8,340,{lineHeightFactor:1.35});
+  Fn(10,0,C.soft);doc.text(wrapT(I.fin[2],(W-2*m)/2-8),W/2+8,322,{lineHeightFactor:1.35});
+  {const P3=FINP(),x=W/2+8,w=(W-2*m)/2-8;Fn(12,1,'#ffffff');doc.text(TXT(L(`Finans skoru dökümü · ${fmt(F.score,0)} / 100`,`Finance score breakdown · ${fmt(F.score,0)} / 100`)),x,352);bars(F.parts.map(([k,g,mx])=>[P3[k],g,mx,sTone(g/mx*100),`${fmt(g,1)} / ${mx}`]),x,362,w,Math.min(27,132/F.parts.length))}
 
   // 13 · Risk
   slide(L('Uzay ortamı riskleri','Space environment risks'),L(`Ortalama risk ${fmt(R.risk.avg,0)} / 100`,`Average risk ${fmt(R.risk.avg,0)} / 100`));
   bars([...R.risk.list].sort((a,c)=>c.s-a.s).map(r=>[K[r.k][0],r.s,100,tn(r.l),`${fmt(r.s,0)} · ${LV[r.l]}`]),m,104,450,40);
   tiles([[L('Yakın geçiş < 1 km','Approaches < 1 km'),fmt(cs.c1,cs.c1<10?1:0),L('/uydu/yıl','/sat/yr')],[L('Ortalama bağıl hız','Mean relative speed'),fmt(cs.vr,1),'km/s'],[L('Yakın geçiş < 200 m','Approaches < 200 m'),fmt(cs.c02,cs.c02<10?2:0),L('/uydu/yıl','/sat/yr')],[L('Ömür boyu çarpışma','Lifetime collision'),sci(cs.pLife),L('filo','fleet'),cs.pLife<.01?'good':cs.pLife<.05?'warn':'bad']],W-m-370,104,370,2,78,12);
   Fn(11,1,'#ffffff');doc.text(TXT(L('Filo çarpışma olasılığı zamanla','Fleet collision probability over time')),W-m-370,302);chart(big(chFleetP(R,370,TH_DARK,150),1.15),W-m-370,314);
+  bullets([...I.risk.slice(0,3),I.orbit[1]],m,104+R.risk.list.length*40+22,450,11,7);
 
   // 14 · Örnek çarpışma
-  if(CP){slide(L('Örnek çarpışma senaryosu','Sample collision scenario'),`${nm} ↔ ${CP.ob.n}`);
+  if(CP){slide(L('Örnek çarpışma senaryosu','Sample collision scenario'),L('Karşı nesne: ','Other object: ')+CP.ob.n);
     card(m,100,W-2*m,300,'#0b1526');chart(big(chCollide(R,W-2*m-40,TH_DARK,280),1.25),m+20,110);
     const nums=[[fmt(CP.ke/4184,1),L('ton TNT eşdeğeri','tonnes TNT equivalent')],[fmt(CP.N10,0),L('izlenebilir parça (≥10 cm)','trackable fragments (≥10 cm)')],[fmt(CP.N1,0),L('öldürücü parça (≥1 cm)','lethal fragments (≥1 cm)')],[fmtLife(CP.life),L('parçaların yörüngede kalma süresi','fragment orbital lifetime')]];
     nums.forEach(([v,t],i)=>{const cw=(W-2*m-3*14)/4,x=m+i*(cw+14);Fn(24,1,i===0?C.acc:'#ffffff');doc.text(TXT(v),x,438);Fn(9,0,C.soft);doc.text(wrapT(t,cw),x,456)})}
@@ -631,20 +643,21 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   slide(L('Sürdürülebilirlik ve mevzuat','Sustainability and compliance'),L('Uyum','Compliance'));
   ring(R.sus.score,m+40,140,30,7);Fn(17,1,'#ffffff');doc.text(fmt(R.sus.score,0),m+40,146,{align:'center'});Fn(14,1,'#ffffff');doc.text(TXT(L('Sürdürülebilirlik','Sustainability')),m+84,136);Fn(9.5,0,C.soft);doc.text(TXT(I.sus[1]),m+84,154);
   bars(R.sus.groups.map(([k,arr,max])=>{const g=arr.reduce((a,c)=>a+c[1],0);return [G2[k],g,max,sTone(g/max*100),`${fmt(g,1)} / ${max}`]}),m,190,410,36);
+  {const y=190+R.sus.groups.length*36+20,g=R.flags.filter(q=>q.tab==='sustainability').slice(0,3).map(q=>L(q.tr,q.en)),ac=A.filter(a=>a.tab==='sustainability').slice(0,4).map(a=>`${L(a.tr,a.en)} (+${fmt(a.g,1)})`),li=[...g,...ac].slice(0,5);if(li.length){Fn(11,1,C.warn);doc.text(TXT(L('Dikkat edilecekler ve kazanım fırsatları','Points to watch and easy gains')),m,y);bullets(li,m,y+20,400,11,5,C.ink,C.warn)}}
   const rx=W/2+20,rw=W-m-rx;ring(Rg.score,rx+30,140,30,7);Fn(17,1,'#ffffff');doc.text(fmt(Rg.score,0),rx+30,146,{align:'center'});Fn(14,1,'#ffffff');doc.text(TXT(L('Mevzuat','Compliance')),rx+74,136);Fn(9.5,0,dark(Rg.status==='ready'?'good':Rg.status==='near'?'warn':'bad'));doc.text(TXT(STAT()[Rg.status][0]),rx+74,154);
   bars([[L('Zorunlu maddeler','Mandatory items'),Rg.md,Rg.man,Rg.md===Rg.man?'good':'bad',`${Rg.md} / ${Rg.man}`],[L('Önerilen maddeler','Recommended items'),Rg.rd,Rg.rec,sTone(Rg.rd/Rg.rec*100),`${Rg.rd} / ${Rg.rec}`]],rx,190,rw,36);
-  const miss=Rg.items.filter(i=>i.m&&!i.done).slice(0,6);if(miss.length){Fn(11,1,C.bad);doc.text(TXT(L(`Lisansı engelleyen eksikler · en az ${Rg.months} ay`,`Gaps blocking the licence · at least ${Rg.months} months`)),rx,282);bullets(miss.map(i=>L(i.tr,i.en)),rx,302,rw,10,4,C.ink,C.bad)}
+  const miss=Rg.items.filter(i=>i.m&&!i.done).slice(0,6);if(miss.length){Fn(11,1,C.bad);doc.text(TXT(L(`Lisansı engelleyen eksikler · en az ${Rg.months} ay`,`Gaps blocking the licence · at least ${Rg.months} months`)),rx,282);bullets(miss.map(i=>L(i.tr,i.en)),rx,302,rw,11,5,C.ink,C.bad)}
 
   // 16 · Yol haritası
-  if(R.plan.ok){slide(L('Yol haritası','Roadmap'),L(`Fırlatma ${S.plan.launch} · ${R.plan.toL} ay sonra`,`Launch ${S.plan.launch} · in ${R.plan.toL} months`));chart(big(chGantt(R,W-2*m,TH_DARK),1.4),m,112);
+  if(R.plan.ok){slide(L('Yol haritası','Roadmap'),L(`Fırlatma ${S.plan.launch} · ${R.plan.toL} ay sonra`,`Launch ${S.plan.launch} · in ${R.plan.toL} months`));chart(big(chGantt(R,W-2*m,TH_DARK),1.25),m,112);bullets([...I.plan,...(Rg.miss?[I.reg[1]]:[])],m,414,W-2*m,11.5,8);
     const Nn={permit:L('Lisans ve izinler','Licences and permits'),dev:L('Geliştirme ve üretim','Development and build'),launch:L('Fırlatma ve devreye alma','Launch and commissioning'),ops:L('Operasyon','Operations'),disp:L('Yörüngeden çıkış','Disposal')},dt=mm=>new Date(R.plan.now.getFullYear(),R.plan.now.getMonth()+mm,1).toLocaleDateString(S.lang==='en'?'en-GB':'tr-TR',{year:'numeric',month:'short'});
-    const bs=R.plan.bars.filter(([,a,c])=>c>a),cw=(W-2*m-(bs.length-1)*12)/Math.max(1,bs.length);bs.forEach(([k,a,c],i)=>{const x=m+i*(cw+12);card(x,372,cw,90);Fn(10,1,'#ffffff');doc.text(wrapT(Nn[k],cw-24).slice(0,2),x+12,392);Fn(19,1,C.acc);doc.text(TXT(`${c-a} ${L('ay','mo')}`),x+12,432);Fn(8.5,0,C.soft);doc.text(TXT(`${dt(a)} – ${dt(c)}`),x+12,450)})}
+    const bs=R.plan.bars.filter(([,a,c])=>c>a),cw=(W-2*m-(bs.length-1)*12)/Math.max(1,bs.length);bs.forEach(([k,a,c],i)=>{const x=m+i*(cw+12);card(x,288,cw,90);Fn(10,1,'#ffffff');doc.text(wrapT(Nn[k],cw-24).slice(0,2),x+12,308);Fn(19,1,C.acc);doc.text(TXT(`${c-a} ${L('ay','mo')}`),x+12,348);Fn(8.5,0,C.soft);doc.text(TXT(`${dt(a)} – ${dt(c)}`),x+12,366)})}
 
   // 17 · Öneriler
   slide(L('Öneriler ve sonraki adımlar','Recommendations and next steps'),L('Skoru yükselten adımlar','Actions that lift the score'));
-  const A6=A.slice(0,6);A6.forEach((a,i)=>{const yy=104+i*44;card(m,yy,450,36);Fn(15,1,C.acc);doc.text(String(i+1),m+16,yy+24);Fn(10.5,0,C.ink);doc.text(wrapT(L(a.tr,a.en),350)[0],m+40,yy+23);Fn(11,1,C.good);doc.text('+'+fmt(a.g,1),m+436,yy+23,{align:'right'})});
-  if(!A6.length){Fn(13,0,C.ink);doc.text(TXT(L('İşaretlenecek açık madde kalmadı.','No open checklist items left.')),m,130)}
-  if(A6.length){Fn(11,1,'#ffffff');doc.text(TXT(L('Skor şelalesi','Score waterfall')),m+480,108);chart(big(chWaterfall(R,W-2*m-480,TH_DARK,300),1.15),m+480,122)}
+  const A8=A.slice(0,8);A8.forEach((a,i)=>{const yy=104+i*44;card(m,yy,450,36);Fn(15,1,C.acc);doc.text(String(i+1),m+16,yy+24);Fn(10.5,0,C.ink);doc.text(wrapT(L(a.tr,a.en),350)[0],m+40,yy+23);Fn(11,1,C.good);doc.text('+'+fmt(a.g,1),m+436,yy+23,{align:'right'})});
+  if(!A8.length){Fn(13,0,C.ink);doc.text(TXT(L('İşaretlenecek açık madde kalmadı.','No open checklist items left.')),m,130)}
+  if(A8.length){const tg=A8.reduce((q,a)=>q+a.g,0);Fn(11,0,C.soft);doc.text(TXT(L(`Toplam kazanç: +${fmt(tg,1)} puan · yeni skor ~${fmt(Math.min(100,R.overall+tg),0)} / 100`,`Total gain: +${fmt(tg,1)} points · new score ~${fmt(Math.min(100,R.overall+tg),0)} / 100`)),m+480,474);Fn(11,1,'#ffffff');doc.text(TXT(L('Skor şelalesi','Score waterfall')),m+480,108);chart(big(chWaterfall(R,W-2*m-480,TH_DARK,330),1.15),m+480,122)}
 
   // 18 · Kapanış
   slide(null,null,{plain:true});deco(true);
@@ -652,7 +665,7 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
   Fn(36,1,dark(sTone(R.overall)));doc.text(TXT(V[0]),m,176);Fn(13,0,C.soft);doc.text(wrapT(V[1],520).slice(0,2),m,204,{lineHeightFactor:1.35});
   const keys=[I.fin[0],Rg.miss?I.reg[1]:I.reg[0],I.risk[2],...(A.length&&I.narr[4]?[I.narr[4]]:[])];bullets(keys,m,258,540,12.5,12,C.ink);
   ring(R.overall,W-m-110,H/2+6,74,12);Fn(44,1,'#ffffff');doc.text(fmt(R.overall,0),W-m-110,H/2+20,{align:'center'});Fn(10,0,C.soft);doc.text('/ 100',W-m-110,H/2+40,{align:'center'});
-  Fn(8.5,0,C.dim);doc.text(TXT(L('LEO İş Modeli Tasarımcısı ile üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır.','Produced with the LEO Business Model Designer. Values come from approximate models for education and early feasibility.')),m,H-30);
+  Fn(8.5,0,C.dim);doc.text(TXT(L('LEO İş Modeli Tasarımcısı ile üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır.','Produced with the LEO Business Model Designer. Values come from approximate models for education and early feasibility.')),m,H-38);
 
   // alt bilgi ve ilerleme göstergesi (toplam slayt sayısı belli olduktan sonra)
   const N=doc.internal.getNumberOfPages();for(let i=1;i<=N;i++){doc.setPage(i);if(i===1)continue;
@@ -713,7 +726,7 @@ ${htmlBlocks(blocks,R)}
 
 /* ---------------- arayüz ---------------- */
 const secNo=n=>n==null?'—':typeof n==='number'?String(n).padStart(2,'0'):String(n);
-const RP_TPL=()=>({full:[L('Detaylı rapor','Detailed report'),L('Kapak, içindekiler, yönetici özeti, 8 bölüm, vektör grafikler, ekler','Cover, contents, executive summary, 8 sections, vector charts, appendices'),L('A4 · ~25 sayfa','A4 · ~25 pages')],
+const RP_TPL=()=>({full:[L('Detaylı rapor','Detailed report'),L('Kapak, içindekiler, yönetici özeti, 8 bölüm, vektör grafikler, ekler','Cover, contents, executive summary, 8 sections, vector charts, appendices'),L('A4 · ~22 sayfa','A4 · ~22 pages')],
   brief:[L('Yatırımcı özeti','Investor brief'),L('Skorlar, radar, temel finans göstergeleri, nakit akışı, güçlü/zayıf yönler ve sonraki adımlar','Scores, radar, key financials, cash flow, strengths/weaknesses and next steps'),L('A4 · 1 sayfa','A4 · 1 page')],
   deck:[L('Sunum','Slide deck'),L('Koyu temalı 16:9 slaytlar: tek bakışta, özet, yörünge ortamı, kapsama, güç, finans, senaryolar, belirsizlik, risk, örnek çarpışma, uyum, yol haritası, öneriler','Dark 16:9 slides: at a glance, summary, orbital environment, coverage, power, finance, scenarios, uncertainty, risk, sample collision, compliance, roadmap, recommendations'),L('16:9 · 18 slayt','16:9 · 18 slides')]});
 function rpRender(){const box=$('#rpTpls');if(!box)return;const T=RP_TPL();
