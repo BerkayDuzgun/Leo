@@ -42,7 +42,7 @@ function plotOrbit(R){
   const tr=[{type:'surface',x:E.x,y:E.y,z:E.z,surfacecolor:E.c,cmin:0,cmax:1,colorscale:[[0,'#0b2545'],[.24,'#1f5c99'],[.3,'#2a6ba5'],[.5,'#3f7d4e'],[.67,'#b3a26a'],[1,'#f1f4f7']],showscale:false,hoverinfo:'skip',lighting:{ambient:.9,diffuse:.4,specular:.04,roughness:.95,fresnel:.05}},
     {type:'scatter3d',mode:'lines',x:E.cx,y:E.cy,z:E.cz,line:{color:'rgba(255,255,255,0.5)',width:1},hoverinfo:'skip'}];
   if(stSel.length){const sx=[],sy=[],sz=[],r=RE*1.006;stSel.forEach(k=>{const la=ST[k][1]*D2R,a=ST[k][2]*D2R+GM;sx.push(r*Math.cos(la)*Math.cos(a));sy.push(r*Math.cos(la)*Math.sin(a));sz.push(r*Math.sin(la))});
-    tr.push({type:'scatter3d',mode:'markers',x:sx,y:sy,z:sz,marker:{size:4.5,color:'#ffffff',line:{color:'#15223b',width:1.5}},text:stSel.map(k=>`<b>${ST[k][0]}</b><br>${L('Yer istasyonu','Ground station')}`),hoverinfo:'text'})}
+    tr.push({type:'scatter3d',mode:'markers',x:sx,y:sy,z:sz,marker:{size:4.5,color:'#ffffff',line:{color:'#15223b',width:1.5}},text:stSel.map(k=>`<b>${esc(ST[k][0])}</b><br>${L('Yer istasyonu','Ground station')}`),hoverinfo:'text'})}
   if(TLE){const step=Math.ceil(TLE.objs.length/2500);
     ['a','p','d'].forEach(c=>{const mx=[],my=[],mz=[],tx=[],X=[],Y=[],Z=[];
       TLE.objs.forEach((o,i)=>{if(o.cls!==c||i%step)return;const[px,py,pz]=tlePos(o,true);mx.push(px[0]);my.push(py[0]);mz.push(pz[0]);tx.push(`<b>${esc(o.n)}</b><br>${fmt(o.alt,0)} km · ${fmt(o.inc,1)}°`)});

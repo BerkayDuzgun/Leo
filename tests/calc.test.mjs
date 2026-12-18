@@ -10,14 +10,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mem = {};
 const ctx = {
-  console, Date, Math, JSON, Map, Set, Array, Float32Array, Float64Array, Number, String, Object, Promise, isFinite, parseInt, Intl,
-  window: {}, indexedDB: undefined,
+  console, Date, Math, JSON, Map, Set, Array, Float32Array, Float64Array, Number, String, Object, Promise, isFinite, Uint8Array, Uint16Array, Int8Array, Int32Array, WeakMap, RegExp, TextEncoder, TextDecoder, Blob, Response, CompressionStream, DecompressionStream, atob, btoa, setTimeout, clearTimeout, URL, addEventListener() {}, navigator: {}, location: { protocol: 'file:', hostname: '' }, parseInt, Intl,
+  window: { CompressionStream }, indexedDB: undefined,
   document: { addEventListener() {}, createElement: () => ({}), querySelector: () => null, querySelectorAll: () => [] },
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/conj.js'];
-const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/conj.js', 'js/ui/passes.js', 'js/ui/goal.js'];
+const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -98,4 +98,37 @@ test('Kepler: eleman → konum dönüşümü başlangıç noktasını verir', ()
   for (let i = 0; i < 3; i++) near(out[i], r[i], 1e-6, 'konum');
   const T = 2 * Math.PI / el[6]; X.kep(el, 0, T, out, 0); // bir periyot sonra (J2 kayması küçük)
   assert.ok(Math.hypot(out[0] - r[0], out[1] - r[1], out[2] - r[2]) < 60);
+});
+test('parçalanma: aynı tohum aynı bulutu verir, kütle aşılmaz, enkaz zamanla azalır', () => {
+  assert.ok(X.sbmN(1500, .1) > 400 && X.sbmN(1500, .01) > X.sbmN(1500, .1) * 30);
+  const r = 6378 + 800, v = Math.sqrt(398600.4418 / r), P = { m1: 560, m2: 950, vr: 11.7, h: 800, cat: true, N10: X.sbmN(1510, .1) }, o = { p0: [r, 0, 0], vA: [0, v, 0], vB: [0, 0, v], La: 2, Lb: 3, F: 140, seed: 1 };
+  const a = X.sbmCloud(P, o), b = X.sbmCloud(P, o); assert.ok(a.n > 100); assert.deepEqual([...a.dv].slice(0, 50), [...b.dv].slice(0, 50));
+  const m = [...a.ms].reduce((s, x, i) => s + x * (a.w?.[i] ?? a.w ?? 1), 0); assert.ok(m <= 1510 * 1.02, 'kütle ' + m);
+  let p = 1; for (const y of [.5, 1, 5, 20]) { const k = X.alive(a, y); assert.ok(k <= p && k >= 0); p = k }
+});
+test('paylaşım: kodla → çöz aynı projeyi verir, bağlantı kısa', async () => {
+  const p = X.defaults(); p.m.name = 'Türkçe ğüşiöç'; p.m.alt = 612; p.fin.launch = 7.5; p.eng.cst = [{ id: 'a1', n: 'Van', lat: 38.5, lon: 43.4, on: true }];
+  const s = await X.shareEncode(p), q = await X.shareDecode(s);
+  assert.ok(s.length < 600, 'uzunluk ' + s.length);
+  for (const k of ['m', 'fin', 'eng', 'sus', 'reg', 'plan']) assert.equal(JSON.stringify(q[k]), JSON.stringify(p[k]), k);
+});
+test('dışarıdan gelen proje temizlenir', () => {
+  const q = X.cleanProject({ m: { name: '<img src=x onerror=1>', type: 'yok', alt: 1e99 }, fin: { cur: 'XXX', fx: { EUR: 0 } }, plan: { launch: 'dün' }, sus: { prop: '__proto__' }, eng: { cst: [{ id: '"><x', n: 'A<b', lat: 10, lon: 20 }, { id: 'b', n: 'B', lat: 99, lon: 0 }] }, scenarios: [{ name: '<x>', state: {}, sum: { npv: '<y>' } }] });
+  assert.ok(!/[<>]/.test(JSON.stringify(q)));
+  assert.equal(q.m.type, 'eo'); assert.equal(q.fin.cur, 'USD'); assert.ok(q.fin.fx.EUR > 0); assert.equal(q.plan.launch, ''); assert.equal(q.m.alt, 1e9);
+  assert.equal(q.eng.cst.length, 1); assert.equal(q.scenarios[0].sum.npv, null);
+});
+test('hedef önerisi: her seçenek uygulanınca hedefi tutturur', () => {
+  const st = X.defaults(), rows = X.goalSolve(st, 'irr', 25); assert.ok(rows.length > 0);
+  for (const r of rows) assert.ok(X.goalOk(r.b, 'irr', 25), r.n + ' uydu');
+});
+test('roketler: ağır uydu küçük araca sığmaz, fırlatma sayısı kapasiteden çıkar', () => {
+  const R = { mass: 1000, count: 4, h: 500, inc: 97 }, L = X.lvList(R), by = n => L.find(x => x.v.n === n);
+  assert.ok(by('Electron').no && by('Falcon 9 Transporter').no); assert.equal(by('PSLV-XL').n, 4); assert.equal(by('Falcon 9').n, 1);
+});
+test('geçişler: ekvator yörüngesi Ankara’dan görünmez, kutupsal yörünge görünür', () => {
+  const F = X.obsFrame(39.93, 32.86), t0 = Date.UTC(2026, 11, 18), pv = inc => t => X.circPV(6378.137 + 520, inc, .3, 0, t, t0);
+  assert.equal(X.passList(F, pv(0), t0, 24, 10).length, 0);
+  const P = X.passList(F, pv(97.5), t0, 48, 10); assert.ok(P.length >= 5 && P.length <= 10, String(P.length));
+  for (const p of P) { assert.ok(p.t1 > p.t0 && p.t1 - p.t0 < 12 * 60e3); assert.ok(p.el >= 10 && p.el <= 90) }
 });

@@ -10,11 +10,17 @@
 
 - 🌍 **Canlı 3B küre:** CelesTrak'ten gelen yaklaşık 19 bin LEO nesnesi, SGP4 ile gerçek konumlarında
 - 💥 **Çarpışma simülatörü:** kendi uydunuzla gerçek bir nesnenin çarpışması, ağır çekim ve NASA Standart Parçalanma Modeli ile
+- 🧩 **Enkaz çözümlemesi:** parçaların boyutu, hızı, irtifası ve yörüngede kalma süresi; Gabbard diyagramı
+- 🎞️ **Yaşanmış olaylar:** Iridium–Cosmos (2009), Fengyun-1C (2007), USA-193 (2008) ve Cosmos 1408 (2021) tek tıkla; çarpışmayı video olarak indirme
 - 💰 **Finans:** NPV, IRR, geri dönüş, üç senaryo, duyarlılık ve 1.500 denemelik Monte Carlo
 - 📡 **Mühendislik:** bağlantı, güç ve yakıt bütçeleri, kapsama, yer istasyonu teması
+- 🛰️ **Geçiş tahmini:** seçtiğiniz uydu bulunduğunuz yerin üstünden ne zaman geçecek, gözle görülür mü?
+- 📍 **Kendi yer istasyonlarınız:** haritaya tıklayarak ekleyin
+- 🚀 **Roket karşılaştırması** ve 🎯 **hedefe göre öneri** (ör. IRR en az %25)
 - ☀️ **Uzay havası:** NOAA F10.7 verisine göre yörünge ömrü
 - ⚖️ **Uyum:** mevzuat ve sürdürülebilirlik kontrol listeleri, skoru en çok yükselten adımlar
-- 📄 **Raporlar:** detaylı PDF, tek sayfalık yatırımcı özeti, 16:9 sunum ve HTML rapor
+- 📄 **Raporlar:** detaylı PDF, tek sayfalık yatırımcı özeti, 16:9 sunum (PDF ya da düzenlenebilir PowerPoint) ve HTML rapor
+- 🔗 **Bağlantıyla paylaşım:** proje bağlantının içinde taşınır; hesap ve sunucu kaydı yok
 - 🌗 Türkçe / İngilizce, açık / koyu tema, USD / EUR / TRY
 
 ## Ekran görüntüleri
@@ -70,16 +76,27 @@ js/core/util.js         DOM kısayolları, dil, sayı ve para birimi biçimlendi
 js/core/spaceweather.js NOAA F10.7 güneş akısı: ölçüm + çevrim tahmini, ömür ölçeklemesi
 js/core/state.js        varsayılan durum, birleştirme, localStorage
 js/core/calc.js         saf hesaplar: yörünge, nakit akışı, skorlar, bütçeler, Monte Carlo
+js/core/share.js        bağlantıyla paylaşım, dışarıdan gelen projenin temizlenmesi
 js/ui/labels.js         TR/EN etiketler, sözlük
 js/ui/forms.js          form oluşturucular
 js/ui/outputs.js        sonuç panelleri, metin raporu
 js/ui/charts.js         nakit grafiği, yer izi haritası, yedek Plotly küre
+js/ui/passes.js         geçiş tahmini ve kullanıcı yer istasyonları
+js/ui/goal.js           hedefe göre öneri, fırlatma aracı karşılaştırması
+js/ui/welcome.js        karşılama ekranı ve kısa tur
 js/tle/tle.js           gerçek takip verisi: CelesTrak'ten otomatik çekme, dosya okuma, önbellek
 js/globe/globe.js       Three.js küre: SGP4 işçisi, katmanlar, arama, takip, zaman hızı
 js/globe/models.js      gerçek ölçekli, prosedürel dokulu uydu / roket gövdesi / enkaz modelleri
-js/globe/conj.js        yakın geçiş istatistiği, 3B çarpışma simülasyonu ve çarpışma efektleri
+js/globe/breakup.js     NASA Standart Parçalanma Modeli ve parça ömrü (saf hesap)
+js/globe/conj.js        yakın geçiş istatistiği, 3B çarpışma simülasyonu
+js/globe/fx.js          çarpma anı: ilerleyen kırılma, kıvılcım, folyo, plazma
+js/globe/events.js      yaşanmış olaylar
+js/globe/analysis.js    enkaz çözümlemesi kartı ve grafikleri
+js/globe/record.js      çarpışma videosu kaydı
 js/export.js            TXT/JSON/CSV, dosya kaydetme, Claude değerlendirmesi
 js/report/report.js     rapor merkezi: detaylı PDF, yatırımcı özeti, sunum, HTML rapor
+js/report/pptx.js       aynı sunumun PowerPoint çıktısı
+api/celestrak.js        Vercel işlevi: CelesTrak verisinin 2 saatlik önbelleği
 js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
 tools/build.mjs         tek dosya derleyici
@@ -98,6 +115,7 @@ Betikler klasik `<script>` olarak sırayla yüklenir ve ortak global kapsamı pa
 - **Otomatik:** Risk adımındaki seçili gruplar (varsayılan: aktif uydular ve dört büyük enkaz bulutu, yaklaşık 18–19 bin LEO nesnesi) CelesTrak GP servisinden **OMM/CSV** biçiminde çekilir. Klasik TLE biçimi 5 haneli katalog numarasıyla sınırlıdır; 99999'u aşan yeni nesneler (Aralık 2026'da 1.200'den fazla) yalnızca OMM'de bulunur.
 - **Önbellek:** Her grup IndexedDB'de saklanır. CelesTrak veriyi 2 saatte bir yeniler ve daha sık indiren IP'leri engeller. Bu yüzden 2 saatten genç bir grup için istek atılmaz. 403/429 ya da "zaten indirdiniz" yanıtı gelen grup 2 saat boyunca hiç sorulmaz. Sayfa açıkken her 15 dakikada bir eskiyen grup olup olmadığı kontrol edilir.
 - **Geliştirme vekili:** `npm run dev` ile açıldığında istekler `/__celestrak` üzerinden gider. Sunucu her grubu `.cache/celestrak/` klasöründe 2 saat tutar. Böylece tarayıcı önbelleği silinse ya da sayfa sık yenilense bile CelesTrak'e tekrar gidilmez.
+- **Yayındaki site:** Veri önce sitenin kendi `/api/celestrak` işlevinden istenir. Vercel yanıtı 2 saat önbellekte tutar; böylece ortak ağdaki ziyaretçiler CelesTrak sınırına takılmaz. İşlev yanıt vermezse doğrudan CelesTrak denenir.
 - **Dosya:** TLE, 3LE, OMM CSV ve OMM JSON dosyaları yüklenebilir.
 - En az 3.000 nesnelik bir katalog yüklüyse **nesne yoğunluğu** (enkaz riski, genel skor, irtifa cetveli) temsili model yerine gerçek veriden hesaplanır. Ölçek logaritmiktir ve en kalabalık kabuk 100 kabul edilir.
 
@@ -131,7 +149,7 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 
 - İki yörünge düzlemi düğüm çizgisinde buluşturulur (TCA = şimdi + 8 dk). Yaklaşma otomatik ağır çekimle izlenir.
 - **Çarpışma** kipinde NASA Standart Parçalanma Modeli uygulanır: EMR ≥ 40 J/g ise yıkıcı çarpışmadır; parça sayısı N(≥Lc) = 0,1·M^0,75·Lc^-1,71.
-  - Her parça, ait olduğu nesnenin hızına lognormal bir Δv eklenerek yola çıkar ve Kepler yörüngesinde J2 sürüklenmesiyle ilerler.
+  - Her parçanın boyutu, alan/kütle oranı ve Δv'si modelin dağılımlarından çekilir; parça Kepler yörüngesinde J2 kaymasıyla ilerler ve hesaplanan sürüklenme ömrü dolunca bulutundan çıkar.
   - +1 sa / +1 gün / +30 gün / +1 yıl düğmeleriyle halka oluşumu izlenir.
 - **Iska** kipinde ıskalama mesafesi ve Pc gösterilir.
 
@@ -139,7 +157,18 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 
 - Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Görev türüne göre model seçilir: yer gözlem (teleskop + altın MLI), haberleşme (anten çanakları), düz panel takımuydu, modüler istasyon, roket üst kademesi ve buruşuk enkaz. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
 - Yaklaşma boyunca kamera uydumuzun birkaç on metre arkasından karşı nesneye bakar (takip çekimi); karşı nesne uzaktayken işaret ve etiketle görünür, yaklaştıkça modeli büyür. Son yüzlerce metrede kamera iki gövdeyi yandan gören çekime geçer. Zaman ölçeği 1/5000×'e kadar iner; temas anı gövde boyutlarından hesaplanır. Kamerayı elle oynatırsanız "Oto kamera" düğmesiyle geri dönebilirsiniz.
-- Yıkıcı çarpışmada iki model parçalarına ayrılır: paneller, gövde levhaları ve anten kendi açısal hızlarıyla savrulur. Kızgın metal kırıkları, ~1.400 kıvılcım, flaş, şok küresi ve ekran sarsıntısı eklenir. Yıkıcı olmayan çarpışmada yalnızca bir kanat kopar ve hayatta kalan gövde takla atar.
+- Yıkıcı çarpışmada kırılma temas noktasından gövdeye doğru ilerler: paneller hücrelerine, kutular levhalara, silindirler eğri plakalara ayrılır. Kıvılcım izleri, parlayan folyo, plazma ve gecikmeli patlamalar eklenir. Yıkıcı olmayan çarpışmada büyük gövde hayatta kalır ve takla atar.
+- Kürede seçilen nesne "Yakından incele" ile gerçek ölçekli modelinde görülebilir. Model türe göre temsilidir.
+
+#### Model ne kadar tutuyor?
+
+| Olay | Karşılaştırma | Model | Gözlem |
+|---|---|---|---|
+| Fengyun-1C | 9,8 yıl sonra yörüngede kalan | %79–83 | %83 |
+| Iridium–Cosmos | ~7 yıl sonra kalan | %76–77 | %58–68 |
+| Cosmos 1408 | 2,75 yıl sonra kalan | %12–17 | %37 |
+
+Önleyici kütleleri ve Cosmos 1408'in çarpma hızı yayımlanmadığı için varsayımdır.
 - İşletim sisteminde "hareketi azalt" açıksa ekrandaki flaş ve başlık animasyonları kapatılır.
 
 Konumlar idealleştirilmiş dairesel yörüngelerdir; nesne sınıfına göre kütleler varsayımdır. Simülasyon eğitim ve görselleştirme amaçlıdır, operasyonel konjonksiyon analizi değildir.
@@ -153,9 +182,9 @@ Sonuç adımındaki "Rapor merkezi" üç PDF tasarımı ve bir web raporu üreti
 
 | Tasarım | İçerik |
 |---|---|
-| **Detaylı rapor** (A4, ~22 sayfa) | Kapak (3B küre görüntüsü, skor halkası), içindekiler, yönetici özeti (radar, KPI, güçlü/zayıf yönler), 8 bölüm, ekler (yöntem, sözlük, tüm girdiler, kayıtlı senaryolar). Her bölüm "öne çıkanlar" kutusuyla başlar. Nakit akışı, Monte Carlo dağılımı, duyarlılık, irtifa cetveli/taraması, Gantt gibi vektör grafikler; bağlantı, güç, yakıt bütçeleri; çarpışma istatistiği ve örnek karşılaşma; yıllık nakit akışı tablosu. |
+| **Detaylı rapor** (A4, ~24 sayfa) | Kapak (3B küre görüntüsü, skor halkası), içindekiler, yönetici özeti (radar, KPI, güçlü/zayıf yönler), 8 bölüm, ekler (yöntem, sözlük, tüm girdiler, kayıtlı senaryolar). Her bölüm "öne çıkanlar" kutusuyla başlar. Nakit akışı, Monte Carlo dağılımı, duyarlılık, irtifa cetveli/taraması, Gantt gibi vektör grafikler; bağlantı, güç, yakıt bütçeleri; çarpışma istatistiği ve örnek karşılaşma; yıllık nakit akışı tablosu. |
 | **Yatırımcı özeti** (A4, 1 sayfa) | Skor, radar, temel finans göstergeleri, nakit akışı, güçlü/zayıf yönler, sonraki adımlar. |
-| **Sunum** (16:9, 16–18 slayt) | Koyu tema: kapak, içerik, tek bakışta, genel değerlendirme, görev ve yörünge, yörünge ortamı, kapsama, mühendislik, finans, senaryolar, yatırım ve gelir yapısı, belirsizlik, risk, örnek çarpışma (karşılaşma varsa), uyum, yol haritası (fırlatma tarihi varsa), öneriler, sonuç. |
+| **Sunum** (16:9, 17–19 slayt; PDF ya da PPTX) | Koyu tema: kapak, içerik, tek bakışta, genel değerlendirme, görev ve yörünge, yörünge ortamı, kapsama, mühendislik, finans, senaryolar, yatırım ve gelir yapısı, belirsizlik, risk, örnek çarpışma ve enkaz çözümlemesi (karşılaşma varsa), uyum, yol haritası (fırlatma tarihi varsa), öneriler, sonuç. |
 | **Web raporu** (HTML) | Tek dosya; SVG grafikler, yazdırma stilleri, mobil uyumlu. |
 
 PDF'lerde Türkçe karakterler için Noto Sans ilk kullanımda jsDelivr'den indirilir (~1,2 MB, oturum boyunca önbellekte). İndirilemezse gömülü yedek yazı tipi kullanılır.
@@ -191,6 +220,8 @@ Finans adımında para birimi EUR ya da TRY seçilince "Güncel kuru çek" düğ
 | [CelesTrak](https://celestrak.org) | Uydu ve enkaz yörünge verisi |
 | [NOAA SWPC](https://www.swpc.noaa.gov) | F10.7 güneş akısı ölçümü ve tahmini |
 | [Frankfurter](https://frankfurter.dev) (ECB), [ExchangeRate-API](https://www.exchangerate-api.com) | Döviz kurları |
+
+Fırlatma aracı kapasiteleri ve fiyatları Aralık 2026 itibarıyla kamuya açık kaynaklardan alınmış kaba değerlerdir; kaynak bağlantıları kartın içindedir.
 
 ## Sınırlar
 

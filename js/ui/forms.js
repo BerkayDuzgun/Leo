@@ -62,7 +62,7 @@ function renderForms(){
   </div></div>
   <div class="card"><h3>${L('Sonuçların para birimi','Currency for results')}</h3><p class="lead">${L('Girdiler milyon USD kalır; sonuç kartları, tablolar ve grafik seçtiğiniz para birimiyle gösterilir.','Inputs stay in million USD; result cards, tables and the chart are shown in the currency you pick.')}</p><div class="grid">
     <div class="fld"><label for="f-fin-cur">${L('Para birimi','Currency')}</label><div class="inp"><select id="f-fin-cur" data-k="fin.cur">${[['USD','USD ($)'],['EUR','EUR (€)'],['TRY','TRY (₺)']].map(([k,n])=>`<option value="${k}" ${S.fin.cur===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
-    ${S.fin.cur==='USD'?'':fNum('fin.fx.'+S.fin.cur,L('Kur: 1 USD kaç '+S.fin.cur,'Rate: '+S.fin.cur+' per 1 USD'),S.fin.cur,(S.fin.fxDate?L(`Güncel kur: ${S.fin.fxDate}.`,`Current rate: ${S.fin.fxDate}.`):L('Yaklaşık kur; güncel değeri çekin ya da elle girin.','Approximate rate; fetch the current one or type it in.'))+` <button class="btn sm" id="btnFx" type="button">${L('Güncel kuru çek','Fetch current rate')}</button>`,'min="0" step="0.01"')}
+    ${S.fin.cur==='USD'?'':fNum('fin.fx.'+S.fin.cur,L('Kur: 1 USD kaç '+S.fin.cur,'Rate: '+S.fin.cur+' per 1 USD'),S.fin.cur,(S.fin.fxDate?L(`Güncel kur: ${esc(S.fin.fxDate)}.`,`Current rate: ${esc(S.fin.fxDate)}.`):L('Yaklaşık kur; güncel değeri çekin ya da elle girin.','Approximate rate; fetch the current one or type it in.'))+` <button class="btn sm" id="btnFx" type="button">${L('Güncel kuru çek','Fetch current rate')}</button>`,'min="0" step="0.01"')}
   </div></div>
   <div class="card"><h3>${L('Varsayımlar','Assumptions')}</h3><div class="grid">
     ${fRange('fin.growth',L('Yıllık gelir büyümesi','Annual revenue growth'),0,50,1,'%')}
@@ -93,7 +93,7 @@ function renderForms2(){
     ${fNum('eng.planes',L('Yörünge düzlemi sayısı','Number of orbital planes'),L('adet','units'),L(`Uydular (${Math.max(1,Math.round(nz(S.m.count))||1)}) düzlemlere eşit dağıtılır.`,`Satellites (${Math.max(1,Math.round(nz(S.m.count))||1)}) are spread evenly across planes.`),'min="1" step="1"')}
     ${fRange('eng.elev',L('En düşük yükseklik açısı','Minimum elevation angle'),5,40,1,'°',L('Yer terminalinin uyduyu gördüğü en alçak açı. Yükseldikçe kapsama daralır.','Lowest angle at which a ground terminal sees the satellite. Higher means a smaller footprint.'))}
   </div></div>
-  <div class="card"><h3>${L('Yer istasyonları','Ground stations')}</h3><p class="lead">${L('Seçtikleriniz için üç günlük geçiş benzetimi yapılır.','A three-day pass simulation runs for the ones you select.')}</p><div class="types">${Object.entries(ST).map(([k,[n,lat,lon]])=>fChk('eng.st.'+k,n,`${Math.abs(lat)}° ${lat>=0?L('K','N'):L('G','S')}, ${Math.abs(lon)}° ${lon>=0?L('D','E'):L('B','W')}`)).join('')}</div></div>
+  <div class="card"><h3>${L('Yer istasyonları','Ground stations')}</h3><p class="lead">${L('Seçtikleriniz için üç günlük geçiş benzetimi yapılır.','A three-day pass simulation runs for the ones you select.')}</p><div class="types">${Object.entries(ST).map(([k,[n,lat,lon]])=>fChk('eng.st.'+k,esc(n),`${Math.abs(lat)}° ${lat>=0?L('K','N'):L('G','S')}, ${Math.abs(lon)}° ${lon>=0?L('D','E'):L('B','W')}`)).join('')}</div>${cstForm()}</div>
   <div class="card"><h3>${L('Veri indirme bağlantısı','Downlink')}</h3><p class="lead" id="linkBand"></p><div class="grid">
     ${fNum('eng.txp',L('Verici gücü','Transmit power'),'W','','min="0.1" step="0.5"')}
     ${fNum('eng.txg',L('Uydu anten kazancı','Satellite antenna gain'),'dBi','','step="0.5"')}

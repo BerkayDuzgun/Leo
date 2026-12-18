@@ -124,7 +124,7 @@ function actions(st,R){
 }
 let simKey='',simRes;
 function passSim(h,inc,elev){ // 3-day propagation of a circular orbit with J2 nodal drift over a rotating Earth
-  const key=[h,inc,elev].join('|');if(key===simKey)return simRes;
+  const key=[h,inc,elev,JSON.stringify(ST)].join('|');if(key===simKey)return simRes;
   const a=RE+h,n=Math.sqrt(MU/a**3),ci=Math.cos(inc*D2R),si=Math.sin(inc*D2R),el=elev*D2R,cl=Math.cos(Math.acos(RE*Math.cos(el)/a)-el);
   const od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,dt=20,days=3,N=days*86400/dt;
   const s=Object.entries(ST).map(([k,[,lat,lon]])=>({k,cp:Math.cos(lat*D2R),sp:Math.sin(lat*D2R),lon:lon*D2R,vis:false,passes:0,secs:0,gap:0,maxGap:0}));

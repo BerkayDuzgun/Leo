@@ -6,6 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LEO İş Modeli Tasarımcısı</title>
 <meta name="claude:search" content="Alçak Dünya yörüngesi (LEO) iş modeli fizibilite aracı. Yörünge, mühendislik bütçeleri, sürdürülebilirlik, finans, mevzuat, risk ve takvim girdileri girilir; puanlar, NPV/IRR, Monte Carlo, bağlantı ve güç bütçesi, kıtaları gösteren 3B küre, yer izi haritası ve PDF rapor anında hesaplanır; gerçek TLE dosyası yüklenebilir. Türkçe ve İngilizce çalışan, açık ve koyu temalı tek sayfalık bir uzay görevi planlama hesaplayıcısı.">
+<meta name="description" content="Uydu girişiminiz tutar mı? Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını, çarpışma riskini ve raporu anında görün. Ücretsiz, hesap gerekmez.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LEO İş Modeli Tasarımcısı">
+<meta property="og:title" content="Uydu girişiminiz tutar mı?">
+<meta property="og:description" content="Alçak Dünya yörüngesi için ücretsiz fizibilite aracı: gerçek uydularla 3B küre, çarpışma canlandırması, finans ve rapor.">
+<meta property="og:url" content="https://leo-pied-delta.vercel.app/">
+<meta property="og:image" content="https://leo-pied-delta.vercel.app/docs/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dünya çevresinde bir takımuydu ve LEO İş Modeli Tasarımcısı başlığı">
+<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%279%27 fill=%27%2315223b%27/%3E%3Cellipse cx=%2720%27 cy=%2720%27 rx=%2718%27 ry=%277.5%27 fill=%27none%27 stroke=%27%23e4572e%27 stroke-width=%273%27 transform=%27rotate(-28 20 20)%27/%3E%3C/svg%3E">
@@ -24,6 +35,7 @@
   </div>
   <div class="tools">
     <button class="btn" id="btnNew" data-en="New project">Yeni proje</button>
+    <button class="btn" id="btnHelp" aria-label="Yardım / Help" title="Yardım / Help">?</button>
     <button class="btn" id="btnTheme" aria-label="Tema / Theme">◐</button>
     <button class="btn" id="btnLang" aria-label="Dil / Language">English</button>
   </div>
@@ -60,7 +72,7 @@
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
     <header><h2 data-en="Engineering budgets">Mühendislik bütçeleri</h2><p data-en="Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.">Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.</p></header>
-    <div id="form-engineering"></div><div id="out-engineering"></div>
+    <div id="form-engineering"></div><div id="out-engineering"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
     <header><h2 data-en="Sustainability">Sürdürülebilirlik</h2><p data-en="Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.">Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.</p></header>
@@ -68,7 +80,7 @@
   </section>
   <section class="panel" id="p-finance" role="tabpanel" aria-labelledby="tab-finance">
     <header><h2 data-en="Financial feasibility">Finansal fizibilite</h2><p data-en="All amounts in million USD. Year 0 is the investment; revenue starts in year 1.">Tüm tutarlar milyon USD. 0. yıl yatırım yılıdır; gelir 1. yılda başlar.</p></header>
-    <div id="form-finance"></div><div id="out-finance"></div>
+    <div id="form-finance"></div><div id="out-finance"></div><div id="goalBox"></div><div id="lvBox"></div>
   </section>
   <section class="panel" id="p-compliance" role="tabpanel" aria-labelledby="tab-compliance">
     <header><h2 data-en="Regulatory compliance">Mevzuat uyumu</h2><p data-en="Tick what is already in place. Mandatory items block a launch licence; recommended items raise the score.">Tamamlananları işaretleyin. Zorunlu maddeler fırlatma lisansını engeller; önerilenler skoru yükseltir.</p></header>
@@ -82,6 +94,8 @@
       <p class="muted small" id="tleInfo" style="margin-top:8px" aria-live="polite"></p></div>
     <div id="out-risk"></div>
     <div id="conjBox"></div>
+    <div id="anBox"></div>
+    <div id="evBox"></div>
   </section>
   <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan">
     <header><h2 data-en="Plan">Plan</h2><p data-en="Schedule, business model canvas and notes.">Takvim, iş modeli tuvali ve notlar.</p></header>
@@ -106,11 +120,18 @@
       </div>
       <div class="row">
         <button class="btn pri" id="btnRepPdf">PDF indir</button>
+        <button class="btn" id="btnPptx" data-en="PowerPoint deck (PPTX)">PowerPoint sunumu (PPTX)</button>
         <button class="btn" id="btnRepPrev" data-en="Preview PDF">PDF önizle</button>
         <button class="btn" id="btnRepHtml" data-en="Web report (HTML)">Web raporu (HTML)</button>
         <button class="btn" id="btnRepHtmlPrev" data-en="Open web report">Web raporunu aç</button>
         <span class="rp-stat" id="rpStat" aria-live="polite"></span>
       </div>
+    </div>
+    <div class="card" id="shareCard">
+      <h3 data-en="Share with a link">Bağlantıyla paylaş</h3>
+      <p class="lead" data-en="The whole project is stored inside the link and nothing is uploaded. Anyone who has the link can see every input, including your financials.">Projenin tamamı bağlantının içinde saklanır, hiçbir yere yüklenmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.</p>
+      <div class="row"><button class="btn pri" id="btnShare" data-en="Copy link">Bağlantıyı kopyala</button><button class="btn" id="btnShareSys" hidden data-en="Send…">Gönder…</button></div>
+      <div id="shareOut" hidden><div class="inp" style="margin-top:10px"><input id="shareUrl" readonly aria-label="Paylaşım bağlantısı / Share link"></div></div>
     </div>
     <div class="card">
       <h3 data-en="Data export and import">Veri dışa ve içe aktarma</h3>
@@ -160,6 +181,7 @@
 <script src="js/core/spaceweather.js"></script>
 <script src="js/core/state.js"></script>
 <script src="js/core/calc.js"></script>
+<script src="js/core/share.js"></script>
 <script src="js/ui/labels.js"></script>
 <script src="js/ui/forms.js"></script>
 <script src="js/ui/outputs.js"></script>
@@ -167,9 +189,18 @@
 <script src="js/tle/tle.js"></script>
 <script src="js/globe/globe.js"></script>
 <script src="js/globe/models.js"></script>
+<script src="js/globe/breakup.js"></script>
 <script src="js/globe/conj.js"></script>
+<script src="js/globe/fx.js"></script>
+<script src="js/globe/events.js"></script>
+<script src="js/globe/analysis.js"></script>
+<script src="js/globe/record.js"></script>
+<script src="js/ui/passes.js"></script>
+<script src="js/ui/goal.js"></script>
+<script src="js/ui/welcome.js"></script>
 <script src="js/export.js"></script>
 <script src="js/report/report.js"></script>
+<script src="js/report/pptx.js"></script>
 <script src="js/main.js"></script>
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>

@@ -6,7 +6,7 @@ let LAST,plotT,rafU=0;
 function scheduleUpdate(){if(!rafU)rafU=requestAnimationFrame(()=>{rafU=0;update()})}
 function update(){
   if(rafU){cancelAnimationFrame(rafU);rafU=0}
-  const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
+  stSync();const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
   // score bar
   const tn=tone(R.overall);$('#ring').className='ring '+tn;$('#ringArc').setAttribute('stroke-dashoffset',157*(1-R.overall/100));$('#ringVal').textContent=fmt(R.overall,0);
   $('#verdict').textContent=VERD()[R.verdict][0];
@@ -17,7 +17,7 @@ function update(){
   $$('output[data-for]').forEach(e=>e.textContent=get(e.dataset.for)+e.dataset.unit);
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
   outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
-  outConj(R);
+  outConj(R);outEvents();outGoal();outLaunch(R);outPasses();
   clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
   persist();
 }
@@ -45,12 +45,14 @@ function showTab(t,fromHash){
   $$('.tab').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
   const tb=$(`#tab-${t}`),nv=$('#tabs');if(tb&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:tb.offsetLeft-nv.offsetLeft-(nv.clientWidth-tb.offsetWidth)/2,behavior:fromHash?'auto':'smooth'});
-  if(!fromHash){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
+  if(!fromHash&&!SHARED){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
   if(t==='finance'&&LAST)plotFin(LAST);
+  if(t==='risk'&&AN.dirty)outAnalysis();
+  if(t==='engineering'&&PASS.dirty)outPasses();
   persist();
 }
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
-function renderAll(){applyStatic();renderForms();showTab(S.tab,true);update()}
+function renderAll(){stSync();shareBar();applyStatic();renderForms();showTab(S.tab,true);update()}
 
 /* ============ events ============ */
 function onInput(e){
@@ -80,7 +82,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.del!=null){S.scenarios.splice(+b.dataset.del,1);return update()}
   switch(b.id){
    case 'btnLang':S.lang=S.lang==='en'?'tr':'en';orbitKey='';renderAll();break;
-   case 'btnNew':if(Date.now()-newArmed<3500){const keep=S.scenarios,lang=S.lang;S=defaults();S.scenarios=keep;S.lang=lang;S.example=false;S.m.name='';Object.keys(S.reg).forEach(k=>S.reg[k]=typeof S.reg[k]==='boolean'?false:'');['mitigation','deorbit','cola','passivation','trackable','brightness','carbon','reusable'].forEach(k=>S.sus[k]=false);S.sus.prop='none';newArmed=0;renderAll();toast(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'))}else{newArmed=Date.now();toast(L('Girdiler sıfırlanacak. Onaylamak için yeniden tıklayın.','Inputs will be reset. Click again to confirm.'))}break;
+   case 'btnNew':if(Date.now()-newArmed<3500){newArmed=0;newProject();toast(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'))}else{newArmed=Date.now();toast(L('Girdiler sıfırlanacak. Onaylamak için yeniden tıklayın.','Inputs will be reset. Click again to confirm.'))}break;
    case 'btnPreset':{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);S.example=false;renderForms();update();toast(L('Tipik değerler dolduruldu.','Typical values filled in.'));break}
    case 'btnSSO':S.m.inc=+LAST.o.sso.toFixed(2);S.example=false;renderForms();update();break;
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
@@ -94,23 +96,26 @@ document.addEventListener('click',e=>{
    case 'btnTxt':saveFile(`leo-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
    case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
    case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
-   case 'btnSnap':{if(S.scenarios.length>=8){toast(L('En çok 8 kayıt tutulur. Önce birini silin.','Up to 8 snapshots. Delete one first.'));break}const st=clone(S);delete st.scenarios;const R=LAST;
-     S.scenarios.push({name:S.m.name||L('Adsız','Untitled'),type:S.m.type,ts:new Date().toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{dateStyle:'short',timeStyle:'short'}),state:st,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}});update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
+   case 'btnSnap':{if(S.scenarios.length>=8){toast(L('En çok 8 kayıt tutulur. Önce birini silin.','Up to 8 snapshots. Delete one first.'));break}
+     S.scenarios.push(scenarioOf(S,LAST,S.m.name||L('Adsız','Untitled')));update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
   }
 });
 $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const j=JSON.parse(r.result),p=j.project||j;if(!p||!p.m||!p.fin)throw 0;const lang=S.lang;S=merge(defaults(),p);S.lang=lang;S.example=false;S.tab='results';orbitKey='';renderAll();toast(L('Proje yüklendi.','Project loaded.'))}catch(_){toast(L('Bu dosya okunamadı. Bu araçtan indirilmiş bir JSON seçin.','Could not read this file. Choose a JSON downloaded from this tool.'))}e.target.value=''};r.readAsText(f)});
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
-const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST)}};
+  r.onload=()=>{try{const j=JSON.parse(r.result),p=j.project||j;if(!p||!p.m||!p.fin)throw 0;const lang=S.lang;S=cleanProject(p);S.lang=lang;S.example=false;S.tab='results';orbitKey='';renderAll();toast(L('Proje yüklendi.','Project loaded.'))}catch(_){toast(L('Bu dosya okunamadı. Bu araçtan indirilmiş bir JSON seçin.','Could not read this file. Choose a JSON downloaded from this tool.'))}e.target.value=''};r.readAsText(f)});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t.startsWith('p='))return location.reload();if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
+const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis()}};
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme);new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 
 /* ============ boot ============ */
-function start(d){
-  S=merge(defaults(),d&&d.m?d:loadLocal());
-  let h='';try{h=location.hash.slice(1)}catch(e){}
+async function start(d){
+  S=defaults();const own=loadLocal();let h='',bad=false;try{h=location.hash.slice(1)}catch(e){}
+  if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
+  if(!SHARED)S=merge(defaults(),d&&d.m?d:own);
   if(TABS.includes(h))S.tab=h;
   renderAll();
   tleBoot();swFetch(false);
+  if(bad)toast(L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));
+  else if(!SHARED&&!own&&!wasSeen())welcomeOpen();
 }
 // Güncel döviz kuru: önce ECB verisi (frankfurter.dev), ulaşılamazsa open.er-api.com. İkisi de anahtarsız ve CORS açık.
 const FX_SRC=[

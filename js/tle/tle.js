@@ -89,6 +89,8 @@ async function tleAssemble(){ // seçili grupların önbelleğini birleştir (NO
 }
 
 /* ---------- CelesTrak'ten çekme ---------- */
+// Yayındaki sitede veri önce kendi /api/celestrak işlevinden (2 saatlik önbellek) istenir; yoksa doğrudan CelesTrak.
+const CT_OWN=!window.LEO_CT_PROXY&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);
 async function tleRefresh(manual){
   if(tleCfg.mode!=='auto'||tleSt.busy)return;
   if(!tleCfg.groups.length){if(manual)toast(L('Önce en az bir grup seçin.','Pick at least one group first.'));return}
@@ -98,7 +100,8 @@ async function tleRefresh(manual){
     const rec=await idb.get('g2:'+g);
     if(rec&&Date.now()-rec.t<CT_MIN_AGE){fresh++;continue}
     if(backoff.get(g)>Date.now()){tleSt.refused.push(g);continue}
-    try{const r=await fetch(CT_URL(g),{cache:'no-store'});
+    try{let r=null;if(CT_OWN)try{r=await fetch('/api/celestrak?GROUP='+g);if(!r.ok||!/csv/.test(r.headers.get('Content-Type')||''))r=null}catch(e){r=null} // önce sitenin önbellekli kopyası
+      r=r||await fetch(CT_URL(g),{cache:'no-store'});
       if(r.status===403||r.status===429){backoff.set(g);tleSt.refused.push(g);continue}
       const txt=await r.text();if(!r.ok)throw new Error('HTTP '+r.status);
       if(!/^OBJECT_NAME/.test(txt.trimStart())){backoff.set(g);tleSt.refused.push(g);continue} // CelesTrak "zaten indirdiniz" metni

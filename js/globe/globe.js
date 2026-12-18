@@ -14,6 +14,10 @@ const CLK={t:Date.now(),warp:1,play:true,last:0};
 const POP={objs:[],P:null,Q:null,W:null,tw:0,busy:false,worker:null,ok:false,v:-1,cls:null,geo:{},pts:{}};
 const LAY={a:true,p:true,d:true,mine:true,st:true,coast:true};
 let G=null; // sahne nesneleri
+// Logaritmik derinlik, uydu modeli ölçeğinde (1 m = 1e-6 birim) de ayrıntı ayırabilsin diye 1e6 kat ölçeklenir; yoksa birkaç santimetrelik parçalar titrer.
+function patchDepth(){const c=THREE.ShaderChunk;if(c.leo)return;c.leo='';
+  c.logdepthbuf_vertex=c.logdepthbuf_vertex.replace('1.0 + gl_Position.w','1.0 + gl_Position.w * 1.0e6');
+  c.logdepthbuf_fragment=c.logdepthbuf_fragment.replace('log2( vFragDepth ) * logDepthBufFC * 0.5','log2( vFragDepth ) * 0.0313')}
 
 const toS=(x,y,z,o)=>{o=o||new THREE.Vector3();return o.set(x*KM,z*KM,-y*KM)};
 function gmstAt(t){try{if(window.satellite)return satellite.gstime(new Date(t))}catch(e){}const d=t/864e5+2440587.5-2451545;return((280.46061837+360.98564736629*d)%360+360)%360*D2R}
@@ -45,17 +49,18 @@ function globeInit(){
    <div class="gl-bar"><button class="gl-b" id="glNow"></button><button class="gl-b" id="glPlay">❚❚</button>
     <select id="glWarp" class="gl-b">${[1,10,60,300,1800,3600,21600].map(w=>`<option value="${w}">${w}×</option>`).join('')}</select>
     <span id="glClock" class="num"></span><span class="gl-sp"></span><button class="gl-b" id="glHome"></button><button class="gl-b" id="glMine"></button></div></div>`;
-  const canvas=$('#glCanvas'),wrap=$('#glWrap');
+  patchDepth();const canvas=$('#glCanvas'),wrap=$('#glWrap');
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,alpha:true});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
-  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,1e-6,4000);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,1e-7,4000);
   camera.position.set(14,9,16);
+  scene.background=cTex(512,512,(g,w,h)=>{const q=g.createRadialGradient(w*.6,h*.4,0,w*.6,h*.4,w*.75);q.addColorStop(0,'#0c1630');q.addColorStop(1,'#03050b');g.fillStyle=q;g.fillRect(0,0,w,h)}); // opak zemin: toplamalı karışımlar doğru görünsün
   const controls=new OrbitControls(camera,canvas);
   Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:RE*KM*1.012,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
   G={renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
 
   // Işık (3B modeller için) ve yıldızlar
-  G.sunLight=new THREE.DirectionalLight(0xffffff,2.4);scene.add(G.sunLight,new THREE.AmbientLight(0x8899bb,.5));
+  G.sunLight=new THREE.DirectionalLight(0xffffff,2.4);scene.add(G.sunLight,new THREE.AmbientLight(0x8899bb,.45));G.earthLight=new THREE.DirectionalLight(0x8fb4e8,.7);scene.add(G.earthLight); // Dünya'dan yansıyan ışık
   {const n=2500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=1800;p[3*i]=r*Math.sqrt(1-u*u)*Math.cos(a);p[3*i+1]=r*u;p[3*i+2]=r*Math.sqrt(1-u*u)*Math.sin(a)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x9aa7c7,size:1.2,sizeAttenuation:false})))}
 
@@ -224,11 +229,11 @@ function hInfo(h){
   const o=POP.objs[h.i],cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')}[o.cls];
   return {name:o.n,sub:`NORAD ${o.id||'–'} · ${cn} · ${fmt(o.per,0)}–${fmt(o.apo,0)} km · ${fmt(o.inc,1)}°`,o}}
 function select(h){
-  G.sel=h;G.selLine.visible=G.selPt.visible=!!h;const box=$('#glInfo');if(!h){box.hidden=true;if(!GL.sim)G.follow=null;return}
+  if(G.insp)inspEnd();G.sel=h;G.selLine.visible=G.selPt.visible=!!h;const box=$('#glInfo');if(!h){box.hidden=true;if(!GL.sim)G.follow=null;return}
   const I=hInfo(h);selLine(h,I);
   const near=I.o&&LAST?.near?.find(c=>c.o===I.o);
   box.innerHTML=`<b>${esc(I.name)}</b><small>${esc(I.sub)}</small>${near?`<small>${L('Yörüngenize uzaklık','Distance to your orbit')}: ${fmt(near.d,0)} km · Δi ${fmt(near.di,1)}°</small>`:''}
-   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
+   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button>${I.o?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
   box.hidden=false;
 }
 function selLine(h,I){ // seçili nesnenin yörüngesi: bir periyot boyunca SGP4 (yoksa dairesel)
@@ -242,7 +247,7 @@ function followSel(){if(!G.sel)return;G.follow=G.sel;const q=objPos(G.sel);if(!q
   const back=p.clone().normalize().multiplyScalar(.35).add(p.clone().cross(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(.25));
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
-function homeView(){G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(14,9,16))}
+function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(14,9,16))}
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 function searchSuggest(){
   const q=$('#glSearch').value.trim().toLowerCase(),box=$('#glSug');if(q.length<2){box.hidden=true;return}
@@ -254,7 +259,7 @@ function globeClick(e){
   const b=e.target.closest('button,[data-gk]');if(!b)return;
   if(b.dataset.gk){select({kind:b.dataset.gk,i:+b.dataset.gi});followSel();$('#glSug').hidden=true;$('#glSearch').value='';return}
   const a=b.dataset.gl;
-  if(a==='follow')followSel();else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
+  if(a==='follow')followSel();else if(a==='insp'){G.insp?inspEnd(true):inspStart()}else if(a==='pass')passFromGlobe(POP.objs[G.sel.i]);else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
   else if(a&&a.startsWith('lay:')){LAY[a.slice(4)]=!LAY[a.slice(4)];applyLayers();layersUI()}
   else if(a&&GL.sim)simAction(a);
   switch(b.id){case 'glFull':toggleFull();break;case 'glLayersBtn':$('#glLayers').hidden=!$('#glLayers').hidden;layersUI();break;
@@ -266,6 +271,18 @@ function applyLayers(){for(const c of ['a','p','d'])POP.pts[c].visible=LAY[c];G.
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
 function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);$('#glFull').textContent=f?'✕':'⛶';G.lastW=0}
 
+/* ---------------- yakından inceleme: seçili nesnenin gerçek ölçekli modeli ---------------- */
+function inspStart(){
+  const h=G.sel;if(!h||GL.sim)return;const I=hInfo(h),R=LAST,mass=I.mine?R.mass:CLS_M[I.o.cls],kind=I.mine?ourKind(R):otherKind(I.o),m=buildModel(kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'');
+  G.insp={h,m,kind,a:.6,warp:CLK.warp};G.scene.add(m);G.follow=h;G.fly=null;CLK.warp=1;$('#glWarp').value='1';CLK.t=Date.now();inspFrame(0);
+  const p=m.position,up=p.clone().normalize(),d=m.userData.len*MK*1.08,side=new THREE.Vector3().crossVectors(up,m.getWorldDirection(new THREE.Vector3())).normalize(),sun=G.earthMat.uniforms.sun.value;if(side.dot(sun)<0)side.negate();
+  G.controls.target.copy(p);G.camera.position.copy(p).add(side.multiplyScalar(.55).addScaledVector(up,.35).addScaledVector(m.getWorldDirection(new THREE.Vector3()),.4).addScaledVector(sun,.7).normalize().multiplyScalar(d));G.controls.minDistance=m.userData.len*MK*.35;
+  G.selPt.visible=false;G.selLine.material.opacity=.25;toggleFull(true);$('#glInfo').insertAdjacentHTML('beforeend',`<small class="insp">${KIND_N()[kind]} · ${L('temsili model, gerçek ölçek','illustrative model, real scale')} ≈ ${fmt(m.userData.len,1)} m · ${L('sürükleyin, tekerlekle yaklaşın','drag and scroll')}</small>`)}
+function inspFrame(dtr){const n=G.insp,q=objPos(n.h),q2=objPos(n.h,CLK.t+1000);if(!q)return;const p=toS(...q,n.m.position);n.m.up.copy(p).normalize();
+  let v=q2?toS(...q2).sub(p):null;if(n.h.kind==='pop'){const o=POP.objs[n.h.i],i=n.h.i,a=POP.W[i]*(CLK.t-POP.tw)/1000,s=Math.sin(a),c=Math.cos(a),{P,Q}=POP;v=toS(Q[3*i]*c-P[3*i]*s,Q[3*i+1]*c-P[3*i+1]*s,Q[3*i+2]*c-P[3*i+2]*s)}
+  if(v)n.m.lookAt(p.clone().add(v));if(n.kind==='rb'||n.kind==='deb'){n.a+=dtr*.12;n.m.rotateX(n.a)}G.selPt.visible=false}
+function inspEnd(back){const n=G.insp;if(!n)return;G.insp=null;G.scene.remove(n.m);n.m.traverse(o=>{o.geometry?.dispose?.()});G.selLine.material.opacity=.75;document.querySelector('.gl-info .insp')?.remove();G.controls.minDistance=.0003;if(back){G.selPt.visible=!!G.sel;followSel()}}
+
 /* ---------------- ana döngü ---------------- */
 function loop(now){
   requestAnimationFrame(loop);
@@ -276,11 +293,13 @@ function loop(now){
   // boyut
   const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of ['a','p','d']){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
+  // simülasyonda bilgi paneli solda durur: sahnenin merkezi biraz sağa kaydırılır (video kaydında değil)
+  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;if(off!==G.off||W!==G.offW||H!==G.offH){G.off=off;G.offW=W;G.offH=H;off?G.camera.setViewOffset(W,H,off,0,W,H):G.camera.clearViewOffset()}
   // Dünya dönüşü ve Güneş
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
-  G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);
+  G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
   popFrame();mineFrame();
-  if(GL.sim)simFrame(dtr);
+  if(GL.sim)simFrame(dtr);else if(G.insp)inspFrame(dtr);
   // seçili nesne ve takip
   if(G.sel&&Math.abs(CLK.t-G.selT)>Math.max(20e3,CLK.warp*1500))selLine(G.sel,hInfo(G.sel));
   if(G.sel){const q=objPos(G.sel);if(q){toS(q[0],q[1],q[2],G.tmp);G.selPt.geometry.attributes.position.array.set([G.tmp.x,G.tmp.y,G.tmp.z]);G.selPt.geometry.attributes.position.needsUpdate=true}}
@@ -295,6 +314,7 @@ function loop(now){
   $('#glPlay').textContent=CLK.play?'❚❚':'▶';
   if(GL.sim)simLabels();
   G.renderer.render(G.scene,G.camera);
+  if(REC.on)recFrame();
 }
 
 /* ---------------- update() ile eşitleme ---------------- */

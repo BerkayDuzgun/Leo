@@ -183,7 +183,7 @@ function pdfDraw(doc,font,items,ox,oy){
 function svgOf(ch,cls=''){
   if(!ch)return '';const f=v=>(+v).toFixed(1);let s=`<svg class="${cls}" viewBox="0 0 ${f(ch.w)} ${f(ch.h)}" role="img" xmlns="http://www.w3.org/2000/svg">`;
   for(const [k,...a] of ch.it){
-    if(k==='r'){const [x,y,w,h,o]=a;s+=`<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0,w))}" height="${f(Math.max(0,h))}"${o.rx?` rx="${o.rx}"`:''} fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw||.5}"`:''}${o.o!=null?` opacity="${o.o}"`:''}/>`}
+    if(k==='r'){const [x,y,w,h,o]=a;s+=`<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0,w))}" height="${f(Math.max(0,h))}"${o.rx?` rx="${o.rx}"`:''} fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw||.5}"`:''}${o.o!=null?` opacity="${o.o}"`:''}${o.tt?`><title>${esc(o.tt)}</title></rect>`:'/>'}`}
     else if(k==='l'){const [x1,y1,x2,y2,o]=a;s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${o.s}" stroke-width="${o.lw||.5}"${o.d?` stroke-dasharray="${o.d.join(' ')}"`:''}${o.o!=null?` opacity="${o.o}"`:''}/>`}
     else if(k==='pl'){const [p,o]=a;s+=`<${o.f?'polygon':'polyline'} points="${p.map(q=>f(q[0])+','+f(q[1])).join(' ')}" fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw||.5}" stroke-linejoin="round"${o.cap?' stroke-linecap="round"':''}`:''}${o.d?` stroke-dasharray="${o.d.join(' ')}"`:''}${o.o!=null?` opacity="${o.o}"`:''}/>`}
     else if(k==='c'){const [x,y,r,o]=a;s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw||.5}"`:''}/>`}
@@ -196,9 +196,9 @@ function globeShot(){ // takımuydunun üstünden, gündüz tarafından bakan sa
     const r=G.renderer,cam=G.camera,c=G.controls,w=1200,h=860,pc=cam.position.clone(),tc=c.target.clone(),asp=cam.aspect,pr=r.getPixelRatio(),cc=new THREE.Color();r.getClearColor(cc);const ca=r.getClearAlpha();
     let dir=new THREE.Vector3(1,.45,1);if(G.mineDef&&G.mineDef.sats[0]){const q=minePos(G.mineDef.sats[0],CLK.t);dir=toS(q[0],q[1],q[2]).normalize()}
     const sun=G.earthMat.uniforms.sun.value.clone();dir.lerp(sun,.35).add(new THREE.Vector3(0,.25,0)).normalize();
-    r.setPixelRatio(1);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.copy(dir.multiplyScalar(RE*KM*3.3));cam.lookAt(0,0,0);r.setClearColor(0x0e1a30,1);
+    r.setPixelRatio(1);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.copy(dir.multiplyScalar(RE*KM*3.3));cam.lookAt(0,0,0);const bgT=G.scene.background;G.scene.background=null;r.setClearColor(0x0e1a30,1);
     const vis=[G.selLine.visible,G.selPt.visible];G.selLine.visible=G.selPt.visible=false;G.labels.style.visibility='hidden';
-    r.render(G.scene,cam);const url=r.domElement.toDataURL('image/jpeg',.9);
+    r.render(G.scene,cam);const url=r.domElement.toDataURL('image/jpeg',.9);G.scene.background=bgT;
     G.selLine.visible=vis[0];G.selPt.visible=vis[1];G.labels.style.visibility='';r.setClearColor(cc,ca);r.setPixelRatio(pr);cam.position.copy(pc);c.target.copy(tc);cam.aspect=asp;cam.updateProjectionMatrix();cam.lookAt(tc);G.lastW=0;
     return {src:url,r:h/w}}catch(e){return null}}
 function mapShot(){try{const c=$('#gmap');return c?{src:c.toDataURL('image/jpeg',.9),r:c.height/c.width}:null}catch(e){return null}}
@@ -365,6 +365,12 @@ function repBlocks(R,imgs,app=true){
   {const sh=shellMix(R);if(sh)B.push({t:'h',x:L('Yörüngesi ±25 km kabuktan geçen nesneler','Objects whose orbits cross the ±25 km shell')},{t:'bars',items:sh})}
   if(CP)B.push({t:'h',x:L(`Örnek çarpışma senaryosu: ${CP.ob.n}`,`Sample collision scenario: ${CP.ob.n}`)},{t:'chart',f:chCollide,cap:L('Şematik: iki yörünge temas noktasında kesişir; parçalar kendi ana nesnelerinin yörüngesi boyunca yayılır. Değerler NASA Standart Parçalanma Modeli ile hesaplanmıştır.','Schematic: the two orbits cross at the contact point; fragments spread along their parent object\'s orbit. Values from the NASA Standard Breakup Model.')});
   if(CP)B.push({t:'table',cols:[[L('Örnek karşılaşma','Sample encounter'),.5],[L('Değer','Value'),.5,'r']],rows:[[L('Karşı nesne','Other object'),`${CP.ob.n} (${cn[CP.ob.cls]||''}, ${fmt(CP.m2,0)} kg)`],[L('Karşılaşma açısı / bağıl hız','Encounter angle / relative speed'),`${fmt(CP.a/D2R,0)}° · ${fmt(CP.vr,2)} km/s`],[L('Çarpma enerjisi','Impact energy'),`${fmt(CP.ke/1000,2)} GJ ≈ ${fmt(CP.ke/4184,2)} ${L('t TNT','t TNT')}`],['EMR',{v:`${fmt(CP.emr,0)} J/g · ${CP.cat?L('katastrofik','catastrophic'):L('katastrofik değil','non-catastrophic')}`,t:CP.cat?'bad':'warn',b:1}],[L('İzlenebilir parça ≥10 cm / öldürücü ≥1 cm','Trackable ≥10 cm / lethal ≥1 cm'),`${fmt(CP.N10,0)} / ${fmt(CP.N1,0)}`],[L('Parçaların yörüngede kalma süresi','Fragment orbital lifetime'),fmtLife(CP.life)]]});
+  if(CP){const C=cloudOf(CP),q=anStats(CP,C); // enkaz çözümlemesi (uygulamadaki kartla aynı bulut)
+    B.push({t:'h',x:L('Enkaz bulutu: hangi parça nereye gider?','Debris cloud: where do the fragments go?')},{t:'chart',f:(R,W,th)=>chGabbard(CP,C,W,th),cap:L('Gabbard grafiği: her parçanın en alçak ve en yüksek noktası, tur süresine göre.','Gabbard diagram: each fragment’s lowest and highest point against its period.')},
+     {t:'chart',f:(R,W,th)=>chRemain(CP,C,W,th),cap:L('Yörüngede kalan izlenebilir parçaların oranı. Küçük ve hafif parçalar önce düşer.','Share of trackable fragments still in orbit. Small, light fragments fall first.')},
+     {t:'chart',f:(R,W,th)=>chShells(CP,C,W,th),cap:L('İrtifa dilimlerinde bugünkü nesneler ve çarpışmanın ekledikleri.','Objects today per altitude band, and those added by the collision.')},
+     {t:'chart',f:(R,W,th)=>chDv(CP,C,W,th),cap:L('Parçaların çarpışmada kazandığı hız. Daha hızlı parçalar daha geniş bir irtifa aralığına yayılır.','Velocity the fragments gained. Faster ones spread over a wider altitude range.')},
+     {t:'chart',f:(R,W,th)=>chSize(CP,W,th),cap:L('Belirli bir boydan büyük parça sayısı. 10 cm altı yerden düzenli izlenemez.','Number of fragments above a given size. Below 10 cm they cannot be tracked routinely.')})}
   if(R.near.length)B.push({t:'h',x:L('Komşu nesneler (±50 km)','Neighbouring objects (±50 km)')},{t:'table',z:7.6,cols:[[L('Nesne','Object'),.42],[L('Tür','Class'),.16],[L('İrtifa','Altitude'),.14,'r'],['Δh',.14,'r'],['Δi',.14,'r']],rows:R.near.slice(0,15).map(x=>[x.n,cn[x.cls]||x.cls,fmt(x.alt,0)+' km',{v:fmt(x.d,0)+' km',t:x.d<=10?'bad':x.d<=25?'warn':'good'},fmt(x.di,1)+'°'])},
     {t:'p',z:7.8,c:PAL.muted,x:TLE?L(`Kaynak: ${fmt(TLE.objs.length,0)} LEO nesnesi ${tleSrc()}. ±10 km: ${R.tle.c10}, ±25 km: ${R.tle.c25}, ±50 km: ${R.tle.c50} nesne.`,`Source: ${fmt(TLE.objs.length,0)} LEO objects ${tleSrc(1)}. ±10 km: ${R.tle.c10}, ±25 km: ${R.tle.c25}, ±50 km: ${R.tle.c50} objects.`):L('Kaynak: temsili katalog.','Source: illustrative catalogue.')});
   // 7 Plan
@@ -509,8 +515,8 @@ async function pdfBrief(R,imgs){ // tek sayfa yatırımcı özeti
   if(A.length){F(10,1,PAL.ink);doc.text(TXT(L('Sonraki adımlar','Next steps')),m,c3.y+6);c3.y+=14;pdfBlocks(doc,font,[{t:'table',z:7.8,cols:[['#',.06],[L('Adım','Action'),.76],[L('Skor kazancı','Score gain'),.18,'r']],rows:A.map((a,i)=>[String(i+1),L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}],R,c3)}
   F(6.8,0,PAL.muted);doc.text(TXT(L(`LEO İş Modeli Tasarımcısı · ${repDate()} · tutarlar ${cu()} · yaklaşık modellere dayalı ön fizibilite`,`LEO Business Model Designer · ${repDate()} · amounts in ${cu()} · early feasibility from approximate models`)),m,H-18);
   return doc}
-async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
-  const W=960,H=540,doc=new window.jspdf.jsPDF({unit:'pt',format:[W,H],orientation:'landscape',compress:true}),font=await pdfFonts(doc),m=48;
+async function pdfDeck(R,imgs,mk){ // 16:9 sunum, koyu tema, 16–18 slayt
+  const W=960,H=540,doc=mk?mk():new window.jspdf.jsPDF({unit:'pt',format:[W,H],orientation:'landscape',compress:true}),font=await pdfFonts(doc),m=48;
   const V=VERD()[R.verdict],b=R.fin.base,F=R.fin,E=R.eng,o=R.o,X=R.x,cs=conjStats(R),{rows:SC,str,weak}=swList(R),I=insights(R),K=RISK(),LV=LVL(),G2=GRP(),Rg=R.reg,CP=CJ.cur;
   const A=(R.acts||actions(S,R)),yr=L('yıl','yr'),nm=S.m.name||L('Adsız proje','Untitled project'),UP=t=>TXT(t).toLocaleUpperCase(S.lang==='en'?'en-US':'tr-TR');
   const C={bg:PAL.navy,card:'#16253f',card2:'#1d3050',line:'#2a3a57',ink:'#e7ecf5',soft:'#9fb0cc',dim:'#6f7f9c',acc:'#ff7a4d',good:'#4dc48c',warn:'#e2aa4c',bad:'#f07263',teal:'#4dbccb'};
@@ -639,6 +645,12 @@ async function pdfDeck(R,imgs){ // 16:9 sunum, koyu tema, 16–18 slayt
     const nums=[[fmt(CP.ke/4184,1),L('ton TNT eşdeğeri','tonnes TNT equivalent')],[fmt(CP.N10,0),L('izlenebilir parça (≥10 cm)','trackable fragments (≥10 cm)')],[fmt(CP.N1,0),L('öldürücü parça (≥1 cm)','lethal fragments (≥1 cm)')],[fmtLife(CP.life),L('parçaların yörüngede kalma süresi','fragment orbital lifetime')]];
     nums.forEach(([v,t],i)=>{const cw=(W-2*m-3*14)/4,x=m+i*(cw+14);Fn(24,1,i===0?C.acc:'#ffffff');doc.text(TXT(v),x,438);Fn(9,0,C.soft);doc.text(wrapT(t,cw),x,456)})}
 
+  if(CP){const Cl=cloudOf(CP),cw=(W-2*m-18)/2;slide(L('Enkaz yıllarca kalır','The debris stays for years'),L('Parçalanma çözümlemesi','Breakup analysis'));
+    card(m,100,cw,300,'#0b1526');card(m+cw+18,100,cw,300,'#0b1526');
+    Fn(12,1,'#ffffff');doc.text(TXT(L('Parçaların en alçak ve en yüksek noktası','Lowest and highest point of the fragments')),m+16,122);doc.text(TXT(L('Yörüngede kalan izlenebilir parça','Trackable fragments still in orbit')),m+cw+34,122);
+    chart(big(chGabbard(CP,Cl,cw-28,TH_DARK,255),1.15),m+14,134);chart(big(chRemain(CP,Cl,cw-28,TH_DARK,255),1.15),m+cw+32,134);
+    const al=y=>Math.round(alive(Cl,y)*100);[[al(1),L('1 yıl sonra kalan','left after 1 year')],[al(5),L('5 yıl sonra kalan','left after 5 years')],[al(25),L('25 yıl sonra kalan','left after 25 years')]].forEach(([v,t],i)=>{const c=(W-2*m-2*14)/3,x=m+i*(c+14);Fn(24,1,i===2?C.acc:'#ffffff');doc.text('%'+v,x,438);Fn(9.5,0,C.soft);doc.text(TXT(t),x,456)})}
+
   // 15 · Sürdürülebilirlik ve mevzuat
   slide(L('Sürdürülebilirlik ve mevzuat','Sustainability and compliance'),L('Uyum','Compliance'));
   ring(R.sus.score,m+40,140,30,7);Fn(17,1,'#ffffff');doc.text(fmt(R.sus.score,0),m+40,146,{align:'center'});Fn(14,1,'#ffffff');doc.text(TXT(L('Sürdürülebilirlik','Sustainability')),m+84,136);Fn(9.5,0,C.soft);doc.text(TXT(I.sus[1]),m+84,154);
@@ -726,9 +738,9 @@ ${htmlBlocks(blocks,R)}
 
 /* ---------------- arayüz ---------------- */
 const secNo=n=>n==null?'—':typeof n==='number'?String(n).padStart(2,'0'):String(n);
-const RP_TPL=()=>({full:[L('Detaylı rapor','Detailed report'),L('Kapak, içindekiler, yönetici özeti, 8 bölüm, vektör grafikler, ekler','Cover, contents, executive summary, 8 sections, vector charts, appendices'),L('A4 · ~22 sayfa','A4 · ~22 pages')],
+const RP_TPL=()=>({full:[L('Detaylı rapor','Detailed report'),L('Kapak, içindekiler, yönetici özeti, 8 bölüm, vektör grafikler, ekler','Cover, contents, executive summary, 8 sections, vector charts, appendices'),L('A4 · ~24 sayfa','A4 · ~24 pages')],
   brief:[L('Yatırımcı özeti','Investor brief'),L('Skorlar, radar, temel finans göstergeleri, nakit akışı, güçlü/zayıf yönler ve sonraki adımlar','Scores, radar, key financials, cash flow, strengths/weaknesses and next steps'),L('A4 · 1 sayfa','A4 · 1 page')],
-  deck:[L('Sunum','Slide deck'),L('Koyu temalı 16:9 slaytlar: tek bakışta, özet, yörünge ortamı, kapsama, güç, finans, senaryolar, belirsizlik, risk, örnek çarpışma, uyum, yol haritası, öneriler','Dark 16:9 slides: at a glance, summary, orbital environment, coverage, power, finance, scenarios, uncertainty, risk, sample collision, compliance, roadmap, recommendations'),L('16:9 · 18 slayt','16:9 · 18 slides')]});
+  deck:[L('Sunum','Slide deck'),L('Koyu temalı 16:9 slaytlar: tek bakışta, özet, yörünge ortamı, kapsama, güç, finans, senaryolar, belirsizlik, risk, örnek çarpışma, uyum, yol haritası, öneriler','Dark 16:9 slides: at a glance, summary, orbital environment, coverage, power, finance, scenarios, uncertainty, risk, sample collision, compliance, roadmap, recommendations'),L('16:9 · 19 slayt · PDF ya da PowerPoint','16:9 · 19 slides · PDF or PowerPoint')]});
 function rpRender(){const box=$('#rpTpls');if(!box)return;const T=RP_TPL();
   box.innerHTML=Object.entries(T).map(([k,[n,d,m]])=>`<label class="rp-t${RP.tpl===k?' on':''}"><input type="radio" name="rptpl" value="${k}" ${RP.tpl===k?'checked':''}><span class="rp-th rp-${k}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small><em>${m}</em></label>`).join('');
   $('#btnRepPdf').textContent=L('PDF indir','Download PDF');}
