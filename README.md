@@ -175,7 +175,7 @@ Finans adımında para birimi EUR ya da TRY seçilince "Güncel kuru çek" düğ
 <summary><b>Arayüz ve tarayıcı uyumu</b></summary>
 
 - Panel sonunda önceki/sonraki adım düğmeleri; mobilde etkin sekme görünür alana kaydırılır.
-- Tema düğmesi: sistem → açık → koyu (tarayıcıda saklanır).
+- Site açık temayla başlar; sağ üstteki düğme koyu temaya geçirir (seçim tarayıcıda saklanır).
 - Komşu nesneler tablosu ilk 8 satırı gösterir; "Tümünü göster" ile açılır.
 - Dar kürede saat kendi satırındadır; nokta boyutları tuval genişliğine göre küçülür.
 - Kaçınma manevrası 0 çıktığında nedeni açıklanır (tek geçişte ulaşılabilecek en yüksek Pc = R²/2σ² eşiğin altında).

@@ -11,7 +11,7 @@ function update(){
   const tn=tone(R.overall);$('#ring').className='ring '+tn;$('#ringArc').setAttribute('stroke-dashoffset',157*(1-R.overall/100));$('#ringVal').textContent=fmt(R.overall,0);
   $('#verdict').textContent=VERD()[R.verdict][0];
   $('#subs').innerHTML=[['sustainability',L('Sürdürülebilirlik','Sustainability'),R.sus.score],['finance',L('Finans','Finance'),R.fin.score],['compliance',L('Mevzuat','Compliance'),R.reg.score],['risk',L('Risk dayanıklılığı','Risk resilience'),R.risk.res]].map(([t,n,v])=>`<button class="sub ${tone(v)}" data-go="${t}"><span>${n}<b>${fmt(v,0)}</b></span><div class="bar"><i style="width:${clamp(v,0,100)}%"></i></div></button>`).join('');
-  $('#exBadge').hidden=!S.example;
+
   const o=R.o;
   $('#facts').innerHTML=[[L('Periyot','Period'),fmt(o.period,1)+L(' dk',' min')],[L('Hız','Velocity'),fmt(o.v,2)+' km/s'],[L('Tur / gün','Revs / day'),fmt(o.revs,2)],[L('En uzun gölge','Max eclipse'),fmt(o.eclMin,1)+L(' dk',' min')],[L('Kapsama yarıçapı','Coverage radius'),fmt(o.cov,0)+' km'],[L('Enlem kapsaması','Latitude reach'),'±'+fmt(o.maxLat,1)+'°'],[L('SSO eğimi','SSO inclination'),fmt(o.sso,2)+'°'],[L('Düğüm kayması','Nodal drift'),fmt(o.prec,2)+L('°/gün','°/day')],[L('Doğal ömür','Natural lifetime'),'~'+fmtLife(o.decay)],[L('Güneş akısı F10.7','Solar flux F10.7'),fmt(R.F,0)+' sfu'],[L('İrtifa koruma','Station-keeping'),'~'+fmt(o.dvKeep,0)+L(' m/s/yıl',' m/s/yr')],[L('Yörüngeden çıkış Δv','De-orbit Δv'),'~'+fmt(o.dvDeorbit,0)+' m/s'],[TDENS?L('Nesne yoğunluğu (TLE)','Object density (TLE)'):L('Nesne yoğunluğu','Object density'),fmt(R.density,0)+' / 100']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $$('output[data-for]').forEach(e=>e.textContent=get(e.dataset.for)+e.dataset.unit);
@@ -28,12 +28,12 @@ function applyStatic(){
   document.title=L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer');
   stepNav();themeBtn();const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
 }
-// Tema: otomatik (sistem) → açık → koyu; tarayıcıda ayrı saklanır
-let THEME='auto';try{THEME=localStorage.getItem('leo-theme')||'auto'}catch(e){}
-const themeName=()=>({auto:L('Tema: sistem','Theme: system'),light:L('Tema: açık','Theme: light'),dark:L('Tema: koyu','Theme: dark')})[THEME];
-function themeBtn(){const b=$('#btnTheme');if(b){b.textContent={auto:'◐',light:'☀',dark:'☾'}[THEME];b.title=themeName();b.setAttribute('aria-label',themeName())}}
-function setTheme(t){THEME=t;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;try{localStorage.setItem('leo-theme',t)}catch(e){}themeBtn()}
-if(THEME!=='auto')document.documentElement.dataset.theme=THEME;
+// Tema: açık başlar, düğme koyuya çevirir; seçim tarayıcıda saklanır (ilk boyama öncesi atama index.html başında)
+let THEME='light';try{if(localStorage.getItem('leo-theme')==='dark')THEME='dark'}catch(e){}
+const themeName=()=>THEME==='dark'?L('Açık temaya geç','Switch to light theme'):L('Koyu temaya geç','Switch to dark theme');
+function themeBtn(){const b=$('#btnTheme');if(b){b.textContent=THEME==='dark'?'☀':'☾';b.title=themeName();b.setAttribute('aria-label',themeName())}}
+function setTheme(t){THEME=t;document.documentElement.dataset.theme=t;try{localStorage.setItem('leo-theme',t)}catch(e){}themeBtn()}
+document.documentElement.dataset.theme=THEME;
 const TABS=['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'];
 // Panel sonunda önceki / sonraki adım düğmeleri (dil değişince yeniden yazılır)
 function stepNav(){const nm=t=>$(`#tab-${t} span`)?.textContent||t;
@@ -75,7 +75,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.go){showTab(b.dataset.go);return window.scrollTo({top:0,behavior:'smooth'})}
   if(b.dataset.nb!=null){NB_ALL=!NB_ALL;return update()}
   if(b.id==='btnGlobeJump'){const r=$('#side').getBoundingClientRect();return r.top<innerHeight*.6?window.scrollTo({top:0,behavior:'smooth'}):$('#side').scrollIntoView({behavior:'smooth'})}
-  if(b.id==='btnTheme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(THEME)+1)%3]);return toast(themeName())}
+  if(b.id==='btnTheme'){setTheme(THEME==='dark'?'light':'dark');return toast(THEME==='dark'?L('Koyu tema','Dark theme'):L('Açık tema','Light theme'))}
   if(b.dataset.load!=null){const s=S.scenarios[+b.dataset.load];if(s){const keep=S.scenarios,lang=S.lang;S=merge(defaults(),clone(s.state));S.scenarios=keep;S.lang=lang;S.tab='compare';S.example=false;renderAll();toast(L(`“${s.name}” yüklendi.`,`Loaded “${s.name}”.`))}return}
   if(b.dataset.del!=null){S.scenarios.splice(+b.dataset.del,1);return update()}
   switch(b.id){

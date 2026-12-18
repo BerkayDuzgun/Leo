@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script>try{if(localStorage.getItem('leo-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LEO İş Modeli Tasarımcısı</title>
 <meta name="claude:search" content="Alçak Dünya yörüngesi (LEO) iş modeli fizibilite aracı. Yörünge, mühendislik bütçeleri, sürdürülebilirlik, finans, mevzuat, risk ve takvim girdileri girilir; puanlar, NPV/IRR, Monte Carlo, bağlantı ve güç bütçesi, kıtaları gösteren 3B küre, yer izi haritası ve PDF rapor anında hesaplanır; gerçek TLE dosyası yüklenebilir. Türkçe ve İngilizce çalışan, açık ve koyu temalı tek sayfalık bir uzay görevi planlama hesaplayıcısı.">
@@ -22,7 +23,6 @@
     </div>
   </div>
   <div class="tools">
-    <span class="badge" id="exBadge" data-en="sample data">örnek veri</span>
     <button class="btn" id="btnNew" data-en="New project">Yeni proje</button>
     <button class="btn" id="btnTheme" aria-label="Tema / Theme">◐</button>
     <button class="btn" id="btnLang" aria-label="Dil / Language">English</button>
