@@ -1,0 +1,24 @@
+'use strict';
+/* Durum: varsayılanlar, birleştirme, localStorage kaydı */
+/* ============ state ============ */
+function defaults(){
+  const t=TYPES.eo;
+  return {v:2,lang:'tr',tab:'mission',example:true,
+    m:{name:'OrbitTech',type:'eo',...clone(t.p)},
+    sus:{mitigation:true,deorbit:true,cola:true,passivation:false,trackable:true,brightness:false,solar:30,water:90,carbon:false,reusable:true,prop:'elec'},
+    fin:{launch:t.f[0],dev:t.f[1],ground:t.f[2],opex:t.f[3],ins:t.f[4],primary:t.f[5],secondary:t.f[6],gov:t.f[7],data:t.f[8],partner:t.f[9],growth:12,ramp:60,discount:10,horizon:7,target:20,replace:true,succ:95,grant:0,lclass:'ride',ppk:6500,cur:'USD',fx:{EUR:0.92,TRY:51.3},fxDate:''},
+    eng:{planes:3,elev:10,power:150,txp:5,txg:6,gt:25,rate:50,st:{ankara:true,svalbard:true,kiruna:false,fairbanks:false,punta:false,hbk:false,singapore:false,awarua:false,troll:false}},
+    env:{sw:'auto',f107:140},
+    plan:{launch:'2029-06',dev:24,notes:'',canvas:{seg:'',val:'',ch:'',rel:'',rev:'',res:'',act:'',par:'',cost:''}},
+    reg:{ost:true,liability:true,registration:false,itu:true,license:false,insurance:false,undebris:true,lts:false,export:false,rs:false,crew:false,band:'X',spectrum:false,iso24113:true,iso27852:false,iadc:false,ecss:false,nasa:false},
+    scenarios:[]};
+}
+function merge(base,over){ if(!over||typeof over!=='object')return base;
+  for(const k in base){ if(!(k in over))continue;
+    if(base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))merge(base[k],over[k]);
+    else if(Array.isArray(base[k])){if(Array.isArray(over[k]))base[k]=over[k]}
+    else if(typeof over[k]===typeof base[k]||over[k]===null)base[k]=over[k]; }
+  return base; }
+const KEY='leo-designer-v2';
+function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+let saveT; function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},400)}

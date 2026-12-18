@@ -1,0 +1,196 @@
+'use strict';
+/* Saf hesaplar: yörünge, nakit akışı, skorlar, mühendislik bütçeleri, Monte Carlo, takvim */
+/* ============ calculations (pure) ============ */
+function orbitCalc(h,inc,F=140){ // F: güneş akısı F10.7 (spaceweather.js); ömür yoğunlukla ters orantılı
+  const a=RE+h,v=Math.sqrt(MU/a),T=2*Math.PI*Math.sqrt(a**3/MU),n=2*Math.PI/T;
+  const el=10*Math.PI/180,lam=Math.acos(RE*Math.cos(el)/a)-el;
+  const sc=-Math.pow(a/12352,3.5),sso=Math.acos(clamp(sc,-1,1))*180/Math.PI;
+  const rp=RE+50,decay=decayYears(h)/solarFactor(F,h);
+  return {a,v,period:T/60,revs:86400/T,ecl:Math.asin(RE/a)/Math.PI,eclMin:Math.asin(RE/a)/Math.PI*T/60,
+    cov:RE*lam,sso,isSSO:Math.abs(inc-sso)<0.35,
+    prec:-1.5*J2*(RE/a)**2*n*Math.cos(inc*Math.PI/180)*86400*180/Math.PI,
+    dvDeorbit:v*(1-Math.sqrt(2*rp/(rp+a)))*1000,decay,dvKeep:0.5*v*1000*60/a/decay,maxLat:inc<=90?inc:180-inc};
+}
+function cash(f,adj,life){
+  adj=Object.assign({rev:1,capex:1,opex:1,g:0,delay:0,extra:0},adj);
+  const capex=Math.max(0,(nz(f.launch)+nz(f.dev)+nz(f.ground))*adj.capex-nz(f.grant))+adj.extra;
+  const rev0=(nz(f.primary)+nz(f.secondary)+nz(f.gov)+nz(f.data)+nz(f.partner))*adj.rev;
+  const gr=(nz(f.growth)+adj.g)/100,d=nz(f.discount)/100,H=clamp(Math.round(nz(f.horizon))||5,3,15),cost=(nz(f.opex)+nz(f.ins))*adj.opex;
+  const repl=f.replace&&life?(nz(f.launch)+.5*nz(f.dev))*adj.capex:0;
+  let cum=-capex,dcum=-capex,payback=null;const rows=[{y:0,rev:0,cost:capex,net:-capex,cum,dcum}],flows=[-capex];
+  for(let y=1;y<=H;y++){
+    const ry=y-adj.delay,rev=ry<1?0:rev0*Math.pow(1+gr,ry-1)*(ry===1?clamp(nz(f.ramp),0,100)/100:1),c=cost+(repl&&y%life===0&&y<H?repl:0),net=rev-c,prev=cum;
+    cum+=net;dcum+=net/Math.pow(1+d,y);flows.push(net);
+    if(cum<0)payback=null;else if(payback==null&&net>0)payback=y-1+Math.max(0,-prev)/net;
+    rows.push({y,rev,cost:c,net,cum,dcum});
+  }
+  const npvAt=r=>flows.reduce((s,x,t)=>s+x/Math.pow(1+r,t),0);
+  let irr=null;
+  if(!adj.fast&&capex>0&&npvAt(-0.95)>0&&npvAt(10)<0){let lo=-0.95,hi=10;for(let i=0;i<70;i++){const mid=(lo+hi)/2;npvAt(mid)>0?lo=mid:hi=mid}irr=(lo+hi)/2}
+  return {capex,rev0,cost,H,rows,npv:dcum,cum,irr,payback,roi:capex>0?cum/capex*100:null,repl};
+}
+function regItems(st){
+  const it=[
+   ['ost',1,'t','Dış Uzay Antlaşması (1967)','Outer Space Treaty (1967)','Barışçıl kullanım; devlet, özel faaliyetleri yetkilendirmek ve gözetmekle yükümlü (md. VI).','Peaceful use; the state must authorise and supervise private activity (Art. VI).'],
+   ['liability',1,'t','Sorumluluk Sözleşmesi (1972)','Liability Convention (1972)','Uzay nesnesinin verdiği zarardan fırlatan devlet sorumludur; operatöre rücu edilir.','The launching state is liable for damage; it will seek recourse from the operator.'],
+   ['registration',1,'t','Tescil Sözleşmesi (1975) ve BM sicili','Registration Convention (1975) and UN register','Nesne ulusal sicile ve BM siciline yörünge parametreleriyle kaydedilir.','The object is entered in the national and UN registers with its orbital parameters.'],
+   ['license',1,'t','Ulusal lisans / yetkilendirme','National licence / authorisation','Ulusal uzay otoritesinden fırlatma ve işletme izni.','Launch and operations permit from the national space authority.'],
+   ['insurance',1,'t','Üçüncü şahıs sorumluluk sigortası','Third-party liability insurance','Çoğu ulusal lisans için ön koşul.','A precondition for most national licences.'],
+   ['export',1,'t','İhracat kontrolü (ITAR / EAR / Wassenaar)','Export control (ITAR / EAR / Wassenaar)','Bileşen tedariki ve yurt dışı fırlatma için izinler.','Permits for component sourcing and foreign launch.'],
+   ['itu',1,'s','ITU frekans dosyalaması ve koordinasyonu','ITU frequency filing and coordination','Radyo Tüzüğü kapsamında ön yayın, koordinasyon ve bildirim. 2–7 yıl sürebilir.','Advance publication, coordination and notification under the Radio Regulations. Can take 2–7 years.'],
+   ['spectrum',1,'s','Ulusal spektrum lisansı','National spectrum licence','Seçilen bant için yer ve uzay istasyonu lisansı.','Earth and space station licence for the chosen band.'],
+   ['undebris',0,'g','BM COPUOS Enkaz Azaltma Kılavuzları (2007)','UN COPUOS Debris Mitigation Guidelines (2007)','Bağlayıcı değil; ulusal lisans koşullarının temelidir.','Non-binding, but the basis of national licence conditions.'],
+   ['lts',0,'g','BM Uzun Vadeli Sürdürülebilirlik Kılavuzları (2019)','UN Long-term Sustainability Guidelines (2019)','21 gönüllü kılavuz: veri paylaşımı, çarpışma değerlendirmesi, uzay havası.','21 voluntary guidelines: data sharing, conjunction assessment, space weather.'],
+   ['iadc',0,'g','IADC Enkaz Azaltma Kılavuzları','IADC Debris Mitigation Guidelines','Ajanslar arası teknik referans; LEO korunan bölge tanımı.','Inter-agency technical reference; defines the LEO protected region.'],
+   ['iso24113',0,'q','ISO 24113 (enkaz azaltma gereksinimleri)','ISO 24113 (debris mitigation requirements)','Tasarım ve operasyon için üst düzey enkaz azaltma standardı.','Top-level debris mitigation standard for design and operations.'],
+   ['iso27852',0,'q','ISO 27852 (yörünge ömrü tahmini)','ISO 27852 (orbit lifetime estimation)','Görev sonrası yörünge ömrünün nasıl hesaplanıp belgeleneceği.','How post-mission orbit lifetime is computed and documented.'],
+   ['ecss',0,'q','ECSS standartları','ECSS standards','Avrupa uzay projeleri için mühendislik, kalite ve yönetim standartları.','Engineering, quality and management standards for European space projects.'],
+   ['nasa',0,'q','NASA-STD-8719.14 (yörünge enkazı sınırlama)','NASA-STD-8719.14 (limiting orbital debris)','ABD ortaklı görevlerde beklenen enkaz değerlendirme süreci.','Debris assessment process expected on US-partnered missions.']
+  ];
+  if(st.m.type==='eo')it.splice(6,0,['rs',1,'t','Uzaktan algılama lisansı','Remote-sensing licence','Yer gözlem verisinin toplanması ve dağıtımı için ulusal izin.','National permit to collect and distribute Earth-observation data.']);
+  if(st.m.crewed)it.splice(6,0,['crew',1,'t','Mürettebat güvenliği sertifikasyonu','Crew safety certification','İnsanlı sistem derecelendirmesi, bilgilendirilmiş onam ve kurtarma planı.','Human-rating, informed consent and a rescue plan.']);
+  return it.map(([k,m,grp,tr,en,dtr,den])=>({k,m,grp,tr,en,dtr,den,done:k==='spectrum'?!!(st.reg.band&&st.reg.spectrum):!!st.reg[k]}));
+}
+function compute(st){
+  const m=st.m,T=TYPES[m.type]||TYPES.eo,R={flags:[]};
+  const altOK=typeof m.alt==='number'&&m.alt>=160&&m.alt<=2000, incOK=typeof m.inc==='number'&&m.inc>=0&&m.inc<=180;
+  const h=altOK?m.alt:clamp(nz(m.alt)||550,160,2000), inc=incOK?m.inc:51.6;
+  const life=clamp(nz(m.life)||5,1,30),count=Math.max(1,Math.round(nz(m.count))||1),mass=Math.max(1,nz(m.mass)||100);
+  const F=solarFlux(st),o=orbitCalc(h,inc,F); Object.assign(R,{F,h,inc,altOK,incOK,o,T,life,count,mass,inBand:h>=T.r[0]&&h<=T.r[1],density:dens(h)});
+
+  /* sustainability */
+  const s=st.sus, hasProp=s.prop!=='none';
+  let dePts,deKey;
+  if(s.deorbit){dePts=15;deKey='active'} else if(o.decay<=5){dePts=10;deKey='passive5'} else if(o.decay<=25){dePts=5;deKey='passive25'} else {dePts=0;deKey='fail'}
+  const solarF=clamp((nz(s.solar)-10)/25,0,1),waterF=clamp((nz(s.water)-50)/45,0,1);
+  const debris=[['mitigation',s.mitigation?8:0,8],['deorbit',dePts,15],['cola',s.cola?10:0,10],['passivation',s.passivation?6:0,6],['trackable',s.trackable?6:0,6]];
+  const energy=m.crewed?[['solar',solarF*10,10],['water',waterF*10,10]]:[['solar',solarF*20,20]];
+  const env=[['carbon',s.carbon?10:0,10],['reusable',s.reusable?10:0,10],['prop',(PROP[s.prop]||PROP.none).pts,8],['brightness',s.brightness?7:0,7]];
+  const sum=a=>a.reduce((x,y)=>x+y[1],0);
+  R.sus={score:sum(debris)+sum(energy)+sum(env),groups:[['debris',debris,45],['energy',energy,20],['env',env,35]],deKey,hasProp};
+  if(s.deorbit&&!hasProp&&h>600)R.flags.push({t:'warn',tab:'sustainability',tr:`${Math.round(h)} km'de itki olmadan aktif yörüngeden çıkış yapılamaz. İtki sistemi seçin ya da sürükleme yelkeni planlayın.`,en:`Active de-orbit from ${Math.round(h)} km is not possible without propulsion. Pick a propulsion system or plan a drag sail.`});
+  if(!hasProp&&o.decay<life)R.flags.push({t:'bad',tab:'mission',tr:`Doğal yörünge ömrü (~${fmt(o.decay,1)} yıl) tasarım ömründen (${life} yıl) kısa. İtki olmadan görev erken biter.`,en:`Natural orbit lifetime (~${fmt(o.decay,1)} yr) is shorter than the design life (${life} yr). Without propulsion the mission ends early.`});
+  if(!R.inBand)R.flags.push({t:'warn',tab:'mission',tr:`${T.tr} için önerilen aralık ${T.r[0]}–${T.r[1]} km. Seçilen irtifa bu aralığın dışında.`,en:`Recommended band for ${T.en} is ${T.r[0]}–${T.r[1]} km. The chosen altitude is outside it.`});
+
+  /* finance */
+  const f=st.fin,C=a=>cash(f,a,life),base=C(),pess=C({rev:.75,capex:1.2,g:-5}),opt=C({rev:1.2,capex:.95,g:5});
+  const pb=base.payback,ratio=base.capex>0?base.npv/base.capex:0;
+  const revs=[f.primary,f.secondary,f.gov,f.data,f.partner].map(nz),tot=revs.reduce((a,b)=>a+b,0),hhi=tot>0?revs.reduce((a,b)=>a+(b/tot)**2,0):1;
+  const fp=[['payback',pb==null?0:pb<=3?35:pb<=4?28:pb<=5?22:pb<=7?14:7,35],
+    ['npv',base.npv<=0?0:ratio>=1?20:ratio>=.5?16:12,20],
+    ['irr',base.irr==null?0:base.irr*100>=nz(f.target)?20:base.irr*100>=nz(f.discount)?12:base.irr>0?5:0,20],
+    ['robust',pess.npv>0?15:pess.payback!=null?8:0,15],
+    ['diverse',tot>0?Math.min(10,(1-hhi)/.8*10):0,10]];
+  const sv=(k,lo,hi)=>({k,lo:C(lo).npv-base.npv,hi:C(hi).npv-base.npv});
+  R.fin={score:sum(fp),parts:fp,base,pess,opt,hhi,tot,launchEst:mass*count*(nz(f.ppk)||6500)/1e6,
+    sens:[sv('rev',{rev:.8},{rev:1.2}),sv('capex',{capex:1.2},{capex:.8}),sv('opex',{opex:1.2},{opex:.8}),sv('growth',{g:-5},{g:5})]};
+  if(pess.npv<=0&&base.npv>0)R.flags.push({t:'warn',tab:'finance',tr:'Kötümser senaryoda NPV negatife dönüyor. Gelir tarafında güvenlik payı az.',en:'NPV turns negative in the pessimistic scenario. There is little margin on the revenue side.'});
+  if(base.payback==null)R.flags.push({t:'bad',tab:'finance',tr:`Yatırım ${base.H} yıllık ufukta geri dönmüyor.`,en:`The investment does not pay back within the ${base.H}-year horizon.`});
+
+  /* compliance */
+  const items=regItems(st),man=items.filter(i=>i.m),rec=items.filter(i=>!i.m),md=man.filter(i=>i.done).length,rd=rec.filter(i=>i.done).length;
+  const rscore=70*md/man.length+30*rd/rec.length,miss=man.length-md;
+  R.reg={score:rscore,items,man:man.length,md,rec:rec.length,rd,miss,status:miss===0&&rscore>=85?'ready':miss<=2&&rscore>=60?'near':rscore>=35?'progress':'not',
+    months:Math.max(st.reg.itu?0:18,st.reg.license?0:9,items.find(i=>i.k==='spectrum').done?0:6)};
+
+  /* risk */
+  const band=BANDS[st.reg.band],lic=band&&st.reg.spectrum;
+  const lvl=x=>x>=75?'crit':x>=55?'high':x>=35?'med':'low';
+  const dragS=clamp(o.decay<0.3?95:o.decay<2?80:o.decay<8?60:o.decay<30?40:o.decay<200?25:15,0,100)-(hasProp?12:0);
+  const radS=(h<600?28:h<1000?48:h<1400?70:85)+(inc>60&&inc<120?6:0);
+  const debS=clamp(R.density*.85+10,10,95)*(s.cola?.6:1);
+  const aoS=h<350?80:h<450?60:h<550?40:h<700?22:10;
+  const thS=35+o.ecl*50-(o.isSSO?5:0);
+  const comS=!band?85:(band.risk+(lic?0:25));
+  R.risk={list:[
+    {k:'drag',s:dragS},{k:'debris',s:debS},{k:'radiation',s:radS},{k:'ao',s:aoS},{k:'thermal',s:thS},{k:'comms',s:comS}
+  ].map(r=>({...r,s:clamp(r.s,5,98),l:lvl(r.s)}))};
+  R.risk.avg=R.risk.list.reduce((a,r)=>a+r.s,0)/R.risk.list.length;
+  R.risk.res=100-R.risk.avg;
+  R.near=CAT.map(c=>({n:c[0],alt:c[1],inc:c[2],cls:c[3],note:c[4],d:Math.abs(c[1]-h),di:Math.abs(c[2]-inc)})).filter(c=>c.d<=50).sort((a,b)=>a.d-b.d);
+
+  R.overall=.20*R.sus.score+.40*R.fin.score+.25*R.reg.score+.15*R.risk.res;
+  R.verdict=R.overall>=80?'v1':R.overall>=65?'v2':R.overall>=50?'v3':R.overall>=35?'v4':'v5';
+  return R;
+}
+const WEIGHTS={sus:20,fin:40,reg:25,res:15};
+function actions(st,R){
+  const out=[],try_=(mut,tab,tr,en)=>{const c=clone(st);mut(c);const g=compute(c).overall-R.overall;if(g>0.05)out.push({g,tab,tr,en})};
+  const SL=susLabels();
+  ['mitigation','deorbit','cola','passivation','trackable','brightness','carbon','reusable'].forEach(k=>{if(!st.sus[k])try_(c=>c.sus[k]=true,'sustainability',SL[k][0],SL[k][1])});
+  if(st.sus.prop!=='elec')try_(c=>c.sus.prop='elec','sustainability','Elektrikli itkiye geçin','Switch to electric propulsion');
+  R.reg.items.filter(i=>!i.done).forEach(i=>try_(c=>{if(i.k==='spectrum'){c.reg.spectrum=true;if(!c.reg.band)c.reg.band='X'}else c.reg[i.k]=true},'compliance',i.tr,i.en));
+  return out.sort((a,b)=>b.g-a.g);
+}
+let simKey='',simRes;
+function passSim(h,inc,elev){ // 3-day propagation of a circular orbit with J2 nodal drift over a rotating Earth
+  const key=[h,inc,elev].join('|');if(key===simKey)return simRes;
+  const a=RE+h,n=Math.sqrt(MU/a**3),ci=Math.cos(inc*D2R),si=Math.sin(inc*D2R),el=elev*D2R,cl=Math.cos(Math.acos(RE*Math.cos(el)/a)-el);
+  const od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,dt=20,days=3,N=days*86400/dt;
+  const s=Object.entries(ST).map(([k,[,lat,lon]])=>({k,cp:Math.cos(lat*D2R),sp:Math.sin(lat*D2R),lon:lon*D2R,vis:false,passes:0,secs:0,gap:0,maxGap:0}));
+  for(let i=0;i<N;i++){const t=i*dt,u=n*t,O=od*t,cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O),x=cu*cO-su*ci*sO,y=cu*sO+su*ci*cO,z=su*si,g0=we*t;
+    for(const q of s){const th=q.lon+g0,v=q.cp*(x*Math.cos(th)+y*Math.sin(th))+q.sp*z>=cl;
+      if(v){q.secs+=dt;if(!q.vis)q.passes++;q.gap=0}else{q.gap+=dt;if(q.gap>q.maxGap)q.maxGap=q.gap}q.vis=v}}
+  simRes={};s.forEach(q=>simRes[q.k]={passes:q.passes/days,min:q.secs/60/days,gap:q.maxGap/3600});simKey=key;return simRes;
+}
+function engCalc(st,R){
+  const e=st.eng,o=R.o,h=R.h,a=RE+h,elev=clamp(nz(e.elev)||10,0,60),el=elev*D2R,lam=Math.acos(RE*Math.cos(el)/a)-el,E={elev,lam},F=(t,tr,en)=>R.flags.push({t,tab:'engineering',tr,en});
+  const planes=clamp(Math.round(nz(e.planes))||1,1,R.count),spp=Math.ceil(R.count/planes),smin=Math.ceil(Math.PI/lam);
+  const street=s=>Math.acos(clamp(Math.cos(lam)/Math.cos(Math.PI/s),-1,1));
+  const pneed=spp>=smin?Math.ceil(Math.PI/(lam+street(spp))):null,preq=Math.ceil(Math.PI/(lam+street(smin+1)));
+  const fcap=(1-Math.cos(lam))/2,bandF=Math.max(.05,Math.sin(o.maxLat*D2R));
+  E.con={planes,spp,smin,pneed,reqP:preq,reqS:smin+1,reqTotal:(smin+1)*preq,cont:pneed!=null&&planes>=pneed,cov:clamp(1-Math.exp(-R.count*fcap/bandF),0,1),foot:RE*lam};
+  const sim=passSim(h,R.inc,elev);
+  E.st=Object.keys(ST).filter(k=>e.st[k]).map(k=>({k,n:ST[k][0],...sim[k]}));
+  E.contact=E.st.reduce((s,x)=>s+x.min,0);
+  if(!E.st.length)F('warn','Hiç yer istasyonu seçilmedi; veri indirme kapasitesi hesaplanamıyor.','No ground station selected; downlink capacity cannot be computed.');
+  else if(E.contact<1)F('bad','Seçilen yer istasyonları bu yörüngeyi görmüyor.','The selected ground stations never see this orbit.');
+  const b=st.reg.band;E.link=null;
+  if(b&&FREQ[b]){const d=RE*(Math.sqrt((a/RE)**2-Math.cos(el)**2)-Math.sin(el)),fspl=92.45+20*Math.log10(d)+20*Math.log10(FREQ[b]),eirp=10*Math.log10(Math.max(.01,nz(e.txp)))+nz(e.txg),cn0=eirp-fspl-ATM[b]-1+nz(e.gt)+228.6,rate=Math.max(.001,nz(e.rate)),ebn0=cn0-10*Math.log10(rate*1e6);
+    E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,(cn0-7.5)/10)/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
+    E.link.gb=E.link.margin>=0?rate*E.contact*60/8/1000:0;
+    if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
+    else if(E.link.margin<3)F('warn',`Bağlantı marjı düşük (${fmt(E.link.margin,1)} dB); en az 3 dB hedefleyin.`,`Link margin is thin (${fmt(E.link.margin,1)} dB); aim for at least 3 dB.`);}
+  const P=Math.max(1,nz(e.power)),eta=clamp(nz(st.sus.solar),5,45)/100,Te=o.eclMin,Td=o.period-Te,psa=P*(Te/.6+Td/.8)/Td,area=psa/(1361*eta*.85*Math.pow(.975,R.life)),batt=P*Te/60/(.3*.9);
+  E.pow={P,psa,area,batt,battKg:batt/150,arrKg:area*2.8,cycles:o.revs*365*R.life};E.pow.frac=(E.pow.battKg+E.pow.arrKg)/R.mass;
+  if(E.pow.frac>.35)F('warn',`Güç sistemi (panel + batarya) uydu kütlesinin yaklaşık %${fmt(E.pow.frac*100,0)}'i. Güç tüketimi bu kütle için yüksek.`,`The power system (array + battery) is about ${fmt(E.pow.frac*100,0)}% of satellite mass. Power draw is high for this mass.`);
+  const isp=ISP[st.sus.prop]||0,dvK=o.dvKeep*R.life,dvD=st.sus.deorbit?o.dvDeorbit:0,dvC=st.sus.cola?1.5*R.life:0,dv=(dvK+dvD+dvC)*1.1;
+  E.prop={isp,dvK,dvD,dvC,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
+  if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)}'i. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
+  return E;
+}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Monte Carlo ve irtifa taraması pahalıdır (~13 ms); girdileri değişmedikçe önbellekten verilir.
+let xFinKey='',xFin=null,xScanKey='',xScan=null;
+function extras(st,R){
+  const f=st.fin,life=R.life,fk=JSON.stringify(f)+'|'+life;
+  if(fk!==xFinKey){xFin=finExtras(f,life,R.fin.base.rev0);xFinKey=fk}
+  const {m}=st,sk=JSON.stringify([m.type,m.inc,m.mass,m.count,m.life,m.crewed,st.sus,f,st.reg,st.env,st.plan.launch])+'|'+tleV+'|'+swV; // compute() yalnızca m, sus, fin, reg okur
+  if(sk!==xScanKey){const sc=h=>{const c=clone(st);c.m.alt=h;return compute(c).overall};
+    xScan={scan:[],band:[]};for(let h=200;h<=1500;h+=20)xScan.scan.push([h,sc(h)]);for(let h=R.T.r[0];h<=R.T.r[1];h+=10)xScan.band.push([h,sc(h)]);xScanKey=sk}
+  const X={be:xFin.be,mc:xFin.mc,scan:xScan.scan,best:[R.h,R.overall]};
+  xScan.band.forEach(([h,s])=>{if(s>X.best[1]+.05)X.best=[h,s]});
+  return X;
+}
+function finExtras(f,life,rev0){
+  const C=a=>cash(f,Object.assign({fast:1},a),life),X={be:null};
+  if(rev0>0&&C({rev:20}).npv>0){let lo=0,hi=20;for(let i=0;i<40;i++){const m=(lo+hi)/2;C({rev:m}).npv>0?hi=m:lo=m}X.be=hi*rev0}
+  const rnd=mulberry(20261218),gs=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
+  const N=1500,v=[],succ=clamp(nz(f.succ)||95,50,100)/100,redo=nz(f.launch)+.5*nz(f.dev);let fail=0;
+  for(let i=0;i<N;i++){const adj={rev:Math.max(.1,1+.22*gs()),capex:Math.max(.6,1.08+.15*gs()),opex:Math.max(.5,1+.12*gs()),g:5*gs()};
+    if(rnd()>succ){adj.delay=1;adj.extra=redo;fail++}v.push(C(adj).npv)}
+  v.sort((a,b)=>a-b);const q=p=>v[Math.min(N-1,Math.floor(p*N))],lo=q(.01),hi=q(.99),bins=24,w=(hi-lo)/bins||1,hist=Array(bins).fill(0);
+  v.forEach(x=>{if(x>=lo&&x<=hi)hist[Math.min(bins-1,Math.floor((x-lo)/w))]++});
+  X.mc={N,prob:v.filter(x=>x>0).length/N,p10:q(.1),p50:q(.5),p90:q(.9),lo,hi,w,hist,fail:fail/N};
+  return X;
+}
+function planCalc(st,R){
+  const p=st.plan,now=new Date(),m=/^(\d{4})-(\d{2})$/.exec(p.launch||''),P={ok:!!m,now},F=(t,tr,en)=>R.flags.push({t,tab:'plan',tr,en});
+  if(!m)return P;
+  const toL=(+m[1]-now.getFullYear())*12+(+m[2]-1-now.getMonth()),dev=clamp(Math.round(nz(p.dev))||12,1,180),life=R.life*12,disp=Math.max(3,Math.round((st.sus.deorbit?1:Math.min(R.o.decay,25))*12));
+  Object.assign(P,{toL,dev,bars:[['permit',0,R.reg.months],['dev',toL-dev,toL],['launch',toL,toL+3],['ops',toL+3,toL+3+life],['disp',toL+3+life,toL+3+life+disp]],t0:Math.min(0,toL-dev),t1:toL+3+life+disp});
+  if(toL<=0)F('bad','Planlanan fırlatma tarihi geçmişte.','The planned launch date is in the past.');
+  else{if(toL<dev)F('warn',`Geliştirme ${dev} ay sürüyor, fırlatmaya ${toL} ay var: takvim ${dev-toL} ay açık veriyor.`,`Development takes ${dev} months but launch is ${toL} months away: the schedule is ${dev-toL} months short.`);
+    if(R.reg.months>toL)F('bad',`Kalan izin süreçleri en az ${R.reg.months} ay sürer; fırlatmaya ${toL} ay var.`,`Remaining permits take at least ${R.reg.months} months; launch is ${toL} months away.`)}
+  return P;
+}

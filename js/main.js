@@ -1,0 +1,131 @@
+'use strict';
+/* Ana güncelleme döngüsü, olaylar ve açılış */
+/* ============ main update ============ */
+let LAST,plotT,rafU=0;
+// Girdi olayları kare başına en çok bir kez güncelleme tetikler (kaydırıcı sürüklerken takılmayı önler).
+function scheduleUpdate(){if(!rafU)rafU=requestAnimationFrame(()=>{rafU=0;update()})}
+function update(){
+  if(rafU){cancelAnimationFrame(rafU);rafU=0}
+  const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
+  // score bar
+  const tn=tone(R.overall);$('#ring').className='ring '+tn;$('#ringArc').setAttribute('stroke-dashoffset',157*(1-R.overall/100));$('#ringVal').textContent=fmt(R.overall,0);
+  $('#verdict').textContent=VERD()[R.verdict][0];
+  $('#subs').innerHTML=[['sustainability',L('Sürdürülebilirlik','Sustainability'),R.sus.score],['finance',L('Finans','Finance'),R.fin.score],['compliance',L('Mevzuat','Compliance'),R.reg.score],['risk',L('Risk dayanıklılığı','Risk resilience'),R.risk.res]].map(([t,n,v])=>`<button class="sub ${tone(v)}" data-go="${t}"><span>${n}<b>${fmt(v,0)}</b></span><div class="bar"><i style="width:${clamp(v,0,100)}%"></i></div></button>`).join('');
+  $('#exBadge').hidden=!S.example;
+  const o=R.o;
+  $('#facts').innerHTML=[[L('Periyot','Period'),fmt(o.period,1)+L(' dk',' min')],[L('Hız','Velocity'),fmt(o.v,2)+' km/s'],[L('Tur / gün','Revs / day'),fmt(o.revs,2)],[L('En uzun gölge','Max eclipse'),fmt(o.eclMin,1)+L(' dk',' min')],[L('Kapsama yarıçapı','Coverage radius'),fmt(o.cov,0)+' km'],[L('Enlem kapsaması','Latitude reach'),'±'+fmt(o.maxLat,1)+'°'],[L('SSO eğimi','SSO inclination'),fmt(o.sso,2)+'°'],[L('Düğüm kayması','Nodal drift'),fmt(o.prec,2)+L('°/gün','°/day')],[L('Doğal ömür','Natural lifetime'),'~'+fmtLife(o.decay)],[L('Güneş akısı F10.7','Solar flux F10.7'),fmt(R.F,0)+' sfu'],[L('İrtifa koruma','Station-keeping'),'~'+fmt(o.dvKeep,0)+L(' m/s/yıl',' m/s/yr')],[L('Yörüngeden çıkış Δv','De-orbit Δv'),'~'+fmt(o.dvDeorbit,0)+' m/s'],[TDENS?L('Nesne yoğunluğu (TLE)','Object density (TLE)'):L('Nesne yoğunluğu','Object density'),fmt(R.density,0)+' / 100']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $$('output[data-for]').forEach(e=>e.textContent=get(e.dataset.for)+e.dataset.unit);
+  const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
+  outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
+  outConj(R);
+  clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
+  persist();
+}
+function applyStatic(){
+  document.documentElement.lang=S.lang;
+  $$('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=S.lang==='en'?e.dataset.en:e.dataset.tr});
+  $('#btnLang').textContent=S.lang==='en'?'Türkçe':'English';renderGloss();if(typeof rpRender==='function')rpRender();
+  document.title=L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer');
+  stepNav();themeBtn();const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
+}
+// Tema: otomatik (sistem) → açık → koyu; tarayıcıda ayrı saklanır
+let THEME='auto';try{THEME=localStorage.getItem('leo-theme')||'auto'}catch(e){}
+const themeName=()=>({auto:L('Tema: sistem','Theme: system'),light:L('Tema: açık','Theme: light'),dark:L('Tema: koyu','Theme: dark')})[THEME];
+function themeBtn(){const b=$('#btnTheme');if(b){b.textContent={auto:'◐',light:'☀',dark:'☾'}[THEME];b.title=themeName();b.setAttribute('aria-label',themeName())}}
+function setTheme(t){THEME=t;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;try{localStorage.setItem('leo-theme',t)}catch(e){}themeBtn()}
+if(THEME!=='auto')document.documentElement.dataset.theme=THEME;
+const TABS=['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'];
+// Panel sonunda önceki / sonraki adım düğmeleri (dil değişince yeniden yazılır)
+function stepNav(){const nm=t=>$(`#tab-${t} span`)?.textContent||t;
+  TABS.forEach((t,i)=>{const p=$('#p-'+t);if(!p)return;let d=p.querySelector(':scope>.stepnav');
+    if(!d){d=document.createElement('nav');d.className='stepnav';p.appendChild(d)}d.setAttribute('aria-label',L('Adımlar','Steps'));const a=TABS[i-1],b=TABS[i+1];
+    d.innerHTML=(a?`<button class="btn" data-go="${a}"><span aria-hidden="true">←</span> ${i}. ${esc(nm(a))}</button>`:'<span></span>')+(b?`<button class="btn pri" data-go="${b}">${i+2}. ${esc(nm(b))} <span aria-hidden="true">→</span></button>`:'')})}
+function showTab(t,fromHash){
+  if(!TABS.includes(t))t='mission';S.tab=t;
+  $$('.tab').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
+  const tb=$(`#tab-${t}`),nv=$('#tabs');if(tb&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:tb.offsetLeft-nv.offsetLeft-(nv.clientWidth-tb.offsetWidth)/2,behavior:fromHash?'auto':'smooth'});
+  if(!fromHash){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
+  if(t==='finance'&&LAST)plotFin(LAST);
+  persist();
+}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+function renderAll(){applyStatic();renderForms();showTab(S.tab,true);update()}
+
+/* ============ events ============ */
+function onInput(e){
+  const el=e.target,k=el.dataset?.k;if(!k)return;
+  let v;if(el.type==='checkbox')v=el.checked;else if(el.type==='number'||el.type==='range')v=el.value===''?null:+el.value;else v=el.value;
+  if(el.type==='radio'&&!el.checked)return;
+  setP(k,v);S.example=false;
+  if(k==='fin.cur'||k==='env.sw')renderForms();
+  if(k==='fin.lclass'&&LCL[v]){S.fin.ppk=LCL[v].ppk;renderForms()}
+  if(k==='m.count'&&e.type==='change')renderForms();
+  if(k==='m.type'||k==='m.crewed'){if(e.type==='change'||el.type!=='radio')renderForms()}
+  e.type==='change'?update():scheduleUpdate();
+}
+document.addEventListener('input',onInput);
+// Sekmelerde ok tuşlarıyla gezinme (WAI-ARIA tabs deseni)
+$('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(S.tab),d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:TABS.length-1-i}[e.key];if(d==null)return;e.preventDefault();const t=TABS[(i+d+TABS.length)%TABS.length];showTab(t);$(`.tab[data-tab="${t}"]`).focus()});
+document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k==='m.type'||k==='m.count'||e.target.tagName==='SELECT')onInput(e)});
+let newArmed=0;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-go]');if(!b)return;
+  if(b.dataset.tab)return showTab(b.dataset.tab);
+  if(b.dataset.go){showTab(b.dataset.go);return window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.nb!=null){NB_ALL=!NB_ALL;return update()}
+  if(b.id==='btnGlobeJump'){const r=$('#side').getBoundingClientRect();return r.top<innerHeight*.6?window.scrollTo({top:0,behavior:'smooth'}):$('#side').scrollIntoView({behavior:'smooth'})}
+  if(b.id==='btnTheme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(THEME)+1)%3]);return toast(themeName())}
+  if(b.dataset.load!=null){const s=S.scenarios[+b.dataset.load];if(s){const keep=S.scenarios,lang=S.lang;S=merge(defaults(),clone(s.state));S.scenarios=keep;S.lang=lang;S.tab='compare';S.example=false;renderAll();toast(L(`“${s.name}” yüklendi.`,`Loaded “${s.name}”.`))}return}
+  if(b.dataset.del!=null){S.scenarios.splice(+b.dataset.del,1);return update()}
+  switch(b.id){
+   case 'btnLang':S.lang=S.lang==='en'?'tr':'en';orbitKey='';renderAll();break;
+   case 'btnNew':if(Date.now()-newArmed<3500){const keep=S.scenarios,lang=S.lang;S=defaults();S.scenarios=keep;S.lang=lang;S.example=false;S.m.name='';Object.keys(S.reg).forEach(k=>S.reg[k]=typeof S.reg[k]==='boolean'?false:'');['mitigation','deorbit','cola','passivation','trackable','brightness','carbon','reusable'].forEach(k=>S.sus[k]=false);S.sus.prop='none';newArmed=0;renderAll();toast(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'))}else{newArmed=Date.now();toast(L('Girdiler sıfırlanacak. Onaylamak için yeniden tıklayın.','Inputs will be reset. Click again to confirm.'))}break;
+   case 'btnPreset':{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);S.example=false;renderForms();update();toast(L('Tipik değerler dolduruldu.','Typical values filled in.'));break}
+   case 'btnSSO':S.m.inc=+LAST.o.sso.toFixed(2);S.example=false;renderForms();update();break;
+   case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
+   case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
+   case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
+   case 'btnCsv':saveFile(`leo-nakit-${slug()}.csv`,'year,revenue,cost,net,cumulative,discounted_cumulative\n'+LAST.fin.base.rows.map(r=>[r.y,r.rev,r.cost,r.net,r.cum,r.dcum].map((v,i)=>i?v.toFixed(3):v).join(',')).join('\n'),'text/csv');break;
+   case 'btnAi':askAi();break;
+   case 'btnAiStop':aiCtl?.abort();break;
+   case 'btnPdf':repMake('pdf');break;
+   case 'btnFx':fetchFx();break;
+   case 'btnTxt':saveFile(`leo-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
+   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
+   case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
+   case 'btnSnap':{if(S.scenarios.length>=8){toast(L('En çok 8 kayıt tutulur. Önce birini silin.','Up to 8 snapshots. Delete one first.'));break}const st=clone(S);delete st.scenarios;const R=LAST;
+     S.scenarios.push({name:S.m.name||L('Adsız','Untitled'),type:S.m.type,ts:new Date().toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{dateStyle:'short',timeStyle:'short'}),state:st,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}});update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
+  }
+});
+$('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result),p=j.project||j;if(!p||!p.m||!p.fin)throw 0;const lang=S.lang;S=merge(defaults(),p);S.lang=lang;S.example=false;S.tab='results';orbitKey='';renderAll();toast(L('Proje yüklendi.','Project loaded.'))}catch(_){toast(L('Bu dosya okunamadı. Bu araçtan indirilmiş bir JSON seçin.','Could not read this file. Choose a JSON downloaded from this tool.'))}e.target.value=''};r.readAsText(f)});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
+const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST)}};
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme);new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+
+/* ============ boot ============ */
+function start(d){
+  S=merge(defaults(),d&&d.m?d:loadLocal());
+  let h='';try{h=location.hash.slice(1)}catch(e){}
+  if(TABS.includes(h))S.tab=h;
+  renderAll();
+  tleBoot();swFetch(false);
+}
+// Güncel döviz kuru: önce ECB verisi (frankfurter.dev), ulaşılamazsa open.er-api.com. İkisi de anahtarsız ve CORS açık.
+const FX_SRC=[
+  ['ECB','https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,TRY',j=>({EUR:j.rates?.EUR,TRY:j.rates?.TRY,date:j.date})],
+  ['ER-API','https://open.er-api.com/v6/latest/USD',j=>({EUR:j.rates?.EUR,TRY:j.rates?.TRY,date:j.time_last_update_unix?new Date(j.time_last_update_unix*1000).toISOString().slice(0,10):''})]];
+async function fetchFx(){
+  const b=$('#btnFx');if(b)b.disabled=true;
+  for(const[src,url,pick]of FX_SRC){
+    try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)continue;const x=pick(await r.json());if(!(x.EUR>0&&x.TRY>0))continue;
+      S.fin.fx.EUR=+x.EUR.toFixed(4);S.fin.fx.TRY=+x.TRY.toFixed(3);S.fin.fxDate=`${x.date} · ${src}`;S.example=false;renderForms();update();
+      toast(L(`Kur güncellendi (${src}, ${x.date}): 1 USD = ${fmt(x.EUR,4)} EUR, ${fmt(x.TRY,2)} TRY`,`Rates updated (${src}, ${x.date}): 1 USD = ${fmt(x.EUR,4)} EUR, ${fmt(x.TRY,2)} TRY`));return}
+    catch(e){}}
+  toast(L('Kur alınamadı. Bağlantınızı kontrol edin ya da elle girin.','Could not fetch the rate. Check your connection or enter it by hand.'));if(b)b.disabled=false;
+}
+try{window.claude?.hot?.snapshot(()=>S)}catch(e){}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+// Mobil küre düğmesi: küre görünürken "Yukarı" olur
+try{const jb=$('#btnGlobeJump');new IntersectionObserver(([e])=>{jb.dataset.up=e.isIntersecting?'1':'';jb.textContent=e.isIntersecting?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓')}).observe($('#side'))}catch(e){}
