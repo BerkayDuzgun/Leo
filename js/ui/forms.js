@@ -103,6 +103,7 @@ function renderForms2(){
   <div class="card"><h3>${L('Güç','Power')}</h3><div class="grid">
     ${fNum('eng.power',L('Ortalama güç tüketimi','Average power draw'),'W',L('Hücre verimi Sürdürülebilirlik adımından alınır.','Cell efficiency comes from the Sustainability step.'),'min="1" step="10"')}
   </div></div>`;
+  renderBizForms();
   $('#form-plan').innerHTML=`<div class="card"><h3>${L('Takvim','Schedule')}</h3><div class="grid">
     <div class="fld"><label for="f-plan-launch">${L('Planlanan fırlatma','Planned launch')}</label><div class="inp">${MONTH_OK?`<input type="month" id="f-plan-launch" data-k="plan.launch" value="${esc(S.plan.launch)}">`:monthSel()}</div></div>
     ${fNum('plan.dev',L('Geliştirme ve üretim süresi','Development and build time'),L('ay','mo'),'','min="1" max="180" step="1"')}

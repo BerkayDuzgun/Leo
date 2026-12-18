@@ -16,8 +16,8 @@ const ctx = {
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/conj.js', 'js/ui/passes.js', 'js/ui/goal.js'];
-const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/ui/passes.js', 'js/ui/goal.js'];
+const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -131,4 +131,55 @@ test('geçişler: ekvator yörüngesi Ankara’dan görünmez, kutupsal yörüng
   assert.equal(X.passList(F, pv(0), t0, 24, 10).length, 0);
   const P = X.passList(F, pv(97.5), t0, 48, 10); assert.ok(P.length >= 5 && P.length <= 10, String(P.length));
   for (const p of P) { assert.ok(p.t1 > p.t0 && p.t1 - p.t0 < 12 * 60e3); assert.ok(p.el >= 10 && p.el <= 90) }
+});
+
+test('pazar: üretilen müşteri varsayımı bugünkü geliri verir', () => {
+  const st = X.defaults(), was = X.REVK.map(k => st.fin[k]);
+  st.mkt.on = true; X.mktSeed(st); X.mktSync(st);
+  X.REVK.forEach((k, i) => near(st.fin[k], was[i], Math.max(0.005, was[i] * 0.005), k));
+  const M = X.mktCalc(st, X.compute(st)); near(M.seg.reduce((a, x) => a + x.rev, 0), M.rev, 1e-9); assert.ok(M.cust > 0 && M.tam >= M.rev);
+});
+test('yatırım: önerilen turlarla kasa hiç eksiye düşmez, hisseler 100 eder', () => {
+  for (const mut of [() => {}, s => { s.fin.dev = 120 }, s => { s.m.count = 60; s.fin.launch = 30 }, s => { s.plan.launch = '' }]) {
+    const st = X.defaults(); mut(st); X.fundFill(st, X.compute(st)); const F = X.fundCalc(st, X.compute(st));
+    assert.ok(F.min >= -0.01, 'en düşük kasa ' + F.min); assert.equal(F.runout, null);
+    if (F.rounds.length) near(Object.values(F.cap).reduce((a, b) => a + b, 0), 100, 1e-6);
+  }
+});
+test('görüntüleme: ekvator yörüngesi Ankara’yı çekemez, uydu sayısı artınca aralık kısalır', () => {
+  const st = X.defaults(); Object.assign(st.img, { lat: 39.9, lon: 32.9 });
+  st.m.inc = 0; assert.equal(X.imgCalc(st, X.compute(st)).mean, null);
+  st.m.inc = 97.5; st.m.count = 2; const a = X.imgCalc(st, X.compute(st)).mean; st.m.count = 12; const b = X.imgCalc(st, X.compute(st)).mean;
+  assert.ok(a > 0 && b > 0 && b < a / 3, a + ' → ' + b);
+  near(X.lookArc(500, 30) * 6378.137, 295, 5, '500 km, 30° yana yatma (km)');
+});
+test('zincirleme model: senaryolar doğru sıralanır, aynı tohum aynı sonucu verir', () => {
+  const run = sc => X.ksRun({ ...X.KSC[sc], years: 100, runs: 8, seed: 3 }), now = run('now'), stop = run('stop'), good = run('good');
+  assert.ok(now.col[100][0] > good.col[100][0] && now.col[100][0] > stop.col[100][0]); assert.ok(now.D[100][0] > now.D[0][0]);
+  assert.equal(run('now').col[100][0], now.col[100][0]);
+  for (const k of ['D', 'L', 'I', 'col', 'lost']) assert.ok(now[k].every(v => v.every(x => Number.isFinite(x) && x >= 0)), k);
+});
+test('zincirleme risk: filo büyüdükçe artar; 800–1000 km, 400 km’den kötüdür', () => {
+  const s = X.defaults().sus, r = (h, n) => X.cascadeRisk(h, 120, n, 5, s);
+  assert.ok(r(520, 100).p1 > r(520, 10).p1 && r(900, 10).R > r(400, 10).R && r(520, 10).p1 > r(520, 10).p10);
+});
+test('örnek çarpışma: eklenen parçalar isabet olasılığını artırır', () => {
+  const R = X.compute(X.defaults()), r = 6378.137 + R.h, v = Math.sqrt(398600.4418 / r);
+  const P = { m1: 120, m2: 900, vr: 10, cat: true, N10: X.sbmN(1020, 0.1), N1: X.sbmN(1020, 0.01), h: R.h };
+  const C = X.sbmCloud(P, { p0: [r, 0, 0], vA: [0, v, 0], vB: [0, v * 0.4, v * 0.9165], La: 2, Lb: 3, F: 140, seed: 5 });
+  const H = X.ksChain(R, P, C, { years: 30 });
+  assert.ok(H.dCol(30) > 0 && H.pOwn > 0 && H.pOwn < 1 && H.pOwn >= H.pOwn10, JSON.stringify([H.dCol(30), H.pOwn, H.pOwn10]));
+});
+test('paylaşım bağlantısı yeni girdileri de taşır', async () => {
+  const p = X.defaults(); p.mkt.on = true; p.mkt.gov.n = 77; p.fund.a = { amt: 12, pre: 50, m: 9 }; p.img.lat = -33.5;
+  const q = await X.shareDecode(await X.shareEncode(p));
+  assert.equal(q.mkt.gov.n, 77); assert.equal(q.fund.a.amt, 12); assert.equal(q.img.lat, -33.5); assert.equal(q.mkt.on, true);
+});
+test('veri kopyası: yalnızca LEO nesneleri ve gereken sütunlar kalır', async () => {
+  const { shrink } = await import('../tools/veri.mjs');
+  const csv = 'OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n' +
+    '"A, B",1998-067A,2026-12-18T00:00:00,15.5,.0005,51.6,10,20,30,0,U,25544,999,1,.0001,.0001,0\nGEO,2000-001A,2026-12-18T00:00:00,1.0027,.0002,.1,10,20,30,0,U,26000,999,1,0,0,0\n';
+  const s = shrink(csv); assert.equal(s.n, 1); assert.equal(s.skipped, 1);
+  const L = X.parseAny(s.csv); assert.equal((L.objs || L).length, 1);
+  assert.throws(() => shrink('<html>'));
 });

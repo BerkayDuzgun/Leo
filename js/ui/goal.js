@@ -4,7 +4,6 @@
 /* ---------- hedef ---------- */
 const GOAL={k:'irr',v:{irr:25,npv:20,pay:4},rows:null,sig:''};
 const GOAL_K=()=>({irr:[L('İç verim oranı (IRR) en az','Internal rate of return (IRR) at least'),'%'],npv:[L('Net bugünkü değer en az','Net present value at least'),'M$'],pay:[L('Geri dönüş en çok','Payback no longer than'),L('yıl','years')]});
-const REVK=['primary','secondary','gov','data','partner'];
 // Uydu sayısı q kat, gelir fiyatı p kat olunca tutarların ölçeklenmesi (kaba ama açık varsayımlar; kartta yazılıdır)
 const goalFin=(f,q,p)=>{const o={...f,launch:nz(f.launch)*q,dev:nz(f.dev)*(.5+.5*q**.85),opex:nz(f.opex)*q**.6,ins:nz(f.ins)*q};REVK.forEach(k=>o[k]=nz(f[k])*q**.7*p);return o};
 const goalOk=(b,k,v)=>k==='irr'?b.irr!=null&&b.irr*100>=v:k==='npv'?b.npv>=v:b.payback!=null&&b.payback<=v;
@@ -30,7 +29,7 @@ function outGoal(force){
 document.addEventListener('change',e=>{if(e.target.id==='goalK'){GOAL.k=e.target.value;GOAL.rows=null;outGoal()}else if(e.target.id==='goalV'){GOAL.v[GOAL.k]=Math.max(0,+e.target.value||0);GOAL.rows=null}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='goalRun'){GOAL.v[GOAL.k]=Math.max(0,+$('#goalV').value||0);GOAL.sig=goalSig();GOAL.rows=goalSolve(S,GOAL.k,GOAL.v[GOAL.k]);outGoal(true)}
-  else if(b.dataset.goal){const r=GOAL.rows[+b.dataset.goal],f=goalFin(S.fin,r.q,r.p);for(const k of ['launch','dev','opex','ins',...REVK])S.fin[k]=+f[k].toFixed(2);S.m.count=r.n;S.m.alt=r.h;S.example=false;GOAL.rows=null;renderForms();update();toast(L('Seçenek projeye uygulandı.','The option was applied to your project.'))}
+  else if(b.dataset.goal){const r=GOAL.rows[+b.dataset.goal],f=goalFin(S.fin,r.q,r.p);for(const k of ['launch','dev','opex','ins',...REVK])S.fin[k]=+f[k].toFixed(2);if(S.mkt.on)for(const k of REVK){const q=S.mkt[k];q.n=Math.round(nz(q.n)*r.q**.7);q.price=Math.round(nz(q.price)*r.p)}S.m.count=r.n;S.m.alt=r.h;S.example=false;GOAL.rows=null;renderForms();update();toast(L('Seçenek projeye uygulandı.','The option was applied to your project.'))}
   else if(b.dataset.lv){const x=lvList(LAST)[+b.dataset.lv];S.fin.launch=+x.cost.toFixed(2);S.fin.ppk=Math.round(x.kg/10)*10;S.fin.lclass=x.v.share?'ride':x.v.sso<900?'small':'heavy';S.example=false;renderForms();update();toast(L(`Fırlatma maliyeti güncellendi: ${x.v.n}.`,`Launch cost updated: ${x.v.n}.`))}});
 
 /* ---------- fırlatma araçları ----------

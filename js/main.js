@@ -6,7 +6,7 @@ let LAST,plotT,rafU=0;
 function scheduleUpdate(){if(!rafU)rafU=requestAnimationFrame(()=>{rafU=0;update()})}
 function update(){
   if(rafU){cancelAnimationFrame(rafU);rafU=0}
-  stSync();const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
+  stSync();mktSync(S);const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
   // score bar
   const tn=tone(R.overall);$('#ring').className='ring '+tn;$('#ringArc').setAttribute('stroke-dashoffset',157*(1-R.overall/100));$('#ringVal').textContent=fmt(R.overall,0);
   $('#verdict').textContent=VERD()[R.verdict][0];
@@ -17,7 +17,7 @@ function update(){
   $$('output[data-for]').forEach(e=>e.textContent=get(e.dataset.for)+e.dataset.unit);
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
   outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
-  outConj(R);outEvents();outGoal();outLaunch(R);outPasses();
+  outConj(R);outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);
   clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
   persist();
 }
@@ -48,7 +48,9 @@ function showTab(t,fromHash){
   if(!fromHash&&!SHARED){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
   if(t==='finance'&&LAST)plotFin(LAST);
   if(t==='risk'&&AN.dirty)outAnalysis();
+  if(t==='risk'&&KES.dirty)outKess();
   if(t==='engineering'&&PASS.dirty)outPasses();
+  if(t==='engineering'&&IMG.dirty)outImaging();
   persist();
 }
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
@@ -83,7 +85,7 @@ document.addEventListener('click',e=>{
   switch(b.id){
    case 'btnLang':S.lang=S.lang==='en'?'tr':'en';orbitKey='';renderAll();break;
    case 'btnNew':if(Date.now()-newArmed<3500){newArmed=0;newProject();toast(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'))}else{newArmed=Date.now();toast(L('Girdiler sıfırlanacak. Onaylamak için yeniden tıklayın.','Inputs will be reset. Click again to confirm.'))}break;
-   case 'btnPreset':{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);S.example=false;renderForms();update();toast(L('Tipik değerler dolduruldu.','Typical values filled in.'));break}
+   case 'btnPreset':{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);if(S.mkt.on)mktSeed(S);S.example=false;renderForms();update();toast(L('Tipik değerler dolduruldu.','Typical values filled in.'));break}
    case 'btnSSO':S.m.inc=+LAST.o.sso.toFixed(2);S.example=false;renderForms();update();break;
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
    case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
@@ -103,7 +105,7 @@ document.addEventListener('click',e=>{
 $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const j=JSON.parse(r.result),p=j.project||j;if(!p||!p.m||!p.fin)throw 0;const lang=S.lang;S=cleanProject(p);S.lang=lang;S.example=false;S.tab='results';orbitKey='';renderAll();toast(L('Proje yüklendi.','Project loaded.'))}catch(_){toast(L('Bu dosya okunamadı. Bu araçtan indirilmiş bir JSON seçin.','Could not read this file. Choose a JSON downloaded from this tool.'))}e.target.value=''};r.readAsText(f)});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t.startsWith('p='))return location.reload();if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
-const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis()}};
+const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis();outKess();outFund(LAST);outRiskReg(LAST);IMG.key='';outImaging()}};
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme);new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 
 /* ============ boot ============ */

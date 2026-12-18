@@ -1,0 +1,36 @@
+# Uydu verisinin günlük kopyası: 6 saatte bir CelesTrak'ten indirir, "data" dalına tek commit olarak yazar.
+# Site veriyi bu daldan okur. Dal her seferinde baştan yazıldığı için depo büyümez.
+# Elle çalıştırmak için: GitHub → Actions → "Uydu verisi" → Run workflow
+name: Uydu verisi
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: veri
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Depodaki geliştirme önbelleği kullanılmasın diye veri boş bir klasöre indirilir.
+      - name: Verileri indir
+        run: |
+          mkdir -p "$RUNNER_TEMP/is/tools"
+          cp tools/veri.mjs "$RUNNER_TEMP/is/tools/"
+          node "$RUNNER_TEMP/is/tools/veri.mjs" cikti
+      - name: data dalına yaz
+        run: |
+          cd "$RUNNER_TEMP/is/cikti"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Uydu verisi $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

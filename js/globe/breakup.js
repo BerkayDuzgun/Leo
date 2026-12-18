@@ -45,7 +45,7 @@ function dragLife(per,apo,am,F=140,tEnd=0,tMax=300){
   return tEnd?[per,apo]:t}
 
 /* ---------- parça bulutu ----------
-   P: {m1,m2,vr,cat,N10}; o: {p0, vA, vB (km, km/s), rbA, rbB, La, Lb (gövde boyutu, m), F, seed, cap, N}
+   P: {m1,m2,vr,cat,N10}; o: {p0, vA, vB (km, km/s), rbA, rbB, La, Lb (gövde boyutu, m), F, seed, cap, N, lo, hi (boyut aralığı, m), fast (ömür hesaplanmaz)}
    Dönen el dizisi conj.js → coe()/kep() biçimindedir (parça başına 10 eleman). */
 const SBM_CAP=2500;
 function sbmCloud(P,o){
@@ -53,13 +53,13 @@ function sbmCloud(P,o){
   // Katastrofik: iki gövde de M^0,75 oranında parça üretir. Değilse küçük gövde dağılır, büyük gövdeden krater kırıkları kopar.
   const qA=P.m1**.75,qB=P.m2**.75,sA=P.cat?qA/(qA+qB):P.m1<P.m2?.7:.3;
   for(let i=0;i<n;i++){
-    const B=r()>=sA,rb=B?o.rbB:o.rbA,L=Math.max(.15,B?o.Lb:o.La),Lc=sbmLc(r(),.1,Math.max(.2,L)),chi=clamp(sbmChi(Lc,rb,r),-3,1.2),am=10**chi;
+    const B=r()>=sA,rb=B?o.rbB:o.rbA,L=Math.max(.15,B?o.Lb:o.La),Lc=sbmLc(r(),o.lo||.1,o.hi||Math.max(.2,L)),chi=clamp(sbmChi(Lc,rb,r),-3,1.2),am=10**chi;
     let dv=10**(.9*chi+2.9+.4*sbmGauss(r))/1000;dv=Math.min(dv,P.vr*.9); // km/s; parça, çarpışma hızından hızlı saçılamaz
     const z=r()*2-1,ph=r()*2*Math.PI,s=Math.sqrt(1-z*z),v0=B?o.vB:o.vA,v=[v0[0]+dv*s*Math.cos(ph),v0[1]+dv*s*Math.sin(ph),v0[2]+dv*z];
     coe(o.p0,v,C.el,i*10);const a=C.el[i*10],e=C.el[i*10+1];
     C.lc[i]=Lc;C.am[i]=am;C.ms[i]=sbmArea(Lc)/am;C.dv[i]=dv;C.par[i]=B?1:0;
     const bound=a>0&&e<1;C.per[i]=bound?a*(1-e)-RE:-1e4;C.apo[i]=bound?Math.min(5e4,a*(1+e)-RE):0;C.T[i]=bound?2*Math.PI*Math.sqrt(a**3/MU)/60:0;
-    C.life[i]=bound?(C.per[i]<140?0:dragLife(C.per[i],C.apo[i],am,o.F)):0}
+    C.life[i]=bound&&!o.fast?(C.per[i]<140?0:dragLife(C.per[i],C.apo[i],am,o.F)):0}
   // Rastgele çekilen kütlelerin toplamı iki gövdenin kütlesini aşarsa ortak çarpanla düşürülür (kütle korunumu).
   const tot=C.ms.reduce((a,x)=>a+x,0)*C.w,lim=P.m1+P.m2;if(tot>lim)for(let i=0;i<n;i++)C.ms[i]*=lim/tot;
   return C}

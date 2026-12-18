@@ -50,7 +50,7 @@ function chShells(P,C,W,th=TH_LIGHT,H=220){ // irtifa dilimlerinde bugünkü nes
 // Özet: kalan oranlar, en çok etkilenen dilim, sizin yörüngenizdeki ek risk
 function anStats(P,C){
   const [h0,dh,n]=SHH,now=cloudShells(C,.02,h0,dh,n),pop=P.ev?null:popShells(h0,dh,n),R=LAST,i=clamp(Math.floor((R.h-h0)/dh),0,n-1);let pk=0;now.forEach((v,k)=>{if(v>now[pk])pk=k});
-  const dens1=now[i]*(P.N1/P.N10)/shellVol(h0+(i+.5)*dh,dh),Ar=Math.PI*(sizeOf(R.mass)/2000)**2,hit=1-Math.exp(-dens1*10*YR*Ar*R.count); // 1 cm üstü parça, 10 km/s, bir yıl, filonun tamamı
+  const dens1=now[i]*(P.N1/P.N10)/shellVol(h0+(i+.5)*dh,dh),Ar=Math.PI*(sizeOf(R.mass)/2000)**2,X=P.ev?null:kesChain(R),hit=X?X.H.hit1:1-Math.exp(-dens1*10*YR*Ar*R.count); // 1 cm üstü parça, bir yıl, filonun tamamı (küçük parçaların hızlı düşüşü dahil)
   const q=a=>{const s=[...a].sort((x,y)=>x-y);return p=>s[Math.floor(p*(s.length-1))]},dv=q(C.dv),am=q(C.am);let mass=0,hi=0;for(let k=0;k<C.n;k++){mass+=C.ms[k]*C.w;if(C.apo[k]>P.h+200)hi++}
   return {y1:alive(C,1),y5:alive(C,5),y25:alive(C,25),peak:[h0+pk*dh,h0+(pk+1)*dh,now[pk],pop?pop[pk]:null],own:now[i],hit,dv50:dv(.5)*1000,dv95:dv(.95)*1000,am50:am(.5),mass,hi:hi/C.n}}
 

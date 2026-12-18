@@ -39,7 +39,7 @@ function conjPair(R,ob){
   return {ob,dO:CJ.dO,m1,m2,h,v,a,vr,emr,cat,Me,N10,N1,ke,Rhb,miss,pc:pcOf(miss,Rhb),dh:h-R.h,life:decayYears(h)/solarFactor(R.F,h)};
 }
 const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
-const sci=x=>{if(x>=.01)return fmt(x*100,x>=.1?1:2)+'%';if(!(x>0))return '0';const [m,e]=x.toExponential(1).split('e');return fmt(+m,1)+'×10'+String(+e).replace(/./g,c=>SUP[c]||'')};
+const sci=x=>{if(x>=.01){const v=fmt(x*100,x>=.1?1:2);return S.lang==='en'?v+'%':'%'+v}if(!(x>0))return '0';const [m,e]=x.toExponential(1).split('e');return fmt(+m,1)+'×10'+String(+e).replace(/./g,c=>SUP[c]||'')};
 function outConj(R){
   const box=$('#conjBox');if(!box)return;
   const st=conjStats(R),list=conjObjs(R);

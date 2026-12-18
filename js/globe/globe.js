@@ -129,7 +129,7 @@ vec3 v=normalize(cameraPosition-vW);float r=pow(clamp(1.-abs(dot(normalize(vN),v
   $('#glSearch').addEventListener('input',searchSuggest);
   $('#glSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#glSug button');if(f)f.click()}if(e.key==='Escape'){e.target.value='';$('#glSug').hidden=true}});
   $('#glWarp').addEventListener('change',e=>{CLK.warp=+e.target.value});
-  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full'))return;if(e.key==='Escape'){if(GL.sim)return;toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
+  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full'))return;if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
   new ResizeObserver(()=>{G.lastW=0}).observe(wrap);
   try{new IntersectionObserver(es=>{G.visible=es[0].isIntersecting}).observe(wrap)}catch(e){}
 
@@ -299,7 +299,7 @@ function loop(now){
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
   G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
   popFrame();mineFrame();
-  if(GL.sim)simFrame(dtr);else if(G.insp)inspFrame(dtr);
+  if(G.kess)kessFrame(dtr);else if(GL.sim)simFrame(dtr);else if(G.insp)inspFrame(dtr);
   // seçili nesne ve takip
   if(G.sel&&Math.abs(CLK.t-G.selT)>Math.max(20e3,CLK.warp*1500))selLine(G.sel,hInfo(G.sel));
   if(G.sel){const q=objPos(G.sel);if(q){toS(q[0],q[1],q[2],G.tmp);G.selPt.geometry.attributes.position.array.set([G.tmp.x,G.tmp.y,G.tmp.z]);G.selPt.geometry.attributes.position.needsUpdate=true}}

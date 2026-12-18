@@ -61,7 +61,7 @@ const cstForm=()=>`<details class="cst" ${S.eng.cst.length?'open':''}><summary>$
   <div class="cstf"><div class="inp"><input id="csN" maxlength="24" placeholder="${L('Ad','Name')}" aria-label="${L('İstasyon adı','Station name')}"></div><div class="inp"><input id="csLa" type="number" min="-90" max="90" step="0.01" placeholder="${L('Enlem','Latitude')}" aria-label="${L('Enlem','Latitude')}"><span class="unit">°</span></div><div class="inp"><input id="csLo" type="number" min="-180" max="180" step="0.01" placeholder="${L('Boylam','Longitude')}" aria-label="${L('Boylam','Longitude')}"><span class="unit">°</span></div><button class="btn" id="csAdd">${L('Ekle','Add')}</button></div>
   ${S.eng.cst.length?`<div class="row" style="margin-top:8px">${S.eng.cst.map(c=>`<button class="btn sm" data-csdel="${c.id}" aria-label="${L('Sil','Remove')}: ${esc(c.n)}">${esc(c.n)} ✕</button>`).join('')}</div>`:''}</details>`;
 document.addEventListener('click',e=>{const t=e.target,b=t.closest('button');
-  if(t.id==='gmap'){const d=$('.cst');if(!d)return;const r=t.getBoundingClientRect(),la=90-(e.clientY-r.top)/r.height*180,lo=(e.clientX-r.left)/r.width*360-180;
+  if(t.id==='gmap'){if(IMG.pick)return imgPick(e,t);const d=$('.cst');if(!d)return;const r=t.getBoundingClientRect(),la=90-(e.clientY-r.top)/r.height*180,lo=(e.clientX-r.left)/r.width*360-180;
     d.open=true;$('#csLa').value=la.toFixed(2);$('#csLo').value=lo.toFixed(2);if(!$('#csN').value)$('#csN').value=`${L('İstasyon','Station')} ${S.eng.cst.length+1}`;
     toast(L('Nokta seçildi. Adını yazıp “Ekle”ye basın.','Point selected. Name it and press “Add”.'));d.scrollIntoView({behavior:'smooth',block:'center'});$('#csN').focus({preventScroll:true});$('#csN').select();return}
   if(!b)return;

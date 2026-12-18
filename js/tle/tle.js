@@ -2,7 +2,7 @@
 /* Gerçek takip verisi.
    - Otomatik: CelesTrak GP servisinden OMM/CSV biçiminde çekilir (TLE biçimi 5 haneli katalog numarasıyla sınırlı;
      99999'u aşan nesneler yalnızca OMM'de var). CelesTrak verisi 2 saatte bir yeniler ve daha sık indireni engeller,
-     bu yüzden her grup IndexedDB'de önbelleğe alınır ve 2 saatten genç önbellek için istek atılmaz.
+     bu yüzden her grup IndexedDB'de önbelleğe alınır, 2 saatten genç önbellek için istek atılmaz ve önce hazır kopya kullanılır.
    - Dosya: TLE / 3LE, OMM CSV ve OMM JSON okunur.
    - Yeterince büyük bir katalog yüklüyse nesne yoğunluğu (risk skoru, irtifa cetveli) gerçek veriden hesaplanır. */
 
@@ -89,19 +89,35 @@ async function tleAssemble(){ // seçili grupların önbelleğini birleştir (NO
 }
 
 /* ---------- CelesTrak'ten çekme ---------- */
-// Yayındaki sitede veri önce kendi /api/celestrak işlevinden (2 saatlik önbellek) istenir; yoksa doğrudan CelesTrak.
-const CT_OWN=!window.LEO_CT_PROXY&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);
+/* Verinin hazır kopyası. CelesTrak aynı ağa her grubu 2 saatte bir verdiği için site önce kopyaya bakar:
+   1. GitHub'daki "data" dalı: .github/workflows/veri.yml 6 saatte bir yeniler.
+   2. Siteyle gelen data/ klasörü: ilk açılışta hemen görünür, CelesTrak ve GitHub yanıt vermese de çalışır.
+   Kopya 12 saatten eskiyse ya da "Şimdi güncelle"ye basılırsa doğrudan CelesTrak'e gidilir. */
+const COPY_URL='https://raw.githubusercontent.com/BerkayDuzgun/Leo/data/',COPY_MAX=12*3600e3;
+const gunzip=async r=>{const b=await r.arrayBuffer(),h=new Uint8Array(b,0,2);return h[0]===0x1f&&h[1]===0x8b?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(b)}; // sunucu dosyayı kendisi açtıysa metin gelir
+let copyMan=null,copyT=0; // bildirim dosyası 15 dakikada bir yeniden okunur
+async function copyFetch(base,path){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+path,{signal:c.signal,cache:'no-cache'});return r.ok?r:null}catch(e){return null}finally{clearTimeout(to)}}
+async function copyGroup(base,man,g){const m=man&&man.groups&&man.groups[g];if(!m||!/^[a-z0-9-]+\.csv\.gz$/.test(m.file))return null;
+  try{const r=await copyFetch(base,m.file);if(!r)return null;const p=parseOMMcsv(await gunzip(r));return p.objs.length||!m.n?{t:Math.min(+m.t||0,Date.now()),objs:p.objs,skipped:+m.skipped||0}:null}catch(e){return null}}
+async function remoteMan(){
+  if(window.LEO_CT_PROXY||!window.DecompressionStream)return null;if(Date.now()-copyT<CT_CHECK)return copyMan;copyT=Date.now();
+  try{const r=await copyFetch(COPY_URL,'manifest.json');copyMan=r?await r.json():null}catch(e){copyMan=null}return copyMan}
+async function copyBundled(){ // önbellek boşsa siteyle gelen kopya yüklenir
+  if(!window.DecompressionStream||location.protocol==='file:')return false;
+  try{const r=await copyFetch('data/','manifest.json'),man=r&&await r.json();if(!man)return false;
+    const got=await Promise.all(tleCfg.groups.map(async g=>{if(await idb.get('g2:'+g))return false;const d=await copyGroup('data/',man,g);if(!d)return false;await idb.set('g2:'+g,d);return true}));return got.includes(true)}catch(e){return false}}
 async function tleRefresh(manual){
   if(tleCfg.mode!=='auto'||tleSt.busy)return;
   if(!tleCfg.groups.length){if(manual)toast(L('Önce en az bir grup seçin.','Pick at least one group first.'));return}
   tleSt.busy=true;tleSt.err=[];tleSt.refused=[];tleInfo();
-  let fetched=0,fresh=0;
+  let fetched=0,fresh=0;const man=manual?null:await remoteMan();
   for(const g of tleCfg.groups){
     const rec=await idb.get('g2:'+g);
     if(rec&&Date.now()-rec.t<CT_MIN_AGE){fresh++;continue}
+    const mt=man&&man.groups&&man.groups[g]&&+man.groups[g].t; // hazır kopya yeterince yeniyse CelesTrak'e gidilmez
+    if(mt&&Date.now()-mt<COPY_MAX){if(rec&&rec.t>=mt){fresh++;continue}const d=await copyGroup(COPY_URL,man,g);if(d){await idb.set('g2:'+g,d);fetched++;continue}}
     if(backoff.get(g)>Date.now()){tleSt.refused.push(g);continue}
-    try{let r=null;if(CT_OWN)try{r=await fetch('/api/celestrak?GROUP='+g);if(!r.ok||!/csv/.test(r.headers.get('Content-Type')||''))r=null}catch(e){r=null} // önce sitenin önbellekli kopyası
-      r=r||await fetch(CT_URL(g),{cache:'no-store'});
+    try{const r=await fetch(CT_URL(g),{cache:'no-store'});
       if(r.status===403||r.status===429){backoff.set(g);tleSt.refused.push(g);continue}
       const txt=await r.text();if(!r.ok)throw new Error('HTTP '+r.status);
       if(!/^OBJECT_NAME/.test(txt.trimStart())){backoff.set(g);tleSt.refused.push(g);continue} // CelesTrak "zaten indirdiniz" metni
@@ -127,7 +143,7 @@ async function tleBoot(){
     localStorage.removeItem(TKEY)}catch(e){}
   renderTleCtl();
   if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f)tleSet(f.objs,{skipped:f.skipped,src:'file',name:f.name,t:f.t})}
-  else if(tleCfg.mode==='auto')await tleAssemble();
+  else if(tleCfg.mode==='auto'){await tleAssemble();if(!TLE&&await copyBundled())await tleAssemble()}
   if(LAST)update();
   tleSchedule();
   if(tleCfg.mode==='auto')tleRefresh(false);
@@ -153,7 +169,7 @@ function tleInfo(R){
   if(tleSt.busy)p.push(L('CelesTrak\'ten indiriliyor…','Downloading from CelesTrak…'));
   if(TLE){
     p.push(L(`${fmt(TLE.objs.length,0)} LEO nesnesi yüklü`,`${fmt(TLE.objs.length,0)} LEO objects loaded`)+(TLE.skipped?L(` (${fmt(TLE.skipped,0)} kayıt LEO dışı ya da okunamadı)`,` (${fmt(TLE.skipped,0)} records outside LEO or unreadable)`):'')+'.');
-    if(TLE.src==='auto'&&tleSt.fetched)p.push(L(`Son indirme ${hm(tleSt.fetched)}; sonraki kontrol ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))} civarı.`,`Last download ${hm(tleSt.fetched)}; next check around ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))}.`));
+    if(TLE.src==='auto'&&tleSt.fetched)p.push(L(`Verinin tarihi ${hm(tleSt.fetched)}; sonraki kontrol ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))} civarı.`,`Data from ${hm(tleSt.fetched)}; next check around ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))}.`));
     if(TLE.src==='file')p.push(L(`Kaynak: yüklenen dosya (${hm(TLE.t)}).`,`Source: uploaded file (${hm(TLE.t)}).`));
     if(R&&R.tle)p.push(L(`Elemanların ortanca yaşı ~${fmt(R.tle.age,1)} gün.`,`Median element age ~${fmt(R.tle.age,1)} days.`));
     p.push(TDENS?L('Nesne yoğunluğu ve enkaz riski bu veriden hesaplanıyor.','Object density and debris risk are computed from this data.'):L(`Yoğunluk için en az ${fmt(TDENS_MIN,0)} nesne gerekir; temsili model kullanılıyor.`,`Density needs at least ${fmt(TDENS_MIN,0)} objects; the illustrative model is used.`));

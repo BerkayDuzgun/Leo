@@ -72,7 +72,7 @@
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
     <header><h2 data-en="Engineering budgets">Mühendislik bütçeleri</h2><p data-en="Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.">Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.</p></header>
-    <div id="form-engineering"></div><div id="out-engineering"></div><div id="passBox"></div>
+    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
     <header><h2 data-en="Sustainability">Sürdürülebilirlik</h2><p data-en="Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.">Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.</p></header>
@@ -80,7 +80,7 @@
   </section>
   <section class="panel" id="p-finance" role="tabpanel" aria-labelledby="tab-finance">
     <header><h2 data-en="Financial feasibility">Finansal fizibilite</h2><p data-en="All amounts in million USD. Year 0 is the investment; revenue starts in year 1.">Tüm tutarlar milyon USD. 0. yıl yatırım yılıdır; gelir 1. yılda başlar.</p></header>
-    <div id="form-finance"></div><div id="out-finance"></div><div id="goalBox"></div><div id="lvBox"></div>
+    <div id="form-finance"></div><div id="form-mkt"></div><div id="out-finance"></div><div id="form-fund"></div><div id="goalBox"></div><div id="lvBox"></div>
   </section>
   <section class="panel" id="p-compliance" role="tabpanel" aria-labelledby="tab-compliance">
     <header><h2 data-en="Regulatory compliance">Mevzuat uyumu</h2><p data-en="Tick what is already in place. Mandatory items block a launch licence; recommended items raise the score.">Tamamlananları işaretleyin. Zorunlu maddeler fırlatma lisansını engeller; önerilenler skoru yükseltir.</p></header>
@@ -89,12 +89,14 @@
   <section class="panel" id="p-risk" role="tabpanel" aria-labelledby="tab-risk">
     <header><h2 data-en="Risk analysis">Risk analizi</h2><p data-en="Derived from the orbit and your choices in the other steps. Nothing to fill in here.">Yörüngeden ve diğer adımlardaki seçimlerinizden türetilir. Burada doldurulacak alan yok.</p></header>
     <div class="card" id="tleCard"><h3 data-en="Real tracking data (TLE / OMM)">Gerçek takip verisi (TLE / OMM)</h3>
-      <p class="lead" data-en="Current orbital elements are pulled from CelesTrak automatically and cached in your browser. The neighbour screen, debris density, altitude ruler and 3D view then use real orbits. CelesTrak refreshes every 2 hours, so the page asks no more often than that.">Güncel yörünge elemanları CelesTrak’ten otomatik çekilir ve tarayıcınızda önbelleğe alınır. Komşu nesne taraması, enkaz yoğunluğu, irtifa cetveli ve 3B görünüm gerçek yörüngeleri kullanır. CelesTrak veriyi 2 saatte bir yenilediği için sayfa daha sık istek atmaz.</p>
+      <p class="lead" data-en="Current CelesTrak orbital elements come from a copy refreshed several times a day, or directly from CelesTrak when needed, and are kept in your browser. The neighbour screen, debris density, altitude ruler and 3D view then use real orbits. CelesTrak refreshes every 2 hours, so the page asks no more often than that.">CelesTrak’in güncel yörünge elemanları günde birkaç kez yenilenen hazır kopyadan, gerekirse doğrudan CelesTrak’ten alınır ve tarayıcınızda saklanır. Komşu nesne taraması, enkaz yoğunluğu, irtifa cetveli ve 3B görünüm gerçek yörüngeleri kullanır. CelesTrak veriyi 2 saatte bir yenilediği için sayfa daha sık istek atmaz.</p>
       <div id="tleCtl"></div><input type="file" id="tleIn" accept=".txt,.tle,.3le,.csv,.json,text/plain,text/csv,application/json" hidden>
       <p class="muted small" id="tleInfo" style="margin-top:8px" aria-live="polite"></p></div>
     <div id="out-risk"></div>
+    <div id="regBox"></div>
     <div id="conjBox"></div>
     <div id="anBox"></div>
+    <div id="kesBox"></div>
     <div id="evBox"></div>
   </section>
   <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan">
@@ -181,6 +183,7 @@
 <script src="js/core/spaceweather.js"></script>
 <script src="js/core/state.js"></script>
 <script src="js/core/calc.js"></script>
+<script src="js/core/biz.js"></script>
 <script src="js/core/share.js"></script>
 <script src="js/ui/labels.js"></script>
 <script src="js/ui/forms.js"></script>
@@ -190,16 +193,21 @@
 <script src="js/globe/globe.js"></script>
 <script src="js/globe/models.js"></script>
 <script src="js/globe/breakup.js"></script>
+<script src="js/globe/kessler.js"></script>
 <script src="js/globe/conj.js"></script>
 <script src="js/globe/fx.js"></script>
 <script src="js/globe/events.js"></script>
 <script src="js/globe/analysis.js"></script>
 <script src="js/globe/record.js"></script>
+<script src="js/globe/kessview.js"></script>
 <script src="js/ui/passes.js"></script>
 <script src="js/ui/goal.js"></script>
+<script src="js/ui/biz.js"></script>
+<script src="js/ui/risks.js"></script>
 <script src="js/ui/welcome.js"></script>
 <script src="js/export.js"></script>
 <script src="js/report/report.js"></script>
+<script src="js/report/riskrep.js"></script>
 <script src="js/report/pptx.js"></script>
 <script src="js/main.js"></script>
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->

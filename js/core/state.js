@@ -11,6 +11,9 @@ function defaults(){
     env:{sw:'auto',f107:140},
     plan:{launch:'2029-06',dev:24,notes:'',canvas:{seg:'',val:'',ch:'',rel:'',rev:'',res:'',act:'',par:'',cost:''}},
     reg:{ost:true,liability:true,registration:false,itu:true,license:false,insurance:false,undebris:true,lts:false,export:false,rs:false,crew:false,band:'X',spectrum:false,iso24113:true,iso27852:false,iadc:false,ecss:false,nasa:false},
+    mkt:{on:false,...Object.fromEntries(['primary','secondary','gov','data','partner'].map(k=>[k,{n:0,win:10,price:0}])),churn:10,cac:100},
+    fund:{cash:1,seed:{amt:0,pre:0,m:0},a:{amt:0,pre:0,m:0},b:{amt:0,pre:0,m:0},pool:10,exit:4},
+    img:{lat:37.87,lon:32.48,size:150,swath:20,ang:30,day:true,rev:12},
     scenarios:[]};
 }
 function merge(base,over){ if(!over||typeof over!=='object')return base;

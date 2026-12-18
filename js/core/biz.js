@@ -1,0 +1,76 @@
+'use strict';
+/* Saf hesaplar: müşteri ve pazar, yatırım turları, görüntüleme planı. DOM'a dokunmaz. */
+
+/* ---------- müşteri ve pazar ----------
+   Her gelir kalemi = ulaşılabilir müşteri sayısı × kazanılan pay × müşteri başına yıllık ücret.
+   Açıkken (S.mkt.on) sonuç S.fin içindeki gelir kutularına yazılır; finansın geri kalanı değişmeden çalışır. */
+const REVK=['primary','secondary','gov','data','partner'];
+const MKT_P={primary:500,secondary:250,gov:2000,data:100,partner:500}; // müşteri başına yıllık ücret varsayımı (bin $)
+const mktRev=q=>nz(q.n)*clamp(nz(q.win),0,100)/100*Math.max(0,nz(q.price))/1000; // M$/yıl
+function mktSync(st){if(st.mkt.on)for(const k of REVK)st.fin[k]=+mktRev(st.mkt[k]).toFixed(4)}
+function mktSeed(st){ // bugünkü gelir kutularını karşılayan müşteri varsayımı üretir (pay %10)
+  for(const k of REVK){const v=nz(st.fin[k]),q=st.mkt[k];let price=MKT_P[k];const c=Math.max(1,Math.round(v*1000/price));if(v>0)price=Math.round(v*1000/c);Object.assign(q,v>0?{n:c*10,win:10,price}:{n:0,win:10,price})}}
+function mktCalc(st,R){
+  const M=st.mkt,f=st.fin,b=R.fin.base,seg=REVK.map(k=>{const q=M[k],n=nz(q.n),cust=n*clamp(nz(q.win),0,100)/100;return {k,n,win:nz(q.win),price:nz(q.price),cust,rev:mktRev(q),tam:n*nz(q.price)/1000}});
+  const cust=seg.reduce((a,x)=>a+x.cust,0),rev=seg.reduce((a,x)=>a+x.rev,0),tam=seg.reduce((a,x)=>a+x.tam,0),churn=clamp(nz(M.churn),0,90)/100,cac=Math.max(0,nz(M.cac))/1000;
+  const arpa=cust?rev/cust:0,gm=rev>0?clamp((rev-b.cost)/rev,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,ramp=clamp(nz(f.ramp),0,100)/100;
+  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam:0}});
+  const be=R.x&&R.x.be;return {seg,cust,rev,tam,arpa,gm,ltv,cac,churn,ratio:cac?ltv/cac:null,back:arpa*gm>0?cac/(arpa*gm)*12:null,years,cacTot:years.reduce((a,y)=>a+y.cost,0),winBe:be!=null&&rev>0?be/rev:null,top:Math.max(0,...seg.map(x=>rev?x.rev/rev:0))}}
+
+/* ---------- yatırım turları ----------
+   Aylık nakit: geliştirme fırlatmadan önceki geliştirme süresine, fırlatma bedelinin %40'ı 12 ay önceye, %60'ı fırlatma ayına,
+   yer segmenti son 12 aya yayılır. İşletme gideri fırlatmayla, gelir 3 aylık devreye almadan sonra başlar. */
+const FR=['seed','a','b'];
+function fundFlows(st,R){
+  const f=st.fin,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),toL=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,toL-dev);
+  const spread=(a,i0,i1)=>{const n=Math.max(1,i1-i0);for(let i=i0;i<i0+n;i++)out[i]+=a/n};
+  spread(Math.max(0,nz(f.dev)-nz(f.grant)),d0,toL);const l0=Math.max(0,toL-12);out[l0]+=.4*nz(f.launch);out[toL]+=.6*nz(f.launch);spread(nz(f.ground),l0,toL);
+  for(let t=toL;t<=N;t++)out[t]+=b.cost/12;
+  for(let y=1;y<=b.H;y++)for(let m=0;m<12;m++)inn[toL+3+(y-1)*12+m]+=b.rows[y].rev/12;
+  if(b.repl)for(let y=R.life;y<b.H;y+=R.life)spread(b.repl,toL+(y-1)*12,toL+y*12); // yenileme, ömür bitmeden önceki yıla yayılır
+  return {N,toL,out,inn}}
+function fundCalc(st,R){
+  const U=st.fund,X=fundFlows(st,R),{N,toL,out,inn}=X,own=Math.max(0,nz(U.cash)),rounds=FR.map(k=>({k,amt:Math.max(0,nz(U[k].amt)),pre:Math.max(0,nz(U[k].pre)),m:clamp(Math.round(nz(U[k].m)),0,N)})).filter(r=>r.amt>0).sort((a,b)=>a.m-b.m);
+  const noR=new Float64Array(N+1),bal=new Float64Array(N+1);let a=own,c=own,low=0,need=0,runout=null,noRun=null,be=null;
+  for(let t=0;t<=N;t++){const net=inn[t]-out[t];a+=net;c+=net+rounds.filter(r=>r.m===t).reduce((s,r)=>s+r.amt,0);noR[t]=a;bal[t]=c;if(a<need){need=a;low=t}if(a<-1e-6&&noRun==null)noRun=t;if(c<-1e-6&&runout==null)runout=t}
+  for(let t=toL+3,k=0;t<=N&&be==null;t++){k=inn[t]>=out[t]?k+1:0;if(k===12)be=t-11} // en az 12 ay üst üste artıda
+  // Hisse tablosu: çalışan havuzu ilk turdan önce ayrılır, sonra her tur herkesi aynı oranda sulandırır
+  let cap={founders:100,pool:0},post=0;const steps=[];const pool=clamp(nz(U.pool),0,40);
+  rounds.forEach((r,i)=>{if(!i&&pool){cap.founders*=1-pool/100;cap.pool=pool}const pre=r.pre||r.amt*4,q=r.amt/(pre+r.amt);for(const k in cap)cap[k]*=1-q;cap[r.k]=q*100;steps.push({...r,pre,post:pre+r.amt,share:q*100,down:pre<post-1e-9,cap:{...cap},bal:bal[r.m]});post=pre+r.amt});
+  const last=R.fin.base.rows[R.fin.base.H],mult=Math.max(0,nz(U.exit)),exit=last.rev*mult,yrs=r=>(N-r.m)/12;
+  steps.forEach(r=>{r.out=exit*cap[r.k]/100;r.moic=r.out/r.amt;r.irr=r.moic>0?Math.pow(r.moic,1/yrs(r))-1:-1});
+  const raised=rounds.reduce((s,r)=>s+r.amt,0);
+  return {...X,own,rounds:steps,noR,bal,need:Math.max(0,-need),needM:low,noRun,runout,be,cap,raised,min:Math.min(...bal),exit,founderOut:exit*cap.founders/100,ends:noR[N]<=noR[Math.max(0,N-12)]}}
+function fundFill(st,R){ // ihtiyacı karşılayan turlar: tohum bugün, A geliştirmenin ortasında, B fırlatma ödemelerinden önce
+  const F=fundCalc({...st,fund:{...st.fund,seed:{amt:0},a:{amt:0},b:{amt:0}}},R),tot=F.need*1.15,r1=x=>Math.ceil(x*10)/10,U=st.fund,set=(k,amt,pre,m)=>{U[k]={amt:r1(amt),pre:r1(pre),m}};
+  for(const k of FR)set(k,0,0,0);if(F.need<.05)return F.need;
+  const def=t=>{let w=0;for(let i=0;i<=Math.min(F.N,t);i++)w=Math.max(w,-F.noR[i]);return w},mB=Math.max(0,F.toL-13),mA=Math.round(mB*.55);
+  if(tot<3||mA<4){set('seed',tot,tot*4,0);return F.need}
+  const s=Math.max(def(mA+3)*1.1,.2),a=mB>mA+2?Math.max(0,def(mB+3)*1.1-s):0,b=Math.max(0,tot-s-a);let p=s*4;set('seed',s,p,0);p+=s;
+  if(a>.1){const pre=Math.max(a*4,p*1.3);set('a',a,pre,mA);p=pre+a}if(b>.1){const pre=Math.max(b*3,p*1.3);set('b',b,pre,mB)}
+  return F.need}
+
+/* ---------- görüntüleme planı ----------
+   Takımuydunun tamamı dairesel yörünge + J2 ile yayılır; hedefin merkezine en yakın geçiş anları bulunur.
+   Uydu hedefi, yana yatma açısı ve şerit genişliğinin izin verdiği yer uzaklığına girince "çekim fırsatı" sayılır. */
+const lookArc=(h,deg)=>{const s=Math.sin(clamp(deg,0,70)*D2R)*(RE+h)/RE;return s>=1?Math.acos(RE/(RE+h)):Math.asin(s)-clamp(deg,0,70)*D2R}; // yana yatınca ulaşılan yer açısı
+let imgKey='',imgRes=null;
+function imgCalc(st,R){
+  const q=st.img,lat=clamp(nz(q.lat),-90,90),lon=clamp(nz(q.lon),-180,180),size=clamp(nz(q.size),1,3000),sw=clamp(nz(q.swath),1,3000),ang=clamp(nz(q.ang),0,60),planes=clamp(Math.round(nz(st.eng.planes))||1,1,R.count),key=[lat,lon,size,sw,ang,q.day,R.h,R.inc,R.count,planes].join('|');
+  if(key!==imgKey){imgRes=imgSim(st,R,{lat,lon,size,sw,ang,planes});imgKey=key}
+  const Q=imgRes,pd=R.eng?R.eng.st.reduce((s,x)=>s+x.passes,0):0,rev=Math.max(.1,nz(q.rev)); // pd: tek uydunun günlük yer istasyonu geçişi
+  return {...Q,latency:pd?24/pd/2:null,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
+function imgSim(st,R,{lat,lon,size,sw,ang,planes}){
+  const q=st.img;
+  const a=RE+R.h,n=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,reach=lookArc(R.h,ang)+sw/2/RE,spp=Math.ceil(R.count/planes),half=R.inc>80&&R.inc<100?2:1,sats=[];
+  for(let p=0;p<planes;p++)for(let s=0;s<spp&&sats.length<R.count;s++)sats.push([(20+p*360/planes/half)*D2R,s/spp*2*Math.PI+p*.37]);
+  const used=sats.length>400?sats.filter((_,i)=>i%Math.ceil(sats.length/400)===0):sats,scale=sats.length/used.length,dt=20,days=clamp(Math.floor(2.4e6/(86400/dt*used.length)),1,14),T=days*86400,cf=Math.cos(lat*D2R),sf=Math.sin(lat*D2R),t00=Date.UTC(2026,2,20),g0=gmstAt(t00); // ilkbahar ekinoksu: gündüz ve gece eşit
+  const ang1=(O0,u0,t)=>{const u=u0+n*t,O=O0+od*t,cu=Math.cos(u),su=Math.sin(u),x=cu*Math.cos(O)-su*ci*Math.sin(O),y=cu*Math.sin(O)+su*ci*Math.cos(O),th=lon*D2R+g0+we*t;return Math.acos(clamp(cf*(x*Math.cos(th)+y*Math.sin(th))+sf*su*si,-1,1))};
+  const ev=[];const near=reach+n*dt*.75;
+  if(Math.abs(lat)*D2R<=Math.asin(Math.min(1,Math.abs(si)))+reach+1e-9)used.forEach(([O,u],i)=>{let d0=9,d1=ang1(O,u,0);for(let t=dt;t<=T+dt;t+=dt){const d=ang1(O,u,t);if(d1<near&&d1<=d0&&d1<d){let lo=t-2*dt,hi=t;for(let k=0;k<18;k++){const m=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;ang1(O,u,m)<ang1(O,u,m2)?hi=m2:lo=m}const tm=(lo+hi)/2,c=ang1(O,u,tm);if(c<=reach&&tm>=0&&tm<=T)ev.push({t:tm,d:c,i})}d0=d1;d1=d}});
+  ev.sort((x,y)=>x.t-y.t);
+  ev.forEach(e=>{const s=sunEci(t00+e.t*1e3),th=lon*D2R+g0+we*e.t;e.sun=Math.asin(clamp(cf*(s[0]*Math.cos(th)+s[1]*Math.sin(th))+sf*s[2],-1,1))/D2R;e.off=Math.atan2(Math.sin(e.d),a/RE-Math.cos(e.d))/D2R;e.ok=!q.day||e.sun>=10});
+  const use=ev.filter(e=>e.ok),gaps=[];let p=0;for(const e of use){gaps.push(e.t-p);p=e.t}gaps.push(T-p);
+  const mid=gaps.slice(1,-1),mean=use.length?T/use.length/scale/3600:null,max=use.length>1?Math.max(...mid)/3600/scale:null,wait=use.length?gaps.reduce((s,g)=>s+g*g,0)/2/T/3600/scale:null;
+  const strips=Math.ceil(size/(sw*.9)),cover=mean==null?null:strips*mean;
+  return {lat,lon,size,sw,ang,reach:reach*RE,days,ev,use,perDay:use.length*scale/days,allDay:ev.length*scale/days,mean,max,wait,strips,cover,byDay:Array.from({length:days},(_,d)=>use.filter(e=>Math.floor(e.t/86400)===d).length*scale),n:sats.length,used:used.length}}

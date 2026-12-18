@@ -1,0 +1,47 @@
+{
+ "t": 1797624284198,
+ "groups": {
+  "active": {
+   "t": 1797618464613,
+   "n": 16162,
+   "skipped": 795,
+   "file": "active.csv.gz"
+  },
+  "fengyun-1c-debris": {
+   "t": 1797624257145,
+   "n": 1986,
+   "skipped": 7,
+   "file": "fengyun-1c-debris.csv.gz"
+  },
+  "cosmos-2251-debris": {
+   "t": 1797624271082,
+   "n": 581,
+   "skipped": 0,
+   "file": "cosmos-2251-debris.csv.gz"
+  },
+  "iridium-33-debris": {
+   "t": 1797624277954,
+   "n": 108,
+   "skipped": 0,
+   "file": "iridium-33-debris.csv.gz"
+  },
+  "cosmos-1408-debris": {
+   "t": 1797624284198,
+   "n": 2,
+   "skipped": 0,
+   "file": "cosmos-1408-debris.csv.gz"
+  },
+  "last-30-days": {
+   "t": 1797609380000,
+   "n": 154,
+   "skipped": 0,
+   "file": "last-30-days.csv.gz"
+  },
+  "stations": {
+   "t": 1797609374000,
+   "n": 17,
+   "skipped": 0,
+   "file": "stations.csv.gz"
+  }
+ }
+}

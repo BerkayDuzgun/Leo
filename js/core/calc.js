@@ -103,7 +103,7 @@ function compute(st){
   const thS=35+o.ecl*50-(o.isSSO?5:0);
   const comS=!band?85:(band.risk+(lic?0:25));
   R.risk={list:[
-    {k:'drag',s:dragS},{k:'debris',s:debS},{k:'radiation',s:radS},{k:'ao',s:aoS},{k:'thermal',s:thS},{k:'comms',s:comS}
+    {k:'drag',s:dragS},{k:'debris',s:debS},...(typeof cascadeRisk==='function'?[{k:'cascade',s:(R.cas=cascadeRisk(h,mass,count,life,s)).s}]:[]),{k:'radiation',s:radS},{k:'ao',s:aoS},{k:'thermal',s:thS},{k:'comms',s:comS}
   ].map(r=>({...r,s:clamp(r.s,5,98),l:lvl(r.s)}))};
   R.risk.avg=R.risk.list.reduce((a,r)=>a+r.s,0)/R.risk.list.length;
   R.risk.res=100-R.risk.avg;
