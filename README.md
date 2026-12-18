@@ -1,18 +1,64 @@
-# LEO İş Modeli Tasarımcısı
+# 🛰️ LEO İş Modeli Tasarımcısı
 
-Alçak Dünya yörüngesi (LEO) girişimleri için tarayıcıda çalışan fizibilite aracı. Kurulum ya da bağımlılık gerekmez (yalnızca Node 18+ geliştirme sunucusu için).
+**Alçak Dünya yörüngesi (LEO) girişimleri için tarayıcıda çalışan ön fizibilite aracı.** Yörüngeyi, uyduyu ve iş modelini girersiniz; araç finans, mühendislik, sürdürülebilirlik, mevzuat ve çarpışma riskini birlikte hesaplayıp 100 üzerinden puanlar.
 
-## Çalıştırma
+> *A browser-based early feasibility tool for low Earth orbit ventures: orbit, finance, engineering budgets, compliance and collision risk, with live satellite tracking data. The interface and reports are available in Turkish and English.*
+
+![Uygulamanın görev adımı ve canlı 3B küre](docs/img/arayuz.jpg)
+
+## Özellikler
+
+- 🌍 **Canlı 3B küre:** CelesTrak'ten gelen yaklaşık 19 bin LEO nesnesi, SGP4 ile gerçek konumlarında
+- 💥 **Çarpışma simülatörü:** kendi uydunuzla gerçek bir nesnenin çarpışması, ağır çekim ve NASA Standart Parçalanma Modeli ile
+- 💰 **Finans:** NPV, IRR, geri dönüş, üç senaryo, duyarlılık ve 1.500 denemelik Monte Carlo
+- 📡 **Mühendislik:** bağlantı, güç ve yakıt bütçeleri, kapsama, yer istasyonu teması
+- ☀️ **Uzay havası:** NOAA F10.7 verisine göre yörünge ömrü
+- ⚖️ **Uyum:** mevzuat ve sürdürülebilirlik kontrol listeleri, skoru en çok yükselten adımlar
+- 📄 **Raporlar:** detaylı PDF, tek sayfalık yatırımcı özeti, 16:9 sunum ve HTML rapor
+- 🌗 Türkçe / İngilizce, açık / koyu tema, USD / EUR / TRY
+
+## Ekran görüntüleri
+
+| Çarpışma simülasyonu | Finans adımı |
+|---|---|
+| ![İki uydunun temas anı](docs/img/carpisma.png) | ![Finans girdileri](docs/img/finans.jpg) |
+
+**Otomatik üretilen sunumdan slaytlar**
+
+![Sunumdan altı slayt](docs/img/sunum.png)
+
+## Hızlı başlangıç
+
+[Node.js](https://nodejs.org) 18 veya üstü yeterlidir; `npm install` gerekmez.
 
 ```bash
-npm run dev      # http://localhost:5173: dosya kaydedince tarayıcı kendiliğinden yenilenir
-npm run build    # dist/leo-is-modeli-tasarimcisi.html: paylaşılabilir tek dosya
-npm test         # hesap, TLE/OMM ayrıştırma ve çarpışma fiziği birim testleri (node:test)
+git clone https://github.com/BerkayDuzgun/Leo.git
+cd Leo
+npm run dev      # http://localhost:5173, dosya kaydedilince sayfa yenilenir
 ```
 
-`index.html` dosyası, sunucu olmadan doğrudan çift tıklayarak da açılabilir (`file://`). Bu durumda TLE verisi CelesTrak'ten doğrudan çekilir.
+Sunucu kurmadan denemek için `index.html` dosyasını çift tıklayarak da açabilirsiniz. 3B küre, takip verisi ve PDF yazı tipi için internet bağlantısı gerekir.
 
-## Klasör yapısı
+| Komut | İşlev |
+|---|---|
+| `npm run dev` | Canlı yenilemeli geliştirme sunucusu |
+| `npm run build` | Paylaşılabilir tek dosya: `dist/leo-is-modeli-tasarimcisi.html` |
+| `npm test` | Hesap, TLE/OMM ayrıştırma ve çarpışma fiziği birim testleri |
+
+## Kullanım
+
+1. **Görev** adımında iş modelini, irtifayı, eğimi ve uydu sayısını seçin.
+2. **Mühendislik, Sürdürülebilirlik, Finans, Mevzuat** ve **Plan** adımlarını doldurun. Skorlar siz yazdıkça güncellenir.
+3. **Risk** adımında komşu nesneleri inceleyin ve çarpışma simülasyonunu başlatın.
+4. **Sonuç** adımındaki rapor merkezinden çıktınızı indirin.
+5. **Karşılaştır** adımında kaydettiğiniz tasarımları yan yana görün.
+
+## Teknik ayrıntılar
+
+Çerçeve kullanılmadan, düz JavaScript ile yazılmıştır. 3B görünüm Three.js ve satellite.js, PDF çıktısı jsPDF kullanır.
+
+<details>
+<summary><b>Klasör yapısı</b></summary>
 
 ```
 index.html              yalnızca işaretleme (markup)
@@ -38,11 +84,16 @@ js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
 tools/build.mjs         tek dosya derleyici
 tests/calc.test.mjs     birim testleri
+docs/img/               README görselleri
+vercel.json             Vercel dağıtım ayarı
 ```
 
 Betikler klasik `<script>` olarak sırayla yüklenir ve ortak global kapsamı paylaşır. Bu sayede ES modüllerinin `file://` kısıtına takılmadan çalışırlar. `index.html` içindeki sıra önemlidir.
 
-## Gerçek takip verisi (TLE / OMM)
+</details>
+
+<details>
+<summary><b>Gerçek takip verisi (TLE / OMM)</b></summary>
 
 - **Otomatik:** Risk adımındaki seçili gruplar (varsayılan: aktif uydular ve dört büyük enkaz bulutu, yaklaşık 18–19 bin LEO nesnesi) CelesTrak GP servisinden **OMM/CSV** biçiminde çekilir. Klasik TLE biçimi 5 haneli katalog numarasıyla sınırlıdır; 99999'u aşan yeni nesneler (Aralık 2026'da 1.200'den fazla) yalnızca OMM'de bulunur.
 - **Önbellek:** Her grup IndexedDB'de saklanır. CelesTrak veriyi 2 saatte bir yeniler ve daha sık indiren IP'leri engeller. Bu yüzden 2 saatten genç bir grup için istek atılmaz. 403/429 ya da "zaten indirdiniz" yanıtı gelen grup 2 saat boyunca hiç sorulmaz. Sayfa açıkken her 15 dakikada bir eskiyen grup olup olmadığı kontrol edilir.
@@ -50,11 +101,10 @@ Betikler klasik `<script>` olarak sırayla yüklenir ve ortak global kapsamı pa
 - **Dosya:** TLE, 3LE, OMM CSV ve OMM JSON dosyaları yüklenebilir.
 - En az 3.000 nesnelik bir katalog yüklüyse **nesne yoğunluğu** (enkaz riski, genel skor, irtifa cetveli) temsili model yerine gerçek veriden hesaplanır. Ölçek logaritmiktir ve en kalabalık kabuk 100 kabul edilir.
 
-## Döviz kuru
+</details>
 
-Finans adımında para birimi EUR ya da TRY seçilince "Güncel kuru çek" düğmesi görünür. Kur önce ECB verisinden (frankfurter.dev) alınır, ulaşılamazsa open.er-api.com kullanılır.
-
-## 3B küre
+<details>
+<summary><b>3B küre</b></summary>
 
 Three.js (r170) ve satellite.js (SGP4) CDN üzerinden modül olarak yüklenir. Yüklenemezse eski Plotly küre kullanılır. Tüm katalog bir Web Worker içinde SGP4 ile hesaplanır. Ara kareler yörünge düzleminde döndürülerek hareket akıcı tutulur.
 
@@ -66,7 +116,10 @@ Three.js (r170) ve satellite.js (SGP4) CDN üzerinden modül olarak yüklenir. Y
   - Zaman hızı (1× – 3600×)
 - **Doku:** Gündüz ve gece karışımı, okyanus yansıması ve atmosfer halkası içerir. Doku indirilemezse kıyı çizgisi verisinden çizilir.
 
-## Çarpışma simülatörü
+</details>
+
+<details>
+<summary><b>Çarpışma simülatörü</b></summary>
 
 Risk adımındaki kart, kendi irtifa ve eğim kabuğumuzdaki nesnelerle şu değerleri verir:
 
@@ -82,7 +135,7 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
   - +1 sa / +1 gün / +30 gün / +1 yıl düğmeleriyle halka oluşumu izlenir.
 - **Iska** kipinde ıskalama mesafesi ve Pc gösterilir.
 
-### Modeller ve çarpışma anı
+#### Modeller ve çarpışma anı
 
 - Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Görev türüne göre model seçilir: yer gözlem (teleskop + altın MLI), haberleşme (anten çanakları), düz panel takımuydu, modüler istasyon, roket üst kademesi ve buruşuk enkaz. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
 - Yaklaşma boyunca kamera uydumuzun birkaç on metre arkasından karşı nesneye bakar (takip çekimi); karşı nesne uzaktayken işaret ve etiketle görünür, yaklaştıkça modeli büyür. Son yüzlerce metrede kamera iki gövdeyi yandan gören çekime geçer. Zaman ölçeği 1/5000×'e kadar iner; temas anı gövde boyutlarından hesaplanır. Kamerayı elle oynatırsanız "Oto kamera" düğmesiyle geri dönebilirsiniz.
@@ -91,7 +144,10 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 
 Konumlar idealleştirilmiş dairesel yörüngelerdir; nesne sınıfına göre kütleler varsayımdır. Simülasyon eğitim ve görselleştirme amaçlıdır, operasyonel konjonksiyon analizi değildir.
 
-## Rapor merkezi
+</details>
+
+<details>
+<summary><b>Rapor merkezi</b></summary>
 
 Sonuç adımındaki "Rapor merkezi" üç PDF tasarımı ve bir web raporu üretir. Hepsi seçili dil ve para birimini kullanır.
 
@@ -104,7 +160,19 @@ Sonuç adımındaki "Rapor merkezi" üç PDF tasarımı ve bir web raporu üreti
 
 PDF'lerde Türkçe karakterler için Noto Sans ilk kullanımda jsDelivr'den indirilir (~1,2 MB, oturum boyunca önbellekte). İndirilemezse gömülü yedek yazı tipi kullanılır.
 
-## Arayüz
+</details>
+
+<details>
+<summary><b>Uzay havası ve döviz kuru</b></summary>
+
+Görev adımında "Güneş aktivitesi" otomatik seçiliyse NOAA SWPC'den son F10.7 ölçümü ve güneş çevrimi tahmini çekilir. Bu veri 12 saat önbellekte tutulur. Fırlatma ayından görev sonuna kadarki ortalama akı, yörünge ömrünü (F/140)^(1+h/350) oranında ölçekler. Değer elle de girilebilir.
+
+Finans adımında para birimi EUR ya da TRY seçilince "Güncel kuru çek" düğmesi görünür. Kur önce ECB verisinden (frankfurter.dev) alınır, ulaşılamazsa open.er-api.com kullanılır.
+
+</details>
+
+<details>
+<summary><b>Arayüz ve tarayıcı uyumu</b></summary>
 
 - Panel sonunda önceki/sonraki adım düğmeleri; mobilde etkin sekme görünür alana kaydırılır.
 - Tema düğmesi: sistem → açık → koyu (tarayıcıda saklanır).
@@ -112,10 +180,18 @@ PDF'lerde Türkçe karakterler için Noto Sans ilk kullanımda jsDelivr'den indi
 - Dar kürede saat kendi satırındadır; nokta boyutları tuval genişliğine göre küçülür.
 - Kaçınma manevrası 0 çıktığında nedeni açıklanır (tek geçişte ulaşılabilecek en yüksek Pc = R²/2σ² eşiğin altında).
 
-## Uzay havası
-
-Görev adımında "Güneş aktivitesi" otomatik seçiliyse NOAA SWPC'den son F10.7 ölçümü ve güneş çevrimi tahmini çekilir. Bu veri 12 saat önbellekte tutulur. Fırlatma ayından görev sonuna kadarki ortalama akı, yörünge ömrünü (F/140)^(1+h/350) oranında ölçekler. Değer elle de girilebilir.
-
-## Tarayıcı uyumu
-
 `<input type="month">` desteklemeyen tarayıcılarda (Firefox masaüstü, Safari) yıl ve ay seçicileri otomatik olarak gösterilir.
+
+</details>
+
+## Veri kaynakları
+
+| Kaynak | Kullanım |
+|---|---|
+| [CelesTrak](https://celestrak.org) | Uydu ve enkaz yörünge verisi |
+| [NOAA SWPC](https://www.swpc.noaa.gov) | F10.7 güneş akısı ölçümü ve tahmini |
+| [Frankfurter](https://frankfurter.dev) (ECB), [ExchangeRate-API](https://www.exchangerate-api.com) | Döviz kurları |
+
+## Sınırlar
+
+Sonuçlar yaklaşık modellere dayanır; eğitim ve ön fizibilite amaçlıdır. Operasyonel çarpışma analizi, mühendislik kararı ya da yatırım tavsiyesi olarak kullanılmamalıdır.
