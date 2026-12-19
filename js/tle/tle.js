@@ -9,7 +9,8 @@
 let TLE=null,tleV=0,TDENS=null;
 const TKEY='leo-tle-v1',TCFG='leo-tle-cfg-v1';
 // Geliştirme sunucusu (tools/serve.mjs) önbellekli bir vekil sunar; yoksa doğrudan CelesTrak (CORS açık).
-const CT_URL=g=>window.LEO_CT_PROXY?`${window.LEO_CT_PROXY}?GROUP=${encodeURIComponent(g)}`:`https://celestrak.org/NORAD/elements/gp.php?GROUP=${encodeURIComponent(g)}&FORMAT=csv`;
+const CT_URL=g=>window.LEO_CT_PROXY?`${window.LEO_CT_PROXY}?GROUP=${encodeURIComponent(g)}`:`https://celestrak.org/NORAD/elements/gp.php?${g===CT_RB?'NAME=R/B':'GROUP='+encodeURIComponent(g)}&FORMAT=csv`;
+const CT_RB='rocket-bodies'; // hazır grup değil, ada göre sorgu: katalogdaki bütün roket gövdeleri
 const CT_MIN_AGE=2*3600e3, CT_CHECK=15*60e3, TDENS_MIN=3000;
 const CT_GROUPS=[
  ['active','Aktif uydular','Active satellites','~17 bin','~17k'],
@@ -17,10 +18,11 @@ const CT_GROUPS=[
  ['cosmos-2251-debris','Cosmos-2251 enkazı (2009 çarpışması)','Cosmos-2251 debris (2009 collision)','~600','~600'],
  ['iridium-33-debris','Iridium-33 enkazı (2009 çarpışması)','Iridium-33 debris (2009 collision)','~100','~100'],
  ['cosmos-1408-debris','Cosmos-1408 enkazı (2021 ASAT testi)','Cosmos-1408 debris (2021 ASAT test)','az','few'],
+ [CT_RB,'Roket gövdeleri (yalnız kürede)','Rocket bodies (globe only)','~2.200','~2,200'],
  ['last-30-days','Son 30 günün fırlatmaları','Launched in the last 30 days','~150','~150'],
  ['stations','Uzay istasyonları','Space stations','~20','~20']
 ];
-let tleCfg={mode:'auto',groups:['active','fengyun-1c-debris','cosmos-2251-debris','iridium-33-debris','cosmos-1408-debris']};
+let tleCfg={mode:'auto',groups:['active','fengyun-1c-debris','cosmos-2251-debris','iridium-33-debris','cosmos-1408-debris',CT_RB],v:2};
 const tleSt={busy:false,err:[],refused:[],fetched:null,oldest:null,timer:null};
 // CelesTrak reddettiğinde (403 / 429 / "zaten indirdiniz") o grup 2 saat boyunca hiç sorulmaz; sayfa yenilense de geçerlidir.
 const TBACK='leo-tle-backoff-v1',backoff={get:g=>{try{return (JSON.parse(localStorage.getItem(TBACK)||'{}')[g])||0}catch(e){return 0}},set:g=>{try{const b=JSON.parse(localStorage.getItem(TBACK)||'{}');b[g]=Date.now()+CT_MIN_AGE;localStorage.setItem(TBACK,JSON.stringify(b))}catch(e){}}};
@@ -36,12 +38,12 @@ const idb=(()=>{let p=null;const mem=new Map(); // IndexedDB kapalı ya da doluy
 function mkObj(name,id,ep,mm,ecc,inc,raan,argp,ma,bstar=0,nd=0,ndd=0){
   if(![ep,mm,ecc,inc,raan,argp,ma].every(isFinite)||mm<=0)return null;
   const n=mm*2*Math.PI/86400,sma=Math.cbrt(MU/(n*n)),per=sma*(1-ecc)-RE,apo=sma*(1+ecc)-RE;
-  if(per<120||apo>2100)return 0; // LEO dışı
+  if(per<80)return 0;
   name=String(name||'NORAD '+id).trim().slice(0,40);
   return {n:name,id:String(id||'').trim(),alt:+(sma-RE).toFixed(1),inc:+inc.toFixed(2),raan:+raan.toFixed(2),u0:+((argp+ma)%360).toFixed(2),per:+per.toFixed(1),apo:+apo.toFixed(1),mm,ep,k:[mm,ecc,inc,raan,argp,ma,isFinite(bstar)?bstar:0,isFinite(nd)?nd:0,isFinite(ndd)?ndd:0],
-    cls:/\bDEB\b|DEBRIS/i.test(name)?'d':/R\/B/i.test(name)?'p':'a'};
+    cls:/\bDEB\b|DEBRIS/i.test(name)?'d':/R\/B/i.test(name)?'p':'a',...(apo>2100||per<120?{hi:1}:{})}; // hi: LEO hesaplarına girmez, yalnız kürede görünür
 }
-function collect(rows){const objs=[];let skipped=0;for(const o of rows){if(o)objs.push(o);else skipped++;if(objs.length>=40000)break}return {objs,skipped}}
+function collect(rows){const objs=[],high=[];let skipped=0;for(const o of rows){if(o)(o.hi?high:objs).push(o);else skipped++;if(objs.length>=40000)break}return {objs,high,skipped}}
 const tleExp=s=>{const m=/^\s*([+-]?)(\d+)([+-]\d)\s*$/.exec(s||'');return m?+(m[1]+'0.'+m[2]+'e'+m[3]):0}; // " 12345-3" → 0.12345e-3
 function parseTLE(txt){ // 2 satırlı TLE ve isim satırlı 3LE
   const ls=txt.split(/\r?\n/).map(l=>l.replace(/\s+$/,'')),rows=[];
@@ -57,12 +59,12 @@ const ommNum=v=>v==null||String(v).trim()===''?NaN:+v; // boş alan 0 sayılmaz:
 const ommObj=g=>mkObj(g('OBJECT_NAME'),g('NORAD_CAT_ID'),ommEpoch(g('EPOCH')),...['MEAN_MOTION','ECCENTRICITY','INCLINATION','RA_OF_ASC_NODE','ARG_OF_PERICENTER','MEAN_ANOMALY'].map(k=>ommNum(g(k))),+g('BSTAR'),+g('MEAN_MOTION_DOT'),+g('MEAN_MOTION_DDOT'));
 function csvRow(l){const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
 function parseOMMcsv(txt){
-  const ls=txt.split(/\r?\n/).filter(l=>l.trim());if(!ls.length)return {objs:[],skipped:0};
+  const ls=txt.split(/\r?\n/).filter(l=>l.trim());if(!ls.length)return {objs:[],high:[],skipped:0};
   const H=csvRow(ls[0]).map(s=>s.trim().toUpperCase()),ix={};H.forEach((h,i)=>ix[h]=i);
-  if(!('MEAN_MOTION' in ix&&'EPOCH' in ix))return {objs:[],skipped:0};
+  if(!('MEAN_MOTION' in ix&&'EPOCH' in ix))return {objs:[],high:[],skipped:0};
   return collect(ls.slice(1).map(l=>{const c=csvRow(l);return ommObj(k=>c[ix[k]]??'')}));
 }
-function parseOMMjson(txt){let j;try{j=JSON.parse(txt)}catch(e){return {objs:[],skipped:0}}
+function parseOMMjson(txt){let j;try{j=JSON.parse(txt)}catch(e){return {objs:[],high:[],skipped:0}}
   if(!Array.isArray(j))j=[j];return collect(j.map(r=>r&&typeof r==='object'?ommObj(k=>r[k]??''):null))}
 function parseAny(txt){const t=txt.replace(/^\uFEFF/,'').trimStart();
   return t[0]==='['||t[0]==='{'?parseOMMjson(t):(h=>/MEAN_MOTION/i.test(h)&&/EPOCH/i.test(h))(t.split(/\r?\n/,1)[0])?parseOMMcsv(t):parseTLE(t)}
@@ -80,14 +82,18 @@ function tleSet(objs,meta){
     const mx=Math.max(...bins,1);TLE.epMed=eps[eps.length>>1];TLE.hist=bins.map((v,i)=>[170+i*20,v/mx*100])}
   tleV++;
 }
+// Küre ve arama: LEO nesneleri + yalnızca gösterilenler (yüksek yörünge uyduları, roket gövdeleri).
+// Roket gövdeleri risk hesabına katılmaz: zincir modeli terk edilmiş gövdeleri toplam sayısıyla zaten içerir (kessler.js).
+const tleAll=()=>!TLE?[]:TLE.extra?.length?TLE.all||(TLE.all=TLE.objs.concat(TLE.extra)):TLE.objs;
 const tleDens=h=>{if(!TDENS)return null;const x=(clamp(h,160,2000)-160)/10,i=Math.min(183,Math.floor(x)),t=x-i;return TDENS[i]*(1-t)+TDENS[i+1]*t};
 async function tleAssemble(){ // seçili grupların önbelleğini birleştir (NORAD numarasına göre tekilleştir)
-  const map=new Map();let skipped=0,oldest=null,newest=null;const have=[];
-  for(const g of tleCfg.groups){const rec=await idb.get('g2:'+g);if(!rec)continue;have.push(g);skipped+=rec.skipped||0;
-    oldest=oldest==null?rec.t:Math.min(oldest,rec.t);newest=newest==null?rec.t:Math.max(newest,rec.t);rec.objs.forEach(o=>map.set(o.id||o.n,o))}
+  const map=new Map(),ex=new Map();let skipped=0,oldest=null,newest=null;const have=[];
+  for(const g of tleCfg.groups){const rec=await idb.get('g3:'+g);if(!rec)continue;have.push(g);skipped+=rec.skipped||0;
+    oldest=oldest==null?rec.t:Math.min(oldest,rec.t);newest=newest==null?rec.t:Math.max(newest,rec.t);if(g!==CT_RB)rec.objs.forEach(o=>map.set(o.id||o.n,o));else rec.objs.forEach(o=>ex.set(o.id||o.n,o));(rec.high||[]).forEach(o=>ex.set(o.id||o.n,o))}
+  map.forEach((_,k)=>ex.delete(k));
   if(tleCfg.mode!=='auto')return; // okurken kaynak değiştirildi
   tleSt.oldest=oldest;tleSt.fetched=newest;
-  tleSet([...map.values()],{skipped,src:'auto',groups:have,t:newest});
+  tleSet([...map.values()],{skipped,extra:[...ex.values()],src:'auto',groups:have,t:newest});
 }
 
 /* ---------- CelesTrak'ten çekme ---------- */
@@ -100,31 +106,31 @@ const gunzip=async r=>{const b=await r.arrayBuffer(),h=new Uint8Array(b,0,2);ret
 let copyMan=null,copyT=0; // bildirim dosyası 15 dakikada bir yeniden okunur
 async function copyFetch(base,path){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+path,{signal:c.signal,cache:'no-cache'});return r.ok?r:null}catch(e){return null}finally{clearTimeout(to)}}
 async function copyGroup(base,man,g){const m=man&&man.groups&&man.groups[g];if(!m||!/^[a-z0-9-]+\.csv\.gz$/.test(m.file))return null;
-  try{const r=await copyFetch(base,m.file);if(!r)return null;const p=parseOMMcsv(await gunzip(r));return p.objs.length||!m.n?{t:Math.min(+m.t||0,Date.now()),objs:p.objs,skipped:+m.skipped||0}:null}catch(e){return null}}
+  try{const r=await copyFetch(base,m.file);if(!r)return null;const p=parseOMMcsv(await gunzip(r));return p.objs.length||!m.n?{t:Math.min(+m.t||0,Date.now()),objs:p.objs,high:p.high,skipped:+m.skipped||0}:null}catch(e){return null}}
 async function remoteMan(){
   if(window.LEO_CT_PROXY||!window.DecompressionStream)return null;if(Date.now()-copyT<CT_CHECK)return copyMan;copyT=Date.now();
-  try{const r=await copyFetch(COPY_URL,'manifest.json');copyMan=r?await r.json():null}catch(e){copyMan=null}return copyMan}
+  try{const r=await copyFetch(COPY_URL,'manifest.json');copyMan=r?await r.json():null;if(!(copyMan?.v>=2))copyMan=null}catch(e){copyMan=null}return copyMan}
 async function copyBundled(){ // önbellek boşsa siteyle gelen kopya yüklenir
   if(!window.DecompressionStream||location.protocol==='file:')return false;
   try{const r=await copyFetch('data/','manifest.json'),man=r&&await r.json();if(!man)return false;
-    const got=await Promise.all(tleCfg.groups.map(async g=>{if(await idb.get('g2:'+g))return false;const d=await copyGroup('data/',man,g);if(!d)return false;await idb.set('g2:'+g,d);return true}));return got.includes(true)}catch(e){return false}}
+    const got=await Promise.all(tleCfg.groups.map(async g=>{if(await idb.get('g3:'+g))return false;const d=await copyGroup('data/',man,g);if(!d)return false;await idb.set('g3:'+g,d);return true}));return got.includes(true)}catch(e){return false}}
 async function tleRefresh(manual){
   if(tleCfg.mode!=='auto'||tleSt.busy)return;
   if(!tleCfg.groups.length){if(manual)toast(L('Önce en az bir grup seçin.','Pick at least one group first.'));return}
   tleSt.busy=true;tleSt.err=[];tleSt.refused=[];tleInfo();
   const gk=tleCfg.groups.join();let fetched=0,fresh=0;const man=manual?null:await remoteMan();
   for(const g of [...tleCfg.groups]){if(tleCfg.mode!=='auto')break;
-    const rec=await idb.get('g2:'+g);
+    const rec=await idb.get('g3:'+g);
     if(rec&&Date.now()-rec.t<CT_MIN_AGE){fresh++;continue}
     const mt=man&&man.groups&&man.groups[g]&&+man.groups[g].t; // hazır kopya yeterince yeniyse CelesTrak'e gidilmez
-    if(mt&&Date.now()-mt<COPY_MAX){if(rec&&rec.t>=mt){fresh++;continue}const d=await copyGroup(COPY_URL,man,g);if(d){await idb.set('g2:'+g,d);fetched++;continue}}
+    if(mt&&Date.now()-mt<COPY_MAX){if(rec&&rec.t>=mt){fresh++;continue}const d=await copyGroup(COPY_URL,man,g);if(d){await idb.set('g3:'+g,d);fetched++;continue}}
     if(backoff.get(g)>Date.now()){tleSt.refused.push(g);continue}
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);try{const r=await fetch(CT_URL(g),{cache:'no-store',signal:ac.signal});
       if(r.status===403||r.status===429){backoff.set(g);tleSt.refused.push(g);continue}
       const txt=await r.text();if(!r.ok)throw new Error('HTTP '+r.status);
       if(!/^OBJECT_NAME/.test(txt.trimStart())){backoff.set(g);tleSt.refused.push(g);continue} // CelesTrak "zaten indirdiniz" metni
-      const p=parseOMMcsv(txt);if(!p.objs.length&&!/^OBJECT_NAME[^\n]*\n\s*$/.test(txt))throw new Error('parse');
-      const ft=+r.headers.get('X-Fetched-At')||Date.now();await idb.set('g2:'+g,{t:Math.min(ft,Date.now()),objs:p.objs,skipped:p.skipped});fetched++}
+      const p=parseOMMcsv(txt);if(!p.objs.length&&!p.high.length&&!/^OBJECT_NAME[^\n]*\n\s*$/.test(txt))throw new Error('parse');
+      const ft=+r.headers.get('X-Fetched-At')||Date.now();await idb.set('g3:'+g,{t:Math.min(ft,Date.now()),objs:p.objs,high:p.high,skipped:p.skipped});fetched++}
     catch(e){tleSt.err.push(g)}finally{clearTimeout(to)}}
   if(tleCfg.mode!=='auto'){tleSt.busy=false;tleInfo();return} // indirme sürerken kaynak değiştirildi
   if(fetched||!TLE){await tleAssemble();tleSt.busy=false;if(LAST)update()}else{tleSt.busy=false;tleInfo()} // yeni veri yoksa küre ve seçim bozulmaz
@@ -140,12 +146,13 @@ function tleSaveCfg(){try{localStorage.setItem(TCFG,JSON.stringify(tleCfg))}catc
 
 /* ---------- açılış ---------- */
 async function tleBoot(){
-  try{const c=JSON.parse(localStorage.getItem(TCFG)||'null');if(c&&['auto','file','off'].includes(c.mode)&&Array.isArray(c.groups))tleCfg={mode:c.mode,groups:c.groups.filter(g=>CT_GROUPS.some(x=>x[0]===g))}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(TCFG)||'null');if(c&&['auto','file','off'].includes(c.mode)&&Array.isArray(c.groups)){tleCfg={mode:c.mode,groups:c.groups.filter(g=>CT_GROUPS.some(x=>x[0]===g)),v:2};if(!(c.v>=2)&&c.groups.length)tleCfg.groups.push(CT_RB)}}catch(e){} // eski ayara roket gövdeleri eklenir
+  for(const[g]of CT_GROUPS)idb.del('g2:'+g); // yüksek yörüngesi atılmış eski önbellek
   try{const old=JSON.parse(localStorage.getItem(TKEY)||'null'); // eski sürümün localStorage kaydını IndexedDB'ye taşı
     if(old&&Array.isArray(old.objs)&&old.objs.length){await idb.set('file2',{t:Date.now(),name:'TLE',objs:old.objs,skipped:old.skipped||0});if(!localStorage.getItem(TCFG))tleCfg.mode='file'}
     localStorage.removeItem(TKEY)}catch(e){}
   renderTleCtl();
-  if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f)tleSet(f.objs,{skipped:f.skipped,src:'file',name:f.name,t:f.t})}
+  if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f)tleSet(f.objs,{extra:f.high,skipped:f.skipped,src:'file',name:f.name,t:f.t})}
   else if(tleCfg.mode==='auto'){await tleAssemble();if(!TLE&&await copyBundled())await tleAssemble()}
   if(LAST)update();
   tleSchedule();
@@ -171,7 +178,8 @@ function tleInfo(R){
   const p=[];
   if(tleSt.busy)p.push(L('CelesTrak\'ten indiriliyor…','Downloading from CelesTrak…'));
   if(TLE){
-    p.push(L(`${fmt(TLE.objs.length,0)} LEO nesnesi yüklü`,`${fmt(TLE.objs.length,0)} LEO objects loaded`)+(TLE.skipped?L(` (${fmt(TLE.skipped,0)} kayıt LEO dışı ya da okunamadı)`,` (${fmt(TLE.skipped,0)} records outside LEO or unreadable)`):'')+'.');
+    p.push(L(`${fmt(TLE.objs.length,0)} LEO nesnesi yüklü`,`${fmt(TLE.objs.length,0)} LEO objects loaded`)+(TLE.skipped?L(` (${fmt(TLE.skipped,0)} kayıt okunamadı)`,` (${fmt(TLE.skipped,0)} unreadable records)`):'')+'.');
+    if(TLE.extra?.length)p.push(L(`Kürede ayrıca ${fmt(TLE.extra.length,0)} nesne görünür: GPS ve TÜRKSAT gibi yüksek yörünge uyduları ile roket gövdeleri. Bunlar LEO hesaplarına katılmaz.`,`The globe also shows ${fmt(TLE.extra.length,0)} objects: high-orbit satellites such as GPS and TÜRKSAT, plus rocket bodies. These do not enter the LEO calculations.`));
     if(TLE.src==='auto'&&tleSt.fetched)p.push(L(`Verinin tarihi ${hm(tleSt.fetched)}; sonraki kontrol ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))} civarı.`,`Data from ${hm(tleSt.fetched)}; next check around ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))}.`));
     if(TLE.src==='file')p.push(L(`Kaynak: yüklenen dosya (${hm(TLE.t)}).`,`Source: uploaded file (${hm(TLE.t)}).`));
     if(R&&R.tle)p.push(L(`Elemanların ortanca yaşı ~${fmt(R.tle.age,1)} gün.`,`Median element age ~${fmt(R.tle.age,1)} days.`));
@@ -195,18 +203,18 @@ document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset?.tm){tleCfg.mode=t.dataset.tm;tleSaveCfg();TLE=null;tleSet(null);
     if(tleCfg.mode==='auto'){await tleAssemble();tleRefresh(false)}
-    else if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f&&tleCfg.mode==='file')tleSet(f.objs,{skipped:f.skipped,src:'file',name:f.name,t:f.t})}
+    else if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f&&tleCfg.mode==='file')tleSet(f.objs,{extra:f.high,skipped:f.skipped,src:'file',name:f.name,t:f.t})}
     tleSchedule();update();return}
   if(t.dataset?.tg){const g=t.dataset.tg;tleCfg.groups=t.checked?[...new Set([...tleCfg.groups,g])]:tleCfg.groups.filter(x=>x!==g);tleSaveCfg();await tleAssemble();update();if(t.checked)tleRefresh(false);return}
   if(t.id==='tleIn'){const f=t.files[0];if(!f)return;const txt=await f.text();t.value='';const p=parseAny(txt);
     if(!p.objs.length){toast(L('Bu dosyada LEO için okunabilir TLE/OMM kaydı bulunamadı.','No readable LEO TLE/OMM records were found in this file.'));return}
-    await idb.set('file2',{t:Date.now(),name:f.name,objs:p.objs,skipped:p.skipped});tleSet(p.objs,{skipped:p.skipped,src:'file',name:f.name,t:Date.now()});update();
+    await idb.set('file2',{t:Date.now(),name:f.name,objs:p.objs,high:p.high,skipped:p.skipped});tleSet(p.objs,{extra:p.high,skipped:p.skipped,src:'file',name:f.name,t:Date.now()});update();
     toast(L(`${fmt(p.objs.length,0)} nesne yüklendi.`,`${fmt(p.objs.length,0)} objects loaded.`))}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='btnTleFetch')tleRefresh(true);
-  if(b.id==='btnTleClear'){if(tleCfg.mode==='file')await idb.del('file2');else for(const[g]of CT_GROUPS)await idb.del('g2:'+g);
+  if(b.id==='btnTleClear'){if(tleCfg.mode==='file')await idb.del('file2');else for(const[g]of CT_GROUPS)await idb.del('g3:'+g);
     tleSt.fetched=tleSt.oldest=null;tleSet(null);update();toast(L('Önbellek temizlendi. CelesTrak verisi bir sonraki kontrolde 2 saatlik sınıra uyarak yeniden indirilir.','Cache cleared. CelesTrak data is downloaded again at the next check, within the 2-hour limit.'))}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tleCfg.mode==='auto')tleRefresh(false)});

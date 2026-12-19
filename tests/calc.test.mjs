@@ -58,12 +58,12 @@ test('TLE: klasik ISS kaydı (BSTAR üslü gösterim dahil)', () => {
   assert.equal(new Date(o.ep).toISOString().slice(0, 10), '2008-09-20');
 });
 test('TLE: üs ayrıştırıcı', () => { near(X.tleExp(' 12345-3'), 0.12345e-3, 1e-15); near(X.tleExp('-11606-4'), -0.11606e-4, 1e-15); assert.equal(X.tleExp(''), 0) });
-test('OMM CSV: 6 haneli katalog numarası ve LEO dışı eleme', () => {
+test('OMM CSV: 6 haneli katalog numarası ve yüksek yörüngenin ayrılması', () => {
   const csv = 'OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n' +
     '2026-286A,2026-286A,2026-12-18T07:11:57.251616,15.11781598,.00125407,54.9836,98.0436,299.0773,60.8987,0,U,101689,999,33,.21963911E-3,.3501E-4,0\n' +
     'GPS BIIR-2,1997-035A,2026-12-17T10:00:00.000000,2.00563000,.0100000,55.0,100.0,50.0,10.0,0,U,24876,999,1,0,0,0\n';
   const p = X.parseOMMcsv(csv);
-  assert.equal(p.objs.length, 1); assert.equal(p.skipped, 1);
+  assert.equal(p.objs.length, 1); assert.equal(p.high.length, 1); assert.equal(p.skipped, 0); assert.equal(p.high[0].hi, 1);
   assert.equal(p.objs[0].id, '101689'); near(p.objs[0].k[6], 0.21963911e-3, 1e-12);
   assert.equal(X.parseAny(csv).objs.length, 1);
 });
@@ -175,12 +175,12 @@ test('paylaşım bağlantısı yeni girdileri de taşır', async () => {
   const q = await X.shareDecode(await X.shareEncode(p));
   assert.equal(q.mkt.gov.n, 77); assert.equal(q.fund.a.amt, 12); assert.equal(q.img.lat, -33.5); assert.equal(q.mkt.on, true);
 });
-test('veri kopyası: yalnızca LEO nesneleri ve gereken sütunlar kalır', async () => {
+test('veri kopyası: gereken sütunlar kalır, yüksek yörünge ayrılır', async () => {
   const { shrink } = await import('../tools/veri.mjs');
   const csv = 'OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n' +
     '"A, B",1998-067A,2026-12-18T00:00:00,15.5,.0005,51.6,10,20,30,0,U,25544,999,1,.0001,.0001,0\nGEO,2000-001A,2026-12-18T00:00:00,1.0027,.0002,.1,10,20,30,0,U,26000,999,1,0,0,0\n';
-  const s = shrink(csv); assert.equal(s.n, 1); assert.equal(s.skipped, 1);
-  const L = X.parseAny(s.csv); assert.equal((L.objs || L).length, 1);
+  const s = shrink(csv); assert.equal(s.n, 2); assert.equal(s.skipped, 0);
+  const L = X.parseAny(s.csv); assert.equal(L.objs.length, 1); assert.equal(L.high.length, 1);
   assert.throws(() => shrink('<html>'));
 });
 

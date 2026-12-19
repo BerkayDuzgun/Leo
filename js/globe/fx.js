@@ -10,7 +10,7 @@
 
 let _m4,_qq,_pp,_ss,_av;
 const CHI_K={foilG:-.1,foilS:-.1,foilK:-.1,kapton:-.15,fabric:-.35,cell:-.55,back:-.6,arr:-.75,pcb:-.7,crumple:-.6,crumpleD:-.6}; // malzemeye göre tipik χ = log10(A/M)
-const dblMat=k=>{MDL.dbl=MDL.dbl||{};if(!MDL.dbl[k]){const m=MDL.mat[k].clone();m.side=THREE.DoubleSide;m.userData={shared:true};MDL.dbl[k]=m}return MDL.dbl[k]};
+const dblMat=k=>{MDL.dbl=MDL.dbl||{};if(!MDL.dbl[k]){const m=MDL.mat[k].clone();m.side=THREE.DoubleSide;m.userData={shared:true};mdlPatch(m);MDL.dbl[k]=m}return MDL.dbl[k]};
 function shardGeo(seed=9,thick=.05){const r=mulberry(seed),pts=[];for(let i=0;i<7;i++){const a=i/7*2*Math.PI+r()*.6,q=.4+r()*.6;pts.push(new THREE.Vector2(Math.cos(a)*q,Math.sin(a)*q))}
   const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:thick,bevelEnabled:false});g.center();const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+.16*Math.sin(p.getX(i)*2.4+seed)*Math.cos(p.getY(i)*2));g.computeVertexNormals();return g}
 function jagBox(w,h,d,r,ax){ // kenarları düzensiz kırılmış plaka; ax: ince eksen (0 x, 1 y, 2 z)
@@ -48,6 +48,7 @@ function fxStart(){
   // Δv (km/s): boyut ve malzemeden NASA modeli; temas bölgesine yakın parçalar belirgin biçimde daha hızlı
   const kick=(key,Lc,near)=>{const chi=(CHI_K[key]??-1.15)+.22*gs();return Math.min(vr*.4,10**(.9*chi+2.9+.35*gs())/1000*(1+2.2*near)+vr*.012*rnd()*(1+3*near))};
   const breakUp=(m,rel,full,keys,b)=>{
+    for(const c of [...m.children])if(c.userData.inner){disposeTree(c);m.remove(c)} // iç donanımı shatter() kendisi üretir
     m.updateMatrixWorld(true);const meshes=[],C=m.position.clone(),dir=toS(...unit(rel)).normalize();let lead=-1e9;
     if(full)m.traverse(o=>{if(o.isMesh)meshes.push(o)});else{const ws=[];m.traverse(o=>{if(o.userData.wing)ws.push(o)});const W=ws[Math.floor(rnd()*ws.length)];if(W)W.traverse(o=>{if(o.isMesh)meshes.push(o)})}
     const wp=new THREE.Vector3();meshes.forEach(o=>{o.getWorldPosition(wp);lead=Math.max(lead,wp.sub(C).dot(dir))});lead=Math.max(lead,b*.5*MK);
@@ -58,6 +59,7 @@ function fxStart(){
       fx.pieces.push({o,p0:o.position.clone(),r:R,v:R.clone().multiplyScalar(keep).addScaledVector(u,dv*KM),tr,q0:o.quaternion.clone(),ax:new THREE.Vector3(...rdir()),w:(inner?3:6)+rnd()*(full?120:20)*Math.min(1,.3*b/Math.max(Lc,.02)),inner});if(inner)o.visible=false;fx.group.add(o)};
     meshes.forEach(o=>{const key=o.userData.k;keys.push(key);o.matrixWorld.decompose(pos,q,sc);
       if(o.userData.brk){shatter(o,rnd,b).forEach(([g,mk,p,,inner])=>{const n=new THREE.Mesh(g,mat(mk));n.position.set(...p).applyMatrix4(o.matrixWorld);n.quaternion.copy(q);n.scale.copy(sc);keys.push(k0(mk));g.computeBoundingSphere();push(n,k0(mk),g.boundingSphere.radius*2,inner)});o.geometry.dispose();o.parent.remove(o)}
+      else if(o.userData.sub){splitBaked(o).forEach(([g,c])=>{const n=new THREE.Mesh(g,o.material);n.position.set(...c).applyMatrix4(o.matrixWorld);n.quaternion.copy(q);n.scale.copy(sc);g.computeBoundingSphere();push(n,key,g.boundingSphere.radius*2,0)});o.geometry.dispose();o.parent.remove(o)}
       else{o.geometry.computeBoundingSphere();const L0=o.geometry.boundingSphere.radius*2;o.parent.remove(o);o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sc);push(o,key,L0,0)}});
     if(!full)m.traverse(o=>{if(o.isMesh)keys.push(o.userData.k)});return {lead:lead/KM/vf,C:C.clone().sub(fx.group.position),dir}};
   const big=P.m1>=P.m2,fA=P.cat||!big,fB=P.cat||big;
@@ -67,7 +69,7 @@ function fxStart(){
   // Kırık bulutu: boyutlar güç yasasından (N ∝ Lc^−1,71), malzeme gövdeden, hız NASA modelinden. Malzeme başına tek InstancedMesh.
   const SG=[shardGeo(9),shardGeo(23,.16)];
   const spawn=(keys,n,rel,b,full,I)=>{const byK={},R=toS(...rel);for(let i=0;i<n;i++){const k=keys[Math.floor(rnd()*keys.length)]||'alu';(byK[k]=byK[k]||[]).push(i)}
-    Object.entries(byK).forEach(([k,arr],ki)=>{const mt=MDL.mat[k].clone();mt.userData={};mt.side=THREE.DoubleSide;mt.emissive=new THREE.Color(0xff4a10);mt.emissiveIntensity=1.6;mt.metalness*=.6;if(mt.clearcoat)mt.clearcoat=.4;mt.roughness=Math.min(1,mt.roughness+.12);fx.heat.push(mt);
+    Object.entries(byK).forEach(([k,arr],ki)=>{const mt=MDL.mat[k].clone();mt.userData={};mdlPatch(mt);mt.side=THREE.DoubleSide;mt.emissive=new THREE.Color(0xff4a10);mt.emissiveIntensity=1.6;mt.metalness*=.6;if(mt.clearcoat)mt.clearcoat=.4;mt.roughness=Math.min(1,mt.roughness+.12);fx.heat.push(mt);
       const im=new THREE.InstancedMesh(SG[ki%2],mt,arr.length),D=new Float32Array(arr.length*14);im.frustumCulled=false;
       arr.forEach((_,j)=>{const d=rdir(),sz=sbmLc(rnd(),Math.max(.018,.022*b),.5*b),near=rnd()**2,dv=kick(k,sz,near)*(full?1.5:1),v=R.clone().multiplyScalar(full?.7+.33*rnd()**.5:.92+.08*rnd()).addScaledVector(toS(...d),dv),a=rdir(),o=j*14,l=(rnd()-.5)*b,lt=b*.55;
         const p=I.C.clone().addScaledVector(I.dir,l*MK);p.x+=(rnd()-.5)*lt*MK;p.y+=(rnd()-.5)*lt*MK;p.z+=(rnd()-.5)*lt*MK;

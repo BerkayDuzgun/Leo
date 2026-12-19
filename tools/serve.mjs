@@ -49,7 +49,7 @@ async function celestrak(group, res) {
   const send = (body, t, src) => { res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'X-Fetched-At': String(t), 'X-Source': src }).end(body); console.log('celestrak', group, src); };
   if (st && (Date.now() - st.mtimeMs < TWO_H || Date.now() < (retry.get(group) || 0))) return send(fs.readFileSync(file), st.mtimeMs, 'cache');
   try {
-    const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP=' + group + '&FORMAT=csv');
+    const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?' + (group === 'rocket-bodies' ? 'NAME=R/B' : 'GROUP=' + group) + '&FORMAT=csv');
     const txt = await r.text();
     if (r.ok && txt.trimStart().startsWith('OBJECT_NAME')) { fs.writeFileSync(file, txt); return send(txt, Date.now(), 'celestrak'); }
     retry.set(group, Date.now() + 30 * 60e3); // dosyanın gerçek yaşı değiştirilmez

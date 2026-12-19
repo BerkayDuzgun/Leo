@@ -1,264 +1,245 @@
 'use strict';
-/* Çarpışma ve yakın inceleme sahneleri için ayrıntılı, gerçek ölçekli modeller (1 m = MK sahne birimi) ve prosedürel dokular.
-   Eksenler (model içi): +Z uçuş yönü, +Y zenit (Dünya'dan dışarı), ±X yörünge normali (güneş panelleri bu eksende açılır).
-   Tipler: eo (optik yer gözlem), sar (radar), com (haberleşme), flat (düz takımuydu uydusu), cube (CubeSat), srv (servis aracı),
-           tele (uzay teleskobu), mod (basınçlı modül), irid (Iridium 1. nesil), cylsat (silindir gövde), wx (hava durumu uydusu),
-           rb (roket üst kademesi), kkv (önleyici), deb (enkaz parçası).
-   Her parça userData.k ile malzeme anahtarını taşır. userData.brk çarpışmada nasıl kırılacağını söyler:
-   box → yüz plakaları + iç donanım, panel → hücre karoları, cyl → kavisli kabuk plakaları. */
+/* Çarpışma ve yakın inceleme sahneleri için ayrıntılı, gerçek ölçekli modeller (1 m = MK sahne birimi).
+   Parçalar: parts.js, malzemeler: materials.js.
+   Eksenler (model içi): +Z uçuş yönü, +Y zenit (Dünya'dan dışarı), ±X yörünge normali (güneş panelleri bu eksende açılır, Güneş'i izler).
+   Tipler: eo (optik yer gözlem), sar (radar), com (haberleşme), nav (konumlama), flat (düz takımuydu uydusu), cube (CubeSat), srv (servis aracı),
+           tele (uzay teleskobu), mod (basınçlı modül), iss (Uluslararası Uzay İstasyonu), css (Tiangong), caps (kapsül), irid (Iridium 1. nesil),
+           cylsat (silindir gövde), wx (hava durumu uydusu), rb (roket üst kademesi), kkv (önleyici), deb (enkaz parçası). Starlink V2, Türksat, GLONASS, Landsat, Soyuz gibi gerçek tipler fleet.js'te.
+   Kurucular (g,b,seed,nm,o): o.prop itki türü (arka yüzü belirler), o.dark koyu kaplama. Sizin uydunuzda bunlar tasarımdan gelir. */
 
-const MK=1e-6;
-let MDL=null;
-
-function cTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
-  const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-const foilDraw=(base,hi,lo,seed=77)=>(g,w,h)=>{ // buruşuk çok katmanlı yalıtım (MLI): faset üçgenleri, kırışık çizgileri, bant dikişleri
-  const r=mulberry(seed);g.fillStyle=base;g.fillRect(0,0,w,h);
-  for(let i=0;i<1100;i++){const x=r()*w,y=r()*h,s=8+r()*46;g.beginPath();g.moveTo(x,y);for(let k=0;k<3;k++)g.lineTo(x+(r()-.5)*s*2,y+(r()-.5)*s*2);g.closePath();g.fillStyle=r()<.5?hi:lo;g.globalAlpha=.06+r()*.24;g.fill()}
-  g.lineWidth=1;for(let i=0;i<220;i++){const x=r()*w,y=r()*h,a=r()*Math.PI,l=10+r()*70;g.globalAlpha=.25+r()*.45;g.strokeStyle=r()<.6?hi:lo;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a+.6)*l*.5,y+Math.sin(a+.6)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
-  g.globalAlpha=.4;g.strokeStyle=lo;g.lineWidth=3;for(let x=w/3;x<w;x+=w/3){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
-  g.globalAlpha=1};
-const cellDraw=(g,w,h)=>{ // GaAs hücreler: köşesi kesik koyu mavi hücreler, ince gümüş parmaklar, bara şeritleri
-  g.fillStyle='#b9bec8';g.fillRect(0,0,w,h);const nx=8,ny=12,cw=w/nx,ch=h/ny,r=mulberry(5);
-  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=i*cw+2.5,y=j*ch+2.5,a=cw-5,b=ch-5,c=a*.14;
-    g.fillStyle=`hsl(${224+r()*10},${48+r()*14}%,${14+r()*9}%)`;g.beginPath();g.moveTo(x+c,y);g.lineTo(x+a-c,y);g.lineTo(x+a,y+c);g.lineTo(x+a,y+b-c);g.lineTo(x+a-c,y+b);g.lineTo(x+c,y+b);g.lineTo(x,y+b-c);g.lineTo(x,y+c);g.closePath();g.fill();
-    g.strokeStyle='rgba(190,200,225,.28)';g.lineWidth=.7;for(let k=1;k<9;k++){g.beginPath();g.moveTo(x+3,y+k*b/9);g.lineTo(x+a-3,y+k*b/9);g.stroke()}
-    g.fillStyle='rgba(225,230,240,.75)';g.fillRect(x+a*.5-1.2,y,2.4,b)}};
-const radDraw=(g,w,h)=>{g.fillStyle='#d9dde4';g.fillRect(0,0,w,h);const r=mulberry(3),n=16,s=w/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const l=78+r()*14;g.fillStyle=`hsl(215,10%,${l}%)`;g.fillRect(i*s+1,j*s+1,s-2,s-2)}};
-const backDraw=(g,w,h)=>{g.fillStyle='#6f747c';g.fillRect(0,0,w,h);g.strokeStyle='#4b5058';g.lineWidth=2;for(let x=0;x<=w;x+=w/6){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=h/6){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}};
-const paintDraw=(g,w,h)=>{ // roket kademesi: beyaz boya, koyu bantlar, rulo deseni, kaynak dikişleri, yanık izleri
-  g.fillStyle='#eceef0';g.fillRect(0,0,w,h);const r=mulberry(11);
-  g.fillStyle='#24272c';g.fillRect(0,h*.06,w,h*.05);g.fillRect(0,h*.86,w,h*.08);
-  for(let q=0;q<4;q++){g.fillStyle=q%2?'#24272c':'#eceef0';g.fillRect(q*w/4,h*.13,w/4,h*.1)}
-  g.strokeStyle='rgba(120,125,135,.55)';g.lineWidth=2;for(let y=h*.3;y<h*.85;y+=h*.14){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
-  for(let x=0;x<w;x+=w/8){g.beginPath();g.moveTo(x,h*.25);g.lineTo(x,h*.85);g.stroke()}
-  for(let i=0;i<70;i++){const x=r()*w,y=h*(.55+r()*.35),s=10+r()*60;const gr=g.createRadialGradient(x,y,0,x,y,s);gr.addColorStop(0,'rgba(70,55,40,.22)');gr.addColorStop(1,'rgba(70,55,40,0)');g.fillStyle=gr;g.fillRect(x-s,y-s,2*s,2*s)}};
-const fabricDraw=(g,w,h)=>{g.fillStyle='#e6e4dd';g.fillRect(0,0,w,h);const r=mulberry(21);g.strokeStyle='rgba(150,145,135,.35)';g.lineWidth=1;
-  for(let y=0;y<h;y+=h/24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(let i=0;i<400;i++){g.fillStyle=`rgba(${r()<.5?255:120},${r()<.5?255:115},${r()<.5?250:110},.08)`;g.fillRect(r()*w,r()*h,4+r()*20,2+r()*6)}};
-
-const arrDraw=(g,w,h)=>{ // faz dizili anten: yama elemanları
-  g.fillStyle='#d8dade';g.fillRect(0,0,w,h);const n=16,c=w/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle='#a9adb5';g.fillRect(i*c+3,j*c+3,c-6,c-6);g.fillStyle='#c8a24a';g.fillRect(i*c+c*.3,j*c+c*.3,c*.4,c*.4)}g.strokeStyle='#7d828c';g.lineWidth=3;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(k*w/4,0);g.lineTo(k*w/4,h);g.moveTo(0,k*h/4);g.lineTo(w,k*h/4);g.stroke()}};
-const pcbDraw=(g,w,h)=>{g.fillStyle='#14532d';g.fillRect(0,0,w,h);const r=mulberry(8);g.strokeStyle='#3f9d5c';for(let i=0;i<60;i++){g.beginPath();const x=r()*w,y=r()*h;g.moveTo(x,y);g.lineTo(x+(r()-.5)*90,y);g.lineTo(x+(r()-.5)*90,y+(r()-.5)*90);g.stroke()}for(let i=0;i<26;i++){g.fillStyle=r()<.7?'#15171a':'#c9ccd2';g.fillRect(r()*w,r()*h,12+r()*34,10+r()*26)}};
-const blanketDraw=(g,w,h)=>{g.fillStyle='#c9803a';g.fillRect(0,0,w,h);const r=mulberry(14);for(let i=0;i<500;i++){g.fillStyle=r()<.5?'#e2a45c':'#8e5420';g.globalAlpha=.12;g.fillRect(r()*w,r()*h,6+r()*50,2+r()*8)}g.globalAlpha=1;g.strokeStyle='#7a4a1c';g.lineWidth=2;for(let y=0;y<h;y+=h/8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}};
-function ringTex(){return cTex(256,256,(g,w)=>{const c=w/2,gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,'rgba(255,255,255,.04)');gr.addColorStop(.88,'rgba(255,255,255,.95)');gr.addColorStop(.94,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)},false)}
-function streakTex(){return cTex(512,32,(g,w,h)=>{const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x/w-.5)*2,v=(y/h-.5)*2,a=Math.exp(-u*u*9)*Math.exp(-v*v*14/(1.02-Math.abs(u)))*255,i=4*(y*w+x);im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=a}g.putImageData(im,0,0)},false)}
-function puffTex(){return cTex(256,256,(g,w)=>{const r=mulberry(55);for(let i=0;i<90;i++){const a=r()*6.283,d=r()**.7*w*.3,x=w/2+Math.cos(a)*d,y=w/2+Math.sin(a)*d,s=w*(.05+.15*r()),gr=g.createRadialGradient(x,y,0,x,y,s);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)}},false)}
-
-function envTex(renderer){ // yansımalar için basit ortam: siyah gök, alt yarıda mavi-beyaz Dünya parıltısı
-  const t=cTex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#000');gr.addColorStop(.47,'#07090e');gr.addColorStop(.53,'#2c4f80');gr.addColorStop(.7,'#6c90bf');gr.addColorStop(1,'#b5c9e2');g.fillStyle=gr;g.fillRect(0,0,w,h);
-    const s=g.createRadialGradient(w*.3,h*.28,0,w*.3,h*.28,26);s.addColorStop(0,'#fff');s.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,w,h)});
-  t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(renderer),rt=pm.fromEquirectangular(t);pm.dispose();t.dispose();return rt.texture}
-function glowTex(){return cTex(64,64,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.75)');gr.addColorStop(.6,'rgba(255,255,255,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)},false)}
-
-function mdlInit(){
-  if(MDL)return MDL;
-  const env=envTex(G.renderer),bump=cTex(512,512,foilDraw('#808080','#ffffff','#1a1a1a'),false);
-  const M=o=>{const m=new THREE.MeshStandardMaterial({envMap:env,envMapIntensity:1.15,...o});m.userData.shared=true;return m};
-  const P=o=>{const m=new THREE.MeshPhysicalMaterial({envMap:env,envMapIntensity:1.15,...o});m.userData.shared=true;return m};
-  MDL={glow:glowTex(),ring:ringTex(),streak:streakTex(),puff:puffTex(),mat:{
-    foilG:M({map:cTex(512,512,foilDraw('#c08a26','#ffe9a8','#5a3c0c')),bumpMap:bump,bumpScale:1.2,metalness:.9,roughness:.3}),
-    foilS:M({map:cTex(512,512,foilDraw('#b6bcc6','#ffffff','#545b68',91)),bumpMap:bump,bumpScale:1.2,metalness:.9,roughness:.28}),
-    foilK:M({map:cTex(512,512,foilDraw('#26282d','#6c7280','#08090b',33)),bumpMap:bump,bumpScale:1,metalness:.5,roughness:.45}),
-    cell:P({map:cTex(512,768,cellDraw),metalness:.35,roughness:.3,clearcoat:1,clearcoatRoughness:.06,iridescence:.35,iridescenceIOR:1.6}), // kapak camı: parlak, hafif yanardöner
-    arr:M({map:cTex(512,512,arrDraw),metalness:.35,roughness:.45}),pcb:M({map:cTex(256,256,pcbDraw),metalness:.2,roughness:.55}),kapton:M({map:cTex(256,256,blanketDraw),metalness:.45,roughness:.4}),
-    tank:M({color:0x9c968c,metalness:.95,roughness:.24}),batt:M({color:0x2b4c8c,metalness:.3,roughness:.5}),red:M({color:0xb3261e,metalness:.1,roughness:.5}),olive:M({color:0x6f7562,metalness:.25,roughness:.6}),
-    back:M({map:cTex(256,256,backDraw),metalness:.25,roughness:.7}),
-    rad:M({map:cTex(256,256,radDraw),metalness:.7,roughness:.16}),
-    alu:M({color:0xbfc3ca,metalness:.92,roughness:.32}),
-    dark:M({color:0x17191d,metalness:.35,roughness:.6}),
-    white:M({color:0xeceef0,metalness:.05,roughness:.55}),
-    fabric:M({map:cTex(512,512,fabricDraw),metalness:.05,roughness:.8}),
-    paint:M({map:cTex(1024,512,paintDraw),metalness:.15,roughness:.5}),
-    nozzle:M({color:0x3b3733,metalness:.85,roughness:.42,side:THREE.DoubleSide}),
-    copper:M({color:0xb8763c,metalness:.95,roughness:.3}),
-    glass:M({color:0x0b1735,metalness:1,roughness:.04}),
-    dish:M({color:0xf1f1ee,metalness:.08,roughness:.5,side:THREE.DoubleSide}),
-    crumple:M({map:null,color:0xb48a3c,metalness:.85,roughness:.38,flatShading:true}),
-    crumpleD:M({color:0xa9adb6,metalness:.9,roughness:.36,flatShading:true,side:THREE.DoubleSide})}};
-  return MDL}
-
-// yardımcılar
-function part(g,geo,mk,x=0,y=0,z=0,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,Array.isArray(mk)?mk.map(k=>MDL.mat[k]):MDL.mat[mk]);
-  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.userData.k=Array.isArray(mk)?mk.find(k=>k!=='alu'&&k!=='rad')||mk[0]:mk;g.add(m);return m}
-const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(r1,r2,h,s=24,open=false)=>new THREE.CylinderGeometry(r1,r2,h,s,1,open);
-function bell(r0,r1,len,s=32){const p=[];for(let i=0;i<=16;i++){const k=i/16;p.push(new THREE.Vector2(r0+(r1-r0)*Math.pow(k,.6),-k*len))}return new THREE.LatheGeometry(p,s)}
-function paraboloid(R,depth,s=40){const p=[];for(let i=0;i<=14;i++){const r=R*i/14;p.push(new THREE.Vector2(r,depth*(r/R)**2))}return new THREE.LatheGeometry(p,s)}
-const tagBrk=(m,o)=>(m.userData.brk=o,m);
-// Gövde kutusu: yüzler + alüminyum köşe profilleri
-function bodyBox(g,w,h,d,mk,x=0,y=0,z=0,rail=.022){const m=tagBrk(part(g,box(w,h,d),mk,x,y,z),{t:'box',w,h,d,mk});const t=Math.min(w,h,d)*rail*1.6,q=t*.35;
-  for(const a of [-1,1])for(const b of [-1,1]){part(g,box(t,h+q,t),'alu',x+a*w/2,y,z+b*d/2);part(g,box(w+q,t,t),'alu',x,y+a*h/2,z+b*d/2);part(g,box(t,t,d+q),'alu',x+a*w/2,y+b*h/2,z)}return m}
-function bodyCyl(g,r,len,mk,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=48){return tagBrk(part(g,cyl(r,r,len,s),mk,x,y,z,rx,ry,rz),{t:'cyl',r,len,mk})}
-function tube(g,pts,r,mk){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));return part(g,new THREE.TubeGeometry(c,24,r,6),mk)}
-function rod(g,a,b,r,mk='alu'){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=part(g,cyl(r,r,d.length(),8),mk,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
-function wing(g,side,b,nP,pw,ph,y=0,z=0,back='back'){ // güneş paneli kanadı: V boyunduruk, menteşeler, kenar çerçevesi, arka kablo demeti
-  const W=new THREE.Group();W.userData.wing=true;const x0=.5*b,gap=.05*b,yl=.35*b,th=.022*b;
-  part(W,cyl(.045*b,.045*b,.07*b,20),'dark',side*(x0+.03*b),y,z,0,0,Math.PI/2); // tahrik (SADA)
-  rod(W,[side*(x0+.06*b),y,z],[side*(x0+yl),y,z+ph*.36],.012*b);rod(W,[side*(x0+.06*b),y,z],[side*(x0+yl),y,z-ph*.36],.012*b);
-  part(W,cyl(.012*b,.012*b,ph*.8,8),'alu',side*(x0+yl),y,z,Math.PI/2,0,0);
-  for(let i=0;i<nP;i++){const cx=side*(x0+yl+gap+pw*(i+.5)+gap*i);
-    tagBrk(part(W,box(pw,th,ph),['alu','alu','cell',back,'alu','alu'],cx,y,z),{t:'panel',w:pw,h:th,d:ph,mk:['alu','alu','cell',back,'alu','alu']});
-    for(const s of [-1,1])part(W,box(pw,th*1.5,.018*b),'alu',cx,y,z+s*ph/2);
-    part(W,box(.02*b,th*.5,ph*.92),'alu',cx-pw*.25,y-th*.8,z);part(W,box(.02*b,th*.5,ph*.92),'alu',cx+pw*.25,y-th*.8,z); // arka kirişler
-    for(const s of [-1,0,1])part(W,box(gap*1.5,th*1.6,.05*b),'dark',cx-side*(pw/2+gap/2),y,z+s*ph*.34);
-    part(W,cyl(.007*b,.007*b,pw,5),'copper',cx,y-th,z+ph*.1,0,0,Math.PI/2)}
-  g.add(W);return W}
-function thrusters(g,b,zb,n=4,r=.035){for(let i=0;i<n;i++){const a=i/n*2*Math.PI+Math.PI/4,x=Math.cos(a)*b*.36,y=Math.sin(a)*b*.36;part(g,box(r*b*2.2,r*b*2.2,r*b),'dark',x,y,zb-r*b*.2);part(g,bell(r*b*.3,r*b,r*b*2.4,18),'nozzle',x,y,zb-r*b*.6,Math.PI/2,0,0)}}
-function starTracker(g,b,x,y,z,rx,rz){const st=new THREE.Group();st.position.set(x,y,z);st.rotation.set(rx,0,rz);part(st,box(.12*b,.1*b,.12*b),'dark',0,.02*b,0);part(st,cyl(.055*b,.055*b,.08*b,16),'dark',0,.1*b,0);
-  part(st,cyl(.11*b,.06*b,.17*b,20,true),'white',0,.2*b,0);part(st,cyl(.104*b,.055*b,.165*b,20,true),'nozzle',0,.2*b,0);part(st,new THREE.CircleGeometry(.05*b,18),'glass',0,.135*b,0,-Math.PI/2,0,0);g.add(st)}
-function adapterRing(g,b,z,r=.34){part(g,new THREE.TorusGeometry(r*b,.018*b,10,48),'alu',0,0,z);part(g,cyl(r*b*.97,r*b*.97,.05*b,40,true),'alu',0,0,z+.02*b,Math.PI/2,0,0)}
-function sensors(g,b,top){ // GPS yamaları, kaba güneş algılayıcıları, test konektörleri
-  for(const [x,z] of [[-.3,.3],[.32,-.34]])part(g,box(.13*b,.02*b,.13*b),'white',x*b,top,z*b);
-  for(const [x,z] of [[-.42,-.42],[.42,.42],[.42,-.1]]){part(g,cyl(.02*b,.024*b,.03*b,12),'alu',x*b,top,z*b);part(g,new THREE.SphereGeometry(.016*b,10,6),'glass',x*b,top+.018*b,z*b)}
-  part(g,box(.1*b,.05*b,.07*b),'dark',-.1*b,top,-.38*b)}
-function decal(g,text,w,h,x,y,z,ry){ // gövdeye işlenmiş ad ve şerit
-  const t=cTex(512,Math.round(512*h/w),(c,W,H)=>{c.fillStyle='#eef0f3';c.fillRect(0,0,W,H);c.fillStyle='#e4572e';c.fillRect(0,H*.84,W,H*.07);c.fillStyle='#15223b';let z=H*.5;c.font=`700 ${z}px "Saira Semi Condensed",sans-serif`;while(c.measureText(text).width>W*.88&&z>8){z*=.9;c.font=`700 ${z}px "Saira Semi Condensed",sans-serif`}c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,H*.45)});
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.55,metalness:.05,envMap:MDL.mat.white.envMap,envMapIntensity:.6}));m.position.set(x,y,z);m.rotation.y=ry;m.userData.k='white';g.add(m);return m}
+// Ortak gövde donanımı: üst yüz (algılayıcılar) ve yan yüz (radyatör) yerleşimi
+function topDeck(f,b,mk,seed){
+  quilts(f,2,2,mk,.022*b,seed);gnss(f,-.3*b,-.28*b,.1*b);patchAnt(f,.34*b,.34*b,.09*b);ttc(f,.36*b,-.3*b,.11*b);sunSen(f,-.4*b,.4*b,.05*b);sunSen(f,.42*b,.02*b,.05*b);
+  harness(f,[[-.3*b,-.2*b],[-.28*b,.02*b],[-.1*b,.06*b],[.2*b,.04*b],[.34*b,.25*b]],.009*b,'kapton',.02*b);for(const a of [-1,1])for(const c of [-1,1])lift(f,a*.455*f.w,c*.455*f.h,.035*b);
+  mark(f,-.3*b,-.28*b,.03*b,'GPS/GNSS alıcı anteni','GNSS receiver antenna','Uydunun kendi konumunu ve saatini metre ve nanosaniye düzeyinde bulur.','Gives the satellite its own position to metres and time to nanoseconds.');
+  mark(f,.36*b,-.3*b,.08*b,'Komut ve telemetri anteni','Command and telemetry antenna','Her yönden sinyal alır; uydu yanlış yöne bakarken bile yerle bağlantı sürer.','Works in all directions, so contact holds even if the satellite points the wrong way.')}
+function sideRad(f,b,hub=0,nv=4){ // kanat göbeğinin üstünde ve altında ayna radyatör
+  const h=f.h*.94,w=f.w*.92,g=.11*b,up=h/2-hub-g,dn=h/2+hub-g;if(up>.1*b)radiator(f,0,hub+g+up/2,w,up*.97,4,2,.012*b);if(dn>.1*b)radiator(f,0,hub-g-dn/2,w,dn*.97,4,2,.012*b);
+  harness(f,[[-w*.45,hub-g*.4],[-w*.2,hub-g*.5],[-.09*b,hub]],.01*b,'kapton');harness(f,[[w*.45,hub+g*.4],[w*.2,hub+g*.5],[.09*b,hub]],.01*b,'copper');
+  mark(f,-w*.3,hub-g-dn*.5,.02*b,'Radyatör (ayna kaplı)','Radiator (mirror tiles)','Elektroniğin ısısını uzaya yayar; ayna kaplama Güneş ışığını geri yansıtır.','Radiates heat from the electronics into space; mirror tiles reflect sunlight.')}
+const mliMark=(f,x,y,z)=>mark(f,x,y,z,'Yalıtım battaniyesi (MLI)','Insulation blanket (MLI)','Onlarca kat ince folyo; Güneş’te +120 °C, gölgede −100 °C dolayına giden yüzeye karşı içeriyi ılık tutar.','Dozens of thin foil layers; keeps the inside mild while the surface swings from about +120 °C to −100 °C.');
 
 const MODEL_BUILD={
-  eo(g,b,seed,nm){ // optik yer gözlem uydusu
-    const H=1.1*b;bodyBox(g,b,H,b,['rad','rad','foilG','foilG','foilG','foilG']);
-    part(g,box(b*1.06,.045*b,b*1.06),'alu',0,-.57*b,0);
-    const ty=-.57*b-.36*b;bodyCyl(g,.33*b,.72*b,'foilS',0,ty,0).geometry=cyl(.33*b,.33*b,.72*b,48,true);
-    part(g,cyl(.31*b,.31*b,.7*b,48,true),'nozzle',0,ty,0);
-    for(const q of [-.2,0,.2])part(g,new THREE.TorusGeometry(.305*b,.008*b,6,48),'dark',0,ty+q*b,0,Math.PI/2,0,0); // iç perdeler
-    part(g,new THREE.SphereGeometry(.6*b,40,10,0,Math.PI*2,0,.5),'glass',0,ty+.2*b-.6*b*1.0+.02*b+.28*b,0); // birincil ayna
-    part(g,cyl(.075*b,.075*b,.05*b,24),'dark',0,ty-.28*b,0);for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;rod(g,[Math.cos(a)*.07*b,ty-.28*b,Math.sin(a)*.07*b],[Math.cos(a)*.31*b,ty-.28*b,Math.sin(a)*.31*b],.007*b,'dark')} // ikincil ayna ve örümcek
-    part(g,new THREE.TorusGeometry(.333*b,.014*b,8,48),'alu',0,ty-.36*b,0,Math.PI/2,0,0);
-    const dr=new THREE.Group();dr.position.set(0,ty-.36*b,-.34*b);dr.rotation.set(-1.95,0,0);part(dr,cyl(.34*b,.34*b,.02*b,40),'foilS',0,0,-.34*b);g.add(dr); // açık teleskop kapağı
-    for(const s of [-1,1])starTracker(g,b,s*.26*b,.58*b,-.26*b,-.5,s*.45);
-    sensors(g,b,.56*b);part(g,cyl(.018*b,.018*b,.8*b,10),'alu',.46*b,.5*b,0,Math.PI/2,0,0); // manyetik tork çubuğu
-    const xb=new THREE.Group();xb.position.set(.3*b,-.63*b,.36*b);part(xb,cyl(.03*b,.03*b,.1*b,12),'dark');part(xb,paraboloid(.13*b,.04*b,28),'dish',0,-.1*b,0,Math.PI,0,0);part(xb,cyl(.008*b,.012*b,.09*b,8),'copper',0,-.14*b,0);g.add(xb); // X-bant anten
-    for(let i=0;i<7;i++)part(g,box(.006*b,H*.86,.02*b),'alu',.502*b,0,(-.39+i*.13)*b); // ısı boruları
-    wing(g,1,b,2,.9*b,1.15*b,.15*b);wing(g,-1,b,2,.9*b,1.15*b,.15*b);thrusters(g,b,-.5*b);adapterRing(g,b,-.52*b,.22);
-    if(nm){decal(g,nm,.62*b,.24*b,0,.22*b,.506*b,0)}
-  },
-  sar(g,b){ // radar uydusu: uzun düz faz dizisi, sırtta paneller
-    bodyBox(g,.75*b,.75*b,1.1*b,['rad','rad','foilK','foilG','foilG','foilG']);
-    for(let i=-2;i<=2;i++){if(i){tagBrk(part(g,box(.8*b,.05*b,.9*b),['alu','alu','foilS','arr','alu','alu'],0,-.52*b,i*.95*b),{t:'panel',w:.8*b,h:.05*b,d:.9*b,mk:['alu','alu','foilS','arr','alu','alu']})}else tagBrk(part(g,box(.8*b,.05*b,.9*b),['alu','alu','foilS','arr','alu','alu'],0,-.52*b,0),{t:'panel',w:.8*b,h:.05*b,d:.9*b,mk:['alu','alu','foilS','arr','alu','alu']})}
-    for(const s of [-1,1])for(const q of [-1,1]){rod(g,[q*.3*b,-.2*b,s*.5*b],[q*.3*b,-.49*b,s*1.5*b],.012*b);rod(g,[q*.3*b,-.49*b,s*.5*b],[q*.3*b,-.49*b,s*2.3*b],.01*b)}
-    for(const s of [-1,1])starTracker(g,b,s*.22*b,.4*b,.3*b,.4,s*.5);sensors(g,b*.75,.385*b);
-    wing(g,1,b*.75,3,.7*b,.95*b,.2*b);wing(g,-1,b*.75,3,.7*b,.95*b,.2*b);thrusters(g,b*.8,-.56*b);
-  },
-  com(g,b,seed,nm){ // haberleşme uydusu: çanak antenler, üç panelli kanatlar
-    bodyBox(g,b,1.2*b,b,['rad','rad','foilG','foilG','foilG','foilG']);
-    const d=new THREE.Group();d.position.set(0,-.62*b,.15*b);d.rotation.set(Math.PI+.35,0,0);
-    part(d,paraboloid(.58*b,.2*b,56),'dish');part(d,new THREE.TorusGeometry(.58*b,.01*b,8,56),'alu',0,.2*b,0,Math.PI/2,0,0);
-    for(let i=0;i<8;i++){const a=i/8*2*Math.PI;rod(d,[Math.cos(a)*.08*b,-.015*b,Math.sin(a)*.08*b],[Math.cos(a)*.55*b,.165*b,Math.sin(a)*.55*b],.008*b,'alu')} // arka kaburgalar
-    part(d,cyl(.03*b,.06*b,.18*b,18),'foilG',0,.55*b,0);part(d,cyl(.035*b,.035*b,.03*b,16),'copper',0,.45*b,0);
-    for(let i=0;i<3;i++){const a=i/3*2*Math.PI;rod(d,[Math.cos(a)*.52*b,.16*b,Math.sin(a)*.52*b],[Math.cos(a)*.03*b,.56*b,Math.sin(a)*.03*b],.008*b,'dark')}
-    part(d,cyl(.06*b,.06*b,.1*b,14),'dark',0,-.05*b,0);g.add(d);
-    for(const [x,y] of [[-.24,.25],[.24,.25],[0,-.18]]){const d2=new THREE.Group();d2.position.set(x*b,y*b,.53*b);d2.rotation.set(Math.PI/2,0,0);part(d2,paraboloid(.19*b,.05*b,32),'dish');part(d2,cyl(.016*b,.024*b,.09*b,10),'dark',0,.15*b,0);for(let i=0;i<3;i++){const a=i*2.094;rod(d2,[Math.cos(a)*.17*b,.04*b,Math.sin(a)*.17*b],[0,.16*b,0],.004*b,'alu')}g.add(d2)}
-    for(const s of [-1,1]){part(g,cyl(.012*b,.012*b,.5*b,8),'alu',s*.3*b,.85*b,-.3*b);for(let k=0;k<5;k++)part(g,new THREE.TorusGeometry(.03*b,.005*b,5,16),'copper',s*.3*b,(.68+k*.085)*b,-.3*b,Math.PI/2,0,0)} // sarmal antenler
-    for(let i=0;i<7;i++)for(const s of [-1,1])part(g,box(.006*b,1.05*b,.02*b),'alu',s*.503*b,0,(-.39+i*.13)*b);
-    starTracker(g,b,.3*b,.63*b,.2*b,.5,-.4);sensors(g,b,.61*b);
-    wing(g,1,b,3,.85*b,1.25*b);wing(g,-1,b,3,.85*b,1.25*b);thrusters(g,b,-.5*b);adapterRing(g,b,-.52*b,.22);
-    if(nm)decal(g,nm,.5*b,.2*b,0,.47*b,.507*b,0);
-  },
-  flat(g,b,seed,nm){ // düz takımuydu uydusu: yassı gövde, nadirde faz dizili antenler, tek uzun katlamalı panel, optik bağlantı başlıkları
-    bodyBox(g,1.6*b,.2*b,.9*b,['alu','alu','foilS','dark','foilS','foilS'],0,0,0,.05);
-    for(let i=0;i<4;i++)tagBrk(part(g,box(.34*b,.025*b,.34*b),['alu','alu','alu','arr','alu','alu'],(-.54+i*.36)*b,-.112*b,.14*b),{t:'panel',w:.34*b,h:.025*b,d:.34*b,mk:['alu','alu','alu','arr','alu','alu']});
-    for(const x of [-.6,.6]){const d=new THREE.Group();d.position.set(x*b,-.14*b,-.27*b);d.rotation.x=Math.PI;part(d,paraboloid(.13*b,.04*b,28),'dish');part(d,cyl(.01*b,.016*b,.08*b,8),'dark',0,.08*b,0);g.add(d)} // ağ geçidi çanakları
-    for(const s of [-1,1]){part(g,cyl(.06*b,.06*b,.1*b,18),'dark',s*.72*b,.02*b,.49*b,Math.PI/2,0,0);part(g,new THREE.CircleGeometry(.045*b,18),'glass',s*.72*b,.02*b,.543*b)} // lazer bağlantı
-    for(let i=0;i<6;i++)part(g,box(.2*b,.012*b,.6*b),i%2?'foilK':'foilS',(-.62+i*.25)*b,.106*b,.05*b);
-    starTracker(g,b*.7,.55*b,.1*b,-.28*b,-.4,-.3);starTracker(g,b*.7,.25*b,.1*b,-.3*b,-.4,.3);
-    part(g,cyl(.045*b,.045*b,.12*b,14),'dark',0,.15*b,-.3*b);rod(g,[0,.2*b,-.3*b],[0,.62*b,-.2*b],.028*b);
-    const W=new THREE.Group();W.userData.wing=true;W.position.set(0,.66*b,-.2*b);const n=8,pw=4.2*b/n;
-    for(let i=0;i<n;i++){const mk=['alu','alu','cell','kapton','alu','alu'];tagBrk(part(W,box(pw*.97,.014*b,1.25*b),mk,(i-(n-1)/2)*pw,0,0),{t:'panel',w:pw*.97,h:.014*b,d:1.25*b,mk});if(i)part(W,cyl(.01*b,.01*b,1.2*b,6),'alu',(i-n/2)*pw,-.008*b,0,Math.PI/2,0,0)}
-    for(const s of [-1,1])part(W,box(4.2*b,.01*b,.012*b),'alu',0,-.012*b,s*.5*b);g.add(W);
-    part(g,cyl(.07*b,.07*b,.05*b,20),'dark',0,0,-.47*b,Math.PI/2,0,0);part(g,new THREE.TorusGeometry(.045*b,.012*b,8,24),'copper',0,0,-.497*b); // Hall iticisi
-    if(nm)decal(g,nm,.5*b,.13*b,0,.02*b,.457*b,0);
-  },
-  cube(g,b,seed,nm){ // küp uydu (3U): raylar, gövde hücreleri, açılır kanatlar, şerit antenler
-    const w=.5*b,h=1.5*b,mk=['cell','cell','foilK','foilK','cell','cell'];tagBrk(part(g,box(w,w,h),['cell','cell','cell','dark','alu','alu']),{t:'box',w,h:w,d:h,mk:['cell','cell','cell','dark','alu','alu']});
-    for(const a of [-1,1])for(const c of [-1,1])part(g,box(.05*b,.05*b,h*1.03),'alu',a*w/2,c*w/2,0);
-    for(const z of [-.5,-.167,.167,.5])for(const a of [-1,1]){part(g,box(w,.03*b,.03*b),'alu',0,a*w/2,z*h);part(g,box(.03*b,w,.03*b),'alu',a*w/2,0,z*h)}
-    part(g,cyl(.16*b,.16*b,.06*b,28),'dark',0,-w/2,.35*b);part(g,new THREE.CircleGeometry(.13*b,28),'glass',0,-w/2-.032*b,.35*b,Math.PI/2,0,0);
-    for(const s of [-1,1]){const W=new THREE.Group();W.userData.wing=true;for(let i=0;i<2;i++){const m=['alu','alu','cell','pcb','alu','alu'];tagBrk(part(W,box(w*.98,.018*b,h*.96),m,s*(w*1.02+i*w*1.04),w/2,0),{t:'panel',w:w*.98,h:.018*b,d:h*.96,mk:m});for(const q of [-1,1])part(W,box(.04*b,.03*b,.08*b),'alu',s*(w*.5+i*w*1.04),w/2,q*h*.3)}g.add(W)}
-    for(const a of [-1,1])for(const c of [-1,1])rod(g,[a*.1*b,c*.1*b,-h/2],[a*.75*b,c*.75*b,-h/2-.25*b],.008*b,'copper');
-    part(g,box(.14*b,.14*b,.02*b),'white',0,0,h/2+.01*b);if(nm)decal(g,nm,.34*b,.14*b,0,-.13*b,h/2+.012*b,0);
-  },
-  srv(g,b,seed,nm){ // servis / enkaz temizleme aracı: robot kol, yakalama halkası, kameralar
-    bodyBox(g,b,.95*b,1.1*b,['rad','rad','foilG','foilK','foilG','foilG']);
-    part(g,cyl(.3*b,.36*b,.16*b,40,true),'dark',0,0,.63*b,Math.PI/2,0,0);part(g,new THREE.TorusGeometry(.3*b,.025*b,10,48),'alu',0,0,.71*b);for(let i=0;i<3;i++){const a=i*2.094+.5;part(g,box(.07*b,.07*b,.12*b),'copper',Math.cos(a)*.3*b,Math.sin(a)*.3*b,.76*b)}
-    const J=[[.3*b,.5*b,.4*b],[.42*b,1.0*b,.62*b],[.25*b,1.15*b,1.25*b],[.08*b,.8*b,1.6*b]];for(let i=0;i<3;i++){rod(g,J[i],J[i+1],.035*b,'white');part(g,new THREE.SphereGeometry(.06*b,20,12),'dark',...J[i+1])}part(g,cyl(.07*b,.07*b,.1*b,18),'alu',...J[0]);
-    for(const s of [-1,1])part(g,box(.03*b,.16*b,.05*b),'copper',J[3][0]+s*.05*b,J[3][1]-.1*b,J[3][2]+.03*b,.5,0,0); // kıskaç
-    for(const x of [-.35,.35]){part(g,cyl(.05*b,.05*b,.12*b,16),'dark',x*b,-.32*b,.6*b,Math.PI/2,0,0);part(g,new THREE.CircleGeometry(.04*b,16),'glass',x*b,-.32*b,.662*b)}
-    starTracker(g,b,-.28*b,.5*b,-.3*b,-.5,.45);sensors(g,b,.485*b);wing(g,1,b,2,.95*b,1.1*b);wing(g,-1,b,2,.95*b,1.1*b);thrusters(g,b,-.55*b);part(g,bell(.04*b,.14*b,.24*b,28),'nozzle',0,0,-.58*b,Math.PI/2,0,0);
-    if(nm)decal(g,nm,.5*b,.18*b,-.1*b,-.18*b,.557*b,0);
-  },
-  tele(g,b){ // uzay teleskobu: uzun folyo kaplı tüp, kapak, iki kanat, yüksek kazançlı antenler
-    const r=.42*b;bodyCyl(g,r,2.1*b,'foilS',0,0,.5*b,Math.PI/2,0,0);bodyCyl(g,r*1.4,1*b,'foilS',0,0,-.95*b,Math.PI/2,0,0);
-    for(const z of [-1.43,-.46,.1,.6,1.1])part(g,new THREE.TorusGeometry((z<-.4?r*1.4:r)*1.01,.014*b,8,56),'alu',0,0,z*b);part(g,cyl(r*.95,r*.95,.4*b,48,true),'nozzle',0,0,1.4*b,Math.PI/2,0,0);part(g,new THREE.CircleGeometry(r*.94,48),'dark',0,0,1.5*b);
-    part(g,cyl(r*1.02,r*1.02,.03*b,48),'foilS',0,r*1.15,1.95*b,.35,0,0);for(const s of [-1,1]){const d=new THREE.Group();d.position.set(0,s*1.0*b,.2*b);part(d,paraboloid(.22*b,.06*b,32),'dish',0,0,0,s>0?0:Math.PI,0,0);g.add(d);rod(g,[0,s*r,-.3*b],[0,s*1.0*b,.2*b],.014*b)}
-    for(let i=0;i<10;i++){const a=i/10*6.283;part(g,box(.22*b,.02*b,.4*b),i%3?'foilS':'rad',Math.cos(a)*r*1.41,Math.sin(a)*r*1.41,-.95*b,0,0,a-Math.PI/2)}
-    wing(g,1,b*.9,1,1.0*b,2.3*b);wing(g,-1,b*.9,1,1.0*b,2.3*b);
-  },
-  mod(g,b,seed,nm){ // basınçlı modül / istasyon: mikrometeorit kalkan panelleri, pencereler, yanaşma kapısı, radyatörler
-    const r=.45*b,len=2.2*b;bodyCyl(g,r,len,'fabric',0,0,0,Math.PI/2,0,0);
-    for(let k=0;k<4;k++)for(let i=0;i<12;i++){const a=i/12*6.283+.13,z=(-.82+k*.55)*b;part(g,box(.2*b,.012*b,.5*b),(i+k)%5?'white':'rad',Math.cos(a)*r*1.018,Math.sin(a)*r*1.018,z,0,0,a-Math.PI/2)}
-    for(const z of [-len/2,len/2])part(g,new THREE.SphereGeometry(r,40,16,0,Math.PI*2,0,Math.PI/2),'fabric',0,0,z,z>0?Math.PI/2:-Math.PI/2,0,0);
-    part(g,cyl(r*.46,r*.5,.16*b,40),'alu',0,0,len/2+r*.92,Math.PI/2,0,0);part(g,new THREE.TorusGeometry(r*.42,.03*b,10,40),'dark',0,0,len/2+r*1.12);part(g,new THREE.CircleGeometry(r*.34,32),'white',0,0,len/2+r*1.13);for(let i=0;i<3;i++){const a=i*2.094;part(g,box(.05*b,.02*b,.1*b),'alu',Math.cos(a)*r*.42,Math.sin(a)*r*.42,len/2+r*1.2,0,0,a)}
-    for(const z of [-len*.28,len*.28,0])part(g,new THREE.TorusGeometry(r*1.04,.012*b,8,56),'alu',0,0,z);
-    for(const [a,z] of [[-1.2,.45],[-1.9,.45],[-1.55,-.35]]){const x=Math.cos(a)*r*1.03,y=Math.sin(a)*r*1.03;part(g,cyl(.08*b,.08*b,.03*b,24),'alu',x,y,z*b,0,0,a-Math.PI/2);part(g,cyl(.06*b,.06*b,.036*b,24),'glass',x*1.005,y*1.005,z*b,0,0,a-Math.PI/2)} // pencereler
-    for(const z of [-.75,.75])rod(g,[.15*b,r*1.05,z*b],[.15*b,r*1.05,(z>0?z-.5:z+.5)*b],.01*b,'copper'); // tutamaklar
-    for(const s of [-1,1])for(const z of [-.6*b,.6*b])wing(g,s,b*.9,2,1.1*b,.9*b,0,z,'kapton');
-    for(const s of [-1,1])tagBrk(part(g,box(.03*b,.9*b,.55*b),'rad',s*.18*b,.95*b,-.35*b,0,0,-s*.15),{t:'panel',w:.03*b,h:.9*b,d:.55*b,mk:'rad'});rod(g,[0,r,-.35*b],[0,.95*b,-.35*b],.02*b);
-    if(nm)decal(g,nm,.5*b,.2*b,r*1.04,0,.0*b,Math.PI/2);
-  },
-  irid(g,b){ // Iridium 1. nesil: üçgen prizma gövde, aynalı üç ana görev anteni, iki panel
-    const R=.5*b,H=1.9*b;tagBrk(part(g,new THREE.CylinderGeometry(R,R,H,3),'foilG',0,0,0,0,Math.PI,0),{t:'box',w:R*1.3,h:H,d:R*1.1,mk:['foilG','foilG','alu','alu','foilG','foilG']});
-    for(let i=0;i<3;i++){const a=i*2.0944+Math.PI/2+Math.PI/3;const A=new THREE.Group();A.position.set(Math.cos(a)*R*.95,-H*.45,-Math.sin(a)*R*.95);A.rotation.order='YXZ';A.rotation.set(-.66,a+Math.PI/2,0,'YXZ');const mk=['alu','alu','alu','alu','arr','rad'];tagBrk(part(A,box(.5*b,1.1*b,.03*b),mk),{t:'panel',w:.5*b,h:1.1*b,d:.03*b,mk});for(const s of [-1,1])part(A,box(.02*b,1.1*b,.05*b),'alu',s*.25*b,0,0);g.add(A)} // parlama yapan ayna gibi antenler
-    for(let k=0;k<3;k++)part(g,new THREE.CylinderGeometry(R*1.03,R*1.03,.03*b,3),'alu',0,(-.4+k*.4)*H,0,0,Math.PI,0);
-    for(const x of [-.2,.2,0])part(g,cyl(.05*b,.09*b,.16*b,18),'copper',x*b,-H*.5-.06*b,x?0:.15*b);
-    wing(g,1,b*.8,2,.75*b,1.05*b,.55*b);wing(g,-1,b*.8,2,.75*b,1.05*b,.55*b);thrusters(g,b*.5,-.35*b,3);
-  },
+  eo(g,b,seed,nm,o){ // optik yer gözlem uydusu
+    const H=1.1*b,mli=o.dark?'foilK':'foilG';bodyBox(g,b,H,b,['rad','rad',mli,mli,mli,mli]);
+    for(const d of ['px','nx'])sideRad(face(g,d,b,H,b),b,d==='px'?.15*b:.15*b);
+    topDeck(face(g,'py',b,H,b),b,mli,3);for(const s of [-1,1])starTracker(g,b,s*.2*b,.6*b,-.2*b,-.5,s*.45);stMark(g,.28*b,.72*b,-.28*b);
+    {const f=face(g,'pz',b,H,b);quilts(f,2,3,mli,.03*b,11);eqBox(f,-.26*b,-.26*b,.26*b,.2*b,.09*b,'dark',{lab:2});eqBox(f,.24*b,-.3*b,.22*b,.16*b,.07*b,'white',{lab:9});umbil(f,.28*b,.02*b,.1*b);harness(f,[[-.26*b,-.1*b],[-.2*b,.02*b],[.1*b,0],[.24*b,.02*b]],.012*b,'kapton',.03*b);rail(f,-.42*b,-.48*b,.42*b,-.48*b,.007*b,.05*b);if(nm)decal(f,nm,.62*b,.22*b,0,.3*b,.045*b);mliMark(f,.3*b,.42*b,.03*b)}
+    {const f=face(g,'nz',b,H,b);quilts(f,2,2,mli,.026*b,23);ring(f,b,.27);aft(f,b,o);sunSen(f,.4*b,.48*b,.05*b)}
+    // teleskop: gövde altında tüp, iç perdeler, aynalar, açık kapak
+    const n=face(g,'ny',b,H,b),T=grp(n,0,0,.36*b,HP,0,0);part(n,box(b*1.04,b*1.04,.04*b),'cfrp',0,0,.02*b);bolts(n,b*.98,b*.98,11,11,.009*b,0,0,.04*b);
+    tagBrk(part(T,cyl(.33*b,.33*b,.66*b,64,true),'foilS',0,0,0),{t:'cyl',r:.33*b,len:.66*b,mk:'foilS'});part(T,cyl(.315*b,.315*b,.66*b,64,true),'blk');for(let k=0;k<6;k++)part(T,tor(.306*b,.006*b,56,6),'blk',0,(-.2+k*.1)*b,0,HP,0,0);
+    for(const y of [-.3,-.02,.31])part(T,tor(.336*b,.01*b,64,6),'alu',0,y*b,0,HP,0,0);around(12,(c,s)=>rod(T,[c*.34*b,-.32*b,s*.34*b],[c*.34*b,.32*b,s*.34*b],.006*b,'cfrp'));around(6,(c,s)=>part(T,cbox(.05*b,.05*b,.05*b),'ti',c*.35*b,-.31*b,s*.35*b));
+    {const p=part(T,paraboloid(.3*b,.06*b,56),'mirror',0,-.26*b,0);p.material=MDL.mat.mirror;part(T,cyl(.07*b,.085*b,.12*b,28,true),'blk',0,-.2*b,0)} // birincil ayna
+    part(T,cyl(.07*b,.07*b,.06*b,28),'dark',0,.23*b,0);part(T,ball(.062*b,24,.9),'mirror',0,.165*b,0,PI,0,0);around(4,(c,s)=>part(T,box(.25*b,.03*b,.006*b),'blk',c*.185*b,.24*b,s*.185*b,0,-Math.atan2(s,c),0),.4);
+    {const h=grp(T,0,.34*b,-.35*b,-1.95,0,0);part(h,cyl(.345*b,.345*b,.018*b,56),'foilS',0,0,.35*b);part(h,tor(.345*b,.008*b,56,6),'alu',0,0,.35*b,HP,0,0);around(6,(c,s)=>part(h,box(.3*b,.008*b,.012*b),'cfrp',c*.16*b,.013*b,.35*b+s*.16*b,0,-Math.atan2(s,c),0));for(const s of [-1,1])part(h,cyl(.02*b,.02*b,.08*b,14),'ti',s*.07*b,0,0,0,0,HP)}
+    mark(T,0,.3*b,.2*b,'Teleskop (ana yük)','Telescope (main payload)','Birincil ayna ışığı toplar, ikincil ayna algılayıcıya odaklar. Ayna çapı, görülebilen en küçük ayrıntıyı belirler.','The primary mirror collects light and the secondary focuses it. Mirror size sets the smallest detail it can see.');mark(T,0,.36*b,-.6*b,'Teleskop kapağı','Telescope door','Fırlatmada ve Güneş’e yönelme riskinde optiği korur.','Protects the optics at launch and from accidental Sun pointing.');
+    {const x=grp(n,.38*b,-.38*b,.1*b,HP-.35,0,.3);dish(x,.12*b,.035*b,{n:8,s:36});mark(x,0,.05*b,0,'X bant indirme anteni','X-band downlink antenna','Çekilen görüntüleri yer istasyonuna saniyede yüzlerce megabit hızla indirir.','Sends images to the ground station at hundreds of megabits per second.')}
+    {const x=grp(n,-.38*b,-.38*b,.04*b);horn(x,0,0,.1*b);lensCam(n,-.4*b,.4*b,.1*b)}
+    for(const s of [-1,1])wing(g,s,b,2,.9*b,1.15*b,.15*b);innards(g,b,H,b,b,o)},
+
+  sar(g,b,seed,nm,o){ // radar uydusu: uzun düz faz dizisi, taşıyıcı kafes, sırtta kanatlar
+    const W=.75*b,D=1.1*b;bodyBox(g,W,W,D,['rad','rad','foilK','foilG','foilG','foilG']);for(const d of ['px','nx'])sideRad(face(g,d,W,W,D),b*.8,.2*b);
+    {const f=face(g,'py',W,W,D);quilts(f,2,3,'foilK',.02*b,5);gnss(f,-.2*b,.36*b,.09*b);ttc(f,.22*b,-.38*b,.1*b);eqBox(f,-.14*b,-.3*b,.24*b,.18*b,.08*b);retro(f,.2*b,.1*b,.06*b);harness(f,[[-.2*b,.28*b],[-.05*b,.1*b],[.1*b,-.1*b],[.2*b,-.3*b]],.009*b,'kapton',.02*b)}
+    for(let i=-2;i<=2;i++){const mk=['alu','alu','cfrp','arr','alu','alu'],z=i*.95*b;tagBrk(part(g,uvScale(box(.8*b,.05*b,.9*b),1,1),mk,0,-.55*b,z),{t:'panel',w:.8*b,h:.05*b,d:.9*b,mk});
+      const t=grp(g,0,-.525*b,z,-HP,0,0);for(let k=0;k<4;k++)for(let j=0;j<3;j++){part(t,cbox(.15*b,.2*b,.035*b,.006*b),j%2?'fin':'dark',(k-1.5)*.19*b,(j-1)*.28*b,.02*b);rod(t,[(k-1.5)*.19*b,(j-1)*.28*b+.1*b,.03*b],[(k-1.5)*.19*b,(j-1)*.28*b+.18*b,.03*b],.006*b,'copper',6)} // gönderme-alma modülleri
+      for(const s of [-1,1]){part(t,box(.02*b,.9*b,.05*b),'cfrp',s*.39*b,0,.02*b);harness(t,[[s*.36*b,-.42*b],[s*.365*b,0],[s*.36*b,.42*b]],.008*b,'kapton',.01*b)}bolts(t,.76*b,.86*b,7,7,.007*b);
+      if(i<2)for(const s of [-.3,0,.3]){part(g,cyl(.02*b,.02*b,.09*b,14),'ti',s*b,-.535*b,z+.475*b,0,0,HP);part(g,tor(.024*b,.004*b,16,5),'copper',s*b+.06*b,-.535*b,z+.475*b,0,HP,0)}}
+    for(const s of [-1,1])for(const q of [-1,1]){rod(g,[q*.3*b,-.2*b,s*.52*b],[q*.3*b,-.5*b,s*1.5*b],.014*b,'cfrp');rod(g,[q*.3*b,-.49*b,s*.5*b],[q*.3*b,-.49*b,s*2.3*b],.01*b,'cfrp');rod(g,[q*.3*b,-.2*b,s*.52*b],[-q*.3*b,-.5*b,s*1.42*b],.008*b,'cfrp');for(const p of [[q*.3*b,-.2*b,s*.53*b],[q*.3*b,-.5*b,s*1.5*b]])part(g,cbox(.06*b,.05*b,.06*b,.008*b),'ti',...p)}
+    mark(g,0,-.58*b,1.9*b,'Faz dizili radar anteni','Phased-array radar antenna','Yüzlerce eleman radar demetini mekanik hareket olmadan yönlendirir; gece ve bulut altında görüntü alır.','Hundreds of elements steer the radar beam with no moving parts; it images at night and through cloud.');mark(g,.3*b,-.36*b,-1.02*b,'Taşıyıcı kafes','Support truss','Uzun antenin milimetre düzeyinde düz kalmasını sağlar.','Keeps the long antenna flat to within millimetres.');
+    {const f=face(g,'pz',W,W,D);quilts(f,2,2,'foilG',.026*b,9);eqBox(f,0,-.12*b,.3*b,.2*b,.08*b,'dark',{lab:5});umbil(f,.2*b,.16*b,.09*b);if(nm)decal(f,nm,.44*b,.15*b,-.08*b,.25*b,.04*b);mliMark(f,-.26*b,-.28*b,.02*b)}
+    {const f=face(g,'nz',W,W,D);quilts(f,2,2,'foilG',.024*b,14);ring(f,b,.2,20);aft(f,b*.74,o)}
+    for(const s of [-1,1])starTracker(g,b,s*.2*b,.44*b,.3*b,.4,s*.5);stMark(g,.28*b,.55*b,.4*b);for(const s of [-1,1])wing(g,s,b*.75,3,.7*b,.95*b,.2*b);innards(g,W,W,D,b,o)},
+
+  com(g,b,seed,nm,o){ // haberleşme uydusu: büyük kaburgalı çanak, çok demetli besleme, küçük çanaklar, üç panelli kanatlar
+    const H=1.2*b,mli=o.dark?'foilK':'foilG';bodyBox(g,b,H,b,['rad','rad',mli,mli,mli,mli]);for(const d of ['px','nx'])sideRad(face(g,d,b,H,b),b);
+    topDeck(face(g,'py',b,H,b),b,mli,4);starTracker(g,b,.12*b,.66*b,.14*b,.5,-.4);starTracker(g,b,-.12*b,.66*b,.14*b,.5,.4);stMark(g,.16*b,.8*b,.26*b);
+    const n=face(g,'ny',b,H,b);quilts(n,2,2,mli,.024*b,31);
+    {const d=grp(n,0,-.1*b,.22*b,HP-.3,0,0);dish(d,.6*b,.2*b,{n:16,s:72,fy:.6*b});mark(d,.35*b,.1*b,0,'Ana çanak anten','Main reflector antenna','Kullanıcı demetlerini Dünya’ya odaklar. Çap büyüdükçe demet daralır, hız artar.','Focuses user beams onto Earth. A larger dish means narrower beams and higher speed.');
+      around(6,(c,s)=>part(d,cyl(.03*b,.016*b,.07*b,14,true),'gold',c*.06*b,.53*b,s*.06*b));mark(d,0,.62*b,0,'Çok demetli besleme','Multi-beam feed','Her huni ayrı bir bölgeye demet oluşturur; aynı frekans yeniden kullanılabilir.','Each horn forms a beam for a different area, so the same frequency can be reused.')}
+    {const f=face(g,'pz',b,H,b);quilts(f,2,3,mli,.028*b,12);for(const [x,y] of [[-.27,-.02],[.27,-.02],[0,-.36]]){const d=grp(f,x*b,y*b,.1*b,HP,0,0);dish(d,.18*b,.05*b,{n:8,s:40})}if(nm)decal(f,nm,.6*b,.2*b,0,.42*b,.045*b);eqBox(f,0,.2*b,.24*b,.13*b,.06*b,'white',{lab:10});umbil(f,-.36*b,-.46*b,.08*b);mark(f,.27*b,-.02*b,.12*b,'Ağ geçidi çanakları','Gateway dishes','İnternet omurgasına bağlı yer istasyonlarıyla konuşur.','Talks to ground stations connected to the internet backbone.')}
+    {const f=face(g,'nz',b,H,b);quilts(f,2,2,mli,.026*b,17);ring(f,b,.27);aft(f,b,o)}
+    {const f=face(g,'py',b,H,b);for(const s of [-1,1])helix(f,s*.12*b,.34*b,.4*b,.045*b);mark(f,.12*b,.34*b,.38*b,'Sarmal anten','Helical antenna','Düşük frekansta geniş alana yayın yapar; nesnelerin interneti ve yedek bağlantı için kullanılır.','Covers a wide area at low frequency; used for IoT and backup links.')}
+    laser(g,b,-.34*b,.64*b,.34*b,-.6);for(const s of [-1,1])wing(g,s,b,3,.85*b,1.25*b);innards(g,b,H,b,b,o)},
+
+  nav(g,b,seed,nm,o){ // konumlama uydusu: sarmal anten dizisi, atom saatleri, lazer yansıtıcı
+    const H=.95*b,mli=o.dark?'foilK':'foilS';bodyBox(g,b,H,b,['rad','rad',mli,mli,mli,mli]);for(const d of ['px','nx'])sideRad(face(g,d,b,H,b),b);topDeck(face(g,'py',b,H,b),b,mli,8);starTracker(g,b,.12*b,.54*b,.16*b,.5,-.4);starTracker(g,b,-.12*b,.54*b,.16*b,.5,.4);stMark(g,.16*b,.68*b,.28*b);
+    {const f=face(g,'ny',b,H,b);part(f,cyl(.47*b,.5*b,.06*b,56),'white',0,0,.03*b,HP,0,0);part(f,tor(.47*b,.012*b,64,6),'alu',0,0,.06*b);around(8,(c,s)=>helix(f,c*.34*b,s*.34*b,.5*b,.07*b));around(4,(c,s)=>helix(f,c*.13*b,s*.13*b,.5*b,.07*b),PI/4);
+      mark(f,.34*b,0,.45*b,'Seyrüsefer anten dizisi','Navigation antenna array','On iki sarmal anten, konum ve saat sinyalini Dünya’nın görünen yüzüne eşit güçte yayar.','Twelve helical antennas broadcast the position and time signal evenly over the visible Earth.');
+      retro(f,-.43*b,-.43*b,.075*b,9);retro(f,.43*b,.43*b,.06*b);mark(f,-.43*b,-.43*b,.04*b,'Lazer yansıtıcı','Laser retroreflector','Yerden gönderilen lazeri geri yansıtır; yörünge santimetre düzeyinde ölçülür.','Returns a laser fired from the ground, so the orbit is measured to centimetres.')}
+    {const f=face(g,'pz',b,H,b);quilts(f,2,2,mli,.028*b,13);if(nm)decal(f,nm,.6*b,.2*b,0,.29*b,.045*b);eqBox(f,-.24*b,-.1*b,.28*b,.22*b,.1*b,'white',{lab:8});eqBox(f,.24*b,-.1*b,.28*b,.22*b,.1*b,'white',{lab:8});harness(f,[[-.24*b,-.3*b],[0,-.36*b],[.24*b,-.3*b]],.012*b,'copper',.02*b);mark(f,-.24*b,-.05*b,.11*b,'Atom saatleri','Atomic clocks','Rubidyum ya da hidrojen maser; saniyenin milyarda biri hata yerde 30 cm konum hatası demektir.','Rubidium or hydrogen maser; an error of one billionth of a second is 30 cm on the ground.')}
+    {const f=face(g,'nz',b,H,b);quilts(f,2,2,mli,.026*b,19);ring(f,b,.27);aft(f,b,o)}
+    laser(g,b,-.36*b,.515*b,.36*b,-.6);for(const s of [-1,1])wing(g,s,b,3,.8*b,1.15*b);innards(g,b,H,b,b,o)},
+
+  flat(g,b,seed,nm,o){ // düz takımuydu uydusu: yassı gövde, nadirde faz dizileri, tek uzun katlamalı panel, optik bağlantılar
+    const W=1.6*b,H=.2*b,D=.9*b,dk=o.dark?'foilK':'foilS';bodyBox(g,W,H,D,['alu','alu',dk,'dark',dk,dk],0,0,0,.05);
+    {const f=face(g,'ny',W,H,D);for(let i=0;i<4;i++){const x=(-.57+i*.38)*b,mk=['alu','alu','alu','arr','alu','alu'];tagBrk(part(g,box(.36*b,.025*b,.36*b),mk,x,-.114*b,.22*b),{t:'panel',w:.36*b,h:.025*b,d:.36*b,mk});bolts(f,.34*b,.34*b,7,7,.005*b,x,.22*b,.026*b)} // kullanıcı antenleri
+      mark(f,.19*b,.22*b,.03*b,'Kullanıcı faz dizisi','User phased array','Yüzlerce demeti milisaniyeler içinde evlere yöneltir; uydu hızla geçerken bağlantı kopmaz.','Steers hundreds of beams to homes within milliseconds, so links hold as the satellite races past.');
+      for(const s of [-1,1]){const d=grp(f,s*.6*b,-.22*b,.07*b,HP,0,0);dish(d,.14*b,.04*b,{n:8,s:40})}mark(f,-.6*b,-.22*b,.1*b,'Ağ geçidi çanakları','Gateway dishes','İnternet omurgasına bağlı yer istasyonlarıyla konuşur.','Talks to ground stations connected to the internet backbone.');
+      radiator(f,0,-.22*b,.8*b,.32*b,5,2,.01*b);retro(f,.32*b,-.02*b,.03*b)}
+    {const f=face(g,'py',W,H,D);for(let i=0;i<5;i++)quilt(f,(-.6+i*.3)*b,-.1*b,.29*b,.5*b,i%2?'foilK':dk,.016*b,40+i);for(let i=0;i<9;i++)part(f,box(.02*b,.84*b,.016*b),'alu',(-.76+i*.19)*b,0,.008*b);eqBox(f,-.55*b,.3*b,.26*b,.15*b,.06*b);eqBox(f,-.2*b,.32*b,.2*b,.13*b,.05*b,'white',{lab:14});gnss(f,.2*b,.33*b,.08*b);ttc(f,.36*b,.33*b,.08*b);harness(f,[[-.55*b,.18*b],[-.3*b,.2*b],[0,.16*b],[.3*b,.2*b],[.6*b,.12*b]],.009*b,'kapton');mark(f,.2*b,.33*b,.02*b,'GPS/GNSS alıcı anteni','GNSS receiver antenna','Uydunun kendi konumunu ve saatini metre ve nanosaniye düzeyinde bulur.','Gives the satellite its own position to metres and time to nanoseconds.')}
+    for(const s of [-1,1])laser(g,b*.9,s*.68*b,.12*b,.36*b,s*.5);starTracker(g,b*.75,.52*b,.14*b,-.3*b,-.4,-.4);starTracker(g,b*.75,.3*b,.14*b,-.32*b,-.4,.3);stMark(g,.56*b,.28*b,-.38*b);
+    {const f=face(g,'pz',W,H,D);for(let i=0;i<7;i++)part(f,cbox(.12*b,.1*b,.03*b,.008*b),i%3?'fin':'dark',(-.66+i*.22)*b,0,.015*b);if(nm)decal(f,nm,.5*b,.13*b,0,0,.034*b);umbil(f,.5*b,0,.07*b)}
+    {const f=face(g,'nz',W,H,D);if(o.prop==='none')aft(f,b*.4,o);else if(o.prop==='elec'||!o.prop){hall(f,0,0,.05*b,.062*b);mark(f,0,0,.09*b,'Elektrikli itici (Hall)','Electric (Hall) thruster','Kripton ya da argon iyonlarını hızlandırır; yörüngeyi yükseltir, korur ve sonunda indirir.','Accelerates krypton or argon ions; raises, holds and finally lowers the orbit.')}else{for(const s of [-1,1])nozzlePod(f,s*.12*b,0,.06*b,.04*b,-HP,0,0);mark(f,.12*b,0,.08*b,'Kimyasal itici','Chemical thruster','Yörünge düzeltme, çarpışmadan kaçınma ve yörüngeden çıkış için itki sağlar.','Provides thrust for orbit correction, collision avoidance and de-orbit.')}
+      for(const s of [-1,1]){part(f,cyl(.07*b,.07*b,.36*b,24),'ti',s*.4*b,0,.06*b,0,0,HP);quilt(f,s*.68*b,0,.2*b,.16*b,dk,.012*b,60+s)}}
+    part(g,cyl(.06*b,.075*b,.1*b,28),'dark',0,.15*b,-.28*b);part(g,cyl(.05*b,.05*b,.05*b,24),'gold',0,.22*b,-.28*b);for(const s of [-1,1])rod(g,[s*.03*b,.24*b,-.28*b],[s*.12*b,.8*b,-.2*b],.018*b,'cfrp');rod(g,[0,.24*b,-.28*b],[0,.8*b,-.2*b],.012*b,'cfrp');tube(g,[[.02*b,.24*b,-.25*b],[.06*b,.5*b,-.2*b],[.02*b,.78*b,-.18*b]],.01*b,'kapton');
+    const S=grp(g,0,.82*b,-.2*b);S.userData.wing=S.userData.sun=true;const n=8,pw=4.4*b/n;part(S,cyl(.035*b,.035*b,.34*b,20),'dark',0,-.04*b,0,0,0,HP);
+    for(let i=0;i<n;i++){const mk=['alu','alu','cell','kapton','alu','alu'],x=(i-(n-1)/2)*pw;tagBrk(part(S,uvScale(box(pw*.97,.012*b,1.25*b),1,2),mk,x,0,0),{t:'panel',w:pw*.97,h:.012*b,d:1.25*b,mk});for(const v of [-.4,-.13,.13,.4]){part(S,box(pw*.94,.008*b,.014*b),'cfrp',x,-.011*b,v*b);if(i)part(S,cyl(.011*b,.011*b,.07*b,10),'ti',x-pw/2,0,v*b,HP,0,0)}part(S,box(.012*b,.008*b,1.2*b),'cfrp',x,-.011*b,0);tube(S,[[x-pw/2,-.014*b,.06*b],[x,-.02*b,.09*b],[x+pw/2,-.014*b,.06*b]],.006*b,'copper',8)}
+    for(const s of [-1,1])part(S,box(4.4*b,.016*b,.014*b),'alu',0,0,s*.625*b);panMark(S,1.5*b,.01*b,.2*b);
+    const q=inner(g),m=.62*b;part(q,box(W*.96,.008*b,D*.94),'cfrp',0,-.09*b,0);{const a=grp(q,-.52*b,-.02*b,.12*b);for(let i=0;i<3;i++)part(a,box(.4*b,.006*b,.4*b),'pcb',0,(i-1)*.045*b,0);inAvi(a,0,.05*b,0)}battery(grp(q,.5*b,-.01*b,.18*b),m,6,5);wheels(grp(q,.05*b,0,.2*b),m*.8);{const a=grp(q,.1*b,0,-.26*b);part(a,cyl(.075*b,.075*b,.34*b,32),'tank',0,0,0,0,0,HP);for(const s of [-1,1])part(a,ball(.075*b,28,HP),'tank',s*.17*b,0,0,0,0,-s*HP);inTank(a,0,.07*b,0)}for(let i=0;i<6;i++)tube(q,[[(-.7+i*.25)*b,-.06*b,-.38*b],[(-.6+i*.22)*b,-.05*b,-.1*b],[(-.72+i*.28)*b,-.06*b,.38*b]],.007*b,i%2?'kapton':'copper')},
+
+  cube(g,b,seed,nm,o){ // küp uydu (3U): raylar, gövde hücreleri, çift katlı kanatlar, şerit antenler, kamera
+    const w=.5*b,h=1.5*b,mk=['cell','cell','cell','dark','alu','alu'];tagBrk(part(g,box(w,w,h),mk),{t:'box',w,h:w,d:h,mk});
+    for(const a of [-1,1])for(const c of [-1,1]){part(g,cbox(.05*b,.05*b,h*1.04,.006*b),'alu',a*w/2,c*w/2,0);for(const z of [-1,1])part(g,cyl(.012*b,.012*b,.03*b,12),'ti',a*w/2,c*w/2,z*h*.53,HP,0,0)}
+    for(const z of [-.5,-.167,.167,.5])for(const a of [-1,1]){part(g,box(w,.03*b,.03*b),'alu',0,a*w/2,z*h);part(g,box(.03*b,w,.03*b),'alu',a*w/2,0,z*h);for(const c of [-.36,0,.36]){part(g,cyl(.008*b,.008*b,.01*b,6),'ti',c*w,a*(w/2+.016*b),z*h);part(g,cyl(.008*b,.008*b,.01*b,6),'ti',a*(w/2+.016*b),c*w,z*h,0,0,HP)}}
+    {const f=face(g,'ny',w,w,h);part(f,cbox(w*.82,w*.82,.03*b,.006*b),'dark',0,-.48*b,.015*b);part(f,cyl(.16*b,.17*b,.08*b,40,true),'blk',0,-.48*b,.05*b,HP,0,0);part(f,tor(.16*b,.008*b,40,6),'alu',0,-.48*b,.09*b);part(f,ball(.15*b,36,.85),'lens',0,-.48*b,-.06*b,HP,0,0);mark(f,0,-.48*b,.06*b,'Kamera merceği','Camera lens','Bir kilogramın altında ağırlıkla yerde birkaç metrelik ayrıntı görebilir.','Weighs under a kilogram yet can see details a few metres across on the ground.');
+      part(f,box(w*.8,h*.28,.012*b),'pcb',0,.02*b,.006*b);patchAnt(f,0,.02*b,.26*b);mark(f,0,.02*b,.04*b,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.');for(let i=0;i<3;i++)sunSen(f,(i-1)*.13*b,.6*b,.06*b);placard(f,0,.45*b,.24*b,.08*b,.004*b,4)}
+    for(const s of [-1,1]){const W=grp(g,s*w*.5,w/2+.02*b,0);W.userData.wing=true;for(let i=0;i<2;i++){const m=['alu','alu','cell','pcb','alu','alu'],x=s*(w*.52+i*w*1.04);tagBrk(part(W,box(w*.98,.018*b,h*.96),m,x,0,0),{t:'panel',w:w*.98,h:.018*b,d:h*.96,mk:m});for(const q of [-1,0,1]){part(W,cyl(.014*b,.014*b,.09*b,12),'ti',x-s*w*.51,0,q*h*.32,HP,0,0);part(W,tor(.018*b,.003*b,14,5),'copper',x-s*w*.51,0,q*h*.32+.05*b);part(W,box(.06*b,.012*b,.04*b),'alu',x-s*w*.45,.012*b,q*h*.32)}for(const q of [-1,1])part(W,box(w*.98,.026*b,.014*b),'alu',x,0,q*h*.48)}if(s>0)mark(W,w*1.1,.01*b,h*.2,'Güneş paneli','Solar array','Fırlatmada gövdeye katlıdır, yörüngede yaylı menteşelerle açılır.','Folded against the body at launch; spring hinges open it in orbit.')}
+    {const f=face(g,'nz',w,w,h);part(f,cbox(w*.86,w*.86,.04*b,.008*b),'cfrp',0,0,.02*b);around(4,(c,s)=>{const p=[];for(let k=0;k<=6;k++){const q=.16+.95*k/6;p.push([c*q*b,s*q*b,.04*b+.05*b*Math.sin(k/6*2)])}tube(f,p,.008*b,'gold',14);part(f,cbox(.07*b,.04*b,.03*b,.005*b),'dark',c*.16*b,s*.16*b,.05*b)},PI/4);mark(f,.6*b,.6*b,.09*b,'Şerit antenler (UHF/VHF)','Tape antennas (UHF/VHF)','Şerit metre gibi sarılı fırlatılır, yörüngede kendiliğinden açılır.','Launched coiled like a tape measure; they spring out in orbit.');
+      if(o.prop==='elec'){hall(f,0,0,.05*b,.05*b);mark(f,0,0,.09*b,'Mikro elektrikli itici','Micro electric thruster','Küçük uydulara yörünge koruma ve çıkış yeteneği verir.','Gives small satellites orbit-keeping and de-orbit ability.')}else if(o.prop==='none')part(f,cbox(.2*b,.2*b,.04*b),'dark',0,0,.06*b);else nozzlePod(f,0,0,.06*b,.035*b,-HP,0,0)}
+    {const f=face(g,'pz',w,w,h);part(f,box(w*.84,w*.84,.012*b),'pcb',0,0,.006*b);gnss(f,.1*b,.1*b,.09*b);sunSen(f,-.12*b,.13*b,.06*b);umbil(f,-.1*b,-.02*b,.07*b);bolts(f,w*.78,w*.78,5,5,.006*b,0,0,.012*b);if(nm)decal(f,nm,.36*b,.1*b,0,-.15*b,.016*b)}
+    const q=inner(g);for(let i=0;i<13;i++)part(q,box(w*.82,w*.82,.008*b),'pcb',0,0,(-.2+i*.055)*b);for(const a of [-1,1])for(const c of [-1,1])rod(q,[a*w*.37,c*w*.37,-.3*b],[a*w*.37,c*w*.37,.5*b],.01*b,'ti');inAvi(q,0,w*.42,.2*b);battery(grp(q,0,0,-.34*b),.8*b,4,3);part(q,cyl(.13*b,.13*b,.34*b,28),'dark',0,-.06*b,.56*b);wheels(grp(q,0,0,-.58*b),.85*b)},
+
+  srv(g,b,seed,nm,o){ // servis / enkaz temizleme aracı: robot kol, yakalama halkası, kameralar, yaklaşma radarı
+    const H=.95*b,D=1.1*b;bodyBox(g,b,H,D,['rad','rad','foilG','foilK','foilG','foilG']);for(const d of ['px','nx'])sideRad(face(g,d,b,H,D),b);{const f=face(g,'py',b,H,D);topDeck(f,b,'foilG',6);for(const s of [-1,1])rail(f,s*.46*b,-.45*b,s*.46*b,.45*b,.008*b,.06*b)}quilts(face(g,'ny',b,H,D),2,2,'foilK',.026*b,44);
+    const f=face(g,'pz',b,H,D);quilts(f,2,2,'foilG',.022*b,15);part(f,cyl(.36*b,.3*b,.16*b,56,true),'dark',0,0,.08*b,HP,0,0);part(f,cyl(.35*b,.29*b,.16*b,56,true),'alu',0,0,.08*b,HP,0,0);part(f,tor(.36*b,.022*b,56,10),'alu',0,0,.16*b);part(f,tor(.33*b,.01*b,56,6),'gold',0,0,.17*b);around(12,(c,s)=>part(f,cbox(.035*b,.05*b,.05*b,.006*b),'ti',c*.365*b,s*.365*b,.12*b));
+    around(3,(c,s,a)=>{const p=grp(f,c*.3*b,s*.3*b,.17*b,0,0,a);part(p,cbox(.03*b,.11*b,.14*b,.01*b),'gold',-.02*b,0,.05*b,0,.35,0);part(p,cyl(.03*b,.03*b,.12*b,16),'ti',0,0,0)},.5);mark(f,.3*b,.17*b,.2*b,'Yakalama halkası','Capture ring','Hedef uydunun fırlatma halkasını kavrar ve iki aracı kilitler.','Grips the target’s launch ring and locks the two craft together.');
+    for(const [x,y,s] of [[-.4,-.36,.12],[.4,-.36,.12],[-.4,.36,.09],[.4,.36,.09]])lensCam(f,x*b,y*b,s*b,y<0?.15:-.15);part(f,cbox(.2*b,.1*b,.08*b,.012*b),'dark',0,-.41*b,.04*b);part(f,disc(.035*b,24),'lens',-.05*b,-.41*b,.082*b);part(f,disc(.035*b,24),'glow',.05*b,-.41*b,.082*b);mark(f,0,-.41*b,.09*b,'LIDAR ve yaklaşma kameraları','LIDAR and approach cameras','Dönen hedefin uzaklığını ve dönüşünü santimetre doğrulukla ölçer.','Measures range and spin of a tumbling target to centimetres.');if(nm)decal(f,nm,.42*b,.12*b,0,.41*b,.04*b);
+    const J=[[.3*b,.5*b,.42*b],[.46*b,1.02*b,.66*b],[.26*b,1.16*b,1.3*b],[.08*b,.8*b,1.68*b]],jn=(p,r)=>{part(g,cyl(r,r,r*2.3,28),'white',...p,0,0,HP);for(const s of [-1,1]){part(g,cyl(r*1.08,r*1.08,r*.25,28),'alu',p[0]+s*r*1.1,p[1],p[2],0,0,HP);part(g,disc(r*.5,20),'gold',p[0]+s*r*1.24,p[1],p[2],0,s*HP,0)}};
+    part(g,cyl(.09*b,.11*b,.08*b,32),'alu',J[0][0],J[0][1]+.01*b,J[0][2]);around(8,(c,s)=>part(g,cyl(.009*b,.009*b,.02*b,6),'ti',J[0][0]+c*.1*b,J[0][1]+.05*b,J[0][2]+s*.1*b));for(let i=0;i<3;i++){rod(g,J[i],J[i+1],.042*b,'fabric',24);const m=J[i].map((v,k)=>(v+J[i+1][k])/2),d=J[i+1].map((v,k)=>v-J[i][k]);for(const k of [.18,.5,.82]){const q=part(g,tor(.044*b,.006*b,28,6),'ti',...J[i].map((v,t)=>v+d[t]*k));q.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...d).normalize())}tube(g,[J[i].map((v,k)=>v+(k?.03:.05)*b),m.map((v,k)=>v+(k?.02:.075)*b),J[i+1].map((v,k)=>v+(k?.03:.05)*b)],.01*b,'kapton')}jn(J[0].map((v,k)=>v+(k===1?.06*b:0)),.065*b);jn(J[1],.062*b);jn(J[2],.056*b);jn(J[3],.045*b);
+    {const e=grp(g,...J[3],.85,0,0);part(e,cyl(.04*b,.05*b,.12*b,24),'dark',0,0,.09*b,HP,0,0);part(e,tor(.05*b,.008*b,28,6),'gold',0,0,.15*b);for(const s of [-1,1]){part(e,cbox(.02*b,.05*b,.12*b,.005*b),'ti',s*.045*b,0,.2*b,0,-s*.25,0);part(e,cbox(.018*b,.045*b,.06*b,.005*b),'gold',s*.045*b,0,.275*b,0,s*.35,0)}lensCam(e,0,.07*b,.05*b)}mark(g,...J[2],'Robot kol','Robotic arm','Yedi eklemli kol; hedefi tutar, yakıt bağlantısı kurar ya da parça değiştirir.','Seven-joint arm; holds the target, connects refuelling lines or swaps parts.');
+    for(const s of [-1,1])starTracker(g,b,s*.18*b,.53*b,-.34*b,-.5,s*.45);stMark(g,-.26*b,.66*b,-.42*b);{const f2=face(g,'nz',b,H,D);quilts(f2,2,2,'foilG',.024*b,25);ring(f2,b,.27);aft(f2,b,o);if(o.prop!=='elec'&&o.prop!=='none'){part(f2,bell(.04*b,.15*b,.26*b,36),'nozzle',0,0,.06*b,-HP,0,0)}}
+    for(const c of ['px','nx']){const p=face(g,c,b,H,D);for(const s of [-1,1])for(const t of [-1,1])nozzlePod(p,s*.47*b,t*.41*b,.05*b,.022*b,-HP,0,0)}for(const s of [-1,1])wing(g,s,b,2,.95*b,1.1*b);innards(g,b,H,D,b,o)},
+
+  tele(g,b){ // uzay teleskobu (Hubble): folyo tüp, ekipman bölümü, açık kapak, yüksek kazançlı antenler, tutamaklar
+    const r=.42*b,R=r*1.4;bodyCyl(g,r,2.1*b,'foilS',0,0,.5*b,HP,0,0,64);bodyCyl(g,R,b,'foilS',0,0,-.95*b,HP,0,0,64);part(g,cyl(R*.8,R,.1*b,64),'foilS',0,0,-1.5*b,HP,0,0);part(g,cyl(r*1.02,R,.12*b,64,true),'foilS',0,0,-.4*b,HP,0,0);
+    for(const z of [-.5,-.28,-.05,.18,.41,.64,.87,1.1,1.33])part(g,tor(r*1.008,.009*b,72,6),'alu',0,0,z*b);for(const z of [-1.43,-1.1,-.78,-.47])part(g,tor(R*1.006,.012*b,72,6),'alu',0,0,z*b);around(24,(c,s)=>rod(g,[c*r*1.006,s*r*1.006,-.35*b],[c*r*1.006,s*r*1.006,1.5*b],.004*b,'alu',5));
+    part(g,cyl(r*1.01,r*1.01,.35*b,64,true),'foilS',0,0,1.7*b,HP,0,0);part(g,cyl(r*.98,r*.98,.42*b,64,true),'blk',0,0,1.67*b,HP,0,0);part(g,tor(r,.014*b,72,8),'alu',0,0,1.88*b);for(const k of [1.5,1.6,1.7,1.8])part(g,tor(r*.95,.01*b,56,5),'blk',0,0,k*b);part(g,disc(r*.97,56),'blk',0,0,1.46*b);part(g,cyl(.06*b,.06*b,.1*b,28),'dark',0,0,1.6*b,HP,0,0);around(4,(c,s,a)=>part(g,box(r*.85,.01*b,.06*b),'blk',c*r*.5,s*r*.5,1.6*b,0,0,a));
+    mark(g,0,r*.4,1.85*b,'Teleskop açıklığı','Telescope aperture','2,4 m aynaya giden ışık buradan girer; iç perdeler kaçak ışığı keser.','Light for the 2.4 m mirror enters here; internal baffles block stray light.');
+    {const h=grp(g,0,r*1.03,1.88*b,-.85,0,0);part(h,cyl(r*1.04,r*1.04,.03*b,64),'foilS',0,0,r*1.04);part(h,tor(r*1.04,.012*b,64,6),'alu',0,0,r*1.04,HP,0,0);for(let i=-2;i<=2;i++)part(h,box(.015*b,.02*b,r*1.8*Math.sqrt(1-(i*.22)**2)),'alu',i*r*.22*2,.02*b,r*1.04);for(const s of [-1,1])part(h,cyl(.025*b,.025*b,.1*b,16),'ti',s*.12*b,0,0,0,0,HP);mark(h,0,.02*b,r*1.6,'Açıklık kapağı','Aperture door','Teleskop Güneş’e çok yaklaşırsa kendiliğinden kapanır.','Closes by itself if the telescope points too close to the Sun.')}
+    for(const s of [-1,1]){rod(g,[0,s*r,-.3*b],[0,s*1.0*b,.2*b],.016*b,'cfrp',12);part(g,cbox(.07*b,.07*b,.07*b,.01*b),'ti',0,s*r*1.04,-.28*b);const d=grp(g,0,s*1.02*b,.24*b,s>0?0:PI,0,0);dish(d,.22*b,.05*b,{n:10,s:44})}mark(g,0,1.05*b,.24*b,'Yüksek kazançlı anten','High-gain antenna','Gözlem verisini röle uyduları üzerinden yere gönderir.','Sends observations to the ground through relay satellites.');
+    around(12,(c,s,a,i)=>{const p=grp(g,c*R*1.005,s*R*1.005,-.95*b,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);part(q,cbox(.24*b,.42*b,.025*b,.006*b),i%3?'foilS':'rad',0,0,.01*b);bolts(q,.22*b,.4*b,5,7,.006*b,0,0,.022*b);part(q,box(.02*b,.08*b,.02*b),'gold',.08*b,0,.03*b);if(i%3===1)placard(q,-.02*b,-.12*b,.12*b,.05*b,.026*b,i)});mark(g,R*.75,-R*.75,-.95*b,'Bilim ekipmanı bölmeleri','Science equipment bays','Astronotlar bu kapakları açıp kameraları ve bilgisayarları yeniledi.','Astronauts opened these doors to replace cameras and computers.');
+    around(4,(c,s,a)=>{const p=grp(g,c*r,s*r,0,0,0,a-HP),q=grp(p,0,0,.5*b,-HP,0,0);rail(q,.06*b,-.8*b,.06*b,.7*b,.008*b,.05*b)},PI/4);{const f=grp(g,0,0,-1.55*b,0,PI,0);ring(f,b,.3);umbil(f,0,.4*b,.1*b);around(3,(c,s)=>{part(f,cyl(.03*b,.03*b,.12*b,16),'ti',c*.42*b,s*.42*b,.03*b,HP,0,0)});louver(f,0,0,.3*b,.3*b)}for(const s of [-1,1])starTracker(g,b,s*.3*b,R*.95,-.62*b,-.4,s*.3);stMark(g,.36*b,R*1.25,-.72*b);
+    for(const s of [-1,1])wing(g,s,b*.95,2,.36*b,2.2*b,0,.1*b);
+    const q=inner(g);part(q,paraboloid(r*.9,.08*b,64),'mirror',0,0,-.42*b,HP,0,0);part(q,ball(.06*b,24),'mirror',0,0,1.15*b);part(q,cyl(r*.18,r*.2,.6*b,32,true),'blk',0,0,-.1*b,HP,0,0);around(8,(c,s)=>rod(q,[c*r*.92,s*r*.92,-.42*b],[c*r*.9,s*r*.9,1.15*b],.012*b,'cfrp'));mark(q,r*.6,0,-.36*b,'Birincil ayna','Primary mirror','Yüzeyi görünür ışığın dalga boyunun ellide birinden daha pürüzsüz cilalıdır.','Polished smoother than a fiftieth of a wavelength of visible light.');around(4,(c,s,a)=>part(q,cbox(.24*b,.24*b,.6*b,.02*b),'white',c*.28*b,s*.28*b,-.95*b,0,0,a),PI/4);wheels(grp(q,0,.2*b,-.6*b),.8*b);battery(grp(q,0,-.3*b,-.62*b),.8*b)},
+
+  mod(g,b,seed,nm){ // basınçlı modül: mikrometeorit kalkanı, kubbe pencere, yanaşma kapısı, radyatörler, tutamaklar
+    const r=.45*b,len=2.2*b;bodyCyl(g,r,len,'whip',0,0,0,HP,0,0,72);
+    for(let k=0;k<5;k++)around(14,(c,s,a,i)=>{const p=grp(g,c*r,s*r,(-.88+k*.44)*b,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);part(q,cbox(.185*b,.41*b,.018*b,.005*b),(i*3+k)%7===0?'rad':(i+k)%4?'whip':'white',0,0,.014*b);bolts(q,.165*b,.38*b,4,6,.005*b,0,0,.022*b)},.13);
+    for(const z of [-1,1]){const e=grp(g,0,0,z*len/2,z>0?HP:-HP,0,0);part(e,ball(r,56,HP),'fabric').scale.y=.62;part(e,tor(r*1.02,.018*b,72,8),'alu',0,0,0,HP,0,0);around(16,(c,s)=>{const p=[];for(let k=0;k<=6;k++){const t=k/6*1.1;p.push([c*r*Math.cos(t)*1.01,r*.62*Math.sin(t)*1.01,s*r*Math.cos(t)*1.01])}tube(e,p,.006*b,'alu',10)})}
+    {const f=grp(g,0,0,len/2+r*.5);part(f,cyl(r*.5,r*.6,.2*b,56),'alu',0,0,.06*b,HP,0,0);part(f,cyl(r*.52,r*.52,.05*b,56,true),'gold',0,0,.17*b,HP,0,0);part(f,tor(r*.5,.02*b,56,8),'ti',0,0,.19*b);part(f,tor(r*.43,.012*b,56,6),'blk',0,0,.195*b);part(f,disc(r*.4,48),'white',0,0,.17*b);part(f,tor(r*.16,.01*b,28,6),'dark',0,0,.18*b);part(f,disc(r*.1,24),'lens',0,0,.176*b);around(12,(c,s)=>part(f,cbox(.03*b,.05*b,.03*b,.005*b),'ti',c*r*.56,s*r*.56,.18*b));around(3,(c,s,a)=>part(f,cbox(.02*b,.09*b,.1*b,.008*b),'alu',c*r*.43,s*r*.43,.24*b,0,-.3*c,0));for(const s of [-1,1])part(f,ball(.02*b,14),'lamp',s*r*.75,r*.35,.06*b);mark(f,r*.4,0,.25*b,'Yanaşma kapısı','Docking port','Mürettebat ve kargo araçları buraya kenetlenir, aradan geçiş tüneli açılır.','Crew and cargo vehicles dock here and a transfer tunnel opens between them.')}
+    {const f=grp(g,0,0,-len/2-r*.5,0,PI,0);part(f,cyl(r*.5,r*.62,.14*b,48),'foilK',0,0,.02*b,HP,0,0);around(4,(c,s)=>nozzlePod(f,c*r*.38,s*r*.38,.14*b,.035*b,-HP,0,0));for(const s of [-1,1])part(f,bell(.04*b,.1*b,.16*b,32),'nozzle',s*r*.13,0,.1*b,-HP,0,0);mark(f,r*.38,r*.38,.16*b,'Yörünge yükseltme motorları','Reboost engines','Alçak yörüngede hava direncinin düşürdüğü irtifayı düzenli olarak geri kazandırır.','Regularly restore the altitude lost to drag in low orbit.')}
+    {const f=grp(g,0,-r*1.02,.38*b,HP,0,0);part(f,cyl(.2*b,.22*b,.07*b,48),'alu',0,0,.035*b,HP,0,0);part(f,cyl(.1*b,.18*b,.1*b,6),'lens',0,0,.12*b,HP,0,0);around(6,(c,s)=>rod(f,[c*.18*b,s*.18*b,.07*b],[c*.1*b,s*.1*b,.17*b],.009*b,'white'));part(f,tor(.1*b,.009*b,6,6),'white',0,0,.17*b);part(f,tor(.18*b,.011*b,6,6),'white',0,0,.07*b);around(6,(c,s,a)=>part(f,cbox(.02*b,.15*b,.11*b,.006*b),'fabric',c*.24*b,s*.24*b,.09*b,0,-.9*c,a*0),PI/6);mark(f,0,0,.18*b,'Gözlem kubbesi','Observation cupola','Dünya’ya bakan yedi pencereli kubbe; kapakları mikrometeoritlere karşı kapanır.','A dome of windows facing Earth; its shutters close against micrometeoroids.')}
+    for(const a of [.55,2.6,-.35,-2.8]){const p=grp(g,Math.cos(a)*r*1.05,Math.sin(a)*r*1.05,0,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);rail(q,0,-.95*b,0,-.1*b,.008*b,.045*b);rail(q,0,.1*b,0,.95*b,.008*b,.045*b)}mark(g,Math.cos(.55)*r*1.15,Math.sin(.55)*r*1.15,-.5*b,'Tutamaklar','Handrails','Uzay yürüyüşünde astronotlar bunlara tutunarak ilerler.','Astronauts move along these during spacewalks.');
+    for(const s of [-1,1]){const p=grp(g,s*.2*b,r*1.02,-.35*b,0,0,-s*.16);rod(p,[0,0,0],[0,.16*b,0],.022*b,'ti');for(let i=0;i<2;i++)tagBrk(part(p,box(.022*b,.5*b,.72*b),'white',0,(.42+i*.52)*b,0),{t:'panel',w:.022*b,h:.5*b,d:.72*b,mk:'white'});for(let i=0;i<9;i++)part(p,box(.03*b,1.02*b,.012*b),'alu',0,.68*b,(i-4)*.085*b);for(const y of [.17,.68,1.19])part(p,cyl(.016*b,.016*b,.74*b,12),'ti',0,y*b,0,HP,0,0)}mark(g,.3*b,r+.8*b,-.35*b,'Isı radyatörleri','Heat radiators','İçeriden gelen ısıyı sıvı döngüyle alıp uzaya yayar.','A fluid loop carries heat from inside and radiates it into space.');
+    for(const s of [-1,1])for(const z of [-.62*b,.62*b])wing(g,s,b*.9,2,1.1*b,.95*b,0,z,'kapton');{const d=grp(g,.28*b,r*1.02,.78*b,-.3,0,-.4);rod(d,[0,0,0],[0,.16*b,0],.014*b);const e=grp(d,0,.24*b,0);dish(e,.14*b,.04*b,{n:8,s:36})}for(const s of [-1,1]){const t=grp(g,s*.26*b,r*.9,.2*b,0,0,-s*.5);part(t,cyl(.06*b,.06*b,.26*b,24),'white',0,.06*b,0,HP,0,0);for(const z of [-1,1])part(t,ball(.06*b,24,HP),'white',0,.06*b,z*.13*b,z*HP,0,0)} // azot/oksijen tankları
+    if(nm)decal(g,nm,.6*b,.2*b,r*1.075,0,.0*b,HP);
+    const q=inner(g);part(q,box(.6*b,.02*b,2*b),'cfrp',0,-.24*b,0);for(const s of [-1,1])for(let i=0;i<7;i++){const a=grp(q,s*.27*b,-.02*b,(-.84+i*.28)*b);part(a,cbox(.16*b,.42*b,.25*b,.012*b),i%3?'white':'dark');for(let k=0;k<3;k++){part(a,box(.01*b,.1*b,.2*b),['fin','pcb','blue'][(i+k)%3],-s*.084*b,(k-1)*.13*b,0);part(a,disc(.008*b,10),k%2?'lamp':'glow',-s*.09*b,(k-1)*.13*b+.06*b,.09*b,0,-s*HP,0)}}mark(q,.22*b,.12*b,0,'Deney ve yaşam rafları','Experiment and life racks','Standart raflar değiştirilebilir: deney dolapları, hava yenileme, su geri kazanımı.','Standard racks are swappable: experiments, air revitalisation, water recovery.')},
+
+  iss(g,b){ // Uluslararası Uzay İstasyonu (ölçüler metre; b yalnızca parça boyu için)
+    const can=(r,l,x,y,z,ax='z',mk='whip')=>{const q=grp(g,x,y,z,ax==='y'?HP:0,ax==='x'?HP:0,0);bodyCyl(q,r,l,mk,0,0,0,HP,0,0,40);for(const s of [-1,1]){part(q,cyl(s>0?r*.55:r,s>0?r:r*.55,r*.35,40),'alu',0,0,s*(l/2+r*.17),HP,0,0);part(q,tor(r*1.01,r*.035,40,6),'alu',0,0,s*l/2)}
+      const n=Math.max(1,Math.round(l/2.2));for(let k=0;k<n;k++)around(12,(c,s,a,i)=>{const p=grp(q,c*r,s*r,((k+.5)/n-.5)*l,0,0,a-HP);part(p,cbox(r*.47,.09,l/n*.94,.02),(i+k)%5?mk:'white',0,.05,0);if((i+k)%4===0){const t=grp(p,0,.09,0,-HP,0,0);rail(t,0,-l/n*.35,0,l/n*.35,.03,.2)}});return q};
+    can(2.15,8.5,0,-4.6,9);can(2.2,7.2,0,-4.6,18.4);can(2.2,6.4,7,-4.6,20,'x');can(2.2,10.8,-9,-4.6,20,'x');can(2,4.2,-9,-.6,20,'y');can(2.2,4.4,-4.6,-4.6,9.4,'x');can(2,5.4,4.5,-4.6,10,'x');can(2.2,6,0,-9,9,'y');can(1.6,4,0,-4.6,24.4,'z','alu');
+    can(2.05,12,0,-4.6,-3,'z','fabric');can(2.05,12.8,0,-4.6,-17,'z','fabric');can(2,12.5,0,-11.5,-17,'y','fabric');can(1.3,6,0,-9,-5,'y','fabric');can(1.3,4.2,0,-.6,-12,'y','olive'); // Destiny, Harmony, Columbus, Kibō, Tranquility, Quest, Zarya, Zvezda, Nauka, Rassvet, Poisk
+    mark(g,0,-2.4,9,'ABD laboratuvarı (Destiny)','US laboratory (Destiny)','İstasyonun ana bilim modülü; 24 deney rafı taşır.','The station’s main science module, with 24 racks.');mark(g,-9,-2.2,20,'Kibō (Japonya)','Kibō (Japan)','En büyük tek modül; küp uydular buradan yörüngeye bırakılır.','The largest single module; CubeSats are released into orbit from here.');mark(g,0,-2.4,-17,'Zvezda','Zvezda','Rus servis modülü; yaşam desteği ve yörünge yükseltme motorları.','Russian service module with life support and reboost engines.');
+    {const f=grp(g,0,-12.2,9,HP,0,0);part(f,cyl(1.1,1.5,.8,6),'lens',0,0,.4,HP,0,0);part(f,tor(1.1,.07,6,6),'white',0,0,.8);around(6,(c,s)=>rod(f,[c*1.5,s*1.5,0],[c*1.1,s*1.1,.8],.07,'white'));mark(f,0,0,.8,'Cupola','Cupola','Dünya’ya bakan yedi pencereli gözlem kubbesi.','Seven-window observation dome facing Earth.')}
+    {const p=grp(g,-9,-4.6,29);part(p,cbox(7,.5,5.6,.1),'cfrp',0,-1.6,-1.6);for(let i=0;i<5;i++)part(p,cbox(.9,.9,1.6,.08),['foilG','white','foilS'][i%3],(i-2)*1.35,-.9,-1.6);}
+    // ana kafes (109 m)
+    const L=94,nB=34,h=1.9;for(const a of [-1,1])for(const c of [-1,1])part(g,box(L,.22,.22),'alu',0,a*h,c*h);for(let i=0;i<=nB;i++){const x=(i/nB-.5)*L;for(const a of [-1,1]){part(g,box(.18,2*h,.18),'alu',x,0,a*h);part(g,box(.18,.18,2*h),'alu',x,a*h,0)}if(i<nB){const x2=x+L/nB,s=i%2?1:-1;for(const a of [-1,1]){rod(g,[x,-s*h,a*h],[x2,s*h,a*h],.08,'alu',5);rod(g,[x,a*h,-s*h],[x2,a*h,s*h],.08,'alu',5)}if(i%2)part(g,cbox(L/nB*.8,2.4,2.4,.15),['foilS','white','foilG','dark'][(i>>1)%4],x+L/nB/2,0,0);if(i%3===0)rail(grp(g,x+L/nB/2,h+.1,h,-HP,0,0),-1.1,0,1.1,0,.04,.25)}}
+    mark(g,12,h,0,'Ana kafes','Integrated truss','109 metrelik omurga; panelleri, radyatörleri ve robot kolun raylarını taşır.','A 109-metre backbone carrying arrays, radiators and the robot arm’s rails.');for(const s of [-1,1])rod(g,[s*2,-h,0],[s*1,-3,6],.15,'ti');
+    for(const s of [-1,1])for(const x of [35,50]){const W=grp(g,s*x,0,0);W.userData.wing=W.userData.sun=true;part(W,cyl(1.2,1.2,1.6,28),'dark',0,0,0,0,0,HP);for(const d of [-1,1]){const M=19.4*d;for(let k=0;k<3;k++){const a=k*2.094;rod(W,[Math.cos(a)*.3,Math.sin(a)*.3,d*2],[Math.cos(a)*.3,Math.sin(a)*.3,d*36],.05,'ti',5)}for(let k=0;k<26;k++)part(W,tor(.32,.035,3,4),'ti',0,0,d*(3+k*1.3));part(W,cbox(10.6,.4,.7,.06),'alu',0,0,d*2.2);part(W,cbox(10.6,.4,.5,.06),'alu',0,0,d*36.4);
+        for(const u of [-1,1]){const mk=['alu','alu','cell','kapton','alu','alu'];for(let k=0;k<2;k++)tagBrk(part(W,uvScale(box(4.4,.06,16.6),2,8),mk,u*2.9,0,d*(10.8+k*17)),{t:'panel',w:4.4,h:.06,d:16.6,mk});for(const e of [.7,5.1])part(W,box(.05,.09,34),'copper',u*e,0,M)}}if(s>0&&x===35)mark(W,2.9,.1,20,'Güneş kanatları','Solar wings','Sekiz kanat; her biri 35 m. Toplam 100 kilovat dolayında elektrik üretir.','Eight wings, 35 m each, producing around 100 kilowatts in total.')}
+    for(const s of [-1,1])for(let k=0;k<3;k++){const p=grp(g,s*(14+(k-1)*3.6),-.5,-h);for(let i=0;i<6;i++){tagBrk(part(p,box(3.3,.07,3),'white',0,0,-2.2-i*3.1),{t:'panel',w:3.3,h:.07,d:3,mk:'white'});for(let j=0;j<5;j++)part(p,box(.06,.12,3),'alu',(j-2)*.75,0,-2.2-i*3.1);part(p,cyl(.08,.08,3.3,8),'ti',0,0,-.7-i*3.1,0,0,HP)}}mark(g,14,-.4,-14,'Amonyak radyatörleri','Ammonia radiators','Amonyak döngüsüyle toplanan 70 kilovata kadar ısıyı uzaya atar.','Reject up to 70 kilowatts of heat collected by ammonia loops.');
+    {const J=[[4,h+.3,h],[6.5,9,4],[10,11.5,11],[8,5,15]];for(let i=0;i<3;i++){rod(g,J[i],J[i+1],.19,'white',16);part(g,cyl(.32,.32,1,20),'fabric',...J[i+1],0,0,HP);for(const k of [.3,.6])part(g,ball(.22,14),'alu',...J[i].map((v,t)=>v+(J[i+1][t]-v)*k))}part(g,cbox(3,.6,2.4,.1),'alu',4,h+.3,h);mark(g,...J[2],'Canadarm2','Canadarm2','17 metrelik robot kol; modülleri takar, kargo araçlarını yakalar.','A 17-metre robotic arm that installs modules and catches cargo craft.')}
+    for(const s of [-1,1]){const W=grp(g,0,-4.6,-18);W.userData.wing=true;solarPanel(W,3,s*7.4,0,0,9,3,.06,'kapton');rod(W,[s*2,0,0],[s*3,0,0],.15)}
+    {const c=grp(g,0,-4.6,31);part(c,cyl(1.95,1.95,2.6,48),'white',0,0,2.9,HP,0,0);tagBrk(part(c,cyl(1.1,1.95,3.4,48),'white',0,0,5.8-11.2+.4+5,HP,0,0),{t:'cyl',r:1.6,len:3.2,mk:'white'});for(const s of [-1,1])part(c,box(.1,1.3,2.5),'dark',s*2.3,0,3.1)}},
+
+  css(g,b){ // Tiangong istasyonu (ölçüler metre): T biçiminde üç modül, esnek büyük paneller
+    const can=(r,l,x,y,z,ax='z',mk='fabric')=>{const q=grp(g,x,y,z,ax==='y'?HP:0,ax==='x'?HP:0,0);bodyCyl(q,r,l,mk,0,0,0,HP,0,0,48);for(const s of [-1,1]){part(q,cyl(s>0?r*.5:r,s>0?r:r*.5,r*.4,48),'alu',0,0,s*(l/2+r*.2),HP,0,0);part(q,tor(r*1.01,r*.03,48,6),'alu',0,0,s*l/2)}const n=Math.max(1,Math.round(l/1.9));for(let k=0;k<n;k++)around(14,(c,s,a,i)=>{const p=grp(q,c*r,s*r,((k+.5)/n-.5)*l,0,0,a-HP);part(p,cbox(r*.4,.07,l/n*.93,.02),(i+k)%6?'fabric':(i+k)%12?'rad':'foilG',0,.04,0);if((i*2+k)%9===0){const t=grp(p,0,.07,0,-HP,0,0);rail(t,0,-l/n*.35,0,l/n*.35,.025,.18)}});return q};
+    part(g,ball(1.5,40),'white');around(4,(c,s)=>part(g,cyl(.8,.9,.8,32),'alu',c*1.5,0,s*1.5,HP,0,-Math.atan2(s,c)+HP));can(2.1,7,0,0,-9.6);can(1.4,5.2,0,0,-4);can(2.1,8.6,9.2,0,0,'x');can(1.5,4.6,3.9,0,0,'x');can(2.1,8.6,-9.2,0,0,'x');can(1.5,4.6,-3.9,0,0,'x');can(1.4,4.6,0,0,4.4,'z','olive');can(1.1,2.2,0,0,8,'z','olive');can(1.6,7,0,0,-18.4,'z','white');
+    mark(g,0,2.2,-9.6,'Tianhe çekirdek modülü','Tianhe core module','Yaşam alanı ve denetim merkezi; üç kişi sürekli kalır.','Living quarters and control centre; three people stay permanently.');mark(g,9.2,2.2,0,'Wentian laboratuvarı','Wentian laboratory','Yaşam bilimleri deneyleri ve yedek denetim merkezi.','Life-science experiments and backup control centre.');mark(g,-9.2,2.2,0,'Mengtian laboratuvarı','Mengtian laboratory','Mikro yerçekimi fiziği deneyleri ve kargo hava kilidi.','Microgravity physics experiments and a cargo airlock.');mark(g,0,1.5,4.4,'Shenzhou mürettebat aracı','Shenzhou crew craft','Altı ayda bir yeni mürettebat getirir.','Brings a new crew every six months.');
+    for(const s of [-1,1]){for(let k=0;k<5;k++){part(g,box(.1,2.6,2.6),'ti',s*(14+k*.8),0,0);for(const c of [-1,1])part(g,box(.8,.1,.1),'ti',s*(14.4+k*.8),c*1.3,c*1.3)}const W=grp(g,s*18.4,0,0);W.userData.wing=W.userData.sun=true;part(W,cyl(.7,.7,1.2,28),'dark',0,0,0,0,0,HP);for(const d of [-1,1]){for(const a of [-.2,.2])rod(W,[a,-.1,d],[a,-.1,d*27.5],.05,'cfrp',6);for(let k=0;k<24;k++)part(W,box(.5,.05,.05),'cfrp',0,-.1,d*(1.4+k*1.1));for(const u of [-1,1])for(let k=0;k<2;k++){const mk=['alu','alu','cell','kapton','alu','alu'];tagBrk(part(W,uvScale(box(2,.05,12.8),1,6),mk,u*1.3,0,d*(7.8+k*13.1)),{t:'panel',w:2,h:.05,d:12.8,mk})}part(W,cbox(4.8,.25,.35,.05),'alu',0,0,d*27.6)}if(s>0)mark(W,1.3,.1,14,'Esnek güneş kanatları','Flexible solar wings','27 metreye kadar akordeon gibi açılan ince film paneller.','Thin flexible panels that unfold like an accordion to 27 metres.')}
+    {const J=[[1.5,2.1,-7],[3,5.5,-5],[5.5,5,0],[6.2,2.3,1]];for(let i=0;i<3;i++){rod(g,J[i],J[i+1],.16,'white',16);part(g,cyl(.26,.26,.8,20),'gold',...J[i+1],0,0,HP)}mark(g,...J[1],'Robot kol','Robotic arm','10 metrelik kol, istasyonun üzerinde tırtıl gibi yürüyebilir.','A 10-metre arm that can walk along the station.')}for(const s of [-1,1]){const d=grp(g,s*1.2,2.4,-12);dish(d,.7,.2,{n:10,s:40});const W=grp(g,0,0,4.4);W.userData.wing=true;solarPanel(W,2,s*4.2,0,0,4.4,1.8,.05,'kapton')}},
+
+  caps(g,b){ // mürettebat/kargo kapsülü: konik gövde, ısı kalkanı, hücre kaplı gövde bölümü
+    const r=.5*b;bodyCyl(g,r,.95*b,'white',0,0,-.6*b,HP,0,0,64);tagBrk(part(g,cyl(r*.55,r,.75*b,64),'white',0,0,.3*b,HP,0,0),{t:'cyl',r:r*.8,len:.75*b,mk:'white'});part(g,cyl(r*1.02,r*1.02,.06*b,64),'kapton',0,0,-.1*b,HP,0,0);part(g,tor(r*1.01,.012*b,64,6),'dark',0,0,-.06*b);
+    {const f=grp(g,0,0,.675*b);part(f,cyl(r*.42,r*.55,.1*b,48),'alu',0,0,.05*b,HP,0,0);part(f,tor(r*.42,.014*b,48,8),'ti',0,0,.1*b);part(f,disc(r*.36,40),'white',0,0,.09*b);around(12,(c,s)=>part(f,cbox(.02*b,.035*b,.02*b),'ti',c*r*.46,s*r*.46,.1*b));around(3,(c,s)=>part(f,cbox(.015*b,.06*b,.06*b),'alu',c*r*.36,s*r*.36,.12*b));mark(f,0,0,.13*b,'Yanaşma kapısı','Docking port','Mürettebat buradan istasyona geçer.','The crew passes through here into the station.')}
+    around(4,(c,s,a)=>{const q=grp(g,c*r*.83,s*r*.83,.2*b,0,0,a-HP),f=grp(q,0,0,0,-HP+.29,0,0);part(f,cbox(.2*b,.34*b,.07*b,.02*b),'white',0,-.06*b,.02*b);for(const k of [-.05,.05])part(f,cyl(.034*b,.034*b,.02*b,24),'blk',k*b,-.12*b,.06*b,HP,0,0);for(const k of [-.05,.05])part(f,cyl(.016*b,.016*b,.02*b,14),'blk',k*b,.02*b,.06*b,HP,0,0)},PI/4);around(4,(c,s,a,i)=>{if(i===3)return;const q=grp(g,c*r*.8,s*r*.8,.26*b,0,0,a-HP),f=grp(q,0,0,0,-HP+.29,0,0);part(f,cbox(.13*b,.17*b,.02*b,.02*b),'dark',0,0,.02*b);part(f,cbox(.1*b,.14*b,.01*b,.015*b),'lens',0,0,.034*b);bolts(f,.11*b,.15*b,5,6,.003*b,0,0,.034*b)});mark(g,r*.8,0,.3*b,'Pencere','Window','Üç katlı cam; basınç ve giriş ısısına dayanır.','Triple-pane glass that withstands pressure and re-entry heat.');mark(g,0,r*1.02,-.1*b,'Isı kalkanı','Heat shield','Atmosfere girişte 1 900 °C’ye çıkan yüzeyi aşınarak korur.','Ablates to protect the craft at about 1,900 °C during re-entry.');
+    around(28,(c,s,a)=>{if(s<-.1)return;const p=grp(g,c*r*1.006,s*r*1.006,-.62*b,0,0,a-HP);part(p,box(.105*b,.008*b,.82*b),['alu','alu','cell','alu','alu','alu'],0,.004*b,0)});mark(g,.2*b,r*1.02,-.7*b,'Gövdeye kaplı güneş hücreleri','Body-mounted solar cells','Açılır kanat gerektirmez; arızalanacak parça azalır.','No deployable wings, so there is less to go wrong.');around(28,(c,s,a)=>{if(s>-.2)return;const p=grp(g,c*r*1.004,s*r*1.004,-.62*b,0,0,a-HP);part(p,box(.1*b,.01*b,.82*b),'rad')});for(const s of [-1,1])part(g,cbox(.16*b,.02*b,.6*b,.006*b),'dark',s*r*1.14,0,-.74*b);{const f=grp(g,0,0,-1.075*b,0,PI,0);part(f,cyl(r*.97,r*.97,.02*b,56),'dark',0,0,-.02*b,HP,0,0);ring(f,b,.4,36);part(f,cbox(.4*b,.4*b,.08*b),'foilS',0,0,.02*b)}},
+
+  irid(g,b,seed,nm,o){ // Iridium 1. nesil: üçgen prizma gövde, aynalı üç ana görev anteni, iki panel
+    const R=.5*b,H=1.9*b;tagBrk(part(g,cyl(R,R,H,3),'foilG',0,0,0,0,PI,0),{t:'box',w:R*1.3,h:H,d:R*1.1,mk:['foilG','foilG','alu','alu','foilG','foilG']});
+    for(let i=0;i<3;i++){const a=i*2.0944+HP+PI/3,A=grp(g,Math.cos(a)*R*.95,-H*.45,-Math.sin(a)*R*.95);A.rotation.set(-.66,a+HP,0,'YXZ');const mk=['alu','alu','alu','alu','arr','mirror'];tagBrk(part(A,box(.5*b,1.1*b,.03*b),mk),{t:'panel',w:.5*b,h:1.1*b,d:.03*b,mk});for(const s of [-1,1]){part(A,box(.018*b,1.1*b,.045*b),'alu',s*.25*b,0,0);part(A,box(.5*b,.018*b,.045*b),'alu',0,s*.55*b,0);rod(A,[s*.18*b,.3*b,.02*b],[s*.1*b,.62*b,.2*b],.01*b,'cfrp');part(A,cyl(.02*b,.02*b,.09*b,14),'ti',s*.16*b,.54*b,.01*b,0,0,HP)}for(let k=0;k<5;k++)part(A,box(.46*b,.006*b,.008*b),'alu',0,(-.4+k*.2)*b,.018*b);if(!i)mark(A,0,-.3*b,-.02*b,'Ana görev anteni','Main mission antenna','Ayna gibi parlak yüzeyi, yerden “Iridium parlaması” olarak görülen ışığı yansıtırdı.','Its mirror-like surface produced the famous “Iridium flares” seen from the ground.');
+      const t=a+PI/3,f=grp(g,Math.cos(t-PI/3+PI)*-R*.0,0,0);f.rotation.y=i*2.0944+PI;const q=grp(f,0,0,-R*.5,0,PI,0);for(let k=0;k<4;k++)quilt(q,0,(-.36+k*.24)*H,R*1.5,H*.22,k%2?'foilS':'foilG',.022*b,50+i*5+k);eqBox(q,0,.34*H,.2*b,.16*b,.06*b,'dark',{lab:i+1});harness(q,[[-.2*b,-.4*H],[-.22*b,0],[-.05*b,.28*H]],.009*b,'kapton',.02*b)}
+    for(let k=0;k<5;k++)part(g,cyl(R*1.03,R*1.03,.025*b,3),'alu',0,(-.48+k*.24)*H,0,0,PI,0);{const n=grp(g,0,-H*.5,0,HP,0,0);for(const x of [-.17,.17,0]){part(n,cyl(.09*b,.05*b,.16*b,28,true),'copper',x*b,x?-.06*b:.14*b,.08*b,HP,0,0);part(n,tor(.09*b,.006*b,28,6),'alu',x*b,x?-.06*b:.14*b,.16*b)}mark(n,0,.14*b,.16*b,'Ka bant ağ geçidi antenleri','Ka-band gateway antennas','Telefon trafiğini yer istasyonlarına aktarırdı.','Passed phone traffic to ground stations.')}
+    for(const s of [-1,1]){const d=part(g,cbox(.36*b,.16*b,.03*b,.008*b),'arr',s*.2*b,.62*b,.33*b);d.rotation.y=s*.4}{const t=grp(g,0,H/2,0,-HP,0,0);gnss(t,0,.06*b,.09*b);ttc(t,0,-.18*b,.1*b);sunSen(t,.14*b,.1*b,.05*b)}starTracker(g,b*.8,-.1*b,H*.53,.02*b,-.3,.4);stMark(g,-.14*b,H*.64,0);
+    for(const s of [-1,1])wing(g,s,b*.8,2,.75*b,1.05*b,.55*b);for(const s of [-1,0,1])nozzlePod(g,s*.16*b,.2*b+Math.abs(s)*.15*b,-.34*b,.03*b,HP,0,0);const q=inner(g);boards(grp(q,0,.4*b,0),b*.8,9);battery(grp(q,0,-.1*b,0),b*.8);wheels(grp(q,0,-.5*b,0),b*.7);{const a=grp(q,0,.12*b,0);part(a,ball(.15*b,32),'tank');inTank(a,0,.15*b,0)}},
+
   cylsat(g,b){ // Strela/Tselina benzeri: gövdesi hücre kaplı silindir, ısı kontrol panjurları, kütle çekim çubuğu, kamçı antenler
-    const r=.5*b,H=1.5*b;bodyCyl(g,r,H*.62,'cell',0,-.1*H,0);bodyCyl(g,r*.96,H*.2,'olive',0,.31*H,0);part(g,new THREE.SphereGeometry(r*.96,40,12,0,Math.PI*2,0,Math.PI/2),'olive',0,.41*H,0).scale.y=.35;part(g,cyl(r*.7,r*.96,.12*b,40),'alu',0,-.45*H,0);
-    for(let i=0;i<16;i++){const a=i/16*6.283;part(g,box(.012*b,H*.62,.03*b),'alu',Math.cos(a)*r*1.005,-.1*H,Math.sin(a)*r*1.005,0,-a,0)}for(const y of [-.41,-.2,.0,.21])part(g,new THREE.TorusGeometry(r*1.01,.012*b,8,48),'alu',0,y*H,0,Math.PI/2,0,0);
-    for(let i=0;i<10;i++){const a=i/10*6.283;part(g,box(.16*b,.15*b,.01*b),i%2?'rad':'white',Math.cos(a)*r*.975,.31*H,Math.sin(a)*r*.975,0,Math.PI/2-a,0)}
-    rod(g,[0,.5*H,0],[0,2.6*b,0],.016*b);part(g,new THREE.SphereGeometry(.09*b,20,12),'alu',0,2.6*b,0);
-    for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;rod(g,[Math.cos(a)*r*.6,-.48*H,Math.sin(a)*r*.6],[Math.cos(a)*r*1.5,-.95*H,Math.sin(a)*r*1.5],.011*b,'copper')}part(g,cyl(.1*b,.16*b,.14*b,20),'dark',0,-.54*H,0);
-  },
-  wx(g,b){ // hava durumu uydusu: kutu gövde, tarayıcı radyometreler, iki kanat
-    bodyBox(g,.95*b,.85*b,1.15*b,['foilG','foilG','foilG','foilK','foilG','foilG']);for(const [x,z,r] of [[-.25,.3,.12],[.22,.25,.15],[0,-.25,.1]]){part(g,cyl(r*b,r*b,.22*b,28),'white',x*b,-.52*b,z*b);part(g,new THREE.CircleGeometry(r*.8*b,24),'glass',x*b,-.632*b,z*b,Math.PI/2,0,0)}
-    part(g,cyl(.16*b,.16*b,.26*b,28),'foilS',-.1*b,-.2*b,.68*b,0,0,Math.PI/2);part(g,box(.25*b,.25*b,.1*b),'rad',.3*b,.15*b,.6*b);const d=new THREE.Group();d.position.set(.32*b,-.55*b,-.42*b);d.rotation.set(Math.PI-.2,0,0);part(d,paraboloid(.2*b,.06*b,32),'dish');part(d,cyl(.01*b,.018*b,.12*b,8),'copper',0,.12*b,0);g.add(d);
-    starTracker(g,b,.25*b,.45*b,.2*b,.4,-.4);sensors(g,b,.435*b);wing(g,1,b*.95,3,.75*b,1.2*b);wing(g,-1,b*.95,3,.75*b,1.2*b);thrusters(g,b,-.57*b);adapterRing(g,b,-.6*b,.25);
-  },
-  kkv(g,b){ // kinetik önleyici: arayıcı başlık, yan itki iticileri, motor
-    const r=.28*b;bodyCyl(g,r,1.1*b,'white',0,0,0,Math.PI/2,0,0,36);part(g,cyl(r*.55,r,.35*b,36),'dark',0,0,.72*b,Math.PI/2,0,0);part(g,new THREE.SphereGeometry(r*.55,28,12,0,Math.PI*2,0,Math.PI/2),'glass',0,0,.89*b,Math.PI/2,0,0);
-    for(const z of [-.4,-.05,.3])part(g,cyl(r*1.02,r*1.02,.05*b,36,true),z?'alu':'red',0,0,z*b,Math.PI/2,0,0);for(let i=0;i<4;i++){const a=i*Math.PI/2;const q=new THREE.Group();q.position.set(Math.cos(a)*r,Math.sin(a)*r,-.2*b);q.rotation.z=a-Math.PI/2+Math.PI;part(q,bell(.03*b,.09*b,.14*b,20),'nozzle');g.add(q)}
-    for(let i=0;i<8;i++){const a=i/8*6.283;part(g,cyl(.02*b,.02*b,.06*b,10),'copper',Math.cos(a)*r*.8,Math.sin(a)*r*.8,-.58*b,Math.PI/2,0,0)}part(g,bell(.06*b,.2*b,.3*b,30),'nozzle',0,0,-.55*b,Math.PI/2,0,0);
-  },
-  rb(g,b){ // roket üst kademesi: boyalı tank, ara kademe, motor, borular, basınç küreleri
-    const r=.45*b,H=3.3*b;bodyCyl(g,r,H*.62,'paint',0,0,0,Math.PI/2,0,0);
-    part(g,cyl(r*.55,r,H*.13,48),'alu',0,0,H*.375,Math.PI/2,0,0);part(g,cyl(r*.55,r*.55,H*.03,40),'dark',0,0,H*.455,Math.PI/2,0,0);
-    tagBrk(part(g,cyl(r,r,H*.13,48,true),'foilK',0,0,-H*.375,Math.PI/2,0,0),{t:'cyl',r,len:H*.13,mk:'foilK'});for(let i=0;i<18;i++){const a=i/18*6.283;part(g,box(.02*b,.02*b,H*.13),'alu',Math.cos(a)*r*1.01,Math.sin(a)*r*1.01,-H*.375,0,0,a)}
-    part(g,new THREE.SphereGeometry(r*.96,32,12,0,Math.PI*2,0,Math.PI/2),'alu',0,0,-H*.31,-Math.PI/2,0,0);
-    part(g,cyl(r*.18,r*.22,H*.08,24),'copper',0,0,-H*.42,Math.PI/2,0,0);part(g,bell(r*.2,r*.66,H*.26,48),'nozzle',0,0,-H*.46,Math.PI/2,0,0);for(let k=1;k<5;k++)part(g,new THREE.TorusGeometry(r*(.2+.46*(k/5)**.6)*1.02,.008*b,6,40),'dark',0,0,-H*(.46+.26*k/5));
-    for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;part(g,new THREE.SphereGeometry(r*.2,20,14),i%2?'tank':'copper',Math.cos(a)*r*.62,Math.sin(a)*r*.62,-H*.4)}
-    tube(g,[[r*.1,r*.15,-H*.4],[r*.5,r*.2,-H*.43],[r*.45,r*.5,-H*.36]],.03*b,'alu');tube(g,[[-r*.1,-r*.1,-H*.41],[-r*.45,-r*.3,-H*.44],[-r*.5,-r*.45,-H*.36]],.024*b,'copper');
-    part(g,box(.09*b,.07*b,H*.6),'white',0,r*1.04,0);part(g,box(.05*b,.05*b,H*.6),'dark',r*.74,-r*.74,0,0,0,Math.PI/4); // kablo kanalları
-    for(const s of [-1,1]){part(g,box(.14*b,.14*b,.26*b),'dark',s*r*1.06,0,H*.2);part(g,bell(.012*b,.035*b,.06*b,12),'nozzle',s*r*1.2,0,H*.2,0,0,s*Math.PI/2)}
-    for(const z of [-H*.31,H*.31,0])part(g,new THREE.TorusGeometry(r*1.005,.012*b,6,56),'alu',0,0,z);
-  },
-  deb(g,b,seed){ // enkaz parçası: yırtık bal peteği panel, buruşmuş sac, folyo ve sarkan kablo
-    const r=mulberry(seed||1),geo=new THREE.PlaneGeometry(1.1*b,.8*b,18,14),p=geo.attributes.position;
-    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),e=Math.max(Math.abs(x)/(.55*b),Math.abs(y)/(.4*b));p.setXYZ(i,x*(1-.22*r()*(e>.9)),y*(1-.25*r()*(e>.9)),b*(.16*Math.sin(x/b*3.2+1)+.1*Math.cos(y/b*5+x/b*2))+(r()-.5)*.05*b*(1+e*2))}geo.computeVertexNormals();
-    const m=part(g,geo,'crumple',0,0,0,.5,.2,0);m.material=MDL.mat.crumpleD;
-    for(let i=0;i<4;i++){const mk=['alu','alu',r()<.6?'cell':'foilS','back','alu','alu'];part(g,box((.25+.3*r())*b,.02*b,(.2+.25*r())*b),mk,(r()-.5)*.8*b,(r()-.5)*.35*b,(r()-.5)*.5*b,r()*3,r()*3,r()*3)}
-    rod(g,[-.5*b,-.1*b,0],[.35*b,.12*b,.2*b],.02*b);for(let i=0;i<3;i++)tube(g,[[(r()-.5)*.5*b,0,0],[(r()-.5)*b,(r()-.5)*.6*b,(r()-.5)*.6*b],[(r()-.5)*1.4*b,(r()-.5)*b,(r()-.5)*b]],.008*b,i?'copper':'dark');
-    part(g,new THREE.IcosahedronGeometry(.16*b,1),'foilG',.2*b,-.12*b,-.15*b);
-  }};
-function buildModel(kind,mass,seed,name){
-  mdlInit();const b=sizeOf(mass),g=new THREE.Group();(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed,name);
-  const bb=new THREE.Box3().setFromObject(g),len=bb.getSize(new THREE.Vector3()).length();
-  g.scale.setScalar(MK);g.userData={kind,len,b};return g}
-function ourKind(R){const t=S.m.type,m=R.mass;
+    const r=.5*b,H=1.5*b;bodyCyl(g,r,H*.62,'dark',0,-.1*H,0);bodyCyl(g,r*.96,H*.2,'olive',0,.31*H,0);part(g,ball(r*.96,56,HP),'olive',0,.41*H,0).scale.y=.35;part(g,cyl(r*.7,r*.96,.12*b,56),'alu',0,-.45*H,0);
+    for(let k=0;k<3;k++)around(18,(c,s,a)=>{const p=grp(g,c*r*1.004,(-.1+(k-1)*.205)*H,s*r*1.004,0,HP-a,0);part(p,cbox(r*.325,H*.19,.016*b,.004*b),'alu',0,0,0);part(p,box(r*.29,H*.175,.006*b),['alu','alu','alu','alu','cell','alu'],0,0,.01*b);if(k===1)part(p,box(.02*b,.02*b,.012*b),'gold',0,H*.1,.01*b)});for(const y of [-.41,-.2,.005,.21,.41])part(g,tor(r*1.012,.013*b,72,8),'alu',0,y*H,0,HP,0,0);mark(g,r*.8,-.1*H,r*.65,'Gövdeye kaplı güneş hücreleri','Body-mounted solar cells','Uydu hangi yöne dönerse dönsün bir bölümü Güneş’i görür.','Some of them always face the Sun, however the satellite turns.');
+    around(10,(c,s,a,i)=>{const p=grp(g,c*r*.965,.31*H,s*r*.965,0,HP-a,0);if(i%2)louver(p,0,0,.22*b,.2*b,8);else eqBox(p,0,.01*b,.16*b,.12*b,.05*b,i%4?'olive':'dark',{lab:i})});mark(g,-r*.8,.31*H,r*.6,'Isı panjurları','Thermal louvres','Açılıp kapanarak içerideki sıcaklığı düzenler.','Open and close to regulate the temperature inside.');
+    {const n=13;for(let k=0;k<n;k++)part(g,tor(.028*b,.005*b,12,5),'ti',0,.5*H+k*.145*b,0,HP,0,0);around(3,(c,s)=>rod(g,[c*.028*b,.46*H,s*.028*b],[c*.02*b,2.6*b,s*.02*b],.006*b,'alu',6));part(g,cyl(.1*b,.12*b,.1*b,32),'ti',0,.54*H,0);part(g,ball(.09*b,32),'ti',0,2.62*b,0);part(g,tor(.091*b,.008*b,32,6),'alu',0,2.62*b,0,HP,0,0);mark(g,0,2.5*b,0,'Kütle çekim çubuğu','Gravity-gradient boom','Ucundaki ağırlık, uydunun alt yüzünü yakıtsız olarak Dünya’ya dönük tutar.','The tip mass keeps the satellite’s underside facing Earth without propellant.')}
+    around(4,(c,s)=>{rod(g,[c*r*.6,-.48*H,s*r*.6],[c*r*1.5,-.95*H,s*r*1.5],.011*b,'copper');part(g,cyl(.03*b,.04*b,.06*b,16),'dark',c*r*.6,-.49*H,s*r*.6);for(const k of [.45,.75])rod(g,[c*r*(.6+.9*k)-s*.14*b,-(.48+.47*k)*H,s*r*(.6+.9*k)+c*.14*b],[c*r*(.6+.9*k)+s*.14*b,-(.48+.47*k)*H,s*r*(.6+.9*k)-c*.14*b],.007*b,'copper',6)},.4);mark(g,r*1.2,-.8*H,r*.5,'Kamçı antenler','Whip antennas','VHF/UHF haberleşme için uzun tel elemanlar.','Long wire elements for VHF/UHF communications.');{const n=grp(g,0,-.49*H,0,HP,0,0);part(n,cyl(.16*b,.2*b,.12*b,40),'dark',0,0,.06*b,HP,0,0);horn(n,0,0,.2*b);ring(n,b,.27,20)}
+    const q=inner(g);part(q,cyl(r*.5,r*.5,H*.7,40),'olive',0,-.02*H,0);battery(grp(q,.32*b,-.1*b,0),b*.8,3,5);boards(grp(q,-.33*b,0,0),b*.9,8)},
+
+  wx(g,b,seed,nm,o){ // hava durumu uydusu: tarayıcı radyometreler, mikrodalga çanak, üç panelli kanatlar
+    const W=.95*b,H=.85*b,D=1.15*b;bodyBox(g,W,H,D,['foilG','foilG','foilG','foilK','foilG','foilG']);for(const d of ['px','nx']){const f=face(g,d,W,H,D);quilts(f,3,2,'foilG',.026*b,d==='px'?3:33,(i,j)=>false);louver(f,-.34*b,-.2*b,.3*b,.32*b);eqBox(f,.32*b,-.2*b,.26*b,.2*b,.09*b,'white',{lab:6})}
+    topDeck(face(g,'py',W,H,D),b*.95,'foilG',9);starTracker(g,b,.16*b,.5*b,.2*b,.4,-.4);starTracker(g,b,-.16*b,.5*b,.2*b,.4,.4);stMark(g,.2*b,.64*b,.3*b);
+    {const f=face(g,'ny',W,H,D);part(f,box(W*.98,D*.98,.02*b),'cfrp',0,0,.01*b);for(const [x,y,r] of [[-.26,.28,.13],[.22,.3,.16],[.02,-.1,.1],[-.3,-.1,.09]]){part(f,cyl(r*b,r*b*1.06,.24*b,40,true),'white',x*b,y*b,.13*b,HP,0,0);part(f,cyl(r*b*.94,r*b*.94,.24*b,40,true),'blk',x*b,y*b,.135*b,HP,0,0);part(f,tor(r*b,.01*b,40,6),'alu',x*b,y*b,.25*b);part(f,ball(r*b*.9,36,.8),'lens',x*b,y*b,-r*b*.3+.06*b,HP,0,0);around(8,(c,s)=>part(f,cyl(.008*b,.008*b,.012*b,6),'ti',(x+c*r*1.14)*b,(y+s*r*1.14)*b,.026*b,HP,0,0))}mark(f,.22*b,.3*b,.25*b,'Görünür/kızılötesi görüntüleyici','Visible/infrared imager','Bulutları ve deniz yüzeyi sıcaklığını gece gündüz haritalar.','Maps clouds and sea-surface temperature day and night.');
+      eqBox(f,.3*b,-.06*b,.26*b,.2*b,.1*b);const d=grp(f,.26*b,-.4*b,.2*b,HP-.2,0,0);dish(d,.2*b,.06*b,{n:10,s:40});harness(f,[[-.3*b,-.3*b],[0,-.34*b],[.2*b,-.22*b]],.012*b,'kapton',.02*b)}
+    {const f=face(g,'pz',W,H,D);quilts(f,2,2,'foilG',.026*b,18);const q=grp(f,-.16*b,.04*b,.2*b);part(q,cyl(.17*b,.17*b,.26*b,44),'foilS',0,0,0,0,0,HP);part(q,cyl(.15*b,.15*b,.265*b,44,true),'blk',0,0,0,0,0,HP);for(const s of [-1,0,1])part(q,tor(.172*b,.007*b,44,6),'alu',s*.12*b,0,0,0,HP,0);part(q,box(.18*b,.2*b,.01*b),'mirror',0,-.02*b,.16*b,.6,0,0);eqBox(f,.26*b,.16*b,.28*b,.24*b,.12*b,'white',{lab:3});radiator(f,.26*b,-.2*b,.34*b,.28*b,2,2,.012*b);if(nm)decal(f,nm,.4*b,.12*b,-.2*b,-.33*b,.04*b);mark(f,-.16*b,.1*b,.36*b,'Dönen sondalayıcı','Rotating sounder','Döner ayna ile atmosferin sıcaklık ve nem katmanlarını tarar.','A spinning mirror scans temperature and humidity through the atmosphere.')}
+    {const f=face(g,'nz',W,H,D);quilts(f,2,2,'foilG',.024*b,28);ring(f,b,.25);aft(f,b*.9,o)}for(const s of [-1,1])wing(g,s,b*.95,3,.75*b,1.2*b);innards(g,W,H,D,b,o)},
+
+  kkv(g,b){ // kinetik önleyici: arayıcı başlık, yan itki iticileri, katı motor
+    const r=.28*b;bodyCyl(g,r,1.1*b,'white',0,0,0,HP,0,0,56);part(g,cyl(r*.55,r,.35*b,56),'dark',0,0,.72*b,HP,0,0);part(g,ball(r*.55,40,HP),'lens',0,0,.89*b,HP,0,0);part(g,tor(r*.56,.01*b,44,6),'ti',0,0,.89*b);mark(g,0,r*.4,1.0*b,'Kızılötesi arayıcı','Infrared seeker','Hedefin ısısını görür ve son saniyelerde yolu düzeltir.','Sees the target’s heat and corrects the path in the last seconds.');
+    for(const z of [-.45,-.1,.28,.5])part(g,tor(r*1.015,.012*b,56,6),z===.28?'red':'alu',0,0,z*b);around(4,(c,s,a)=>{const q=grp(g,c*r*1.02,s*r*1.02,-.2*b,0,0,a+HP);nozzlePod(q,0,-.05*b,0,.05*b);const p=grp(g,c*r,s*r,.12*b,0,0,a-HP),f=grp(p,0,0,0,-HP,0,0);eqBox(f,0,0,.14*b,.2*b,.045*b,a>3?'dark':'white',{lab:(a*4|0)+1})});mark(g,r*1.4,0,-.2*b,'Yan itki iticileri','Divert thrusters','Yakıtla değil, çarpmanın kendi enerjisiyle yok eder; iticiler isabeti sağlar.','It destroys by impact energy alone; these thrusters make sure it hits.');
+    around(8,(c,s)=>{rod(g,[c*r*1.01,s*r*1.01,-.52*b],[c*r*1.01,s*r*1.01,.5*b],.008*b,'cfrp');nozzlePod(g,c*r*.78,s*r*.78,-.56*b,.02*b,HP,0,0)},.39);part(g,cyl(r*.5,r*.6,.12*b,40),'dark',0,0,-.6*b,HP,0,0);part(g,bell(.06*b,.2*b,.3*b,48),'nozzle',0,0,-.64*b,HP,0,0);for(const k of [.3,.6,.95])part(g,tor((.06+.14*k**.6)*b,.005*b,40,5),'ti',0,0,-(.64+.3*k)*b);
+    for(const s of [-1,1])part(g,box(.05*b,.04*b,.9*b),'dark',0,s*r*1.03,0);const q=inner(g);boards(grp(q,0,0,.3*b),b*.6,6);{const a=grp(q,0,0,-.15*b);part(a,ball(.16*b,32),'tank');inTank(a,0,.15*b,0)}battery(grp(q,0,0,.08*b),b*.6,3,3)},
+
+  rb(g,b){ // roket üst kademesi: boyalı tank, ara kademe kafesi, motor, türbin, borular, basınç küreleri, yük adaptörü
+    const r=.45*b,H=3.3*b;bodyCyl(g,r,H*.62,'paint',0,0,0,HP,0,0,72);part(g,cyl(r*.55,r,H*.13,64),'cfrp',0,0,H*.375,HP,0,0);around(16,(c,s)=>rod(g,[c*r,s*r,H*.312],[c*r*.555,s*r*.555,H*.438],.009*b,'alu',6));{const f=grp(g,0,0,H*.44);part(f,cyl(r*.56,r*.56,H*.03,56,true),'dark',0,0,H*.015,HP,0,0);part(f,disc(r*.55,48),'cfrp',0,0,H*.012);part(f,tor(r*.56,.014*b,64,8),'alu',0,0,H*.03);around(30,(c,s)=>part(f,cyl(.006*b,.006*b,.02*b,6),'ti',c*r*.52,s*r*.52,H*.03,HP,0,0));eqBox(f,r*.16,r*.16,.14*b,.12*b,.06*b);eqBox(f,-r*.2,-.04*b,.12*b,.14*b,.07*b,'white',{lab:8});harness(f,[[-r*.3,r*.2],[0,r*.3],[r*.35,-r*.1]],.01*b,'kapton');mark(f,0,r*.5,H*.03,'Yük adaptörü','Payload adapter','Uydu buradan ayrılır; geride kalan kademe enkaz olur.','The satellite separates here; the stage left behind becomes debris.')}
+    for(const z of [-.31,-.16,0,.16,.31]){part(g,tor(r*1.006,.011*b,72,6),'alu',0,0,z*H);}around(40,(c,s)=>{for(const z of [-.305,.305])part(g,cyl(.007*b,.007*b,.02*b,6),'ti',c*r*1.02,s*r*1.02,z*H,0,0,Math.atan2(s,c)-HP)});mark(g,r*.7,r*.7,.1*H,'Yakıt ve oksitleyici tankları','Propellant tanks','Görev sonunda boşaltılmazsa yıllar sonra patlayabilir; bu yüzden pasifleştirme gerekir.','Can explode years later if not emptied at end of mission, which is why passivation matters.');
+    tagBrk(part(g,cyl(r,r,H*.13,64,true),'foilK',0,0,-H*.375,HP,0,0),{t:'cyl',r,len:H*.13,mk:'foilK'});part(g,cyl(r*.97,r*.97,H*.13,64,true),'blk',0,0,-H*.375,HP,0,0);around(24,(c,s,a)=>{part(g,box(.022*b,.018*b,H*.13),'alu',c*r*1.01,s*r*1.01,-H*.375,0,0,a);part(g,cyl(.012*b,.012*b,.04*b,8),'copper',c*r*1.0,s*r*1.0,-H*.445,HP,0,0)});part(g,tor(r,.014*b,72,8),'alu',0,0,-H*.44);
+    part(g,ball(r*.96,48,HP),'foilG',0,0,-H*.31,-HP,0,0);{const e=grp(g,0,0,-H*.4,0,PI,0);around(6,(c,s)=>rod(e,[c*r*.8,s*r*.8,-H*.05],[c*r*.2,s*r*.2,H*.01],.014*b,'ti'));part(e,cbox(r*.42,r*.42,.05*b,.01*b),'ti',0,0,.02*b);part(e,cyl(r*.2,r*.2,.16*b,36),'copper',0,0,.12*b,HP,0,0);for(const z of [.06,.12,.18])part(e,tor(r*.205,.008*b,36,6),'ti',0,0,z*b);part(e,bell(r*.14,r*.7,H*.26,64),'nozzle',0,0,.2*b,-HP,0,0);for(let k=1;k<9;k++)part(e,tor(r*(.14+.56*(k/8)**.6)*1.015,.006*b,56,5),k===3?'copper':'ti',0,0,.2*b+H*.26*k/8);around(36,(c,s)=>{const p=[];for(let k=0;k<=4;k++){const u=.03+.35*k/4,q=r*(.14+.56*u**.6)*1.01;p.push([c*q,s*q,.2*b+H*.26*u])}tube(e,p,.005*b,'copper',7)});
+      for(const s of [-1,1]){part(e,cyl(.07*b,.07*b,.12*b,28),'ti',s*r*.45,0,.08*b);part(e,cyl(.085*b,.085*b,.03*b,28),'alu',s*r*.45,.05*b,.08*b);tube(e,[[s*r*.45,-.06*b,.08*b],[s*r*.5,-.16*b,.02*b],[s*r*.3,-.2*b,-H*.06]],.03*b,'alu');tube(e,[[s*r*.45,.07*b,.08*b],[s*r*.34,.14*b,.14*b],[s*r*.16,.08*b,.16*b]],.024*b,'copper');rod(e,[s*r*.5,r*.3*s,-H*.03],[s*r*.22,r*.12*s,.28*b],.016*b,'alu',12)}mark(e,0,r*.5,.2*b+H*.2,'Ana motor lülesi','Main engine nozzle','Boşlukta verim için geniş; inceldikçe ısıyı uzaya yayar.','Wide for efficiency in vacuum; its thin skirt radiates heat away.')}
+    around(6,(c,s,a,i)=>{part(g,ball(r*.17,28),i%2?'tank':'copper',c*r*.66,s*r*.66,-H*.385);part(g,tor(r*.172,.006*b,28,5),'ti',c*r*.66,s*r*.66,-H*.385,0,0,0);tube(g,[[c*r*.66,s*r*.66,-H*.385-r*.17],[c*r*.5,s*r*.5,-H*.45],[c*r*.2,s*r*.2,-H*.42]],.008*b,'alu',12)},.3);mark(g,r*.66,0,-H*.385,'Basınç küreleri (helyum)','Pressure spheres (helium)','Tankları basınçlı tutar; yere düşen parçaların çoğu bu dayanıklı kürelerdir.','Keep the tanks pressurised; these tough spheres often survive to the ground.');
+    part(g,cbox(.09*b,.07*b,H*.6,.014*b),'white',0,r*1.05,0);for(let k=0;k<9;k++)part(g,box(.11*b,.02*b,.03*b),'alu',0,r*1.03,(k/8-.5)*H*.56);part(g,cyl(.028*b,.028*b,H*.62,16),'foilS',r*.76,-r*.76,0,HP,0,0);for(let k=0;k<7;k++)part(g,tor(.032*b,.006*b,16,5),'ti',r*.76,-r*.76,(k/6-.5)*H*.55);for(const s of [-1,1]){const p=grp(g,s*r*1.0,0,H*.2);part(p,cbox(.14*b,.18*b,.28*b,.02*b),'dark',s*.05*b,0,0);for(const t of [-1,1]){const q=grp(p,s*.07*b,t*.09*b,0,t>0?PI:0,0,0);nozzlePod(q,0,-.02*b,.07*b,.018*b)}nozzlePod(grp(p,s*.13*b,0,0,0,0,s*HP),0,0,0,.02*b)}mark(g,r*1.15,0,H*.2,'Yönelim iticileri','Attitude thrusters','Motor ateşlenmeden önce kademeyi doğrultur.','Point the stage before the engine fires.');
+    for(const a of [1.1,4.2])lensCam(grp(grp(g,Math.cos(a)*r,Math.sin(a)*r,H*.26,0,0,a-HP),0,0,0,-HP,0,0),0,0,.08*b);const q=inner(g);part(q,cyl(r*.9,r*.9,H*.3,56,true),'ghost',0,0,H*.14,HP,0,0);part(q,ball(r*.88,48,HP),'tank',0,0,-H*.01,-HP,0,0);for(const z of [0,.1,.2,.28])part(q,tor(r*.86,.02*b,56,5),'alu',0,0,z*H);for(const z of [-.08,-.18,-.27])part(q,tor(r*.86,.02*b,56,5),'alu',0,0,z*H);part(q,cyl(.05*b,.05*b,H*.6,24),'ti',0,0,0,HP,0,0);around(8,(c,s)=>part(q,box(.01*b,.1*b,H*.24),'alu',c*r*.8,s*r*.8,H*.14,0,0,Math.atan2(s,c)-HP));mark(q,0,r*.5,-.02*H,'Ortak tank kubbesi','Common tank dome','Yakıt ile oksitleyiciyi ayırır. Artık yakıtla birleşirse patlama nedenidir.','Separates fuel and oxidiser. A leak across it with leftover propellant can cause an explosion.')},
+
+  deb(g,b,seed){ // enkaz parçası: yırtık bal peteği panel, buruşmuş sac, folyo, kopuk kiriş ve sarkan kablolar
+    const r=mulberry(seed||1),sheet=(w,h,n,x,y,z,k,a)=>{const geo=new THREE.PlaneGeometry(w,h,n,n),p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i),v=p.getY(i),e=Math.max(Math.abs(u)/(w/2),Math.abs(v)/(h/2));p.setXYZ(i,u*(1-.3*r()*(e>.9)),v*(1-.32*r()*(e>.9)),a*(.16*Math.sin(u/b*3.2+1+x)+.1*Math.cos(v/b*5+u/b*2))+(r()-.5)*.014*a*(1+e*2)+.03*a*Math.abs(((u/b*5+v/b*2)%1+1)%1-.5))}geo.computeVertexNormals();return part(g,geo,k,x,y,z,r()*1.2,r(),r())};
+    sheet(1.1*b,.8*b,26,0,0,0,'crumpleD',b);sheet(.5*b,.5*b,16,-.3*b,.15*b,.2*b,'crumpleD',b*.7);for(let i=0;i<5;i++){const w=(.25+.3*r())*b,d=(.2+.25*r())*b,q=grp(g,(r()-.5)*.8*b,(r()-.5)*.35*b,(r()-.5)*.5*b,r()*3,r()*3,r()*3),mk=['alu','alu',r()<.6?'cell':'foilS','cfrp','alu','alu'];part(q,box(w,.02*b,d),mk);for(let k=0;k<7;k++)part(q,box(.008*b,.024*b,d*(.2+.5*r())),'alu',(k/6-.5)*w,0,(r()-.5)*d*.5);for(let k=0;k<5;k++)part(q,box((.03+.07*r())*b,.004*b,(.02+.05*r())*b),'crumpleD',w/2+.01*b,(r()-.5)*.03*b,(k/4-.5)*d,r(),r(),r()*2)}
+    rod(g,[-.5*b,-.1*b,0],[.35*b,.12*b,.2*b],.02*b,'cfrp');rod(g,[.35*b,.12*b,.2*b],[.46*b,.3*b,.22*b],.02*b,'cfrp');for(let i=0;i<9;i++)tube(g,[[(r()-.5)*.5*b,0,0],[(r()-.5)*b,(r()-.5)*.6*b,(r()-.5)*.6*b],[(r()-.5)*1.4*b,(r()-.5)*b,(r()-.5)*b]],(.004+.006*r())*b,['copper','dark','kapton'][i%3]);for(let i=0;i<3;i++){const f=grp(g,(r()-.5)*.6*b,(r()-.5)*.3*b,(r()-.5)*.4*b,r()*3,r()*3,0);part(f,quiltGeo((.3+.2*r())*b,(.2+.2*r())*b,.12*b,seed+i,12),i%2?'foilS':'foilG')}part(g,box(.22*b,.004*b,.16*b),'pcb',.15*b,-.1*b,.12*b,.4,.3,.2);for(let i=0;i<14;i++)part(g,cyl(.008*b,.008*b,.03*b,6),'ti',(r()-.5)*.8*b,(r()-.5)*.3*b,(r()-.5)*.5*b,r()*3,r()*3,0);mark(g,0,.1*b,0,'Buruşmuş petek panel','Crumpled honeycomb panel','Hafif ve geniş olduğu için hava direnciyle görece hızlı düşer.','Light and wide, so drag brings it down relatively quickly.')}};
+
+const KIND_B={iss:4.4,css:4.2,tele:4.2,caps:4}; // gerçek boyutu kütleden bağımsız bilinen tipler (m)
+// Tasarımdan gelen özellikler: itki türü ve parlaklık azaltan koyu kaplama
+const ourSpec=()=>({prop:S.sus.prop,dark:!!S.sus.brightness});
+function buildModel(kind,mass,seed,name,o={}){
+  mdlInit();const b=KIND_B[kind]||sizeOf(mass),g=new THREE.Group();(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);const marks=bakeModel(g),wings=[];
+  const bb=new THREE.Box3(),q=new THREE.Box3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld))}if(m.userData.sun)wings.push(m)});
+  function own(m){for(let p=m;p;p=p.parent)if(p.userData.inner)return true;return false}
+  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings};return g}
+// Kanatları Güneş'e çevirir (hücreler yerel +Y; dönüş ekseni X). Takla atan nesnelerde çağrılmaz.
+let _sq,_sv;
+function modelSun(m){if(!m.userData.wings?.length)return;_sq=_sq||new THREE.Quaternion();_sv=_sv||new THREE.Vector3();_sv.copy(G.earthMat.uniforms.sun.value).applyQuaternion(_sq.copy(m.quaternion).invert());const a=Math.atan2(_sv.z,_sv.y);for(const w of m.userData.wings)w.rotation.x=a}
+// Gölge: Güneş ışığının gölge kamerası yakın plandaki modeli sarar. Matris kamera uzayına göre kurulur (bkz. materials.js).
+function mdlShadow(p,rad,on=true){const L=G.sunLight,s=L.shadow;G.renderer.shadowMap.needsUpdate=on;s.intensity=on?1:0;if(!on)return;
+  const d=rad*MK;L.target.position.copy(p);L.position.copy(G.earthMat.uniforms.sun.value).multiplyScalar(2.2*d).add(p);const c=s.camera;if(c.right!==d){c.left=c.bottom=-d;c.right=c.top=d;c.near=d*.2;c.far=d*4.4;c.updateProjectionMatrix()}
+  L.updateMatrixWorld();L.target.updateMatrixWorld();G.camera.updateMatrixWorld();s.updateMatrices(L);MDL_SH.value.multiplyMatrices(s.matrix,G.camera.matrixWorld)}
+
+// Yansıma ortamı: "aşağı" yönü Dünya'ya gelsin diye zenite göre döndürülür
+let _em,_ee;
+function mdlEnv(up){if(!_em){_em=new THREE.Matrix4();_ee=new THREE.Euler()}_em.makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up,new THREE.Vector3(0,1,0)));_ee.setFromRotationMatrix(_em);for(const k in MDL.mat)MDL.mat[k].envMapRotation?.set(-_ee.x,-_ee.y,-_ee.z)}
+
+let MYKIND=''; // inceleme ekranından seçilen gövde tipi (boş: tasarıma göre otomatik)
+function ourKind(R){if(MYKIND)return MYKIND;const t=S.m.type,m=R.mass;
   if(S.m.crewed||m>3000||(['tourism','lab','manufacturing','mining','depot'].includes(t)&&m>1500))return 'mod';
-  if(m<=25)return 'cube';if(t==='servicing'||t==='debris')return 'srv';
+  if(m<=25)return 'cube';if(t==='servicing'||t==='debris')return 'srv';if(/\bGPS\b|GNSS|\bPNT\b|NAVI|SEYRÜSEFER|KONUMLAMA/i.test(S.m.name||''))return 'nav';
   if(t==='internet')return R.count>=60?'flat':'com';if(t==='eo')return 'eo';return 'com'}
-function otherKind(ob){if(ob.kind)return ob.kind;if(ob.cls==='p')return 'rb';if(ob.cls==='d')return 'deb';const n=(ob.n||'').toUpperCase();
-  if(/STARLINK|ONEWEB|KUIPER|QIANFAN|GUOWANG|HULIANWANG/.test(n))return 'flat';if(/^ISS|CSS|TIANHE|ZARYA|WENTIAN|MENGTIAN|TIANGONG/.test(n))return 'mod';
+function otherKind(ob){if(ob.kind)return ob.kind;const fk=fleetKind(ob);if(fk)return fk;if(ob.cls==='d')return 'deb';const n=(ob.n||'').toUpperCase();
+  if(/STARLINK|ONEWEB|KUIPER|QIANFAN|GUOWANG|HULIANWANG/.test(n))return 'flat';if(/^ISS\b|ZARYA|NAUKA|ZVEZDA/.test(n))return 'iss';if(/^CSS|TIANHE|WENTIAN|MENGTIAN|TIANGONG/.test(n))return 'css';
+  if(/SOYUZ|PROGRESS|DRAGON|CYGNUS|SHENZHOU|SZ-\d|TIANZHOU|STARLINER|\bHTV/.test(n))return 'caps';if(/CENTISPACE|XONA|PULSAR-\d|TRANSIT|NAVIC|GEELY/.test(n))return 'nav';
   if(/LEMUR|FLOCK|DOVE|CUBE|SAT-?3U|SWARM|SPACEBEE|ASTROCAST/.test(n))return 'cube';
   if(/HUBBLE|HST|XUNTIAN|SWIFT|CHEOPS/.test(n))return 'tele';
   if(/ICEYE|CAPELLA|RADARSAT|SENTINEL-1|TERRASAR|TANDEM|COSMO-SKYMED|SAOCOM|KOMPSAT-5|UMBRA|STRIX|PAZ/.test(n))return 'sar';
@@ -267,5 +248,6 @@ function otherKind(ob){if(ob.kind)return ob.kind;if(ob.cls==='p')return 'rb';if(
   if(/SENTINEL|LANDSAT|WORLDVIEW|PLEIADES|SPOT|GAOFEN|YAOGAN|JILIN|SKYSAT|GOKTURK|GÖKTÜRK|RASAT|IMECE|KOMPSAT|CARTOSAT|RESURS|KANOPUS|SUPERVIEW/.test(n))return 'eo';
   if(/IRIDIUM|GLOBALSTAR|ORBCOMM|LYNK|AST |BLUEBIRD|TURKSAT/.test(n))return 'com';
   return [...(ob.id||n)].reduce((a,c)=>a+c.charCodeAt(0),0)%2?'eo':'com'}
-const KIND_N=()=>({eo:L('optik yer gözlem uydusu','optical Earth-observation satellite'),sar:L('radar uydusu','radar satellite'),com:L('haberleşme uydusu','communications satellite'),flat:L('düz gövdeli takımuydu uydusu','flat-panel constellation satellite'),cube:L('küp uydu','CubeSat'),srv:L('servis uydusu','servicing satellite'),tele:L('uzay teleskobu','space telescope'),mod:L('basınçlı modül','pressurised module'),
+const KIND_N=()=>({...Object.fromEntries(Object.entries(FLEET).map(([k,v])=>[k,L(v[0],v[1])])),eo:L('optik yer gözlem uydusu','optical Earth-observation satellite'),sar:L('radar uydusu','radar satellite'),com:L('haberleşme uydusu','communications satellite'),nav:L('konumlama uydusu','navigation satellite'),flat:L('düz gövdeli takımuydu uydusu','flat-panel constellation satellite'),cube:L('küp uydu','CubeSat'),srv:L('servis uydusu','servicing satellite'),tele:L('uzay teleskobu','space telescope'),mod:L('basınçlı modül','pressurised module'),
+  iss:L('Uluslararası Uzay İstasyonu','International Space Station'),css:L('Tiangong istasyonu','Tiangong station'),caps:L('mürettebat/kargo kapsülü','crew/cargo capsule'),
   irid:L('Iridium (1. nesil)','Iridium (first generation)'),cylsat:L('silindir gövdeli uydu','cylindrical satellite'),wx:L('hava durumu uydusu','weather satellite'),rb:L('roket üst kademesi','rocket upper stage'),kkv:L('önleyici (kinetik)','kinetic interceptor'),deb:L('enkaz parçası','debris fragment')});

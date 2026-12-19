@@ -8,7 +8,7 @@ const PASS={city:0,sat:'mine',me:null,el:10,key:''};
 const passSats=()=>{
   const o=[['mine',S.m.name||L('Sizin uydunuz','Your satellite')]],F=[[/^ISS \(ZARYA\)/,L('Uluslararası Uzay İstasyonu','International Space Station')],[/^CSS \(TIANHE/,'Tiangong'],[/^HST$/,'Hubble'],[/^GOKTURK[ -]?1/,'Göktürk-1'],[/^GOKTURK[ -]?2/,'Göktürk-2'],[/^IMECE/,'İMECE']];
   if(TLE)for(const[r,n]of F){const q=TLE.objs.find(x=>r.test(x.n));if(q)o.push([q.id,n,q])}
-  const pk=PASS.pick&&TLE&&(TLE.objs.find(x=>x.id&&x.id===PASS.pick.id)||TLE.objs.find(x=>x===PASS.pick)); // her zaman güncel elemanlar
+  const pk=PASS.pick&&TLE&&(tleAll().find(x=>x.id&&x.id===PASS.pick.id)||tleAll().find(x=>x===PASS.pick)); // her zaman güncel elemanlar
   if(pk&&!o.some(x=>x[0]===pk.id))o.push([pk.id,pk.n,pk]);return o};
 function passPV(q){ // zaman (ms) → ECI konumu (km)
   if(!q)return t=>circPV(RE+LAST.h,LAST.inc,20*D2R,0,t,GL.t0||(GL.t0=Date.now()));

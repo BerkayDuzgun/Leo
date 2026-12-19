@@ -12,6 +12,9 @@
 
 const CJ={sel:null,mode:'hit',dO:90,m2:null,seed:1};
 const YR=365.25*86400,SIG=.1,PC_TH=1e-4,CLS_M={a:500,p:1500,d:2};
+// Kütlesi bilinen büyük nesneler (kg, yaklaşık); gerisi sınıf ortalaması
+const KIND_M={iss:420000,css:100000,tele:11000,caps:9000};
+const massOf=ob=>KIND_M[ob.cls!=='d'&&!ob.kind?otherKind(ob):'']??CLS_M[ob.cls]??500;
 const sizeOf=m=>Math.max(.1,.22*Math.cbrt(Math.max(.01,m))); // m → karakteristik boyut (m)
 const vCirc=h=>Math.sqrt(MU/(RE+h));
 const crossAng=(i1,i2,dO)=>Math.acos(clamp(Math.cos(i1*D2R)*Math.cos(i2*D2R)+Math.sin(i1*D2R)*Math.sin(i2*D2R)*Math.cos(dO*D2R),-1,1)); // düzlemler arası açı = kesişmede hız vektörleri arası açı
@@ -33,7 +36,7 @@ function conjStats(R){
 function conjObjs(R){ // seçilebilir karşı nesneler
   return (R.near||[]).map((c,i)=>c.o?{n:c.o.n,id:c.o.id,alt:c.o.alt,inc:c.o.inc,raan:c.o.raan,cls:c.o.cls,o:c.o}:{n:c.n,id:'',alt:c.alt,inc:c.inc,raan:(i*47)%360,cls:c.cls==='a'?'a':c.cls==='p'?'a':'d'})}
 function conjPair(R,ob){
-  const m1=R.mass,m2=CJ.m2??CLS_M[ob.cls]??500,h=ob.alt,v=vCirc(h),a=crossAng(R.inc,ob.inc,CJ.dO),vr=Math.max(.01,2*v*Math.sin(a/2));
+  const m1=R.mass,m2=CJ.m2??massOf(ob),h=ob.alt,v=vCirc(h),a=crossAng(R.inc,ob.inc,CJ.dO),vr=Math.max(.01,2*v*Math.sin(a/2));
   const ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(vr*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*vr*vr;
   const N10=sbmN(Me,.1),N1=sbmN(Me,.01),ke=.5*ms*(vr*1e3)**2/1e6,Rhb=(sizeOf(m1)+sizeOf(m2))/2/1000;
   const rnd=mulberry(CJ.seed*7919+(parseInt(ob.id)||ob.n.length)*31+Math.round(CJ.dO));rnd();
@@ -102,7 +105,8 @@ function simStart(P){
   const g=sim.group=new THREE.Group();G.scene.add(g);
   sim.kA=ev?ev.a.k:ourKind(R);if(sim.mode==='hit'){const C=sim.cloud=cloudOf(P);sim.el=C.el;if(dot(u,pairGeom(P).u)<0){sim.el=new Float64Array(C.el);for(let i=0;i<C.n;i++)sim.el[i*10+4]+=Math.PI}} // ters düğümde: ω + 180°
   sim.kB=otherKind(ob);
-  sim.mA=buildModel(sim.kA,P.m1,3,sim.nA);sim.mB=buildModel(sim.kB,P.m2,parseInt(ob.id)||7,ev?sim.kB==='kkv'?'':ob.n:'');g.add(sim.mA,sim.mB);
+  mdlInit();mdlEnv(toS(...u).normalize());
+  sim.mA=buildModel(sim.kA,P.m1,3,sim.nA,ev?{}:ourSpec());sim.mB=buildModel(sim.kB,P.m2,parseInt(ob.id)||7,ev?sim.kB==='kkv'?'':ob.n:'');g.add(sim.mA,sim.mB);
   const lA=sim.mA.userData.len,lB=sim.mB.userData.len;
   sim.dmin=Math.max(lA,lB)*2.3/1000; // km: yakın planda kamera uzaklığı
   sim.Timp=t0-((sim.mA.userData.b+sim.mB.userData.b)*.5/1000)/P.vr*1000; // temas anı (ms)
@@ -110,7 +114,7 @@ function simStart(P){
   sim.dots.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array([1,.48,.3,1,1,1]),3));sim.dots.frustumCulled=false;g.add(sim.dots);
   sim.lA=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a4d}));sim.lB=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));
   sim.lA.frustumCulled=sim.lB.frustumCulled=false;g.add(sim.lA,sim.lB);
-  for(const c of ['a','p','d']){POP.pts[c].material.opacity=.35;if(ev)POP.pts[c].visible=false} // tarihî olayda bugünkü nüfus gösterilmez
+  for(const c of POPC){POP.pts[c].material.opacity=.35;if(ev)POP.pts[c].visible=false} // tarihî olayda bugünkü nüfus gösterilmez
   G.mine.visible=G.minePts.visible=false;
   select(null);G.follow=null;G.simAuto=true;G.controls.minDistance=4e-7;
   CLK.t=t0-(sim.bal?4:8)*60e3;CLK.play=true;CLK.warp=60;$('#glWarp').value='60';
@@ -128,7 +132,7 @@ function simWarp(user){
   return s.mode==='hit'?Math.min(user,Math.max(WARP_MIN,tau*.9)):Math.min(user,Math.max(.01,tau/3))}
 function placeModel(m,p,w,keep){const s=GL.sim;m.visible=keep;if(!keep)return;toS(p[0],p[1],p[2],m.position);const v=simVel(w,CLK.t);
   m.up.set(p[0],p[2],-p[1]).normalize();m.lookAt(toS(p[0]+v[0],p[1]+v[1],p[2]+v[2]));
-  const tw=w?s.twB:s.twA;if(tw){s.tq.setFromAxisAngle(s.tax,tw*(CLK.t-s.TCA+6e5)/1000);m.quaternion.multiply(s.tq)}}
+  const tw=w?s.twB:s.twA;if(tw){s.tq.setFromAxisAngle(s.tax,tw*(CLK.t-s.TCA+6e5)/1000);m.quaternion.multiply(s.tq)}else modelSun(m)}
 function simFrame(dtr=1/60){
   const s=GL.sim,t=CLK.t,lk=1-Math.pow(.92,dtr*60),lf=1-Math.pow(.94,dtr*60); // kare hızından bağımsız yumuşatma
   if(!s.done&&t>=(s.mode==='hit'?s.Timp:s.TCA)){s.done=true;if(s.mode==='hit'){if(CLK.t-s.Timp<50)CLK.t=s.Timp;placeModel(s.mA,simPos(0,CLK.t),0,true);placeModel(s.mB,simPos(1,CLK.t),1,true);explode()}else{CLK.t=s.TCA;s.hold=performance.now()+700;missMark()}}
@@ -186,7 +190,7 @@ function pairGeom(P,u0){
 const CLOUD={k:'',c:null};
 function cloudOf(P){ // aynı senaryo için bir kez hesaplanır (~0,2 sn)
   const F=P.ev?P.ev.obs.F:LAST.F,kA=P.ev?P.ev.a.k:ourKind(LAST),kB=otherKind(P.ob),k=[P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(4),P.dO,P.ob.raan,F,CJ.seed,kA,kB].join('|');if(CLOUD.k===k)return CLOUD.c;
-  const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:kA==='rb',rbB:kB==='rb',La:sizeOf(P.m1),Lb:sizeOf(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
+  const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:RB_KINDS.has(kA),rbB:RB_KINDS.has(kB),La:sizeOf(P.m1),Lb:sizeOf(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
 function explode(){
   const s=GL.sim,C=s.cloud,n=C.n,geo=new THREE.BufferGeometry(),col=new Float32Array(n*3);
   for(let i=0;i<n;i++)col.set(C.par[i]?[.66,.84,1]:[1,.62,.34],3*i); // turuncu: sizin uydunuzdan, açık mavi: karşı nesneden
@@ -238,4 +242,4 @@ function simAction(a){const s=GL.sim;if(!s)return;
   if(['sim:h','sim:d','sim:m','sim:y'].includes(a)){CLK.warp=Math.max(CLK.warp,a==='sim:h'?300:3600);$('#glWarp').value=String([1,10,60,300,1800,3600,21600].find(w=>w>=CLK.warp)||21600);G.simAuto=true;requestProp()}
   simHud()}
 function simEnd(keep){const s=GL.sim;if(!s)return;G.scene.remove(s.group);disposeTree(s.group);G.wrap.querySelectorAll('.gl-flash,.gl-impact').forEach(e=>e.remove());GL.sim=null;G.labels.innerHTML='';$('#glHud').hidden=true;
-  for(const c of ['a','p','d'])POP.pts[c].material.opacity=.9;applyLayers();if(keep)return;recAbort();CLK.live=true;CLK.t=Date.now();CLK.warp=1;$('#glWarp').value='1';requestProp();homeView();toggleFull(false)}
+  for(const c of POPC)POP.pts[c].material.opacity=.9;applyLayers();if(keep)return;recAbort();CLK.live=true;CLK.t=Date.now();CLK.warp=1;$('#glWarp').value='1';requestProp();homeView();toggleFull(false)}

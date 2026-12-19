@@ -8,7 +8,8 @@
 
 ## Özellikler
 
-- 🌍 **Canlı 3B küre:** CelesTrak'ten gelen yaklaşık 19 bin LEO nesnesi, SGP4 ile gerçek konumlarında
+- 🌍 **Canlı 3B küre:** CelesTrak'ten gelen yaklaşık 22 bin nesne (alçak yörünge, TÜRKSAT ve GPS gibi yüksek yörünge uyduları, 2.200 roket gövdesi), SGP4 ile gerçek konumlarında
+- 🛰️ **44 gerçek ölçekli 3B model:** Starlink V2, TÜRKSAT tipi, GPS, GLONASS, Landsat, GÖKTÜRK-1 tipi, ISS, Soyuz, LAGEOS, Falcon 9 ve daha fazlası; parça adları ve iç görünümleriyle
 - 💥 **Çarpışma simülatörü:** kendi uydunuzla gerçek bir nesnenin çarpışması, ağır çekim ve NASA Standart Parçalanma Modeli ile
 - ⛓️ **Zincirleme etki (Kessler):** kopan parçaların başka uydulara ve kendi filonuza çarpma olasılığı; 50, 100 ve 200 yıllık üç senaryo, kürede yıl yıl izleme
 - 🚦 **Risk listesi ve matrisi:** 18 uzay ve iş riski, nedeni, önlemi ve erken uyarı işareti
@@ -99,7 +100,13 @@ js/ui/risks.js          risk listesi, matris, CSV
 js/ui/welcome.js        karşılama ekranı ve kısa tur
 js/tle/tle.js           gerçek takip verisi: CelesTrak'ten otomatik çekme, dosya okuma, önbellek
 js/globe/globe.js       Three.js küre: SGP4 işçisi, katmanlar, arama, takip, zaman hızı
-js/globe/models.js      gerçek ölçekli, prosedürel dokulu uydu / roket gövdesi / enkaz modelleri
+js/globe/materials.js   model dokuları, malzemeler, gölge düzeltmesi
+js/globe/parts.js       uydu parça kütüphanesi: panel, anten, itici, yalıtım, iç donanım; geometri birleştirme
+js/globe/models.js      18 genel model (uydular, istasyonlar, kapsül, roket kademesi, enkaz) ve model seçimi
+js/globe/fleet.js       26 gerçek tip (Starlink V2, sabit yörünge, GLONASS, Landsat, Soyuz, Falcon 9…), ad eşleştirme, öne çıkanlar
+js/globe/tiles.js       yakından Dünya: NASA GIBS karoları, gece ışıkları
+js/globe/near.js        kendiniz yaklaşınca yakındaki uyduların modele dönüşmesi
+js/globe/inspect.js     yakından inceleme: parça adları, iç görünüm, model seçimi, fotoğraf
 js/globe/breakup.js     NASA Standart Parçalanma Modeli ve parça ömrü (saf hesap)
 js/globe/kessler.js     zincirleme çarpışma modeli (saf hesap)
 js/globe/kessview.js    zincirleme etki kartı, grafikleri ve kürede yıl yıl izleme
@@ -112,6 +119,7 @@ js/export.js            TXT/JSON/CSV, dosya kaydetme, Claude değerlendirmesi
 js/report/report.js     rapor merkezi: detaylı PDF, yatırımcı özeti, sunum, HTML rapor
 js/report/riskrep.js    risk raporu ve detaylı raporun ek bölümleri
 js/report/pptx.js       aynı sunumun PowerPoint çıktısı
+js/ui/motion.js         arayüz hareketleri: adım geçişi, skor sayacı, tema geçişi
 js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
 tools/build.mjs         tek dosya derleyici
@@ -131,12 +139,13 @@ Betikler klasik `<script>` olarak sırayla yüklenir ve ortak global kapsamı pa
 <details>
 <summary><b>Gerçek takip verisi (TLE / OMM)</b></summary>
 
-- **Otomatik:** Risk adımındaki seçili gruplar (varsayılan: aktif uydular ve dört büyük enkaz bulutu, yaklaşık 18–19 bin LEO nesnesi) CelesTrak GP servisinden **OMM/CSV** biçiminde çekilir. Klasik TLE biçimi 5 haneli katalog numarasıyla sınırlıdır; 99999'u aşan yeni nesneler (Aralık 2026'da 1.200'den fazla) yalnızca OMM'de bulunur.
+- **Otomatik:** Risk adımındaki seçili gruplar (varsayılan: aktif uydular, dört büyük enkaz bulutu ve roket gövdeleri; yaklaşık 22 bin nesne) CelesTrak GP servisinden **OMM/CSV** biçiminde çekilir. Klasik TLE biçimi 5 haneli katalog numarasıyla sınırlıdır; 99999'u aşan yeni nesneler (Aralık 2026'da 1.200'den fazla) yalnızca OMM'de bulunur.
 - **Önbellek:** Her grup IndexedDB'de saklanır. CelesTrak veriyi 2 saatte bir yeniler ve daha sık indiren IP'leri engeller. Bu yüzden 2 saatten genç bir grup için istek atılmaz. 403/429 ya da "zaten indirdiniz" yanıtı gelen grup 2 saat boyunca hiç sorulmaz. Sayfa açıkken her 15 dakikada bir eskiyen grup olup olmadığı kontrol edilir.
 - **Geliştirme vekili:** `npm run dev` ile açıldığında istekler `/__celestrak` üzerinden gider. Sunucu her grubu `.cache/celestrak/` klasöründe 2 saat tutar. Böylece tarayıcı önbelleği silinse ya da sayfa sık yenilense bile CelesTrak'e tekrar gidilmez.
 - **Yayındaki site:** GitHub Actions 6 saatte bir veriyi indirir, küçültür ve `data` dalına yazar. Site önce bu kopyaya bakar; böylece ortak ağdaki ziyaretçiler CelesTrak sınırına takılmaz. Kopya 12 saatten eskiyse ya da "Şimdi güncelle"ye basılırsa doğrudan CelesTrak'e gidilir.
 - **Yedek:** `data/` klasöründeki kopya siteyle birlikte gelir. İlk açılışta veri hemen görünür; CelesTrak ve GitHub yanıt vermese de site gerçek katalogla çalışır. Verinin yaşı ekranda yazar.
 - **Dosya:** TLE, 3LE, OMM CSV ve OMM JSON dosyaları yüklenebilir.
+- **Yalnız kürede görünenler:** Apojesi 2.100 km'yi aşan uydular ile roket gövdeleri kürede ve aramada vardır; risk skoruna ve yoğunluğa katılmaz. Roket gövdeleri zincirleme modelde zaten terk edilmiş gövde olarak sayılıdır.
 - En az 3.000 nesnelik bir katalog yüklüyse **nesne yoğunluğu** (enkaz riski, genel skor, irtifa cetveli) temsili model yerine gerçek veriden hesaplanır. Ölçek logaritmiktir ve en kalabalık kabuk 100 kabul edilir.
 
 </details>
@@ -178,7 +187,10 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 - Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Görev türüne göre model seçilir: yer gözlem (teleskop + altın MLI), haberleşme (anten çanakları), düz panel takımuydu, modüler istasyon, roket üst kademesi ve buruşuk enkaz. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
 - Yaklaşma boyunca kamera uydumuzun birkaç on metre arkasından karşı nesneye bakar (takip çekimi); karşı nesne uzaktayken işaret ve etiketle görünür, yaklaştıkça modeli büyür. Son yüzlerce metrede kamera iki gövdeyi yandan gören çekime geçer. Zaman ölçeği 1/5000×'e kadar iner; temas anı gövde boyutlarından hesaplanır. Kamerayı elle oynatırsanız "Oto kamera" düğmesiyle geri dönebilirsiniz.
 - Yıkıcı çarpışmada kırılma temas noktasından gövdeye doğru ilerler: paneller hücrelerine, kutular levhalara, silindirler eğri plakalara ayrılır. Kıvılcım izleri, parlayan folyo, plazma ve gecikmeli patlamalar eklenir. Yıkıcı olmayan çarpışmada büyük gövde hayatta kalır ve takla atar.
-- Kürede seçilen nesne "Yakından incele" ile gerçek ölçekli modelinde görülebilir. Model türe göre temsilidir.
+- Dünya yaklaştıkça netleşir: 9.000 km'nin altında NASA GIBS'in açık karoları (gündüz Blue Marble, gece Black Marble, en ince düzey 500 m/piksel) yüklenir. Servise ulaşılamazsa tek parça doku (yaklaşık 10 km/piksel) gösterilir. Görüntü canlı değildir; bulutsuz bir birleştirmedir.
+- Kürede bir uyduya tekerlekle ya da iki parmakla yaklaştığınızda nokta, 3B modele dönüşür (en yakın 5 nesne, yaklaşık 700 km içinde). İmleç uydunun üstündeyken kamera ona kilitlenir, iyice uzaklaşınca bırakır. Model uzaktan okunur boyda büyütülür, yaklaşık son 100 metrede gerçek ölçeğine iner. Zaman hızı 60 katı aşınca yakındaki modeller gizlenir.
+- Boş arama kutusuna tıklayınca **Öne çıkanlar** listesi açılır (ISS, TÜRKSAT 6A, GÖKTÜRK-1, İMECE, Hubble, GPS…); seçilen uydu doğrudan yakından açılır.
+- Kürede seçilen nesne "Yakından incele" ile gerçek ölçekli modelinde görülebilir. Model türe göre temsilidir ve çoğu yüzlerce parçadan oluşur. **Parça adları** her parçanın görevini anlatır, **İçini göster** yakıt tankı, batarya ve tepki tekerlerini açar, **Fotoğraf** görüntüyü PNG olarak kaydeder. Güneş panelleri Güneş'i izler. Kendi uydunuzda itki türü ve koyu kaplama tasarımınızdan gelir; gövde tipi listeden değiştirilebilir.
 
 #### Model ne kadar tutuyor?
 
