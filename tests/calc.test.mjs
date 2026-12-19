@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
-const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun';
+const exportsList = 'GL,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -279,8 +279,13 @@ test('güneş fırtınası: şiddet ve irtifayla artar, bilinen aralıkta kalır
 });
 test('afet senaryosu: süre tutarlı, radar ve ek uydu yavaşlatmaz', () => {
   const st = X.defaults(); st.m = { ...st.m, alt: 520, inc: 97.5, count: 6, mass: 120 }; st.eng.planes = 3; st.eng.st.ankara = st.eng.st.svalbard = true;
+  // uyduların başlangıç anı sabitlenir; yoksa sonuç testin çalıştığı saate göre değişir
+  const eski = X.GL.t0; X.GL.t0 = Date.UTC(2026, 5, 1, 18);
   const mk = n => { st.m.count = n; const R = X.compute(st); R.eng = X.engCalc(st, R); return R }, t0 = Date.UTC(2026, 5, 1), R = mk(6), o = X.quakeRun(st, R, 38.42, 27.14, { t0 }), s = X.quakeRun(st, R, 38.42, 27.14, { t0, sar: true }), b = X.quakeRun(st, mk(24), 38.42, 27.14, { t0 });
-  assert.ok(o.med > 15 && o.best >= 15 && o.best <= o.med && o.med <= o.p90 && o.p90 <= o.worst); assert.ok(s.med < o.med, 'radar geceyi beklemez'); assert.ok(b.med <= o.med, 'daha çok uydu');
+  assert.ok(o.med > 15 && o.best >= 15 && o.best <= o.med && o.med <= o.p90 && o.p90 <= o.worst); assert.ok(s.med < o.med, 'radar geceyi beklemez');
+  for (const h of [0, 6, 12]) { X.GL.t0 = Date.UTC(2026, 5, 1, h); const a = X.quakeRun(st, R, 38.42, 27.14, { t0 }), c = X.quakeRun(st, R, 38.42, 27.14, { t0, sar: true }); assert.ok(c.med <= a.med, `radar optikten yavaş olamaz (${h}.00)`) }
+  X.GL.t0 = Date.UTC(2026, 5, 1, 18);
+  assert.ok(b.med <= o.med, 'daha çok uydu');
   if (o.ev) assert.ok(o.ev.cmd <= o.ev.shot && o.ev.shot <= o.ev.down);
-  const no = JSON.parse(JSON.stringify(st)); for (const k in no.eng.st) no.eng.st[k] = false; assert.equal(X.quakeRun(no, R, 38.42, 27.14, { t0 }).none, 'st');
+  const no = JSON.parse(JSON.stringify(st)); for (const k in no.eng.st) no.eng.st[k] = false; assert.equal(X.quakeRun(no, R, 38.42, 27.14, { t0 }).none, 'st'); X.GL.t0 = eski;
 });
