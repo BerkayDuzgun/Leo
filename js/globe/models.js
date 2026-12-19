@@ -219,7 +219,7 @@ function buildModel(kind,mass,seed,name,o={}){
   mdlInit();const b=KIND_B[kind]||sizeOf(mass),g=new THREE.Group();INKIND=kind;(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);const marks=bakeModel(g),wings=[];
   const bb=new THREE.Box3(),q=new THREE.Box3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld))}if(m.userData.sun)wings.push(m)});
   function own(m){for(let p=m;p;p=p.parent)if(p.userData.inner)return true;return false}
-  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings};return g}
+  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings,bb};return g}
 // Kanatları Güneş'e çevirir (hücreler yerel +Y; dönüş ekseni X). Takla atan nesnelerde çağrılmaz.
 let _sq,_sv;
 function modelSun(m){if(!m.userData.wings?.length)return;_sq=_sq||new THREE.Quaternion();_sv=_sv||new THREE.Vector3();_sv.copy(G.earthMat.uniforms.sun.value).applyQuaternion(_sq.copy(m.quaternion).invert());const a=Math.atan2(_sv.z,_sv.y);for(const w of m.userData.wings)w.rotation.x=a}

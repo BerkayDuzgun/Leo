@@ -79,7 +79,7 @@
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
     <header><h2 data-en="Engineering budgets">Mühendislik bütçeleri</h2><p data-en="Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.">Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.</p></header>
-    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="skyBox"></div><div id="passBox"></div>
+    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="quakeBox"></div><div id="skyBox"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
     <header><h2 data-en="Sustainability">Sürdürülebilirlik</h2><p data-en="Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.">Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.</p></header>
@@ -105,6 +105,7 @@
     <div id="conjBox"></div>
     <div id="avBox"></div>
     <div id="anBox"></div>
+    <div id="stormBox"></div>
     <div id="decBox"></div>
     <div id="kesBox"></div>
     <div id="evBox"></div>
@@ -139,6 +140,7 @@
         <span class="rp-stat" id="rpStat" aria-live="polite"></span>
       </div>
     </div>
+    <div id="juryBox"></div>
     <div class="card" id="shareCard">
       <h3 data-en="Share with a link">Bağlantıyla paylaş</h3>
       <p class="lead" data-en="The open project is stored inside the link and nothing is uploaded; designs saved in the Compare step are not included. Anyone who has the link can see every input, including your financials.">Açık proje bağlantının içinde saklanır, hiçbir yere yüklenmez; Karşılaştır adımındaki kayıtlar bağlantıya girmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.</p>
@@ -173,7 +175,7 @@
     <p class="lead" id="orbitLede"></p>
     <div id="orbit3d"></div>
     <div class="legend" id="legend"></div>
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-en="1957 to today">1957’den bugüne</button><button class="btn sm" id="btnSky" data-en="Above me now">Şu an üstümde</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-en="1957 to today">1957’den bugüne</button><button class="btn sm" id="btnSky" data-en="Above me now">Şu an üstümde</button><button class="btn sm" id="btnEye" data-en="Satellite’s view">Uydunun gözünden</button><button class="btn sm" id="btnSide" data-en="Compare sizes">Boy karşılaştır</button><button class="btn sm" id="btnDeep" data-en="Deep space tour">Derin uzay turu</button></div>
   </div>
   <div class="card" style="margin:0">
     <h3 data-en="Orbit data sheet">Yörünge künyesi</h3>
@@ -194,6 +196,7 @@
 <script src="js/core/spaceweather.js"></script>
 <script src="js/core/state.js"></script>
 <script src="js/core/calc.js"></script>
+<script src="js/core/storm.js"></script>
 <script src="js/core/biz.js"></script>
 <script src="js/core/share.js"></script>
 <script src="js/ui/labels.js"></script>
@@ -212,6 +215,9 @@
 <script src="js/globe/near.js"></script>
 <script src="js/globe/touch.js"></script>
 <script src="js/globe/inspect.js"></script>
+<script src="js/globe/side.js"></script>
+<script src="js/globe/eye.js"></script>
+<script src="js/globe/deep.js"></script>
 <script src="js/globe/breakup.js"></script>
 <script src="js/globe/kessler.js"></script>
 <script src="js/globe/conj.js"></script>
@@ -232,6 +238,8 @@
 <script src="js/ui/passes.js"></script>
 <script src="js/ui/sky.js"></script>
 <script src="js/ui/decay.js"></script>
+<script src="js/ui/quake.js"></script>
+<script src="js/ui/storm.js"></script>
 <script src="js/ui/goal.js"></script>
 <script src="js/ui/biz.js"></script>
 <script src="js/ui/risks.js"></script>
@@ -240,6 +248,7 @@
 <script src="js/report/report.js"></script>
 <script src="js/report/riskrep.js"></script>
 <script src="js/report/pptx.js"></script>
+<script src="js/report/jury.js"></script>
 <script src="js/ui/motion.js"></script>
 <script src="js/ui/show.js"></script>
 <script src="js/main.js"></script>

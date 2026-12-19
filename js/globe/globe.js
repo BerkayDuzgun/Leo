@@ -119,7 +119,7 @@ vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l
 
   // Etkileşim
   let down=null;
-  nearInput(canvas);touchInit(canvas);
+  eyeInput();nearInput(canvas);touchInit(canvas);
   canvas.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null});canvas.addEventListener('pointercancel',()=>{down=null});
   canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(G.touch?14:5)&&!(G.touch&&touchTap(e))){const h=pick(e,G.touch?2.2:1);if(h)select(h);else if(!GL.sim&&!G.insp)select(null)}down=null});
   canvas.addEventListener('dblclick',e=>{if(G.touch)return;const h=pick(e);if(h){select(h);followSel()}});
@@ -130,7 +130,7 @@ vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l
   $('#glSearch').addEventListener('input',searchSuggest);$('#glSearch').addEventListener('focus',searchSuggest);$('.gl-search').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))$('#glSug').hidden=true});
   $('#glSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#glSug button');if(f)f.click()}if(e.key==='Escape'){e.target.value='';$('#glSug').hidden=true}});
   $('#glWarp').addEventListener('change',e=>{CLK.warp=+e.target.value});
-  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full')){if(e.key==='Escape'&&G.sel&&!e.target.closest?.('input,select,textarea,dialog')&&!document.querySelector('dialog[open]'))select(null);return}if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();if(G.insp)return inspEnd(true);toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
+  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full')){if(e.key==='Escape'&&G.sel&&!e.target.closest?.('input,select,textarea,dialog')&&!document.querySelector('dialog[open]'))select(null);return}if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();if(G.eye)return eyeEnd(true);if(G.quake)return quakeAct('x');if(G.insp)return inspEnd(true);toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
   new ResizeObserver(()=>{G.lastW=0}).observe(wrap);
   try{new IntersectionObserver(es=>{G.visible=es[0].isIntersecting}).observe(wrap)}catch(e){}
 
@@ -205,13 +205,15 @@ function popPos(i){const w=POP.W[i];if(!(w===w))return null;const a=w*(CLK.t-POP
 function disposeTree(g){g.traverse(o=>{o.geometry?.dispose?.();if(o.isInstancedMesh)o.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData?.shared){m.map?.dispose?.();m.dispose?.()}})})}
 
 /* ---------------- kendi takımuydumuz ---------------- */
+function mineSats(R){ // takımuydunun dizilişi; afet senaryosu da aynı tanımı kullanır
+  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),n=Math.min(R.count,600),half=R.inc>80&&R.inc<100?2:1,out=[];
+  for(let p=0;p<planes;p++)for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
 function mineBuild(R){
-  disposeTree(G.mine);G.mine.clear();const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),a=RE+R.h,n=Math.min(R.count,600);
-  const half=R.inc>80&&R.inc<100?2:1;G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:[]};
+  disposeTree(G.mine);G.mine.clear();const {planes,half,sats}=mineSats(R),a=RE+R.h;
+  G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
   for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
     for(let k=0;k<=180;k++){const q=circPV(a,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
-    if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})));
-    for(let s=0;s<spp&&G.mineDef.sats.length<n;s++)G.mineDef.sats.push({raan,u0:(s/spp*2*Math.PI)+p*.37,name:`${S.m.name||L('Uydu','Sat')}-${G.mineDef.sats.length+1}`})}
+    if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})))}
   G.minePts.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G.mineDef.sats.length*3),3));
 }
 function minePos(s,t){const d=G.mineDef;return circPV(d.a,d.inc,s.raan,s.u0,t,d.t0)}
@@ -245,7 +247,7 @@ function select(h){
   const I=hInfo(h);selLine(h,I);
   const near=I.o&&LAST?.near?.find(c=>c.o===I.o);
   box.innerHTML=`<b>${esc(I.name)}</b><small>${esc(I.sub)}</small>${near?`<small>${L('Yörüngenize uzaklık','Distance to your orbit')}: ${fmt(near.d,0)} km · Δi ${fmt(near.di,1)}°</small>`:''}
-   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o&&!I.o.hi?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button>${I.o&&!I.o.hi?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
+   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o&&!I.o.hi?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button><button class="gl-b" data-gl="eye">${L('Uydunun gözünden','Satellite’s view')}</button>${I.o&&!I.o.hi?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
   box.hidden=false;
 }
 function selLine(h,I){ // seçili nesnenin yörüngesi: bir periyot boyunca SGP4 (yoksa dairesel)
@@ -260,6 +262,7 @@ function followSel(){if(G.insp)return inspEnd(true);if(!G.sel)return;G.follow=G.
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
 function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(14,9,16))}
+const litSat=()=>{const s=G.earthMat.uniforms.sun.value;let b=0,m=-2;G.mineDef.sats.forEach((x,i)=>{const d=toS(...minePos(x,CLK.t)).normalize().dot(s);if(d>m){m=d;b=i}});return {kind:'mine',i:b}}; // gündüz tarafındaki uydu
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'); // "türksat" → TURKSAT, "İMECE" → IMECE
 function searchSuggest(){
@@ -272,7 +275,7 @@ function globeClick(e){
   const b=e.target.closest('button,[data-gk]');if(!b)return;
   if(b.dataset.gk){select({kind:b.dataset.gk,i:+b.dataset.gi});followSel();$('#glSug').hidden=true;$('#glSearch').value='';if(b.dataset.ins)inspStart();return}
   const a=b.dataset.gl;
-  if(a==='follow')followSel();else if(a==='insp'){G.insp?inspEnd(true):inspStart()}else if(a==='pass')passFromGlobe(POP.objs[G.sel.i]);else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
+  if(a==='follow')followSel();else if(a==='eye')eyeStart(G.sel);else if(a&&a.startsWith('e:'))eyeAct(a.slice(2));else if(a&&a.startsWith('q:'))quakeAct(a.slice(2));else if(a==='insp'){G.insp?inspEnd(true):inspStart()}else if(a==='pass')passFromGlobe(POP.objs[G.sel.i]);else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
   else if(a&&a.startsWith('lay:')){LAY[a.slice(4)]=!LAY[a.slice(4)];applyLayers();layersUI()}
   else if(a&&a.startsWith('i:'))inspAct(a.slice(2));
   else if(a&&GL.sim)simAction(a);
@@ -298,8 +301,10 @@ function loop(now){
   const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();fitResize();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of POPC){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
   // simülasyonda bilgi paneli solda durur: sahnenin merkezi biraz sağa kaydırılır (video kaydında değil)
-  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):0; // sunumda altyazı altta: sahne yukarı kayar
+  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):G.insp?.side&&W<600?-Math.round(H*.2):0; // sunumda altyazı altta: sahne yukarı kayar; telefonda karşılaştırma, bilgi kutusunun altına iner
   if(off!==G.off||offY!==G.offY||W!==G.offW||H!==G.offH){G.off=off;G.offY=offY;G.offW=W;G.offH=H;off||offY?G.camera.setViewOffset(W,H,off,offY,W,H):G.camera.clearViewOffset()}
+  if(DP.on)return deepFrame(dtr);
+  if(G.quake)quakeFrame(dtr);
   // Dünya dönüşü ve Güneş
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
   G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
@@ -309,7 +314,7 @@ function loop(now){
   // seçili nesne ve takip
   if(G.sel&&Math.abs(CLK.t-G.selT)>Math.max(20e3,CLK.warp*1500))selLine(G.sel,hInfo(G.sel));
   if(G.sel){const q=objPos(G.sel);if(q){toS(q[0],q[1],q[2],G.tmp);G.selPt.geometry.attributes.position.array.set([G.tmp.x,G.tmp.y,G.tmp.z]);G.selPt.geometry.attributes.position.needsUpdate=true}}
-  if(G.follow&&!G.fly&&!G.insp?.fly){const q=objPos(G.follow);if(q){const p=toS(q[0],q[1],q[2]),d=p.clone().sub(G.controls.target);G.controls.target.add(d);G.camera.position.add(d)}}
+  if(G.follow&&!G.fly&&!G.insp?.fly){const q=objPos(G.follow);if(q){const p=toS(q[0],q[1],q[2]);if(G.insp?.side)p.add(inspCtr());const d=p.clone().sub(G.controls.target);G.controls.target.add(d);G.camera.position.add(d)}}
   if(G.fly&&G.follow&&!GL.sim){const q=objPos(G.follow);if(q){const d=toS(...q).sub(G.fly.toT);G.fly.toT.add(d);G.fly.toC.add(d)}} // uçuş sürerken uydu da ilerler
   if(G.fly){const k=clamp((now-G.fly.t0)/G.fly.ms,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;G.controls.target.lerpVectors(G.fly.fromT,G.fly.toT,e);G.camera.position.lerpVectors(G.fly.fromC,G.fly.toC,e);if(k>=1)G.fly=null}
   // yüzeye yaklaştıkça döndürme yavaşlar; kamera Dünya'nın içine giremez
@@ -318,7 +323,8 @@ function loop(now){
   {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):1.15}
   touchFrame(dtr);G.controls.update();
   const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
-  if(G.hoverEv){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
+  if(G.eye)eyeFrame();footFrame();
+  if(G.hoverEv&&!G.eye){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
   $('#glClock').textContent=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':'');
   $('#glPlay').textContent=CLK.play?'❚❚':'▶';
   if(GL.sim)simLabels();

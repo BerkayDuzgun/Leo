@@ -21,11 +21,11 @@ function showScenes(){
      <ul>${[[L('Sürdürülebilirlik','Sustainability'),R.sus.score],[L('Finans','Finance'),R.fin.score],[L('Mevzuat','Compliance'),R.reg.score],[L('Risk dayanıklılığı','Risk resilience'),R.risk.res]].map(([a,v])=>`<li><span>${a}</span><i><u style="width:${clamp(v,0,100)}%"></u></i><b>${fmt(v,0)}</b></li>`).join('')}</ul>
      <div class="row"><button class="gl-b pri" data-sh="re">${L('Baştan izle','Watch again')}</button><button class="gl-b" data-sh="x">${L('Siteye dön','Back to the site')}</button></div>`}
   ].filter(Boolean)}
-const showClear=()=>{G.controls.autoRotate=false;G.fly=null;if(G.kess)kessEnd(true);if(GL.sim){recAbort();simEnd(true)}if(G.insp)inspEnd();select(null);G.follow=null;camUp(new THREE.Vector3(0,1,0));CLK.t=Date.now();CLK.live=false;CLK.play=SHOW.play;applyLayers();requestProp()};
-function showStart(){
-  if(SHOW.on)return;$('#welcome')?.close?.();if(!POP.objs.length||!POP.P)return toast(L('Uydu verisi yükleniyor, birazdan yeniden deneyin.','Satellite data is loading; try again in a moment.'));
+const showClear=()=>{deepEnd();eyeEnd();quakeEnd();G.controls.autoRotate=false;G.fly=null;if(G.kess)kessEnd(true);if(GL.sim){recAbort();simEnd(true)}if(G.insp)inspEnd();select(null);G.follow=null;camUp(new THREE.Vector3(0,1,0));CLK.t=Date.now();CLK.live=false;CLK.play=SHOW.play;applyLayers();requestProp()};
+function showStart(make){ // make: başka bir sahne listesi (ör. derin uzay turu); verilmezse proje sunumu
+  if(SHOW.on)return;$('#welcome')?.close?.();if(!make&&(!POP.objs.length||!POP.P))return toast(L('Uydu verisi yükleniyor, birazdan yeniden deneyin.','Satellite data is loading; try again in a moment.'));
   SHOW.on=true;SHOW.play=true;SHOW.warp=CLK.warp;document.body.classList.add('showing');toggleFull(true);$('#glLayers').hidden=$('#glSug').hidden=true;
-  const d=document.createElement('div');d.id='show';d.setAttribute('role','dialog');d.setAttribute('aria-label',L('Sunum','Presentation'));SHOW.list=showScenes();
+  const d=document.createElement('div');d.id='show';d.setAttribute('role','dialog');d.setAttribute('aria-label',L('Sunum','Presentation'));SHOW.list=(make||showScenes)();
   d.innerHTML=`<div class="sh-bar" aria-hidden="true">${SHOW.list.map(()=>'<i><u></u></i>').join('')}</div><div class="sh-card" hidden></div><div class="sh-cap" aria-live="polite"><h2></h2><p></p></div>
    <div class="sh-ctl"><button class="gl-b" data-sh="prev" aria-label="${L('Önceki','Previous')}">←</button><button class="gl-b" data-sh="play" aria-label="${L('Duraklat / sürdür','Pause / resume')}">❚❚</button><button class="gl-b" data-sh="next" aria-label="${L('Sonraki','Next')}">→</button><button class="gl-b" data-sh="x">✕ ${L('Çık','Exit')}</button></div>`;
   document.body.appendChild(d);d.querySelector('[data-sh="next"]').focus({preventScroll:true});
@@ -45,7 +45,7 @@ function showEnd(){
   if(!SHOW.on)return;SHOW.on=false;cancelAnimationFrame(SHOW.raf);$('#show')?.remove();document.body.classList.remove('showing');SHOW.play=true;showClear();SHOW.lock?.release?.().catch?.(()=>{});SHOW.lock=null;
   CLK.live=CLK.play=true;CLK.warp=1;$('#glWarp').value='1';$('#glHud').hidden=true;homeView();toggleFull(false);if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});SHOW.fs=false;$('#btnShow')?.focus({preventScroll:true})}
 const showAct=a=>{if(a==='x')showEnd();else if(a==='next')SHOW.i<SHOW.list.length-1&&showGo(SHOW.i+1);else if(a==='prev')showGo(SHOW.el>3?SHOW.i:SHOW.i-1);else if(a==='play')showPlay();else if(a==='re'){SHOW.play||showPlay();showGo(0)}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.sh)showAct(b.dataset.sh);else if(b?.id==='btnShow')whenGlobe(showStart)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.sh)showAct(b.dataset.sh);else if(b?.id==='btnShow')whenGlobe(()=>showStart());else if(b?.id==='btnDeep')deepStart();else if(b?.id==='btnEye')eyeShow();else if(b?.id==='btnSide')sideShow()});
 // Küredeki kısayollardan önce yakalanır
 document.addEventListener('keydown',e=>{if(!SHOW.on)return;const a={Escape:'x',ArrowRight:'next',PageDown:'next',ArrowLeft:'prev',PageUp:'prev',' ':'play'}[e.key];if(!a)return;e.preventDefault();e.stopImmediatePropagation();showAct(a)},true);
 document.addEventListener('fullscreenchange',()=>{if(SHOW.on&&SHOW.fs&&!document.fullscreenElement)showEnd()}); // tarayıcının Esc'i yalnız bu olayı gönderir

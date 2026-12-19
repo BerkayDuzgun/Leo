@@ -20,7 +20,7 @@ function update(){
   $$('output[data-for]').forEach(e=>e.textContent=rngTxt(e.dataset.for,e.dataset.unit));
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
   outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
-  outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);checkFields();
+  outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);outQuake();outStorm();outJury();checkFields();
   if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   flashChanges();clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
@@ -73,6 +73,7 @@ function showTab(t,fromHash){
   if(t==='engineering'&&SKY.dirty!==false)outSky();
   if(t==='engineering'&&PASS.dirty)outPasses();
   if(t==='engineering'&&IMG.dirty)outImaging();
+  if(t==='engineering')outQuake();if(t==='risk')outStorm();if(t==='results')outJury();
   scrollFocus();persist();
 }
 // Kısa bildirim; act=[etiket, işlev] verilirse düğmeli ve daha uzun süre görünür.

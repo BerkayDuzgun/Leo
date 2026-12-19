@@ -400,6 +400,22 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
 .showing .gl-zoom,.gl-wrap:has(.gl-hud:not([hidden])) .gl-zoom{display:none}
 @container (max-width:460px){.gl-bar .gl-b{padding:6px 8px;font-size:12.5px}select.gl-b{width:64px}}}
 @media(pointer:coarse) and (max-width:560px){.gl-hud.kess{top:auto;bottom:84px}}
+/* Yan yana karşılaştırma, uydunun gözü, afet canlandırması, derin uzay turu */
+.gl-side{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.gl-side span{position:absolute;left:0;top:0;background:rgba(13,20,32,.82);border:1px solid rgba(148,161,185,.35);border-radius:5px;padding:4px 9px;font:500 12.5px var(--body);color:#c3cce0;white-space:nowrap}.gl-side b{display:block;color:#fff;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis}.gl-side .s1{border-color:#ff7a4d;color:#ffb08f}.gl-side .s1 b{display:inline;margin-right:6px;color:#ffb08f}
+.gl-pan{position:absolute;left:12px;top:12px;width:320px;max-width:calc(100% - 24px);background:rgba(9,14,24,.9);border:1px solid rgba(148,161,185,.35);border-radius:8px;padding:10px 12px;z-index:3;font-size:13px;animation:gin .3s var(--ease)}.gl-pan>small{color:#ffb08f}.gl-pan .row{gap:6px;flex-wrap:wrap;margin-top:10px}
+.gl-pan canvas{width:100%;height:auto;aspect-ratio:2;border-radius:5px;margin:7px 0 4px;touch-action:auto}.gl-pan dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px}.gl-pan dt{color:#94a1b9}.gl-pan dd{text-align:right;font-variant-numeric:tabular-nums}
+.gl-qk ol{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:3px}.gl-qk li{display:flex;justify-content:space-between;gap:10px;color:#94a1b9}.gl-qk li.on{color:#fff}.gl-qk li::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid #94a1b9;align-self:center}.gl-qk li.on::before{background:#7fe3a1;border-color:#7fe3a1}.gl-qk li b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}.gl-qk li{justify-content:flex-start}
+.gl-wrap.eye .gl-top,.gl-wrap.eye .gl-zoom,.gl-wrap.eye .gl-info,.gl-wrap.eye .gl-tip,.gl-wrap:has(.gl-qk) .gl-top,.gl-wrap:has(.gl-qk) .gl-bar,.gl-wrap:has(.gl-qk) .gl-zoom{display:none}.gl-wrap.eye canvas{cursor:grab}
+.gl-labels.dp .lb{font:600 clamp(17px,2.2vw,30px) var(--display);transform:translate(-100%,-50%);opacity:.9}.showing .gl-top~.gl-labels:not(.dp) span{transition:none}
+.dp-p{color:#c3cce0;margin:10px 0 14px;max-width:62ch}.sh-card ul.dp-l{display:grid;gap:7px;margin:0 0 16px}.sh-card .dp-l li{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr minmax(130px,auto);gap:14px;align-items:center}.dp-l small{display:block;color:#94a1b9;font-weight:400;font-size:12.5px}.dp-l i{height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}.dp-l u{display:block;height:100%;background:#ff7a4d;border-radius:4px}.dp-l b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.qk-bar{display:flex;gap:2px;height:14px;margin:8px 0}.qk-bar i{border-radius:3px;min-width:3px}.qk-seg{list-style:none;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;font-size:13px;color:var(--muted)}.qk-seg li{padding-left:16px;position:relative}.qk-seg li::before{content:'';position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:3px;background:var(--c)}.qk-seg b{display:block;color:var(--ink);font-weight:600}
+.qk-bar i{background:var(--c)}.qk-bar .a,.qk-seg .a{--c:#eb6834}.qk-bar .b,.qk-seg .b{--c:#2a78d6}.qk-bar .c,.qk-seg .c{--c:#1baf7a}.qk-bar .d,.qk-seg .d{--c:#8a7be0}
+.stmt tr.on td{background:var(--sunk)}#stormBox .nextp b{color:var(--tone,var(--ink))}
+.jry{display:grid;gap:4px;margin:8px 0 14px}.jry details{margin:0;padding:0;border:0;border-left:3px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}.jry details[open]{border-color:var(--accent)}.jry summary{padding:9px 12px;font-size:14.5px}.jry p{padding:0 12px 10px;max-width:72ch;font-size:14px}
+@media(max-width:560px){.gl-pan{left:8px;right:8px;top:8px;width:auto;font-size:12.5px}.gl-eye canvas{width:150px;float:left;margin:4px 10px 0 0}.gl-eye dl{font-size:11.5px;gap:1px 8px}.gl-eye .row{clear:both}.gl-side span{font-size:11.5px;padding:3px 7px}.gl-side b{max-width:130px}
+ .sh-card .dp-l li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.dp-l i{grid-column:1/-1;grid-row:2}.stmt{font-size:12.5px}}
+@media(max-width:560px){.qkt td:first-child,.stmt td:first-child,.stmt th{white-space:normal}.qkt td,.qkt th,.stmt td,.stmt th{padding-left:5px;padding-right:5px;letter-spacing:0}}
+.gl-labels.dp .lb{background:rgba(9,14,24,.55);border-radius:6px;padding:2px 10px}.showing:has(.sh-card:not([hidden])) .gl-labels.dp{display:none}
 </style>
 </head>
 <body>
@@ -455,7 +471,7 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
     <header><h2 data-en="Engineering budgets">Mühendislik bütçeleri</h2><p data-en="Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.">Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.</p></header>
-    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="skyBox"></div><div id="passBox"></div>
+    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="quakeBox"></div><div id="skyBox"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
     <header><h2 data-en="Sustainability">Sürdürülebilirlik</h2><p data-en="Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.">Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.</p></header>
@@ -481,6 +497,7 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
     <div id="conjBox"></div>
     <div id="avBox"></div>
     <div id="anBox"></div>
+    <div id="stormBox"></div>
     <div id="decBox"></div>
     <div id="kesBox"></div>
     <div id="evBox"></div>
@@ -515,6 +532,7 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
         <span class="rp-stat" id="rpStat" aria-live="polite"></span>
       </div>
     </div>
+    <div id="juryBox"></div>
     <div class="card" id="shareCard">
       <h3 data-en="Share with a link">Bağlantıyla paylaş</h3>
       <p class="lead" data-en="The open project is stored inside the link and nothing is uploaded; designs saved in the Compare step are not included. Anyone who has the link can see every input, including your financials.">Açık proje bağlantının içinde saklanır, hiçbir yere yüklenmez; Karşılaştır adımındaki kayıtlar bağlantıya girmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.</p>
@@ -549,7 +567,7 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
     <p class="lead" id="orbitLede"></p>
     <div id="orbit3d"></div>
     <div class="legend" id="legend"></div>
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-en="1957 to today">1957’den bugüne</button><button class="btn sm" id="btnSky" data-en="Above me now">Şu an üstümde</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-en="1957 to today">1957’den bugüne</button><button class="btn sm" id="btnSky" data-en="Above me now">Şu an üstümde</button><button class="btn sm" id="btnEye" data-en="Satellite’s view">Uydunun gözünden</button><button class="btn sm" id="btnSide" data-en="Compare sizes">Boy karşılaştır</button><button class="btn sm" id="btnDeep" data-en="Deep space tour">Derin uzay turu</button></div>
   </div>
   <div class="card" style="margin:0">
     <h3 data-en="Orbit data sheet">Yörünge künyesi</h3>
@@ -929,6 +947,26 @@ function planCalc(st,R){
     if(R.reg.months>toL)F('bad',`Kalan izin süreçleri en az ${R.reg.months} ay sürer; fırlatmaya ${toL} ay var.`,`Remaining permits take at least ${R.reg.months} months; launch is ${toL} months away.`)}
   return P;
 }
+</script>
+<script>
+'use strict';
+/* Güneş fırtınasının alçak yörüngeye etkisi.
+   1) NOAA G ölçeği → Kp. Üst atmosferin ısınması (Jacchia 1977): ΔT = 28·Kp + 0,03·e^Kp (K).
+   2) Yoğunluk artışı: 120 km'den yukarıda dağılım dengesi (Walker 1965 çözümü) N₂, O₂, O ve He için; sıcaklık 1000 K dolayından T+ΔT'ye çıkar.
+   3) Alçalma: sitenin kendi ömür modelindeki günlük alçalma × yoğunluk katı × fırtına süresi.
+   Katlar fırtınanın tepe değerine göredir ve gün boyu sürdüğü varsayılır; bu yüzden sonuçlar üst sınıra yakındır. */
+const STM_KP=[0,5,6,7,8,9],STM_DAYS=[0,900,360,130,60,4]; // 11 yıllık döngüde gün sayısı (NOAA uzay havası ölçeği)
+const stmTinf=F=>1.15*(379+3.24*clamp(F,60,320)),stmDT=kp=>28*kp+.03*Math.exp(kp);
+function stmRho(h,T){ // göreli kütle yoğunluğu (g/cm³ ölçeğinde)
+  const T0=380,s=.02,R=6356.8,z=(h-120)*(R+120)/(R+h),a=1-T0/T,g=9.447e-3;let o=0;
+  for(const [n,m,al] of [[3.7e11,28.01,0],[4.7e10,32,0],[7.6e10,16,0],[3.4e7,4,-.38]]){const y=m*g*1000/(s*8.314*T);o+=n*m*Math.pow((1-a)/(1-a*Math.exp(-s*z)),1+al+y)*Math.exp(-s*y*z)}return o}
+const stmRatio=(h,kp,F=140)=>{const T=stmTinf(F);return stmRho(h,T+stmDT(kp))/stmRho(h,T)};
+function stormCalc(R,lv,days){
+  const o=R.o,k=stmRatio(R.h,STM_KP[lv],R.F),q=60/(o.decay*365.25)*1000,loss=q*k*days,extra=loss-q*days; // q: sakin günde alçalma (m/gün), dvKeep ile aynı 60 km ölçüsü
+  const n=2*Math.PI/(o.period*60),slip=.75*n*((q*(k-1)/1000)/86400)*(days*86400)**2; // beklenmeyen alçalmanın yol açtığı konum kayması (km)
+  const dv=.5*o.v*1000*(extra/1000)/o.a,isp=ISP[S.sus.prop]||0,kg=isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null,cyc=STM_DAYS[lv]/11*R.life;
+  return {lv,k,q,loss,extra,slip,dv,kg,isp,cyc,left:o.decay*365.25/k}}
+const stormLife=R=>{let dv=0,m=0;for(let l=1;l<=5;l++){const c=stormCalc(R,l,1);dv+=c.dv*c.cyc;m+=c.extra*c.cyc}const isp=ISP[S.sus.prop]||0;return {dv,m,kg:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null}}; // görev boyunca beklenen toplam (tek uydu)
 </script>
 <script>
 'use strict';
@@ -1950,7 +1988,7 @@ vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l
 
   // Etkileşim
   let down=null;
-  nearInput(canvas);touchInit(canvas);
+  eyeInput();nearInput(canvas);touchInit(canvas);
   canvas.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null});canvas.addEventListener('pointercancel',()=>{down=null});
   canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(G.touch?14:5)&&!(G.touch&&touchTap(e))){const h=pick(e,G.touch?2.2:1);if(h)select(h);else if(!GL.sim&&!G.insp)select(null)}down=null});
   canvas.addEventListener('dblclick',e=>{if(G.touch)return;const h=pick(e);if(h){select(h);followSel()}});
@@ -1961,7 +1999,7 @@ vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l
   $('#glSearch').addEventListener('input',searchSuggest);$('#glSearch').addEventListener('focus',searchSuggest);$('.gl-search').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))$('#glSug').hidden=true});
   $('#glSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#glSug button');if(f)f.click()}if(e.key==='Escape'){e.target.value='';$('#glSug').hidden=true}});
   $('#glWarp').addEventListener('change',e=>{CLK.warp=+e.target.value});
-  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full')){if(e.key==='Escape'&&G.sel&&!e.target.closest?.('input,select,textarea,dialog')&&!document.querySelector('dialog[open]'))select(null);return}if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();if(G.insp)return inspEnd(true);toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
+  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full')){if(e.key==='Escape'&&G.sel&&!e.target.closest?.('input,select,textarea,dialog')&&!document.querySelector('dialog[open]'))select(null);return}if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();if(G.eye)return eyeEnd(true);if(G.quake)return quakeAct('x');if(G.insp)return inspEnd(true);toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
   new ResizeObserver(()=>{G.lastW=0}).observe(wrap);
   try{new IntersectionObserver(es=>{G.visible=es[0].isIntersecting}).observe(wrap)}catch(e){}
 
@@ -2036,13 +2074,15 @@ function popPos(i){const w=POP.W[i];if(!(w===w))return null;const a=w*(CLK.t-POP
 function disposeTree(g){g.traverse(o=>{o.geometry?.dispose?.();if(o.isInstancedMesh)o.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData?.shared){m.map?.dispose?.();m.dispose?.()}})})}
 
 /* ---------------- kendi takımuydumuz ---------------- */
+function mineSats(R){ // takımuydunun dizilişi; afet senaryosu da aynı tanımı kullanır
+  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),n=Math.min(R.count,600),half=R.inc>80&&R.inc<100?2:1,out=[];
+  for(let p=0;p<planes;p++)for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
 function mineBuild(R){
-  disposeTree(G.mine);G.mine.clear();const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),a=RE+R.h,n=Math.min(R.count,600);
-  const half=R.inc>80&&R.inc<100?2:1;G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:[]};
+  disposeTree(G.mine);G.mine.clear();const {planes,half,sats}=mineSats(R),a=RE+R.h;
+  G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
   for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
     for(let k=0;k<=180;k++){const q=circPV(a,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
-    if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})));
-    for(let s=0;s<spp&&G.mineDef.sats.length<n;s++)G.mineDef.sats.push({raan,u0:(s/spp*2*Math.PI)+p*.37,name:`${S.m.name||L('Uydu','Sat')}-${G.mineDef.sats.length+1}`})}
+    if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})))}
   G.minePts.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G.mineDef.sats.length*3),3));
 }
 function minePos(s,t){const d=G.mineDef;return circPV(d.a,d.inc,s.raan,s.u0,t,d.t0)}
@@ -2076,7 +2116,7 @@ function select(h){
   const I=hInfo(h);selLine(h,I);
   const near=I.o&&LAST?.near?.find(c=>c.o===I.o);
   box.innerHTML=`<b>${esc(I.name)}</b><small>${esc(I.sub)}</small>${near?`<small>${L('Yörüngenize uzaklık','Distance to your orbit')}: ${fmt(near.d,0)} km · Δi ${fmt(near.di,1)}°</small>`:''}
-   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o&&!I.o.hi?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button>${I.o&&!I.o.hi?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
+   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o&&!I.o.hi?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button><button class="gl-b" data-gl="eye">${L('Uydunun gözünden','Satellite’s view')}</button>${I.o&&!I.o.hi?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
   box.hidden=false;
 }
 function selLine(h,I){ // seçili nesnenin yörüngesi: bir periyot boyunca SGP4 (yoksa dairesel)
@@ -2091,6 +2131,7 @@ function followSel(){if(G.insp)return inspEnd(true);if(!G.sel)return;G.follow=G.
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
 function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(14,9,16))}
+const litSat=()=>{const s=G.earthMat.uniforms.sun.value;let b=0,m=-2;G.mineDef.sats.forEach((x,i)=>{const d=toS(...minePos(x,CLK.t)).normalize().dot(s);if(d>m){m=d;b=i}});return {kind:'mine',i:b}}; // gündüz tarafındaki uydu
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'); // "türksat" → TURKSAT, "İMECE" → IMECE
 function searchSuggest(){
@@ -2103,7 +2144,7 @@ function globeClick(e){
   const b=e.target.closest('button,[data-gk]');if(!b)return;
   if(b.dataset.gk){select({kind:b.dataset.gk,i:+b.dataset.gi});followSel();$('#glSug').hidden=true;$('#glSearch').value='';if(b.dataset.ins)inspStart();return}
   const a=b.dataset.gl;
-  if(a==='follow')followSel();else if(a==='insp'){G.insp?inspEnd(true):inspStart()}else if(a==='pass')passFromGlobe(POP.objs[G.sel.i]);else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
+  if(a==='follow')followSel();else if(a==='eye')eyeStart(G.sel);else if(a&&a.startsWith('e:'))eyeAct(a.slice(2));else if(a&&a.startsWith('q:'))quakeAct(a.slice(2));else if(a==='insp'){G.insp?inspEnd(true):inspStart()}else if(a==='pass')passFromGlobe(POP.objs[G.sel.i]);else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
   else if(a&&a.startsWith('lay:')){LAY[a.slice(4)]=!LAY[a.slice(4)];applyLayers();layersUI()}
   else if(a&&a.startsWith('i:'))inspAct(a.slice(2));
   else if(a&&GL.sim)simAction(a);
@@ -2129,8 +2170,10 @@ function loop(now){
   const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();fitResize();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of POPC){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
   // simülasyonda bilgi paneli solda durur: sahnenin merkezi biraz sağa kaydırılır (video kaydında değil)
-  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):0; // sunumda altyazı altta: sahne yukarı kayar
+  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):G.insp?.side&&W<600?-Math.round(H*.2):0; // sunumda altyazı altta: sahne yukarı kayar; telefonda karşılaştırma, bilgi kutusunun altına iner
   if(off!==G.off||offY!==G.offY||W!==G.offW||H!==G.offH){G.off=off;G.offY=offY;G.offW=W;G.offH=H;off||offY?G.camera.setViewOffset(W,H,off,offY,W,H):G.camera.clearViewOffset()}
+  if(DP.on)return deepFrame(dtr);
+  if(G.quake)quakeFrame(dtr);
   // Dünya dönüşü ve Güneş
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
   G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
@@ -2140,7 +2183,7 @@ function loop(now){
   // seçili nesne ve takip
   if(G.sel&&Math.abs(CLK.t-G.selT)>Math.max(20e3,CLK.warp*1500))selLine(G.sel,hInfo(G.sel));
   if(G.sel){const q=objPos(G.sel);if(q){toS(q[0],q[1],q[2],G.tmp);G.selPt.geometry.attributes.position.array.set([G.tmp.x,G.tmp.y,G.tmp.z]);G.selPt.geometry.attributes.position.needsUpdate=true}}
-  if(G.follow&&!G.fly&&!G.insp?.fly){const q=objPos(G.follow);if(q){const p=toS(q[0],q[1],q[2]),d=p.clone().sub(G.controls.target);G.controls.target.add(d);G.camera.position.add(d)}}
+  if(G.follow&&!G.fly&&!G.insp?.fly){const q=objPos(G.follow);if(q){const p=toS(q[0],q[1],q[2]);if(G.insp?.side)p.add(inspCtr());const d=p.clone().sub(G.controls.target);G.controls.target.add(d);G.camera.position.add(d)}}
   if(G.fly&&G.follow&&!GL.sim){const q=objPos(G.follow);if(q){const d=toS(...q).sub(G.fly.toT);G.fly.toT.add(d);G.fly.toC.add(d)}} // uçuş sürerken uydu da ilerler
   if(G.fly){const k=clamp((now-G.fly.t0)/G.fly.ms,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;G.controls.target.lerpVectors(G.fly.fromT,G.fly.toT,e);G.camera.position.lerpVectors(G.fly.fromC,G.fly.toC,e);if(k>=1)G.fly=null}
   // yüzeye yaklaştıkça döndürme yavaşlar; kamera Dünya'nın içine giremez
@@ -2149,7 +2192,8 @@ function loop(now){
   {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):1.15}
   touchFrame(dtr);G.controls.update();
   const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
-  if(G.hoverEv){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
+  if(G.eye)eyeFrame();footFrame();
+  if(G.hoverEv&&!G.eye){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
   $('#glClock').textContent=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':'');
   $('#glPlay').textContent=CLK.play?'❚❚':'▶';
   if(GL.sim)simLabels();
@@ -2735,7 +2779,7 @@ function buildModel(kind,mass,seed,name,o={}){
   mdlInit();const b=KIND_B[kind]||sizeOf(mass),g=new THREE.Group();INKIND=kind;(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);const marks=bakeModel(g),wings=[];
   const bb=new THREE.Box3(),q=new THREE.Box3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld))}if(m.userData.sun)wings.push(m)});
   function own(m){for(let p=m;p;p=p.parent)if(p.userData.inner)return true;return false}
-  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings};return g}
+  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings,bb};return g}
 // Kanatları Güneş'e çevirir (hücreler yerel +Y; dönüş ekseni X). Takla atan nesnelerde çağrılmaz.
 let _sq,_sv;
 function modelSun(m){if(!m.userData.wings?.length)return;_sq=_sq||new THREE.Quaternion();_sv=_sv||new THREE.Vector3();_sv.copy(G.earthMat.uniforms.sun.value).applyQuaternion(_sq.copy(m.quaternion).invert());const a=Math.atan2(_sv.z,_sv.y);for(const w of m.userData.wings)w.rotation.x=a}
@@ -2951,21 +2995,21 @@ const cloudFail=()=>{SPC.day='';if(!$('#glLayers').hidden)layersUI()};
 const cloudNote=()=>/^\d/.test(SPC.day)?` <small>NASA, ${new Date(SPC.day+'T12:00Z').toLocaleDateString(L('tr-TR','en-GB'),{day:'numeric',month:'short',timeZone:'UTC'})}</small>`:'';
 
 function aurora(){ // manyetik kutupların çevresindeki halka, yalnız gece tarafında
-  const m=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0172,128,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},t:{value:0},op:{value:1}},
+  const m=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0172,128,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},t:{value:0},op:{value:1},sh:{value:0}},
     vertexShader:`#include <common>
 ${DEPTH_V}
 varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 #include <logdepthbuf_vertex>
 }`,fragmentShader:`${DEPTH_F}
-uniform vec3 sunL,camL;uniform float t,op;varying vec3 vP;
+uniform vec3 sunL,camL;uniform float t,op,sh;varying vec3 vP;
 ${SPC_NOISE}
 void main(){
 #include <logdepthbuf_fragment>
 vec3 n=normalize(vP),m=vec3(.0481,.9868,.1543),x=normalize(cross(m,vec3(1.,0.,0.))),y=cross(m,x);
-float ml=degrees(asin(clamp(abs(dot(n,m)),0.,1.)));if(ml<55.)discard;float a=atan(dot(n,y),dot(n,x)),d=dot(n,normalize(sunL));
-float w=fbm(vec2(a*3.,t*.04))*5.-2.5,c=67.+2.*d+w,q=(ml-c)/2.2,b=exp(-q*q)*(q>0.?1.:.75);
+float ml=degrees(asin(clamp(abs(dot(n,m)),0.,1.)));if(ml<55.-sh)discard;float a=atan(dot(n,y),dot(n,x)),d=dot(n,normalize(sunL));
+float w=fbm(vec2(a*3.,t*.04))*5.-2.5,c=67.-sh+2.*d+w,q=(ml-c)/(2.2+sh*.12),b=exp(-q*q)*(q>0.?1.:.75);
 float r=.45+.55*fbm(vec2(a*34.,t*.12+ml*.12));b*=r*r*1.7*smoothstep(.06,-.28,d);
-float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*.17*op,1.);}`}));m.renderOrder=-1;return m}
+float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*(.17+sh*.012)*op,1.);}`}));m.renderOrder=-1;return m}
 
 function spaceInit(){
   SPC.sky=new THREE.Group();SPC.sky.add(milkyWay());SPC.stars=starField();SPC.stars.renderOrder=-8;G.scene.add(SPC.sky,SPC.stars);
@@ -2999,7 +3043,7 @@ function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
   _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
   const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*clamp(.12+(alt-.15)/1.1,.12,1)} // alçaktan bakınca yeryüzü görünsün
-  SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.material.uniforms;a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000}
+  SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.material.uniforms;a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((STM.show?STM_KP[STM.lv]*2.35-7.5:0)-a.sh.value)*.04}
   SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}
 </script>
 <script>
@@ -3124,21 +3168,21 @@ function inspStart(){
 // Kameranın "yukarı"sı: incelemede yerel zenit (Dünya altta), çıkışta dünya ekseni
 function camUp(v){const c=G.controls;G.camera.up.copy(v);if(c._quat){c._quat.setFromUnitVectors(v,new THREE.Vector3(0,1,0));c._quatInverse.copy(c._quat).invert()}}
 function inspCam(ms){ // Güneş alan taraftan, önden ve hafif yukarıdan bakış; ms verilirse oraya uçulur
-  const n=G.insp,m=n.m,p=m.position,up=p.clone().normalize(),fw=m.getWorldDirection(new THREE.Vector3()),side=new THREE.Vector3().crossVectors(up,fw).normalize(),sun=G.earthMat.uniforms.sun.value;if(side.dot(sun)<0)side.negate();if(fw.dot(sun)<-.2)fw.negate();
+  if(G.insp.side)INSP.spin=false;const n=G.insp,m=n.m,p=m.position,up=p.clone().normalize(),fw=m.getWorldDirection(new THREE.Vector3()),side=new THREE.Vector3().crossVectors(up,fw).normalize(),sun=G.earthMat.uniforms.sun.value;if(side.dot(sun)<0)side.negate();if(fw.dot(sun)<-.2)fw.negate();
   mdlEnv(up);const W=G.wrap.clientWidth,H=G.wrap.clientHeight,d=m.userData.len*MK*(m.userData.kind==='iss'||m.userData.kind==='css'?.95:.88)*Math.max(1,1.15*H/Math.max(1,W));
-  const to=side.multiplyScalar(.5).addScaledVector(up,.16).addScaledVector(fw,.55).addScaledVector(sun,.6).normalize().multiplyScalar(d);G.controls.minDistance=modelMinDist(m);
-  n.fly={t0:performance.now(),ms:calm()?1:ms||700,from:G.camera.position.clone().sub(p),to,tg:G.controls.target.clone().sub(p),up0:G.camera.up.clone(),up1:up}}
+  const ct=inspCtr(),to=n.side?sideDir():side.multiplyScalar(.5).addScaledVector(up,.16).addScaledVector(fw,.55).addScaledVector(sun,.6).normalize().multiplyScalar(d);G.controls.minDistance=modelMinDist(m);
+  n.fly={t0:performance.now(),ms:calm()?1:ms||700,from:G.camera.position.clone().sub(p).sub(ct),to,tg:G.controls.target.clone().sub(p).sub(ct),up0:G.camera.up.clone(),up1:up}}
 // Uçuş nesneye göredir (uydu saniyede 7,5 km gider). Uzaklık logaritmik azalır: yaklaşma baştan sona aynı hızda hissedilir.
 function inspFly(){const n=G.insp,f=n.fly,k=clamp((performance.now()-f.t0)/f.ms,0,1),e=k<.5?4*k**3:1-(-2*k+2)**3/2,a=f.from.clone().normalize(),b=f.to.clone().normalize(),q=new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(a,b),e),
-  d=Math.exp(Math.log(Math.max(1e-7,f.from.length()))*(1-e)+Math.log(f.to.length())*e),p=n.m.position;camUp(f.up0.clone().lerp(f.up1,Math.min(1,e*1.6)).normalize());
+  d=Math.exp(Math.log(Math.max(1e-7,f.from.length()))*(1-e)+Math.log(f.to.length())*e),p=n.m.position.clone().add(inspCtr());camUp(f.up0.clone().lerp(f.up1,Math.min(1,e*1.6)).normalize());
   G.controls.target.copy(p).addScaledVector(f.tg,(1-Math.min(1,k*2.2))**3);G.camera.position.copy(p).addScaledVector(a.applyQuaternion(q),d);if(k>=1)inspFlyEnd()}
-function inspFlyEnd(){const n=G.insp,f=n?.fly;if(!f)return;n.fly=null;camUp(f.up1);G.controls.target.copy(n.m.position)}
-function inspFrame(dtr){const n=G.insp;if(!modelPose(n.m,n.h))return;if(TUMBLE(n.kind)){n.a+=dtr*.12;n.m.rotateX(n.a)}else modelSun(n.m);
+function inspFlyEnd(){const n=G.insp,f=n?.fly;if(!f)return;n.fly=null;camUp(f.up1);G.controls.target.copy(n.m.position).add(inspCtr())}
+function inspFrame(dtr){const n=G.insp;if(!modelPose(n.m,n.h))return;if(TUMBLE(n.kind)&&!n.side){n.a+=dtr*.12;n.m.rotateX(n.a)}else modelSun(n.m);
   if(n.fly)inspFly();G.selPt.visible=false;G.controls.autoRotate=INSP.spin&&!n.fly;G.controls.autoRotateSpeed=1.1}
-function inspEnd(back){const n=G.insp;if(!n)return;G.insp=null;G.scene.remove(n.m);disposeTree(n.m);G.controls.autoRotate=false;camUp(new THREE.Vector3(0,1,0));G.wrap.querySelector('.gl-marks')?.remove();if(CLK.warp===1&&n.warp>1){CLK.warp=n.warp;$('#glWarp').value=String(n.warp)}
+function inspEnd(back){const n=G.insp;if(!n)return;sideDrop(n);G.insp=null;G.scene.remove(n.m);disposeTree(n.m);G.controls.autoRotate=false;camUp(new THREE.Vector3(0,1,0));G.wrap.querySelector('.gl-marks')?.remove();if(CLK.warp===1&&n.warp>1){CLK.warp=n.warp;$('#glWarp').value=String(n.warp)}
   G.selLine.material.opacity=.75;document.querySelector('.gl-info .insp')?.remove();inspBtn();G.controls.minDistance=.0003;if(back){G.selPt.visible=!!G.sel;followSel()}}
 const inspBtn=()=>{const b=$('#glInfo [data-gl="insp"]');if(b){b.textContent=G.insp?L('İncelemeden çık','Leave inspection'):L('Yakından incele','Inspect');b.classList.toggle('on',!!G.insp)}};
-function inspSwap(k){const n=G.insp;if(!n)return;n.force=k;if(n.h.kind==='mine')MYKIND=k;G.scene.remove(n.m);disposeTree(n.m);n.m=inspModel(n.h,k);n.kind=n.m.userData.kind;n.a=.6;INSP.ray=false;G.scene.add(n.m);modelPose(n.m,n.h);inspCam(700);inspUI()}
+function inspSwap(k){const n=G.insp;if(!n)return;const sk=n.side?.k;sideDrop(n);n.force=k;if(n.h.kind==='mine')MYKIND=k;G.scene.remove(n.m);disposeTree(n.m);n.m=inspModel(n.h,k);n.kind=n.m.userData.kind;n.a=.6;INSP.ray=false;G.scene.add(n.m);modelPose(n.m,n.h);if(sk)return sideSet(sk);inspCam(700);inspUI()}
 
 /* ---- röntgen görünümü ---- */
 const inWing=(o,r)=>{for(let p=o;p&&p!==r;p=p.parent)if(p.userData.wing||p.userData.inner)return true;return false};
@@ -3149,11 +3193,11 @@ function inspRay(on){const m=G.insp.m;INSP.ray=on;m.traverse(o=>{if(o.userData.i
 /* ---- panel ---- */
 function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData;let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
   const b=(a,t,on)=>`<button class="gl-b ${on?'on':''}" data-gl="i:${a}" aria-pressed="${!!on}">${t}</button>`;
-  box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>${sideUI()}
    <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'))}</div>
    <div id="glPart" aria-live="polite"></div>
    <small>${K[n.kind]} · ${fmt(c,0)} ${L('parça','parts')} · ≈ ${fmt(u.len,1)} m · ${L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
-  inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);marksBuild()}
+  inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);$('#glSide').onchange=e=>sideSet(e.target.value);marksBuild()}
 function inspAct(a){if(!G.insp)return;if(a==='lab')INSP.lab=!INSP.lab;else if(a==='ray')inspRay(!INSP.ray);else if(a==='spin')INSP.spin=!INSP.spin;else if(a==='shot')INSP.shot=true;else if(a[0]==='m')return markShow(+a.slice(1));inspUI()}
 
 /* ---- parça etiketleri ---- */
@@ -3176,12 +3220,250 @@ function marksFrame(){const n=G.insp;if(!n?.marks||!n.mEl)return;const show=n.m.
 
 /* ---- her kare ---- */
 function mdlFrame(){
-  if(G.insp){const m=G.insp.m;modelScale(m);m.updateMatrixWorld(true);G.camera.updateMatrixWorld();mdlShadow(m.position,m.userData.len*.56*m.userData.x);marksFrame();return} // matrisler etiketlerden önce: uydu bir karede yüz metre yol alır
+  if(G.eye){if(NR.list.length)nearClear();return mdlShadow(null,0,false)}
+  if(G.insp){const m=G.insp.m,s=G.insp.side;modelScale(m);if(s){m.scale.setScalar(MK);m.userData.x=1}m.updateMatrixWorld(true);G.camera.updateMatrixWorld();if(s){sideFrame();mdlShadow(G.tmp.copy(s.c).applyMatrix4(m.matrixWorld),Math.hypot(s.w,s.h,s.d)*.56*m.userData.x)}else mdlShadow(m.position,m.userData.len*.56*m.userData.x);marksFrame();return} // matrisler etiketlerden önce: uydu bir karede yüz metre yol alır
   if(!GL.sim&&!G.kess)return nearFrame(performance.now());if(NR.list.length)nearClear();
   const s=GL.sim;if(s&&!s.fx&&s.mA.visible&&s.mB.visible){const a=s.mA,b=s.mB,r=Math.max(a.userData.len,b.userData.len),d=a.position.distanceTo(b.position)/MK,t=G.controls.target,near=a.position.distanceTo(t)<b.position.distanceTo(t)?a:b;
     if(G.camera.position.distanceTo(near.position)<r*40*MK){const j=d<r*1.6;mdlShadow(j?G.tmp.copy(a.position).add(b.position).multiplyScalar(.5):near.position,j?r*.6+d/2:near.userData.len*.56);return}}
   mdlShadow(null,0,false)}
 function inspShot(){INSP.shot=false;G.canvas.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`leo-imt-model-${G.insp?.kind||'uydu'}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},'image/png')}
+</script>
+<script>
+'use strict';
+/* Yan yana: incelenen modelin yanına ikinci bir model ve 1,75 m boyunda bir insan silueti koyar.
+   Üçü aynı ölçekte ve aynı taban çizgisindedir; ölçüler modellerin sınır kutusundan gelir (paneller ve antenler dahil). */
+const SIDE_MAN=1.75,SIDE_TOP=['sput','slk2','tele','tk6a','iss','jwst','voyg','cube'];
+const bbSize=m=>m.userData.bb.getSize(new THREE.Vector3()),sideMax=m=>{const s=bbSize(m);return Math.max(s.x,s.y,s.z)};
+
+function manModel(){ // sade siluet: baş, gövde, kollar, bacaklar; ayaklar y=0'da
+  const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xffb08a,emissive:0xff7a4d,emissiveIntensity:.45,roughness:.8}),
+    cap=(r,h,x,y,rz=0)=>{const q=new THREE.Mesh(new THREE.CapsuleGeometry(r,h,6,16),m);q.position.set(x,y,0);q.rotation.z=rz;g.add(q);return q};
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.115,24,16),m);head.position.y=1.63;head.scale.y=1.04;g.add(head);
+  cap(.045,.06,0,1.49);const t=cap(.165,.3,0,1.17);t.scale.z=.68;const h=cap(.15,.04,0,.91);h.scale.z=.72;
+  for(const s of [-1,1]){cap(.052,.5,s*.235,1.1,s*.09);cap(.074,.68,s*.092,.42)}
+  return g}
+
+function sideSet(k){ // k: model türü; boş bırakılırsa karşılaştırma kapanır
+  const n=G.insp;if(!n)return;sideDrop(n);
+  if(k){const m2=buildModel(k,KIND_M[k]||500,11,'',{}),man=manModel(),a=n.m.userData.bb,b=m2.userData.bb,s1=bbSize(n.m),s2=bbSize(m2),gap=Math.max(.45,.05*Math.max(s1.x,s2.x));
+    const xm=a.max.x+gap+.3,x2=xm+.3+gap-b.min.x,y0=a.min.y; // yan yana X ekseni boyunca; taban: ilk modelin en alt noktası
+    n.side={k,m:m2,man,o2:new THREE.Vector3(x2,y0-b.min.y,(a.min.z+a.max.z-b.min.z-b.max.z)/2),om:new THREE.Vector3(xm,y0,a.max.z*.6),
+      w:x2+b.max.x-a.min.x,h:Math.max(s1.y,s2.y),d:Math.max(s1.z,s2.z),y0,x0:a.min.x,c:new THREE.Vector3((a.min.x+x2+b.max.x)/2,y0+Math.max(s1.y,s2.y)/2,0)};
+    INSP.lab=INSP.spin=false;if(INSP.ray)inspRay(false);G.scene.add(m2,man);
+    const e=document.createElement('div');e.className='gl-side';e.innerHTML=[[nameOf(n),sideMax(n.m)],[L('insan','person'),SIDE_MAN],[KIND_N()[k],sideMax(m2)]].map(([t,v],i)=>`<span class="s${i}"><b>${esc(t)}</b>${fmt(v,v<10?2:0)} m</span>`).join('');G.wrap.appendChild(e);n.side.el=[...e.children]}
+  inspCam(900);inspUI()}
+const nameOf=n=>n.force||n.h.kind==='mine'&&!S.m.name?KIND_N()[n.kind]:n.h.kind==='mine'?S.m.name:KIND_N()[n.kind];
+function sideDrop(n){const s=n?.side;if(!s)return;G.scene.remove(s.m,s.man);disposeTree(s.m);disposeTree(s.man);G.wrap.querySelector('.gl-side')?.remove();n.side=null;G.selLine.visible=!!G.sel;applyLayers()}
+
+// Bakışın ortası: tek modelde modelin kendisi, karşılaştırmada ikisinin ortası (sahne birimi, dünya eksenlerinde)
+const inspCtr=()=>{const n=G.insp;return n.side?n.side.c.clone().multiplyScalar(MK).applyQuaternion(n.m.quaternion):new THREE.Vector3()};
+function sideDir(d){ // karşılaştırmada önden, hafif yukarıdan bakılır; Güneş arkada kalmasın diye yön seçilir
+  const n=G.insp,s=n.side,W=G.wrap.clientWidth,H=G.wrap.clientHeight,up=n.m.position.clone().normalize(),fw=n.m.getWorldDirection(new THREE.Vector3());if(fw.dot(G.earthMat.uniforms.sun.value)<-.05)fw.negate();
+  return fw.addScaledVector(up,.2).normalize().multiplyScalar((Math.max(s.h*1.35/.8284,s.w*1.16/(.8284*W/Math.max(1,H)))+s.d*.6)*MK)}
+
+function sideFrame(){ // ölçek belirlendikten sonra, çizimden hemen önce
+  const n=G.insp,s=n.side,m=n.m,k=m.scale.x,q=m.quaternion;G.selLine.visible=G.mine.visible=false; // yörünge çizgisi modellerin içinden geçmesin
+  for(const [o,v] of [[s.m,s.o2],[s.man,s.om]]){o.scale.setScalar(k);o.quaternion.copy(q);o.position.copy(v).multiplyScalar(k).applyQuaternion(q).add(m.position)}
+  modelSun(s.m);s.m.updateMatrixWorld(true);s.man.updateMatrixWorld(true);
+  const W=G.wrap.clientWidth,H=G.wrap.clientHeight,v=G.tmp,pos=[[(m.userData.bb.min.x+m.userData.bb.max.x)/2,s.y0],[s.om.x,s.y0],[s.o2.x+(s.m.userData.bb.min.x+s.m.userData.bb.max.x)/2,s.y0]],P=pos.map(([x,y])=>{v.set(x,y,0).applyMatrix4(m.matrixWorld).project(G.camera);return [(v.x+1)/2*W,(1-v.y)/2*H,v.z<1]});
+  s.w3=s.w3||s.el.map(e=>e.offsetWidth);const y0=Math.min(H-62,Math.max(...P.map(p=>p[1]))+12);
+  P.forEach((p,i)=>{const e=s.el[i];e.style.display=p[2]?'':'none';const w=s.w3[i];e.style.transform=`translate(${clamp(p[0]-w/2,6,Math.max(6,W-w-6))}px,${Math.max(50,y0-(i===1?34:0))}px)`});
+  // dar ekranda iki uzun ad üst üste binmesin
+  const a=clamp(P[0][0]-s.w3[0]/2,6,Math.max(6,W-s.w3[0]-6)),b=clamp(P[2][0]-s.w3[2]/2,6,Math.max(6,W-s.w3[2]-6));if(b<a+s.w3[0]+6)s.el[2].style.transform=`translate(${b}px,${Math.max(50,y0-76)}px)`}
+
+function sideUI(){const n=G.insp,K=KIND_N(),s=n.side,opt=k=>`<option value="${k}" ${s?.k===k?'selected':''}>${K[k]}</option>`;let t='';
+  if(s){const a=sideMax(n.m),b=sideMax(s.m),m1=n.force?KIND_M[n.kind]||500:n.h.kind==='mine'?LAST.mass:massOf(POP.objs[n.h.i]),m2=KIND_M[s.k]||500,r=(x,y)=>x>=y?x/y:y/x,big=b>=a;
+    t=`<small>${L(`${esc(big?K[s.k]:nameOf(n))} diğerinin ${fmt(r(a,b),1)} katı uzunlukta. Kütleler: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`,`${esc(big?K[s.k]:nameOf(n))} is ${fmt(r(a,b),1)} times as long as the other. Masses: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`)}</small>`}
+  return `<label>${L('Yanına koy','Put beside')} <select class="gl-b" id="glSide"><option value="">${L('Yok','None')}</option><optgroup label="${L('Öne çıkanlar','Highlights')}">${SIDE_TOP.map(opt).join('')}</optgroup>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.filter(k=>!SIDE_TOP.includes(k)).map(opt).join('')}</optgroup>`).join('')}</select></label>${t}`}
+function sideShow(){whenGlobe(()=>{if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();select(litSat());inspStart();inspSwap('sput');sideSet('slk2')})} // hazır örnek: ilk uydu ile bugünün uydusu
+</script>
+<script>
+'use strict';
+/* Uydunun gözünden: kamera uydunun yerine geçer, aşağıya bakar. Görülen alan köşedeki dünya haritasında işaretlenir.
+   Sürüklemek bakışı çevirir (tam aşağı … ufuk), tekerlek ve +/− görüş açısını değiştirir.
+   Ayrıca seçili nesnenin ufka kadar görebildiği alan, normal görünümde kürenin üstünde ince bir çemberle gösterilir. */
+const EYE_Z=[4,75];let eyeMask=null;
+function eyeStart(h){if(!h||GL.sim||G.kess||!objPos(h))return;
+  if(G.insp)inspEnd();G.sel=h;G.follow=G.fly=null;$('#glInfo').hidden=true;$('#glTip').hidden=true;$('#glLayers').hidden=true;toggleFull(true);
+  G.eye={h,fov:60,tilt:0,yaw:0,o:new THREE.Object3D(),n:0};G.controls.enabled=false;G.camera.fov=60;G.camera.updateProjectionMatrix();
+  if(CLK.warp>60){CLK.warp=10;$('#glWarp').value='10'}
+  const I=hInfo(h),e=document.createElement('div');e.className='gl-pan gl-eye';e.innerHTML=`<b>${esc(I.name)}</b><canvas width="560" height="280" role="img" aria-label="${L('Görülen alanın dünya haritasındaki yeri','Where the visible area is on the world map')}"></canvas><dl aria-live="off"></dl>
+   <div class="row"><button class="gl-b" data-gl="e:down">${L('Tam aşağı','Straight down')}</button><button class="gl-b" data-gl="e:hor">${L('Ufka bak','Look at horizon')}</button><button class="gl-b" data-gl="e:in" aria-label="${L('Yaklaş','Zoom in')}">+</button><button class="gl-b" data-gl="e:out" aria-label="${L('Uzaklaş','Zoom out')}">−</button><button class="gl-b pri" data-gl="e:x">${L('Çık','Exit')}</button></div>`;
+  G.wrap.appendChild(e);G.eye.el=e;G.eye.cv=e.querySelector('canvas');G.wrap.classList.add('eye')}
+function eyeEnd(back){const y=G?.eye;if(!y)return;G.eye=null;y.el.remove();G.wrap.classList.remove('eye');G.controls.enabled=true;G.camera.fov=45;G.camera.updateProjectionMatrix();camUp(new THREE.Vector3(0,1,0));applyLayers();
+  const p=toS(...(objPos(y.h)||[RE+500,0,0]));G.controls.target.set(0,0,0);G.camera.position.copy(p).setLength(Math.max(p.length()*1.6,16));G.controls.minDistance=RE*KM*1.012;
+  if(back)select(y.h);else{G.sel=null;G.selLine.visible=G.selPt.visible=false}}
+function eyeAct(a){const y=G.eye;if(!y)return;if(a==='x')eyeEnd(true);else if(a==='down'){y.to=[0,0]}else if(a==='hor'){const r=toS(...objPos(y.h)).length();y.to=[Math.asin(RE*KM/r)/D2R-Math.min(6,y.fov*.12),0]}else eyeZoom(a==='in'?.75:1/.75)}
+const eyeZoom=k=>{const y=G.eye;y.fov=clamp(y.fov*k,...EYE_Z)};
+
+function eyeInput(){ // OrbitControls'tan önce (yakalama aşamasında) çalışır; yalnız bu kipte olayları tutar
+  const w=G.wrap,P=new Map();let pd=0;
+  const end=e=>{P.delete(e.pointerId);pd=0};
+  w.addEventListener('pointerdown',e=>{if(!G.eye||e.target!==G.canvas)return;e.stopPropagation();P.set(e.pointerId,[e.clientX,e.clientY]);pd=0;try{G.canvas.setPointerCapture(e.pointerId)}catch(_){}},true);
+  w.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!G.eye||!p)return;e.stopPropagation();const y=G.eye,k=y.fov/G.wrap.clientHeight,dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+    if(P.size>1){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)eyeZoom(pd/Math.max(1,d));pd=d;return}
+    y.to=null;y.tilt=clamp(y.tilt+dy*k,0,88);y.yaw+=dx*k},true);
+  for(const t of ['pointerup','pointercancel'])w.addEventListener(t,e=>{if(P.has(e.pointerId)){end(e);e.stopPropagation()}},true);
+  w.addEventListener('wheel',e=>{if(!G.eye||e.target!==G.canvas)return;e.preventDefault();e.stopPropagation();eyeZoom(Math.exp(e.deltaY*.0012))},{capture:true,passive:false});
+  w.addEventListener('dblclick',e=>{if(G.eye)e.stopPropagation()},true)}
+
+function eyeFrame(){
+  const y=G.eye;if(GL.sim||G.kess||G.insp||SHOW.on||G.quake||!G.wrap.classList.contains('full'))return eyeEnd();
+  if(!modelPose(y.o,y.h))return eyeEnd();const q=y.o.quaternion,X=new THREE.Vector3(1,0,0).applyQuaternion(q),Y=new THREE.Vector3(0,1,0).applyQuaternion(q),Z=new THREE.Vector3(0,0,1).applyQuaternion(q);
+  if(y.to){const s=calm()?1:.12;y.tilt+=(y.to[0]-y.tilt)*s;y.yaw+=(y.to[1]-y.yaw)*s;if(Math.abs(y.to[0]-y.tilt)<.05)y.to=null}
+  const c=G.camera,t=y.tilt*D2R,a=y.yaw*D2R,f=Z.clone().multiplyScalar(Math.cos(a)).addScaledVector(X,Math.sin(a));
+  c.position.copy(y.o.position);c.up.copy(Y).multiplyScalar(Math.sin(t)).addScaledVector(f,Math.cos(t));c.lookAt(G.tmp.copy(c.position).addScaledVector(Y,-Math.cos(t)).addScaledVector(f,Math.sin(t)));
+  if(Math.abs(c.fov-y.fov)>.01){c.fov+=(y.fov-c.fov)*(calm()?1:.2);c.updateProjectionMatrix()}c.updateMatrixWorld();
+  G.selPt.visible=G.selLine.visible=G.mine.visible=false;if(y.n++%6===0)eyeMap(X,Y,Z)}
+
+const gcKm=(a,b,c,d)=>{const p=a*D2R,q=c*D2R;return 2*RE*Math.asin(Math.sqrt(Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((d-b)*D2R/2)**2))};
+function eyeLL(v){const g=gmstAt(CLK.t),r=v.length();return [Math.asin(clamp(v.y/r,-1,1))/D2R,((Math.atan2(-v.z,v.x)-g)/D2R%360+540)%360-180]} // sahne → enlem, boylam
+function eyeRing(){ // görüş çerçevesinin yere düşen sınırı; Dünya'yı ıskalayan ışınlar ufka çekilir
+  const c=G.camera,C=c.position,R=RE*KM,d=C.length(),u=C.clone().divideScalar(d),hor=Math.acos(R/d),out=[],v=new THREE.Vector3();let miss=0;
+  const cast=(x,y)=>{v.set(x,y,.5).unproject(c).sub(C).normalize();const b=C.dot(v),q=b*b-(d*d-R*R);if(b<0&&q>0)return C.clone().addScaledVector(v,-b-Math.sqrt(q));miss++;const t=v.clone().addScaledVector(u,-v.dot(u)).normalize();return u.clone().multiplyScalar(Math.cos(hor)*R).addScaledVector(t,Math.sin(hor)*R)};
+  for(const [a,b,e,f] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]])for(let k=0;k<10;k++)out.push(cast(a+(e-a)*k/10,b+(f-b)*k/10));return {P:out,all:miss===out.length}}
+function eyeMap(X,Y,Z){
+  const y=G.eye,cv=y.cv,W=cv.width,H=cv.height,g=cv.getContext('2d'),sx=lo=>(lo+180)/360*W,sy=la=>(90-la)/180*H;
+  if(!eyeMask){eyeMask=document.createElement('canvas');eyeMask.width=W;eyeMask.height=H;const m=eyeMask.getContext('2d',{willReadFrequently:true});m.fillStyle='#17345c';m.fillRect(0,0,W,H);m.fillStyle='#5f8a63';landPath(m,sx,sy);eyeMask.px=m.getImageData(0,0,W,H).data}
+  g.drawImage(eyeMask,0,0);const [la,lo]=eyeLL(G.camera.position),R=eyeRing(),pts=[];let pl=lo;
+  for(const v of [...R.P,R.P[0]]){const [a,o]=eyeLL(v);let b=o;while(b-pl>180)b-=360;while(b-pl<-180)b+=360;pl=b;pts.push([b,a])}
+  if(Math.abs(pts.at(-1)[0]-pts[0][0])>300){const s=la>0?90:-90;pts.push([pts.at(-1)[0],s],[pts[0][0],s])} // kutbu içine alan alan
+  g.fillStyle='rgba(255,122,77,.42)';g.strokeStyle='#ffb08a';g.lineWidth=2.5;for(const sh of [-360,0,360]){g.beginPath();pts.forEach(([o,a],i)=>i?g.lineTo(sx(o+sh),sy(a)):g.moveTo(sx(o+sh),sy(a)));g.closePath();g.fill();g.stroke()}
+  g.fillStyle='#fff';g.beginPath();g.arc(sx(lo),sy(la),5,0,7);g.fill();
+  const alt=G.camera.position.length()/KM-RE,ps=eyeMask.px,k=(clamp(Math.round(sy(la)),0,H-1)*W+clamp(Math.round(sx(lo)),0,W-1))*4,land=ps[k+1]>ps[k+2]-10,near=CITIES.map(c=>[c[0],gcKm(la,lo,c[1],c[2])]).sort((a,b)=>a[1]-b[1])[0],
+    sun=G.camera.position.clone().normalize().dot(G.earthMat.uniforms.sun.value),c=G.camera,ray=q=>{const v=new THREE.Vector3(q,0,.5).unproject(c).sub(c.position).normalize(),b=c.position.dot(v),s=b*b-(c.position.lengthSq()-(RE*KM)**2);return b<0&&s>0?eyeLL(c.position.clone().addScaledVector(v,-b-Math.sqrt(s))):null},a1=ray(-1),a2=ray(1),vg=Math.sqrt(MU/(RE+alt))*RE/(RE+alt);
+  const deg=(v,p,n)=>fmt(Math.abs(v),1)+'° '+(v>=0?p:n);
+  y.el.querySelector('dl').innerHTML=[[L('Altındaki nokta','Point below'),`${deg(la,L('K','N'),L('G','S'))} ${deg(lo,L('D','E'),L('B','W'))}`],[L('Orada','There'),`${land?L('kara','land'):L('deniz','sea')}, ${sun>0?L('gündüz','day'):L('gece','night')}`],...(near[1]<3000?[[L('En yakın şehir','Nearest city'),`${near[0]}, ${fmt(near[1],0)} km`]]:[]),[L('Yükseklik','Altitude'),fmt(alt,0)+' km'],[L('Yerdeki hız','Speed over ground'),alt>30000?L('neredeyse sabit','almost fixed'):fmt(vg,1)+' km/s'],[L('Görülen genişlik','Width in view'),a1&&a2?fmt(gcKm(a1[0],a1[1],a2[0],a2[1]),0)+' km':L('ufuktan ufka','horizon to horizon')]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+
+/* Seçili nesnenin ufka kadar gördüğü alan: küre üstünde çember */
+function footFrame(){const on=!!G.sel&&!G.insp&&!G.eye&&!G.quake&&!GL.sim&&!G.kess&&!SHOW.on;if(!on){if(G.foot)G.foot.visible=false;return}
+  if(!G.foot){G.foot=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(120*3),3)),new THREE.LineBasicMaterial({color:0xffd36b,transparent:true,opacity:.75,depthWrite:false}));G.foot.frustumCulled=false;G.scene.add(G.foot)}
+  const q=objPos(G.sel);G.foot.visible=!!q;if(!q)return;const p=toS(...q),d=p.length();ringPts(G.foot.geometry.attributes.position,p.divideScalar(d),Math.acos(Math.min(1,RE*KM/d)))}
+function ringPts(at,u,lam,r=RE*KM*1.004){const a=new THREE.Vector3(0,1,0).cross(u);if(a.lengthSq()<1e-6)a.set(1,0,0);a.normalize();const b=u.clone().cross(a),n=at.count,c=Math.cos(lam)*r,s=Math.sin(lam)*r;
+  for(let i=0;i<n;i++){const w=i/n*2*Math.PI,x=Math.cos(w)*s,y=Math.sin(w)*s;at.array[3*i]=u.x*c+a.x*x+b.x*y;at.array[3*i+1]=u.y*c+a.y*x+b.y*y;at.array[3*i+2]=u.z*c+a.z*x+b.z*y}at.needsUpdate=true}
+function eyeShow(){whenGlobe(()=>{if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeStart(G.sel||litSat())})}
+</script>
+<script>
+'use strict';
+/* Derin uzay turu: gerçek sondalar, gittikleri gök cisminin yanında. Sunum modunun (show.js) düzenini kullanır.
+   Kendi sahnesi vardır (birim: metre); Dünya sahnesine dokunmaz. Araç modelleri gerçek ölçekli, gök cisimlerinin boyu ve uzaklığı temsilîdir.
+   Yüzeyler gölgelendiriciyle çizilir, dosya indirilmez; yalnız Ay'ın gerçek dokusu (yüklenmişse) kullanılır. */
+const DP={on:false,st:null,scene:null};
+const AU=149597870.7,DP_V1={t:Date.UTC(2026,10,18,10,16),km:25902068356,v:17}; // Voyager 1: 18 Kasım 2026'da tam bir ışık günü (NASA); hız km/s
+const v1Km=()=>DP_V1.km+(Date.now()-DP_V1.t)/1000*DP_V1.v;
+const ltTxt=km=>{const s=km/299792.458;return s<60?fmt(s,1)+' '+L('saniye','seconds'):s<5400?fmt(s/60,0)+' '+L('dakika','minutes'):fmt(s/3600,1)+' '+L('saat','hours')};
+const kmTxt=km=>km<1e6?fmt(km,0)+' km':km<1e9?fmt(km/1e6,0)+L(' milyon km',' million km'):fmt(km/1e9,1)+L(' milyar km',' billion km');
+// [araç, gök cismi, Dünya'ya ortalama uzaklık (km), başlık, anlatım]
+const DP_STOPS=()=>[
+  {k:'lunm',p:'moon',km:384400,n:L('Ay','the Moon'),c:'Apollo 11',h:L('Ay: insanın ayak bastığı tek yer','The Moon: the only place people have walked'),t:L('20 Temmuz 1969’da Neil Armstrong ve Buzz Aldrin bu araçla indi. Buradan gönderilen bir söz Dünya’ya 1,3 saniyede ulaşır.','Neil Armstrong and Buzz Aldrin landed in this craft on 20 July 1969. A word spoken here reaches Earth in 1.3 seconds.')},
+  {k:'park',p:'sun',km:AU,n:L('Güneş','the Sun'),c:'Parker',h:L('Parker: Güneş’e en çok yaklaşan araç','Parker: the craft that flew closest to the Sun'),t:L('24 Aralık 2024’te Güneş’in yüzeyine 6,1 milyon km kadar sokuldu. O sırada saatte yaklaşık 690.000 km hızla gidiyordu. Onu öndeki ısı kalkanı koruyor.','On 24 December 2024 it came within 6.1 million km of the Sun’s surface, moving at about 690,000 km/h. The heat shield in front protects it.')},
+  {k:'rose',p:'comet',km:4.05e8,n:L('67P kuyruklu yıldızı','comet 67P'),c:'Rosetta',h:L('Rosetta: bir kuyruklu yıldızın peşinde on yıl','Rosetta: ten years chasing a comet'),t:L('2004’te fırlatıldı, 2014’te 67P’ye ulaştı. Aynı yıl bıraktığı Philae, bir kuyruklu yıldıza inen ilk araç oldu.','Launched in 2004, it reached 67P in 2014. Its lander Philae became the first craft to land on a comet that same year.')},
+  {k:'juno',p:'jup',km:5.2*AU,n:L('Jüpiter','Jupiter'),c:'Juno',h:L('Juno: güneş paneliyle Jüpiter’de','Juno: solar-powered at Jupiter'),t:L('2016’dan beri gezegenin kutuplarının üstünden geçiyor. Güneş ışığı burada Dünya’dakinin 27’de biri kadar, bu yüzden panelleri dev gibi.','It has been flying over the planet’s poles since 2016. Sunlight is 27 times weaker than at Earth, which is why its panels are huge.')},
+  {k:'lucy',p:'ast',km:5.2*AU,n:L('Truva göktaşları','the Trojan asteroids'),c:'Lucy',h:L('Lucy: Güneş Sistemi’nin fosillerine yolculuk','Lucy: a journey to the fossils of the Solar System'),t:L('2021’de yola çıktı. Jüpiter’le aynı yörüngeyi paylaşan Truva göktaşlarına ilk kez o gidiyor; ilk buluşma Ağustos 2027’de planlanıyor.','It set off in 2021. It is the first mission to the Trojans, asteroids that share Jupiter’s orbit; the first meeting is planned for August 2027.')},
+  {k:'cass',p:'sat',km:9.58*AU,n:L('Satürn','Saturn'),c:'Cassini',h:L('Cassini: halkaların arasında 13 yıl','Cassini: 13 years among the rings'),t:L('2004’te Satürn’e vardı. Taşıdığı Huygens 2005’te Titan’a indi. Yakıtı bitmek üzereyken 15 Eylül 2017’de bilerek Satürn’ün atmosferine sokuldu.','It arrived at Saturn in 2004, and its Huygens probe landed on Titan in 2005. Nearly out of fuel, it was steered into Saturn’s atmosphere on 15 September 2017.')},
+  {k:'newh',p:'plu',km:39.5*AU,n:L('Plüton','Pluto'),c:'New Horizons',h:L('New Horizons: Plüton’un ilk yakın fotoğrafı','New Horizons: the first close look at Pluto'),t:L('2006’da fırlatıldı, dokuz buçuk yıl sonra 14 Temmuz 2015’te Plüton’un yanından geçti. Soldaki açık renkli ovaya kalp biçiminden dolayı herkes “kalp” der.','Launched in 2006, it flew past Pluto nine and a half years later, on 14 July 2015. The bright plain is known as “the heart” for its shape.')},
+  {k:'voyg',p:'far',km:v1Km(),n:L('yıldızlararası uzay','interstellar space'),c:'Voyager 1',h:L('Voyager 1: insan yapımı en uzak nesne','Voyager 1: the most distant object ever made'),t:L(`1977’de yola çıktı, 2012’de yıldızlararası uzaya geçti. Şu an yaklaşık ${kmTxt(v1Km())} uzakta; sinyali bize ${ltTxt(v1Km())} sonra ulaşıyor. Güneş oradan yalnızca parlak bir yıldız.`,`It left in 1977 and entered interstellar space in 2012. It is now about ${kmTxt(v1Km())} away and its signal takes ${ltTxt(v1Km())} to reach us. From there the Sun is just a bright star.`)}];
+
+const DP_N3=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float f3(vec3 p){float a=0.,w=.5;for(int i=0;i<6;i++){a+=w*n3(p);p=p*2.02+11.3;w*=.5;}return a;}
+float crater(vec3 p,float s){vec3 q=p*s,i=floor(q),f=fract(q);float o=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 c=vec3(x,y,z),r=vec3(h3(i+c),h3(i+c+7.7),h3(i+c+3.3));float d=length(f-c-r),R=.18+.3*h3(i+c+5.1);o+=smoothstep(R,R*.72,d)*-.5+smoothstep(R*.25,0.,abs(d-R))*.4;}return o;}`;
+const DP_FRAG={ // renk c, ışıma e, kabartma yüksekliği hgt(p)
+  moon:['float hgt(vec3 p){return f3(p*3.)*.5+crater(p,3.)*.5+crater(p,9.)*.22+crater(p,24.)*.1;}','float m=smoothstep(.42,.6,f3(p*1.7+3.));c=mix(vec3(.62,.6,.57),vec3(.3,.3,.31),m)*(.8+.5*hgt(p));if(has>.5)c=texture2D(tx,u).rgb*1.25;'],
+  sun:['float hgt(vec3 p){return 0.;}','float g=f3(p*26.+t*.12),b=f3(p*4.-t*.03);c=mix(vec3(1.,.42,.06),vec3(1.,.86,.45),g*.75+b*.6);c*=1.-.75*smoothstep(.62,.72,b)*smoothstep(.5,.62,f3(p*9.));float l=max(dot(n,v),0.);c*=.45+.75*pow(l,.45);c+=vec3(1.,.35,.05)*pow(1.-l,3.)*.8;e=1.;'],
+  jup:['float hgt(vec3 p){return 0.;}',`float la=p.y,w=f3(vec3(p.xz*4.,la*16.)+t*.01),k=la+(w-.5)*.05;float b=.5+.5*sin(k*27.+sin(k*9.)*1.6);c=mix(vec3(.93,.86,.74),vec3(.66,.42,.27),smoothstep(.35,.8,b)*(1.-.55*smoothstep(.45,.95,abs(la))));
+c=mix(c,vec3(.97,.95,.9),smoothstep(.62,.8,f3(vec3(p.xz*9.,la*42.)))*.5);c=mix(c,vec3(.55,.5,.5),smoothstep(.75,1.,abs(la))*.7);c*=.82+.36*f3(vec3(p.xz*12.,la*70.)+w*2.);
+vec2 q=vec2(atan(p.z,p.x)-1.2,(la+.37)*2.4);float a=atan(q.y,q.x),r=length(q);float sp=smoothstep(.27,.17,r+.03*sin(a*2.+r*40.));c=mix(c,mix(vec3(.82,.36,.2),vec3(.9,.52,.34),.35+.25*sin(r*52.+a+w*5.)),sp*.9);`],
+  sat:['float hgt(vec3 p){return 0.;}','float la=p.y+(f3(vec3(p.xz*2.,p.y*10.))-.5)*.02,b=.5+.5*sin(la*34.+sin(la*13.)*2.);c=mix(vec3(.93,.84,.64),vec3(.78,.64,.43),b*.62);c=mix(c,vec3(.6,.64,.66),smoothstep(.72,1.,abs(la))*.6);c*=.92+.16*f3(vec3(p.xz*5.,la*60.));'],
+  plu:['float hgt(vec3 p){return f3(p*5.)*.7+crater(p,8.)*.2;}',`float g=f3(p*2.6);c=mix(vec3(.52,.36,.25),vec3(.86,.75,.62),smoothstep(.35,.65,g));c=mix(c,vec3(.24,.13,.09),smoothstep(.12,.3,-p.y-.02+(f3(p*4.)-.5)*.5)*smoothstep(.55,.2,-p.y)*smoothstep(.1,-.5,p.x));
+vec3 H=normalize(vec3(.25,.02,1.)),X=normalize(cross(vec3(0,1,0),H));vec2 q=vec2(dot(p,X),p.y-.06)*2.1;float d=q.x*q.x+pow(q.y*1.1-.62*pow(abs(q.x)+1e-4,.66)+.12,2.);c=mix(c,vec3(.97,.93,.86)*(.93+.1*f3(p*30.)),smoothstep(.66,.5,d+(f3(p*7.)-.5)*.16)*step(0.,dot(p,H)));`],
+  rock:['float hgt(vec3 p){return f3(p*4.)*1.1+f3(p*11.)*.35+crater(p,3.)*.22+crater(p,8.)*.1;}','c=tint*(.6+.75*f3(p*9.));']};
+function dpBody(type,geo,o={}){ // ortak gölgelendirici: yükseklikten türetilen normal, yumuşak gece sınırı, isteğe bağlı atmosfer
+  const [h,col]=DP_FRAG[type==='comet'||type==='ast'?'rock':type];
+  return new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:{sun:{value:new THREE.Vector3(1,0,0)},t:{value:0},tx:{value:SPC.moon.material.uniforms.t.value},has:{value:type==='moon'?SPC.moon.material.uniforms.has.value:0},tint:{value:new THREE.Color(...(o.tint||[.4,.38,.36]))},atm:{value:new THREE.Color(...(o.atm||[0,0,0]))},bump:{value:o.bump??.05},ring:{value:o.ring||0}},
+    vertexShader:`#include <common>
+${DEPTH_V}
+varying vec3 vP,vN,vW;varying vec2 vUv;void main(){vP=position;vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+#include <logdepthbuf_vertex>
+}`,fragmentShader:`${DEPTH_F}
+uniform vec3 sun,tint,atm;uniform float t,has,bump,ring;uniform sampler2D tx;uniform mat4 modelMatrix;varying vec3 vP,vN,vW;varying vec2 vUv;
+${DP_N3}
+${h}
+void main(){
+#include <logdepthbuf_fragment>
+vec3 p=normalize(vP),n=normalize(vN),v=normalize(cameraPosition-vW),c=vec3(.5),s=normalize(sun);vec2 u=vUv;float e=0.;
+if(bump>0.){float b=hgt(p);vec3 X=dFdx(vW),Y=dFdy(vW),A=cross(Y,n),B=cross(n,X);float D=dot(X,A);n=normalize(n-(D<0.?-1.:1.)*(dFdx(b)*A+dFdy(b)*B)/max(abs(D),1e-9)*bump*length(mat3(modelMatrix)[0]));}
+{${col}}
+float d=dot(n,s),k=smoothstep(-.08,.35,d)*.25+max(d,0.)*.95;
+if(ring>0.){vec3 sl=normalize(transpose(mat3(modelMatrix))*s);float tt=-p.y/(abs(sl.y)<1e-4?1e-4:sl.y);vec3 hit=p+sl*tt;float r=length(hit.xz);if(tt>0.&&r>1.2&&r<2.3)k*=.45+.4*step(1.93,r)*step(r,2.03);}
+vec3 o=mix(c*(k+.015),c,e)+atm*pow(1.-max(dot(normalize(vN),v),0.),2.6)*smoothstep(-.25,.5,dot(normalize(vN),s));
+gl_FragColor=vec4(o,1.);
+#include <colorspace_fragment>
+}`}))}
+function dpRock(seed,sq,lobes){ // gürültüyle biçimlendirilmiş düzensiz gövde
+  const g=new THREE.IcosahedronGeometry(1,48),P=g.attributes.position,v=new THREE.Vector3(),rnd=mulberry(seed),W=Array.from({length:16},()=>[new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).normalize(),1.2+rnd()*3.4,rnd()*6.28,.05+rnd()*.05]);
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).normalize();let r=1;for(const [a,f,o,w] of W)r+=w*Math.sin(v.dot(a)*f*2+o);if(lobes)r*=1-.42*Math.exp(-((v.x-.12)**2)/.035);P.setXYZ(i,v.x*r*sq[0],v.y*r*sq[1],v.z*r*sq[2])}g.computeVertexNormals();return g}
+const dpGlow=(c,s,op=1)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:MDL.glow,color:c,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:op}));m.scale.setScalar(s);return m};
+function dpRings(){ // Satürn halkaları: C, B, Cassini boşluğu, A ve Encke
+  const m=new THREE.Mesh(new THREE.RingGeometry(1.2,2.3,180,1),new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false,uniforms:{sun:{value:new THREE.Vector3(1,0,0)}},vertexShader:`#include <common>
+${DEPTH_V}
+varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,fragmentShader:`${DEPTH_F}
+uniform vec3 sun;varying vec2 q;float h(float x){return fract(sin(x*127.1)*43758.5);}float n(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
+void main(){
+#include <logdepthbuf_fragment>
+float r=length(q),a=smoothstep(1.23,1.3,r)*.28;a=mix(a,.92,smoothstep(1.5,1.56,r));a*=1.-.93*smoothstep(1.935,1.955,r)*smoothstep(2.03,2.01,r);a=mix(a,a*.72,step(2.03,r));a*=1.-.8*smoothstep(.008,.0,abs(r-2.21));a*=smoothstep(2.28,2.262,r);
+a*=.62+.5*n(r*60.)*n(r*23.)+.18*n(r*210.);vec3 p=vec3(q.x,0.,-q.y),s=normalize(sun);float b=dot(p,s),d=length(p-s*b);float sh=b<0.?smoothstep(.97,1.03,d):1.;
+gl_FragColor=vec4(mix(vec3(.72,.6,.44),vec3(.96,.89,.76),n(r*34.))*(.05+.95*sh),a);
+#include <colorspace_fragment>
+}`}));m.rotation.x=-Math.PI/2;return m}
+
+// Sahneler: [gök cisminin yönü, uzaklığı, yarıçapı, Güneş'in yönü, kameranın başlangıç açısı]
+const DP_SET={moon:[[-.55,-.5,-1],150,95,[.8,.75,.45]],sun:[[-.7,.1,-1],300,130,[-.7,.1,-1]],comet:[[-.75,.05,-1],90,26,[.9,.5,.3]],jup:[[-.7,.06,-1],300,150,[.85,.2,.5]],ast:[[-.8,.12,-1],80,21,[.7,.55,.6]],sat:[[-.7,.1,-1],300,72,[.75,.34,.55]],plu:[[-.72,.03,-1],200,74,[.5,.35,.9]],far:[[-.75,.16,-1],1500,0,[-.6,.35,.75]]};
+function deepShow(i){
+  mdlInit();deepDrop();const s=DP.stops[i],[dir,dist,r,sn]=DP_SET[s.p];
+  if(!DP.scene){DP.scene=new THREE.Scene();DP.scene.background=G.scene.background;DP.cam=new THREE.PerspectiveCamera(45,1,.02,4000);const st=starField();st.renderOrder=-8;DP.scene.add(st);DP.key=new THREE.DirectionalLight(0xffffff,3.1);DP.scene.add(DP.key,new THREE.AmbientLight(0x8899bb,.5));DP.fill=new THREE.DirectionalLight(0xaebfe0,.8);DP.scene.add(DP.fill)}
+  const g=new THREE.Group(),b=new THREE.Vector3(...dir).normalize(),sv=new THREE.Vector3(...sn).normalize(),P=b.clone().multiplyScalar(dist),q=new THREE.Group();q.position.copy(P);g.add(q);DP.mats=[];
+  const add=(m,k=r)=>{m.scale.multiplyScalar(k);q.add(m);const u=m.material.uniforms;if(u?.sun)u.sun.value.copy(sv);if(u?.t)DP.mats.push(u);return m},sph=new THREE.SphereGeometry(1,160,96);
+  if(s.p==='moon')DP.body=add(dpBody('moon',sph,{bump:SPC.moon.material.uniforms.has.value?.035:.12}));
+  else if(s.p==='sun'){DP.body=add(dpBody('sun',sph,{bump:0}));q.add(dpGlow(0xffa640,r*4.6,.9),dpGlow(0xff7a20,r*8,.5))}
+  else if(s.p==='jup'){DP.body=add(dpBody('jup',sph,{bump:0,atm:[.28,.2,.14]}));q.rotation.z=.08}
+  else if(s.p==='sat'){DP.body=add(dpBody('sat',sph,{bump:0,atm:[.22,.17,.1],ring:1}));const R=add(dpRings());q.rotation.set(.34,0,.3);R.material.uniforms.sun.value.copy(sv).applyQuaternion(q.quaternion.clone().invert())}
+  else if(s.p==='plu')DP.body=add(dpBody('plu',sph,{bump:.07,atm:[.1,.16,.26]}));
+  else if(s.p==='comet'){DP.body=add(dpBody('comet',dpRock(67,[1.35,.8,.85],true),{bump:.1,tint:[.3,.28,.26]}));q.add(dpGlow(0x9fc4ff,r*7,.3));const j=sv.clone().negate();for(let k=1;k<9;k++){const p=dpGlow(0xb9d2ff,r*(3+k*1.1),.12*(1-k/10));p.position.copy(j).multiplyScalar(r*k*1.2);q.add(p)}}
+  else if(s.p==='ast'){DP.body=add(dpBody('ast',dpRock(21,[1.25,.85,.9]),{bump:.09,tint:[.42,.3,.24]}));const c=add(dpBody('ast',dpRock(8,[1,.8,.9]),{bump:.12,tint:[.36,.29,.25]}),r*.2);c.position.set(r*2.5,r*.5,-r*1.2)}
+  else{DP.body=null;q.add(dpGlow(0xfff0d0,95,1),dpGlow(0xffffff,26,1))}
+  const m=buildModel(s.k,KIND_M[s.k]||800,5,'',{});m.scale.setScalar(1);m.position.copy(m.userData.bb.getCenter(new THREE.Vector3())).negate();
+  const w=new THREE.Group();w.add(m);if(s.k==='park')w.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),b);else w.rotation.set(.12,s.k==='juno'?.5:-.7,0);g.add(w); // Parker'ın kalkanı hep Güneş'e bakar
+  for(const p of m.userData.wings||[]){const z=sv.clone().applyQuaternion(w.quaternion.clone().invert());p.rotation.x=Math.atan2(z.z,z.y)}
+  DP.key.position.copy(sv).multiplyScalar(50);DP.fill.position.copy(b).multiplyScalar(-50);mdlEnv(new THREE.Vector3(0,1,0));DP.scene.add(g);
+  const bk=b.clone().negate(),e=Math.min(1,(G.wrap.clientWidth/Math.max(1,G.wrap.clientHeight))/1.3);Object.assign(DP,{on:true,st:s,g,m,w,q,b,t:0,len:m.userData.len,d:m.userData.len*1.02/e,bk});
+  DP.lab=document.createElement('div');DP.lab.className='gl-labels dp';DP.lab.innerHTML=`<span class="lb">${esc(s.n[0].toLocaleUpperCase(L('tr','en'))+s.n.slice(1))}</span>`;G.wrap.appendChild(DP.lab);
+  // gölgelendiriciler arka planda derlenir; o sırada yalnız yıldızlar görünür ve sahnenin süresi işlemez
+  g.visible=false;g.userData.busy=true;DP.lab.hidden=true;return G.renderer.compileAsync(DP.scene,DP.cam).catch(()=>{}).then(()=>{g.userData.busy=false;if(DP.g!==g)return disposeTree(g); // derleme sürerken silinen malzeme hata verir
+    g.visible=true;DP.lab.hidden=false;DP.t=0;deepWarm()})}
+function deepWarm(){ // kalan durakların gök cisimleri önceden derlenir
+  if(DP.warm)return;DP.warm=new THREE.Group();const s=new THREE.SphereGeometry(1,8,6);for(const k of ['sun','comet','jup','sat','plu'])DP.warm.add(dpBody(k,s));DP.warm.add(dpRings());G.renderer.compileAsync(DP.warm,DP.cam,DP.scene).catch(()=>{})}
+function deepDrop(){if(DP.g){DP.scene.remove(DP.g);if(!DP.g.userData.busy)disposeTree(DP.g);DP.g=null}DP.lab?.remove();DP.lab=null;DP.mats=[]}
+function deepEnd(){if(!DP.on)return;DP.on=false;deepDrop()}
+function deepFrame(dtr){ // ana döngüden, Dünya sahnesi yerine çağrılır
+  const W=G.lastW,H=Math.max(1,G.lastH),c=DP.cam,off=Math.round(H*.1);if(SHOW.play)DP.t+=dtr;if(c.aspect!==W/H||DP.vo!==H){c.aspect=W/H;DP.vo=H;c.setViewOffset(W,H,0,off,W,H);c.updateProjectionMatrix()}
+  const k=calm()?1:1-Math.pow(1-Math.min(1,DP.t/3.5),3),a=-.2+.016*DP.t,up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(up,DP.bk).normalize(),d=DP.d*(1+2.4*(1-k));
+  c.position.copy(DP.bk).multiplyScalar(Math.cos(a)).addScaledVector(side,Math.sin(a)).addScaledVector(up,.16).normalize().multiplyScalar(d);
+  const rt=new THREE.Vector3().crossVectors(up,c.position).normalize();c.lookAt(rt.multiplyScalar(-d*(W>H?.2:0))); // araç sağda, gök cismi solda
+  if(DP.body)DP.body.rotation.y+=dtr*(SHOW.play?.012:0);for(const u of DP.mats)u.t.value=DP.t+7;if(DP.st.k==='juno'&&SHOW.play)DP.w.rotateZ(dtr*.12);
+  G.renderer.shadowMap.needsUpdate=false;G.renderer.render(DP.scene,c);
+  const v=G.tmp.copy(DP.q.position).project(c),e=DP.lab.firstChild,r=DP_SET[DP.st.p][2]/(DP.q.position.distanceTo(c.position)*.8284)*H;e.style.left=clamp((v.x+1)/2*W-10,Math.min(e.offsetWidth+12,W-12),W-12)+'px';e.style.top=clamp((1-v.y)/2*H-r-(DP.st.p==='far'?34:16),46,H*.55)+'px';e.style.display=v.z<1?'':'none'}
+
+function deepScenes(){
+  DP.stops=DP_STOPS();const D=[...DP.stops].sort((a,b)=>a.km-b.km),lo=Math.log10(2e5),hi=Math.log10(4e10);
+  return [...DP.stops.map((s,i)=>({s:16,h:s.h,t:s.t,run(){return deepShow(i)}})),
+   {s:60,end:true,h:'',t:'',run(){return deepShow(DP.stops.length-1)},card:`<h2>${L('Ne kadar uzak?','How far is that?')}</h2><p class="dp-p">${L('Dünya’ya ortalama uzaklık ve bir telsiz sinyalinin yolda geçirdiği süre. Çubuklar logaritmiktir: her adım on kat demektir.','Average distance from Earth and the time a radio signal spends on the way. Bars are logarithmic: each step means ten times.')}</p>
+     <ul class="dp-l">${D.map(s=>`<li><span>${s.c}<small>${esc(s.n)}</small></span><i><u style="width:${clamp((Math.log10(s.km)-lo)/(hi-lo)*100,2,100)}%"></u></i><b>${kmTxt(s.km)}<small>${ltTxt(s.km)}</small></b></li>`).join('')}</ul>
+     <p class="dp-p">${L('Turdaki araç modelleri kendi ölçüleriyle, gök cisimlerinin boyu, rengi ve araca uzaklığı temsilî olarak çizildi.','The craft in this tour are drawn to size; the size, colour and distance of the bodies are illustrative.')}</p>
+     <div class="row"><button class="gl-b pri" data-sh="re">${L('Baştan izle','Watch again')}</button><button class="gl-b" data-sh="x">${L('Siteye dön','Back to the site')}</button></div>`}]}
+const deepStart=()=>whenGlobe(()=>showStart(deepScenes));
 </script>
 <script>
 'use strict';
@@ -4946,6 +5228,109 @@ document.addEventListener('change',e=>{if(e.target.name==='decf'){DEC.f=e.target
 </script>
 <script>
 'use strict';
+/* Afet senaryosu: seçilen yerde deprem olur; takımuydu ilk görüntüyü kaç dakikada yere ulaştırır?
+   Zincir: 1) çekim komutu, uydunun gördüğü ilk yer istasyonundan yüklenir, 2) aynı uydu bölgenin üstünden geçerken çeker, 3) ilk istasyona indirir, 4) görüntü işlenir.
+   Uydular mineSats() dizilişiyle, dairesel yörünge + J2 ile yayılır. İlk görüntüyü en erken ulaştıran uydu seçilir.
+   Tek bir an şansa bağlıdır; bu yüzden aynı hesap ilk 24 saatin (büyük filolarda daha kısa bir sürenin) her anı için yinelenir ve dağılımı verilir. */
+const QK={city:2,sar:false,proc:15,key:'',dt:20};
+const QK_PLACES=()=>[...CITIES.slice(0,12),['Kahramanmaraş',37.58,36.93],['Hatay',36.2,36.16],['Malatya',38.35,38.31],['Elazığ',38.68,39.22],['Çanakkale',40.15,26.41],['Muğla',37.22,28.36],...CITIES.slice(12)];
+function quakeRun(st,R,lat,lon,o={}){ // → {found, med, p90, best, worst, ev}; süreler dakika (görüntü işleme dahil)
+  const D=mineSats(R),dt=QK.dt,n=D.sats.length,hrs=clamp(Math.floor(2.6e6*dt/3600/n),8,96),N=Math.round(hrs*3600/dt),M=Math.round(N*(hrs>=72?.25:.34)),a=RE+R.h,w=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*w*ci;
+  const t0=o.t0??Date.now(),base=GL.t0||(GL.t0=Date.now()),we=7.2921159e-5,g0=gmstAt(t0),ang=clamp(nz(st.img.ang)||30,5,60),cT=Math.cos(lookArc(R.h,ang)),el=clamp(nz(st.eng.elev)||10,0,60)*D2R,cS=Math.cos(Math.acos(RE*Math.cos(el)/a)-el);
+  const ks=Object.keys(ST).filter(k=>st.eng.st[k]),G0=[[lat,lon],...ks.map(k=>[ST[k][1],ST[k][2]])].map(([f,l])=>[Math.cos(f*D2R),Math.sin(f*D2R),l*D2R]),nS=ks.length;if(!nS)return {none:'st'};
+  const gx=G0.map(()=>new Float64Array(N)),gy=G0.map(()=>new Float64Array(N)),day=new Uint8Array(N);
+  for(let i=0;i<N;i++){const th=g0+we*i*dt;G0.forEach(([c,,l],j)=>{gx[j][i]=c*Math.cos(l+th);gy[j][i]=c*Math.sin(l+th)});if(i%15===0){const s=sunEci(t0+i*dt*1e3),q=o.sar||s[0]*gx[0][i]+s[1]*gy[0][i]+s[2]*G0[0][1]>Math.sin(10*D2R)?1:0;for(let k=i;k<Math.min(N,i+15);k++)day[k]=q}}
+  const best=new Int32Array(M).fill(1e9),who=new Int32Array(M),nC=new Int32Array(N+1),nT=new Int32Array(N+1),c1=new Int32Array(M),c2=new Int32Array(M);
+  D.sats.forEach((s,q)=>{nC[N]=nT[N]=1e8;const d0=(t0-base)/1000;
+    for(let i=N-1;i>=0;i--){const t=d0+i*dt,u=s.u0+w*t,O=s.raan+od*t,cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O),x=cu*cO-su*ci*sO,y=cu*sO+su*ci*cO,z=su*si;
+      nT[i]=day[i]&&x*gx[0][i]+y*gy[0][i]+z*G0[0][1]>=cT?i:nT[i+1];let c=false;for(let j=1;j<=nS&&!c;j++)c=x*gx[j][i]+y*gy[j][i]+z*G0[j][1]>=cS;nC[i]=c?i:nC[i+1]}
+    for(let i=0;i<M;i++){const a1=nC[i];if(a1>=N)break;const b=nT[a1];if(b>=N)continue;const d=nC[b];if(d<best[i]){best[i]=d;who[i]=q;c1[i]=a1;c2[i]=b}}});
+  const V=[];for(let i=0;i<M;i++)if(best[i]<N)V.push((best[i]-i)*dt/60+QK.proc);const ok=V.length/M;if(!V.length)return {none:'pass',hrs,n};V.sort((x,y)=>x-y);const at=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];
+  const i0=best.findIndex(x=>x<N),ev=i0===0||best[0]<N?{q:who[0],cmd:c1[0]*dt,shot:c2[0]*dt,down:best[0]*dt}:null; // şu an olsa
+  if(ev){const s=D.sats[ev.q],p=(t,j)=>{const b=circPV(a,R.inc,s.raan,s.u0,t0+t*1e3,base),g=gmstAt(t0+t*1e3),[c,f,l]=G0[j];return (b[0]*c*Math.cos(l+g)+b[1]*c*Math.sin(l+g)+b[2]*f)/a};const near=t=>{let m=1,v=-2;for(let j=1;j<=nS;j++){const x=p(t,j);if(x>v){v=x;m=j}}return ks[m-1]};ev.k1=near(ev.cmd);ev.k2=near(ev.down);ev.t0=t0;ev.total=ev.down/60+QK.proc}
+  return {ok,med:at(.5),p10:at(.1),p90:at(.9),best:V[0],worst:V.at(-1),ev,hrs,n,all:R.count}}
+const durT=m=>m==null||!isFinite(m)?'–':m<.5?L('hemen','at once'):m<90?fmt(m,0)+L(' dk',' min'):m<2880?fmt(m/60,1)+L(' saat',' h'):fmt(m/1440,1)+L(' gün',' days');
+let qkRows=null,qkT=0;
+function quakeWhat(R,P){ // tek tek denenen iyileştirmeler
+  const out=[],run=(n,st,R2,o)=>{const r=quakeRun(st,R2,P[1],P[2],{sar:QK.sar,...o});out.push([n,r])},cp=(k,f=1)=>({...R,count:Math.min(600,R.count*k),eng:{...R.eng,con:{...R.eng.con,planes:Math.min(R.count*k,R.eng.con.planes*f)}}});
+  if(!QK.sar)run(L('Radar uydusu (gece ve bulutta da çeker)','Radar satellite (works at night and through cloud)'),S,R,{sar:true});
+  if(!S.eng.st.ankara){const c=clone(S);c.eng.st.ankara=true;run(L('Ankara’ya yer istasyonu','Add a ground station in Ankara'),c,R)}else if(!S.eng.st.svalbard){const c=clone(S);c.eng.st.svalbard=true;run(L('Svalbard’a yer istasyonu','Add a ground station in Svalbard'),c,R)}
+  if(R.inc>55&&R.inc<125){const R2={...R,inc:45};run(L('Yörünge eğimi 45°','45° orbital inclination'),S,R2)}
+  if(R.count<=300)run(L(`${R.count*2} uydu (iki kat düzlem)`,`${R.count*2} satellites (twice the planes)`),S,cp(2,2));if(R.count<=100)run(L(`${R.count*4} uydu (dört kat)`,`${R.count*4} satellites (four times)`),S,cp(4,2));return out}
+function quakeBar(E){const tot=E.down/60+QK.proc,seg=[[L('komut bekleme','waiting to send command'),E.cmd/60,'a'],[L('uydunun bölgeye varması','satellite reaching the area'),(E.shot-E.cmd)/60,'b'],[L('istasyona indirme','downlink to a station'),(E.down-E.shot)/60,'c'],[L('görüntüyü işleme','processing'),QK.proc,'d']];
+  return `<div class="qk-bar" aria-hidden="true">${seg.map(([,m,c])=>`<i class="${c}" style="flex:${Math.max(m,tot*.012)}"></i>`).join('')}</div><ol class="qk-seg">${seg.map(([n,m,c])=>`<li class="${c}"><b>${durT(m)}</b>${n}</li>`).join('')}</ol>`}
+function outQuake(){
+  const el=$('#quakeBox');if(!el||!LAST||S.tab!=='engineering')return;const R=LAST,PL=QK_PLACES(),P=PL[QK.city]||PL[2],key=[QK.city,QK.sar,QK.proc,S.lang,R.h,R.inc,R.count,R.eng.con.planes,S.img.ang,S.eng.elev,JSON.stringify(S.eng.st),JSON.stringify(S.eng.cst),S.m.name,Math.floor(Date.now()/6e5)].join('|');
+  if(key===QK.key&&el.innerHTML)return;QK.key=key;const r=QK.r=quakeRun(S,R,P[1],P[2],{sar:QK.sar}),E=r.ev;qkRows=null;
+  const no=r.none==='st'?[L('Açık bir yer istasyonu yok.','No ground station is switched on.'),L('Komut göndermek ve görüntüyü indirmek için yukarıdan en az bir istasyon seçin.','Choose at least one station above to send commands and receive images.')]:[L('Takımuydu bu yeri çekemiyor.','The constellation cannot image this place.'),L(`${fmt(r.hrs||0,0)} saat içinde uygun geçiş bulunamadı. Yörünge eğimi bu enlem için düşük olabilir.`,`No suitable pass within ${fmt(r.hrs||0,0)} hours. The inclination may be too low for this latitude.`)];
+  el.innerHTML=`<div class="card"><h3>${L('Afet senaryosu: ilk görüntü kaç dakikada gelir?','Disaster scenario: how soon does the first image arrive?')}</h3><p class="lead">${L(`${esc(P[0])} çevresinde deprem olduğunu varsayın. Komutun uyduya gitmesinden görüntünün işlenmesine kadar geçen süre tasarımınızla hesaplanır.`,`Imagine an earthquake near ${esc(P[0])}. The time from sending the command to a finished image is computed from your design.`)}</p>
+   <div class="grid"><div class="fld"><label for="qkCity">${L('Depremin yeri','Earthquake location')}</label><div class="inp"><select id="qkCity">${PL.map((c,i)=>`<option value="${i}" ${i===QK.city?'selected':''}>${c[0]}</option>`).join('')}</select></div></div>
+    <div class="fld"><label for="qkSar">${L('Kamera türü','Sensor')}</label><div class="inp"><select id="qkSar"><option value="0" ${QK.sar?'':'selected'}>${L('Optik (gündüz ve açık havada)','Optical (daylight, clear sky)')}</option><option value="1" ${QK.sar?'selected':''}>${L('Radar (gece ve bulutta da)','Radar (night and cloud too)')}</option></select></div></div>
+    <div class="fld"><label for="qkProc">${L('Görüntüyü işleme','Processing time')}</label><div class="inp"><select id="qkProc">${[5,15,30,60].map(v=>`<option value="${v}" ${v===QK.proc?'selected':''}>${v} ${L('dakika','minutes')}</option>`).join('')}</select></div></div></div>
+   ${r.none?`<ul class="notes">${li('t-bad',...no)}</ul>`:`<p class="nextp"><small>${L('Depremin saati rastgeleyse beklenen süre (ortanca)','Expected time for a random moment (median)')}</small><b>${durT(r.med)}</b><span>${L(`On olaydan dokuzunda en geç ${durT(r.p90)}; en iyi durumda ${durT(r.best)}.`,`Within ${durT(r.p90)} in nine cases out of ten; ${durT(r.best)} at best.`)}${r.ok<.995?' '+L(`Anların ${pctS(1-r.ok)} kadarında ${fmt(r.hrs,0)} saatlik pencerede görüntü gelmiyor.`,`For ${pctS(1-r.ok)} of moments no image arrives within the ${fmt(r.hrs,0)}-hour window.`):''}</span></p>
+    ${E?`<h4>${L(`Deprem şu an olsaydı: ${durT(E.total)}`,`If it happened right now: ${durT(E.total)}`)}</h4>${quakeBar(E)}<p class="muted small">${L(`Komut ${esc(ST[E.k1][0])} istasyonundan gider, görüntü ${esc(ST[E.k2][0])} istasyonuna iner. Çeken uydu: ${E.q+1} numara.`,`The command goes up from ${esc(ST[E.k1][0])}, the image comes down at ${esc(ST[E.k2][0])}. Imaging satellite: number ${E.q+1}.`)}</p>`:''}
+    <div class="row" style="margin:10px 0">${E?`<button class="btn pri" id="btnQkGo">${L('Kürede izle','Watch on the globe')}</button>`:''}<button class="btn" id="btnQkWhat">${L('Nasıl hızlanır?','How to make it faster?')}</button></div><div id="qkWhat" aria-live="polite"></div>`}
+   <p class="muted small">${L(`Uydular en çok ${fmt(clamp(nz(S.img.ang)||30,5,60),0)}° yana yatarak çekim yapar (Görüntüleme bölümündeki değer).${QK.sar?'':' Bulut hesaba katılmaz; bulutluysa optik uydu bekler.'} Tasarımınız henüz yörüngede olmadığı için “şu an” sonucu temsilidir.`,`Satellites can look up to ${fmt(clamp(nz(S.img.ang)||30,5,60),0)}° off to the side (set in the Imaging section).${QK.sar?'':' Cloud is not included; optical satellites have to wait it out.'} Your design is not in orbit yet, so the “right now” result is illustrative.`)}</p></div>`}
+function quakeWhatUI(){const b=$('#btnQkWhat'),w=$('#qkWhat');if(!w||!QK.r)return;b.disabled=true;w.innerHTML=`<p class="muted">${L('Seçenekler deneniyor…','Trying the options…')}</p>`;
+  setTimeout(()=>{const P=QK_PLACES()[QK.city],rows=qkRows=quakeWhat(LAST,P),r0=QK.r;if(!$('#qkWhat'))return;$('#qkWhat').innerHTML=`<div class="tbl"><table class="qkt"><thead><tr><th>${L('Değişiklik','Change')}</th><th>${L('Beklenen süre','Expected time')}</th><th>${L('Fark','Difference')}</th></tr></thead><tbody><tr><td><b>${L('Şimdiki tasarım','Current design')}</b></td><td class="n">${durT(r0.med)}</td><td></td></tr>${rows.map(([n,r])=>r.none?`<tr><td>${n}</td><td class="n">${L('görüntü yok','no image')}</td><td></td></tr>`:`<tr><td>${n}</td><td class="n">${durT(r.med)}</td><td class="n"><b class="${r.med<r0.med*.97?'t-good':r.med>r0.med*1.03?'t-bad':''}" style="color:var(--tone,inherit)">${Math.abs(r.med/r0.med-1)<.03?L('aynı','same'):(r.med<r0.med?'−':'+')+durT(Math.abs(r.med-r0.med))}</b></td></tr>`).join('')}</tbody></table></div>`;b.disabled=false},40)}
+
+/* ---- kürede canlandırma: zaman, olayların arasında hızlı, olay anında durur ---- */
+function quakeStart(){whenGlobe(()=>{const E=QK.r?.ev;if(!E)return;if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();if(G.insp)inspEnd();select(null);G.follow=null;
+  const P=QK_PLACES()[QK.city],ms=(a,b)=>clamp((b-a)/420,1.2,9),T=[[0,3.2,0,0],[0,ms(0,E.cmd),0,E.cmd],[1,2.2,E.cmd,E.cmd],[1,ms(E.cmd,E.shot),E.cmd,E.shot],[2,3,E.shot,E.shot+6],[2,ms(E.shot,E.down),E.shot+6,Math.max(E.shot+6,E.down)],[3,2.6,E.down,E.down],[4,4,E.down,E.down+QK.proc*60]]; // [evre, süre sn, başlangıç, bitiş]
+  toggleFull(true);$('#glLayers').hidden=true;const grp=new THREE.Group(),ln=c=>{const l=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3)),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.95,depthWrite:false}));l.frustumCulled=false;l.visible=false;grp.add(l);return l},
+    rings=[0,1,2].map(()=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(96*3),3)),new THREE.LineBasicMaterial({color:0xff5a3c,transparent:true,depthWrite:false}));l.frustumCulled=false;grp.add(l);return l}),pt=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3)),new THREE.PointsMaterial({color:0xffffff,size:13,sizeAttenuation:false,transparent:true}));pt.frustumCulled=false;grp.add(pt);G.scene.add(grp);
+  const el=document.createElement('div');el.className='gl-pan gl-qk';el.innerHTML=`<small>${L('Deprem','Earthquake')}: ${esc(P[0])}</small><div class="gl-big"></div><ol>${[L('Deprem oldu','The earthquake strikes'),L('Komut uyduya gönderildi','Command sent to the satellite'),L('Uydu bölgeyi çekti','The satellite took the image'),L('Görüntü yere indi','Image received on the ground'),L('Görüntü hazır','Image ready')].map(t=>`<li>${t}<b></b></li>`).join('')}</ol><div class="row"><button class="gl-b" data-gl="q:re">${L('Yeniden','Again')}</button><button class="gl-b pri" data-gl="q:x">${L('Kapat','Close')}</button></div>`;G.wrap.appendChild(el);
+  G.quake={E,P,T,i:0,s:0,grp,rings,up:ln(0x7fe3a1),shot:ln(0xffd36b),down:ln(0x6fc7ff),pt,el,auto:true,warp:CLK.warp,t:0};CLK.play=false;CLK.live=false;CLK.t=E.t0;requestProp();G.controls.minDistance=RE*KM*1.012;G.controls.target.set(0,0,0);G.fly=null;G.controls.addEventListener('start',quakeHand)})}
+const quakeHand=()=>{if(G.quake)G.quake.auto=false};
+function quakeEnd(){const q=G?.quake;if(!q)return;G.quake=null;G.controls.removeEventListener('start',quakeHand);G.scene.remove(q.grp);disposeTree(q.grp);q.el.remove();CLK.t=Date.now();CLK.play=CLK.live=true;CLK.warp=1;$('#glWarp').value='1';requestProp()}
+function quakeAct(a){if(a==='re'){const q=G.quake;q.i=q.s=q.t=0;q.auto=true}else{quakeEnd();toggleFull(false);homeView()}}
+function quakeFrame(dtr){
+  const q=G.quake;if(GL.sim||G.kess||G.insp||G.sel)return quakeEnd();const {E,T,P}=q;q.t+=dtr;q.s+=dtr;while(q.i<T.length-1&&q.s>=T[q.i][1]){q.s-=T[q.i][1];q.i++}
+  const [ph,len,a,b]=T[q.i],k=clamp(q.s/len,0,1),e=k*k*(3-2*k),sec=a+(b-a)*e,last=q.i===T.length-1&&k>=1;CLK.play=CLK.live=false;CLK.t=E.t0+sec*1e3;
+  const gll=(la,lo)=>{const g=gmstAt(CLK.t),c=Math.cos(la*D2R);return toS(RE*c*Math.cos(lo*D2R+g),RE*c*Math.sin(lo*D2R+g),RE*Math.sin(la*D2R))},C=gll(P[1],P[2]),d=G.mineDef,s=d.sats[E.q]||d.sats[0],X=toS(...circPV(d.a,d.inc,s.raan,s.u0,CLK.t,d.t0)),u=C.clone().normalize();
+  q.rings.forEach((r,i)=>{const w=(q.t*.28+i/3)%1;ringPts(r.geometry.attributes.position,u,.012+w*.16);r.material.opacity=(1-w)*(q.i===0?1:.55)});q.pt.geometry.attributes.position.array.set([X.x,X.y,X.z]);q.pt.geometry.attributes.position.needsUpdate=true;
+  const link=(l,on,k)=>{l.visible=on;if(on){const p=k?gll(ST[k][1],ST[k][2]):C;l.geometry.attributes.position.array.set([X.x,X.y,X.z,p.x,p.y,p.z]);l.geometry.attributes.position.needsUpdate=true;l.material.opacity=.55+.45*Math.sin(q.t*14)}};
+  link(q.up,q.i===2,E.k1);link(q.shot,q.i===4);link(q.down,q.i===6,E.k2);
+  if(q.auto){const st=k=>gll(ST[k][1],ST[k][2]),tg=(q.i===0?C:q.i<=2?X.clone().lerp(st(E.k1),.4):q.i<=5&&q.i>=4||q.i===3?X.clone().lerp(C,q.i===4?.6:.3):q.i===6?X.clone().lerp(st(E.k2),.4):C).normalize(),c=G.camera.position,r=(q.i===0||q.i===2||q.i===4||q.i===6||last?14.5:18)*Math.max(1,fitK()),m=1-Math.exp(-dtr*2.1),dir=c.clone().normalize().lerp(tg,m).normalize();c.copy(dir.multiplyScalar(c.length()+(r-c.length())*m))}
+  const min=sec/60,hh=Math.floor(min/60);q.el.querySelector('.gl-big').textContent=hh?`${hh} ${L('sa','h')} ${fmt(min%60,0)} ${L('dk','min')}`:`${fmt(min,0)} ${L('dakika','minutes')}`;const at=[0,E.cmd,E.shot,E.down,E.down+QK.proc*60],on=last?5:Math.max(1,[1,1,2,2,3,3,4,4][q.i]);[...q.el.querySelectorAll('li')].forEach((l,i)=>{l.className=i<on?'on':'';l.lastChild.textContent=i&&i<on?durT(at[i]/60):''})}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='qkCity')QK.city=+t.value;else if(t.id==='qkSar')QK.sar=t.value==='1';else if(t.id==='qkProc')QK.proc=+t.value;else return;outQuake();$('#'+t.id)?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.id==='btnQkGo')quakeStart();else if(b?.id==='btnQkWhat')quakeWhatUI()});
+</script>
+<script>
+'use strict';
+/* Güneş fırtınası paneli (Risk adımı). Hesap js/core/storm.js içindedir; burada yalnızca gösterim var. */
+const STM={lv:4,days:1,show:false};
+const STM_N=()=>['',L('küçük','minor'),L('orta','moderate'),L('güçlü','strong'),L('şiddetli','severe'),L('aşırı','extreme')];
+const mTxt=m=>m==null?'–':m<.01?L('1 cm’den az','under 1 cm'):m<1?fmt(m*100,0)+' cm':m<1e4?fmt(m,m<10?1:0)+' m':fmt(m/1000,0)+' km',slTxt=k=>k<.001?L('1 m’den az','under 1 m'):k<1?fmt(k*1000,0)+' m':fmt(k,k<10?1:0)+' km',
+  dv2=v=>v<.001?L('1 mm/s’den az','under 1 mm/s'):v<.1?fmt(v*1000,0)+' mm/s':fmt(v,v<10?2:0)+' m/s',kg2=k=>k==null?L('itki yok','no propulsion'):k<.001?(k<1e-6?L('1 mg’dan az','under 1 mg'):fmt(k*1e6,0)+' mg'):k<1?fmt(k*1000,0)+' g':fmt(k,k<10?2:0)+' kg';
+function stormRisk(R,c){ // Konum kayması 1 km'yi aşınca yakın geçiş uyarıları güvenilmez sayılır; kaçınmanın puan indirimi (×0,6) kalkar
+  const r=R.risk.list.find(x=>x.k==='debris').s,off=S.sus.cola&&c.slip>1;return {now:r,then:off?clamp(r/.6,5,98):r,off}}
+function outStorm(){
+  const el=$('#stormBox'),R=LAST;if(!el||!R||S.tab!=='risk')return;
+  const N=STM_N(),A=[1,2,3,4,5].map(l=>stormCalc(R,l,STM.days)),c=A[STM.lv-1],k=stormRisk(R,c),T=stormLife(R),low=R.o.decay<1,tone=c.loss>=5000?'t-bad':c.slip>1?'t-warn':'t-good',sat=R.count>1?L('Her uydu','Each satellite'):L('Uydu','The satellite'),dd=STM.days===1?L('1 günde','in 1 day'):L(`${STM.days} günde`,`in ${STM.days} days`),nC=c.cyc;
+  const notes=[];
+  if(!R.sus.hasProp)notes.push(li(low?'t-bad':'t-warn',L('Uydunun motoru yok.','The satellite has no engine.'),L('Kaybedilen yükseklik geri alınamaz; her fırtına görevi biraz kısaltır.','Lost altitude cannot be recovered; each storm shortens the mission a little.')));
+  if(k.off)notes.push(li('t-bad',L(`Çarpışma riski ${fmt(k.now,0)} puandan ${fmt(k.then,0)} puana çıkar.`,`Collision risk rises from ${fmt(k.now,0)} to ${fmt(k.then,0)} points.`),L(`Uydu, tahmin edilen yerinden ${slTxt(c.slip)} sapar. Bu durumda yakın geçiş uyarılarına güvenilemez ve kaçınma manevrası işe yaramaz.`,`The satellite drifts ${slTxt(c.slip)} from its predicted place. Close-approach warnings can then no longer be trusted and avoidance manoeuvres stop helping.`)));
+  else if(S.sus.cola)notes.push(li('t-good',L('Çarpışma önleme çalışmaya devam eder.','Collision avoidance keeps working.'),L(`Konum kayması ${slTxt(c.slip)}; uyarıların güvenilir olduğu 1 km sınırının altında.`,`The position error is ${slTxt(c.slip)}, below the 1 km limit for trusting the warnings.`)));
+  else notes.push(li('t-warn',L('Çarpışma önleme kapalı.','Collision avoidance is off.'),L(`Risk puanı zaten ${fmt(k.now,0)}. Konum kayması ${slTxt(c.slip)} olur.`,`The risk score is already ${fmt(k.now,0)}. The position error would be ${slTxt(c.slip)}.`)));
+  if(R.h<300)notes.push(li('t-bad',L('Bu yükseklikte fırtına uydu kaybettirebilir.','At this altitude a storm can cost satellites.'),L('Şubat 2022’de küçük bir fırtına, 210 km’ye bırakılan 49 Starlink uydusundan 38’ini düşürdü.','In February 2022 a minor storm brought down 38 of 49 Starlink satellites released at 210 km.')));
+  el.innerHTML=`<div class="card"><h3>${L('Güneş fırtınası senaryosu','Solar storm scenario')}</h3><p class="lead">${L('Güneş fırtınası üst atmosferi ısıtır ve şişirir. Uydunun geçtiği yerde hava yoğunlaşır, uydu daha hızlı alçalır ve takip edilen konumundan sapar.','A solar storm heats the upper atmosphere and makes it swell. The air along the orbit gets denser, the satellite sinks faster and drifts from its tracked position.')}</p>
+   <div class="row" style="gap:10px 18px;margin:8px 0 4px"><div class="seg" role="radiogroup" aria-label="${L('Fırtına şiddeti','Storm severity')}">${[1,2,3,4,5].map(l=>`<label><input type="radio" name="stlv" value="${l}" ${STM.lv===l?'checked':''}><span>G${l}<span class="sr"> ${N[l]}</span></span></label>`).join('')}</div>
+    <div class="seg" role="radiogroup" aria-label="${L('Fırtınanın süresi','Storm duration')}">${[1,2,3].map(d=>`<label><input type="radio" name="stdy" value="${d}" ${STM.days===d?'checked':''}><span>${d} ${L('gün',d>1?'days':'day')}</span></label>`).join('')}</div></div>
+   <p class="nextp ${tone}"><small>${L(`G${STM.lv} (${N[STM.lv]}) fırtınada ${fmt(R.h,0)} km’deki hava yoğunluğu`,`Air density at ${fmt(R.h,0)} km in a G${STM.lv} (${N[STM.lv]}) storm`)}</small><b>${fmt(c.k,1)} ${L('kat','×')}</b><span>${L(`${sat} ${dd} ${mTxt(c.loss)} alçalır; sakin günlerde bu ${mTxt(c.q*STM.days)} olurdu.`,`${sat} sinks ${mTxt(c.loss)} ${dd}; on calm days it would be ${mTxt(c.q*STM.days)}.`)}</span></p>
+   <ul class="notes">${notes.join('')}</ul>
+   <div class="tbl" style="margin-top:12px"><table class="stmt"><thead><tr><th>${L('Şiddet','Severity')}</th><th>${L('Yoğunluk','Density')}</th><th>${L('Alçalma','Altitude loss')}</th><th>${L('Konum kayması','Position error')}</th><th>${L('Geri çıkmak için yakıt','Propellant to recover')}</th></tr></thead><tbody>${A.map(x=>`<tr ${x.lv===STM.lv?'class="on"':''}><td><b>G${x.lv}</b> ${N[x.lv]}</td><td class="n">${fmt(x.k,1)}×</td><td class="n">${mTxt(x.loss)}</td><td class="n">${slTxt(x.slip)}</td><td class="n">${x.kg==null?'–':kg2(x.kg)}</td></tr>`).join('')}</tbody></table></div>
+   <p style="margin-top:12px">${L(`<b>Görev boyunca:</b> ${R.life} yılda yaklaşık ${fmt(nC,nC<10?1:0)} gün G${STM.lv} düzeyinde geçer. Bütün fırtınalar birlikte uydu başına ${T.kg==null?`${mTxt(T.m)} fazladan alçalma`:`${dv2(T.dv)} hız değişimi ve ${kg2(T.kg)} fazladan yakıt`} demektir.`,`<b>Over the mission:</b> about ${fmt(nC,nC<10?1:0)} days in ${R.life} years reach G${STM.lv}. All storms together mean ${T.kg==null?`${mTxt(T.m)} of extra altitude loss`:`${dv2(T.dv)} of velocity change and ${kg2(T.kg)} of extra propellant`} per satellite.`)}</p>
+   <div class="row" style="margin:10px 0"><button class="btn${STM.show?' pri':''}" id="btnStm" aria-pressed="${STM.show}">${STM.show?L('Kutup ışıklarını normale döndür','Return the aurora to normal'):L('Kutup ışıklarını kürede göster','Show the aurora on the globe')}</button></div>
+   <details><summary>${L('Nasıl hesaplanıyor?','How is this computed?')}</summary><p class="small" style="margin-top:6px">${L('Fırtınanın Kp değeri üst atmosferin sıcaklığına çevrilir (Jacchia 1977), yoğunluk artışı azot, oksijen ve helyum için ayrı ayrı bulunur. Alçalma, sitenin yörünge ömrü modelindeki günlük değerle bu katın çarpımıdır. Fırtınanın bütün süre boyunca en yüksek düzeyinde kaldığı varsayılır; bu yüzden sonuçlar üst sınıra yakındır. Fırtına günlerinin sayısı NOAA’nın 11 yıllık ortalamasıdır. Elektronik arızalar hesaba katılmaz ve bu panel genel skoru değiştirmez.','The Kp index of the storm is turned into upper-atmosphere temperature (Jacchia 1977) and the density increase is found separately for nitrogen, oxygen and helium. Altitude loss is the daily value of the site’s orbit lifetime model times that factor. The storm is assumed to stay at its peak the whole time, so results are close to an upper bound. The number of storm days is NOAA’s 11-year average. Electronic failures are not included, and this panel does not change the overall score.')}</p></details></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='stlv')STM.lv=+t.value;else if(t.name==='stdy')STM.days=+t.value;else return;outStorm();$(`input[name="${t.name}"]:checked`)?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{if(e.target.closest('button')?.id!=='btnStm')return;STM.show=!STM.show;outStorm();$('#btnStm').focus({preventScroll:true});if(STM.show)whenGlobe(()=>stormView())});
+function stormView(){ // kuzey kutbuna yandan bakış: kutup ışığı halkası fırtınada güneye iner
+  if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();quakeEnd();if(G.insp)inspEnd();select(null);G.follow=null;if(innerWidth<900)toggleFull(true);else $('#orbit3d').scrollIntoView({behavior:'smooth',block:'nearest'});
+  const s=G.earthMat.uniforms.sun.value,d=new THREE.Vector3(-s.x,0,-s.z).normalize().multiplyScalar(.75);d.y=1;flyTo(new THREE.Vector3(),d.normalize().multiplyScalar(17*Math.max(1,fitK())))}
+</script>
+<script>
+'use strict';
 /* Finans adımı: hedefe göre öneri ve fırlatma aracı karşılaştırması. */
 
 /* ---------- hedef ---------- */
@@ -6146,6 +6531,96 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnPptx'))pptMake()}
 </script>
 <script>
 'use strict';
+/* Jüri soru-cevap sayfası: aracın ve projenin zayıf noktalarından olası sorular, sayılı hazır cevaplar.
+   JURY_ACC: iki geriye dönük sınamanın sonuçları (ayrı doğrulama raporlarından; doğruluk = 100 − ortalama mutlak yüzde sapma). */
+const JURY_ACC={ir:{n:'Iridium NEXT',y:'2019–2023',rev:96.5,ox:88.7,eb:92.6,all:92.6,naive:87.2},gs:{n:'Globalstar',y:'2014–2018',rev:95.4,ox:90.5,eb:58.9,all:81.6,naive:74.9}};
+const JURY={open:{}};
+const jNum=(a,b)=>L('%'+fmt(a,b),fmt(a,b)+'%');
+function juryTool(){ // aracın kendisi hakkında: [soru, cevap, kanıt ya da gösterilecek yer]
+  const a=JURY_ACC.ir,g=JURY_ACC.gs,m=k=>jNum((a[k]+g[k])/2,1),p=v=>jNum(v,1);
+  return [
+  [L('Bu aracın verdiği sonuçlar ne kadar doğru?','How accurate are the results of this tool?'),
+   L(`İki gerçek şirketle sınadık. Siteye yalnızca başlangıç yılında bilinen veriler girildi, sonraki beş yıl tahmin ettirildi ve açıklanan sonuçlarla karşılaştırıldı. Gelir tahmini ortalama ${m('rev')}, gider tahmini ${m('ox')} doğru çıktı. Uydunun bir turunun süresi Iridium’da on binde beş, Globalstar’da on binde bir saptı.`,`We tested it against two real companies. Only data known in the starting year was entered, the next five years were predicted and compared with the published results. Revenue was ${m('rev')} accurate on average and operating cost ${m('ox')}. The orbital period was within 0.05% for Iridium and 0.01% for Globalstar.`),
+   L(`${a.n} (${a.y}): gelir ${p(a.rev)}, gider ${p(a.ox)}, EBITDA ${p(a.eb)}. ${g.n} (${g.y}): gelir ${p(g.rev)}, gider ${p(g.ox)}, EBITDA ${p(g.eb)}.`,`${a.n} (${a.y}): revenue ${p(a.rev)}, operating cost ${p(a.ox)}, EBITDA ${p(a.eb)}. ${g.n} (${g.y}): revenue ${p(g.rev)}, operating cost ${p(g.ox)}, EBITDA ${p(g.eb)}.`)],
+  [L(`${g.n} sınamasında EBITDA doğruluğu neden ${p(g.eb)} kaldı?`,`Why was EBITDA only ${p(g.eb)} accurate in the ${g.n} test?`),
+   L('EBITDA, gelir ile giderin farkıdır. Globalstar’ın kârı o yıllarda gelirinin yalnızca dörtte biri kadardı. Böyle ince bir farkta gelir ve giderdeki yüzde 5–10’luk hatalar kârda yüzde 40’ı buldu. Iridium’un kâr oranı yüksek olduğu için aynı hata orada küçük kaldı. Ders şu: kâr oranı düşük projelerde tek sayıya değil, Monte Carlo aralığına bakılmalı.','EBITDA is the gap between revenue and cost. Globalstar kept only about a quarter of its revenue as profit in those years. With such a thin gap, errors of 5–10% in revenue and cost grew to about 40% in profit. Iridium has a high margin, so the same error stayed small there. The lesson: for low-margin projects look at the Monte Carlo range, not at a single number.'),
+   L(`Her yılı ilk yılın aynısı sayan basit tahmin daha kötüydü: Globalstar’da ortalama ${p(g.naive)}, sitede ${p(g.all)}; Iridium’da ${p(a.naive)} ve ${p(a.all)}.`,`The simple forecast of repeating the first year did worse: ${p(g.naive)} on average for Globalstar against ${p(g.all)} for the site; ${p(a.naive)} and ${p(a.all)} for Iridium.`)],
+  [L('Sonuçları bildiğiniz için girdileri ona göre ayarlamış olamaz mısınız?','Could you have tuned the inputs because you knew the outcome?'),
+   L('Girdi kuralı önceden sabitti: büyüme oranı başlangıç yılında bilinen veriden alındı ve beş yıl değişmedi; gider hiç artırılmadı. Sitenin kodu sınama için değiştirilmedi. Girdi dosyaları ve kaynak bağlantıları raporlarda var; isteyen aynı dosyayı yükleyip aynı sonucu alabilir.','The input rule was fixed beforehand: the growth rate came from data known in the starting year and stayed the same for five years; operating cost was never raised. The site’s code was not changed for the tests. The input files and source links are in the reports, so anyone can load the same file and get the same result.'),
+   L('İki şirket az bir örnektir; başka projelerde oran farklı çıkabilir. Bunu raporda da yazdık.','Two companies are a small sample; other projects may differ. The reports say so too.')],
+  [L('Modelin en zayıf yanı nedir?','What is the weakest part of the model?'),
+   L('Yıllık gideri sabit tutması. İki sınamada da en belirgin sapma buradan geldi: gerçek şirketlerde gider zamanla arttı. Ayrıca uydu arızaları, rakiplerin fiyat kırması ve elektronik bozulmalar ayrı ayrı modellenmiyor.','It keeps yearly operating cost flat. In both tests this was the clearest source of error: real companies saw cost grow over time. Satellite failures, price wars and electronic damage are not modelled one by one either.'),
+   L('Göstermek için: Finans adımındaki duyarlılık grafiği, giderin %20 artmasının değeri ne kadar değiştirdiğini verir.','To show: the sensitivity chart in the Finance step tells how much a 20% cost rise changes the value.')],
+  [L('Veriler nereden geliyor, güncel mi?','Where does the data come from and is it current?'),
+   L(`Uydu konumları CelesTrak’in yayımladığı yörünge kayıtlarından, güneş etkinliği ABD’nin NOAA kurumundan, Dünya görüntüsü NASA’dan gelir. ${TLE?`Şu anda ${fmt(TLE.objs.length,0)} gerçek nesne yüklü.`:'Bağlantı yoksa site temsili bir katalogla çalışır ve bunu ekranda söyler.'}`,`Satellite positions come from the orbit records published by CelesTrak, solar activity from NOAA and Earth imagery from NASA. ${TLE?`${fmt(TLE.objs.length,0)} real objects are loaded right now.`:'Without a connection the site uses an illustrative catalogue and says so on screen.'}`),
+   L('Konumlar, bu kayıtların resmî yayılım yöntemi SGP4 ile hesaplanır.','Positions are computed with SGP4, the standard method for these records.')],
+  [L('Bunu yapan başka programlar yok mu? Sizin farkınız ne?','Are there no other programs that do this? What is different here?'),
+   L('Yörünge programları (örneğin STK ve GMAT) çok daha ayrıntılı yörünge hesabı yapar ama iş planı çıkarmaz. Finans şablonları ise yörüngeyi bilmez. Burada ikisi bağlı: irtifayı değiştirdiğinizde uydu ömrü, yakıt, çarpışma riski, izin durumu ve genel skor birlikte değişir. Kurulum istemez, tarayıcıda çalışır, Türkçe ve İngilizcedir.','Orbit programs such as STK and GMAT compute orbits in far more detail but do not produce a business plan. Finance templates know nothing about orbits. Here the two are linked: change the altitude and lifetime, propellant, collision risk, permits and the overall score change together. It needs no installation, runs in the browser and works in Turkish and English.'),
+   L('Göstermek için: Görev adımında irtifa kaydırıcısını oynatıp skor şeridini izletin.','To show: move the altitude slider in the Mission step and watch the score bar.')],
+  [L('Genel skor ne anlama geliyor? Ağırlıkları kim belirledi?','What does the overall score mean? Who chose the weights?'),
+   L(`Skor bir ön eleme puanıdır, yatırım kararı değildir. Finans %${WEIGHTS.fin}, mevzuat %${WEIGHTS.reg}, sürdürülebilirlik %${WEIGHTS.sus}, risk dayanıklılığı %${WEIGHTS.res} ağırlık taşır. Ağırlıkları biz seçtik: para kazanmayan proje yaşamaz, izni olmayan proje uçamaz. Her puanın hangi sayıdan geldiği ekranda ve raporda açıktır.`,`The score is a first screening, not an investment decision. Finance weighs ${WEIGHTS.fin}%, compliance ${WEIGHTS.reg}%, sustainability ${WEIGHTS.sus}% and risk resilience ${WEIGHTS.res}%. We chose the weights: a project that makes no money does not survive, and one without permits does not fly. The source of every point is visible on screen and in the report.`),
+   L('Gerçek Iridium projesi 45 puan aldı, çünkü 3 milyar dolarlık yatırım beş yılda geri dönmüyor. Skor beş yıllık pencereye bakar.','The real Iridium project scored 45, because a 3 billion dollar investment does not pay back in five years. The score looks at a five-year window.')],
+  [L('Çarpışma olasılığını nasıl hesaplıyorsunuz?','How do you compute the collision probability?'),
+   L('Uydunun irtifasındaki 50 km’lik katmanda kaç nesne olduğu sayılır. Nesneler bir gazın molekülleri gibi düşünülür: sayıları, hızları ve uydunun boyu bir yıldaki beklenen çarpışma sayısını verir. Parçalanma, NASA’nın standart modeliyle hesaplanır. Tek bir uydu için kesin uyarı değildir; o iş için operatörler hassas konum verisi kullanır.','We count the objects in the 50 km layer around the satellite’s altitude. They are treated like gas molecules: their number, speed and the size of the satellite give the expected collisions per year. Break-ups follow NASA’s standard model. It is not a precise warning for one satellite; operators use precise position data for that.'),
+   L('Göstermek için: Risk adımındaki çarpışma kartı ve küredeki canlandırma.','To show: the collision card in the Risk step and the animation on the globe.')],
+  [L('Yapay zekâ kullandınız mı?','Did you use artificial intelligence?'),
+   L('Kod yazımında yapay zekâdan yardım alındı. Sitenin hesapları ise yapay zekâ tahmini değil, açık formüllerdir: aynı girdi her zaman aynı sonucu verir. Formüller teknik belgede yazılıdır ve otomatik testlerle denetlenir.','AI assistance was used to write the code. The calculations themselves are open formulas, not AI guesses: the same input always gives the same result. The formulas are written in the technical document and checked by automated tests.'),
+   L('Bu soruya kendi katkınızı da anlatarak cevap verin: konu seçimi, varsayımlar, sınama ve yorum.','Answer this with your own contribution too: choice of topic, assumptions, testing and interpretation.')]]}
+function juryProj(R){ // projenin kendi zayıf noktaları; yalnızca geçerli olanlar sorulur. w: soru ihtimali
+  const o=[],b=R.fin.base,f=S.fin,A=(w,q,a,s)=>o.push({w,q,a,s}),cs=conjStats(R),mc=R.x.mc,yr=L('yıl','years'),pess=R.fin.pess,rg=riskReg(R),reg=R.reg.items.filter(i=>i.m&&!i.done);
+  const be=R.x.be!=null&&b.rev0>0?R.x.be/b.rev0-1:null,op=R.fin.sens.find(x=>x.k==='opex');
+  if(b.payback==null)A(10,L(`Yatırım ${b.H} yılda geri dönmüyor. Bu proje neden yapılsın?`,`The investment does not pay back in ${b.H} years. Why do this project?`),
+    L(`Doğru: ${b.H}. yıl sonunda ${cm(-b.cum)} ${cu()} açık kalıyor. Uyduların ömrü ${R.life} yıl; ${R.life>b.H?'kazanç analiz penceresinden sonra da sürer.':'bu yüzden gelir artmadan ya da yatırım azalmadan proje kendini ödemez.'} ${nz(f.gov)>0?'Gelirin bir bölümü kamu kurumlarından gelir; sağladığı yarar yalnızca parayla ölçülmez.':'Kamu desteği ve ön satış bu açığı küçültmenin ilk yollarıdır.'}`,`True: ${cm(-b.cum)} ${cu()} is still missing after year ${b.H}. The satellites last ${R.life} years; ${R.life>b.H?'income continues after the analysis window.':'so the project does not pay for itself unless revenue grows or investment shrinks.'} ${nz(f.gov)>0?'Part of the revenue comes from public bodies, and the benefit to them is not only financial.':'Public support and pre-sales are the first ways to close the gap.'}`),
+    be!=null&&be>0?L(`Değer yaratması için ilk yıl gelirinin ${jNum(be*100,0)} daha yüksek olması gerekir.`,`First-year revenue would have to be ${jNum(be*100,0)} higher for the project to create value.`):L('Analiz süresi Finans adımından uzatılabilir.','The analysis period can be extended in the Finance step.'));
+  else A(8,L('Yatırım ne zaman geri dönüyor, hangi varsayımla?','When does the investment pay back, and on what assumption?'),
+    L(`${fmt(b.payback,1)} yılda. Yatırım ${cm(b.capex)} ${cu()}, ilk yıl geliri ${cm(b.rows[1].rev)} ${cu()}, yıllık gider ${cm(b.cost)} ${cu()} ve yıllık büyüme ${jNum(nz(f.growth),1)} alındı. Net bugünkü değer ${cm(b.npv)} ${cu()}.`,`In ${fmt(b.payback,1)} years. Investment is ${cm(b.capex)} ${cu()}, first-year revenue ${cm(b.rows[1].rev)} ${cu()}, yearly cost ${cm(b.cost)} ${cu()} and growth ${jNum(nz(f.growth),1)} a year. Net present value is ${cm(b.npv)} ${cu()}.`),
+    be!=null?L(`Gelir ${jNum(Math.abs(be)*100,0)} ${be<0?'düşse bile':'artmadıkça'} değer ${be<0?'sıfırın üstünde kalır':'sıfırın altında kalır'}.`,be<0?`Value stays above zero until revenue falls by ${jNum(-be*100,0)}.`:`Value stays below zero unless revenue rises by ${jNum(be*100,0)}.`):'');
+  A(mc.prob<.6?9:6,L('Gelir beklediğiniz gibi olmazsa ne olur?','What if revenue is not what you expect?'),
+    L(`Bunu ${fmt(mc.N,0)} rastgele senaryoyla denedik. Proje senaryoların ${pctS(mc.prob)} kadarında değer yaratıyor. Kötü durumda (gelir %25 düşük, yatırım %20 yüksek) net bugünkü değer ${cm(pess.npv)} ${cu()}.`,`We tried ${fmt(mc.N,0)} random scenarios. The project creates value in ${pctS(mc.prob)} of them. In the bad case (revenue 25% lower, investment 20% higher) net present value is ${cm(pess.npv)} ${cu()}.`),
+    L(`En kötü onda birlik dilim ${cm(mc.p10)} ${cu()} ve altı, en iyisi ${cm(mc.p90)} ${cu()} ve üstü.`,`The worst tenth is ${cm(mc.p10)} ${cu()} or less, the best tenth ${cm(mc.p90)} ${cu()} or more.`));
+  A(7,L('Yıllık gideri sabit aldınız. Artarsa?','You kept operating cost flat. What if it rises?'),
+    L(`Gider %20 artarsa net bugünkü değer ${cm(Math.abs(op.lo))} ${cu()} azalır ve ${cm(b.npv+op.lo)} ${cu()} olur. Gerçek şirketlerle yaptığımız sınamalarda da en zayıf nokta giderdi; bu yüzden bu sayıyı ayrıca söylüyoruz.`,`If cost rises by 20%, net present value falls by ${cm(Math.abs(op.lo))} ${cu()} to ${cm(b.npv+op.lo)} ${cu()}. Cost was also the weakest point in our tests with real companies, which is why we state this number.`),'');
+  const alt=R.inBand?L(`${L(R.T.tr,R.T.en)} için önerilen aralık ${R.T.r[0]}–${R.T.r[1]} km ve seçim bunun içinde.`,`The advised band for this mission type is ${R.T.r[0]}–${R.T.r[1]} km and the choice is inside it.`):L(`Önerilen aralık ${R.T.r[0]}–${R.T.r[1]} km; seçim bunun dışında ve nedenini hazırlamalısınız.`,`The advised band is ${R.T.r[0]}–${R.T.r[1]} km; the choice is outside it, so prepare the reason.`),bst=R.x.best;
+  A(R.inBand?6:9,L(`Neden ${fmt(R.h,0)} km? Başka bir yükseklik olmaz mıydı?`,`Why ${fmt(R.h,0)} km? Why not another altitude?`),
+    L(`Alçakta görüntü ve bağlantı iyileşir ama hava sürtünmesi uyduyu düşürür; yüksekte ömür uzar ama enkaz ve ışınım artar. ${alt} Bu yükseklikte uydu kendi hâline bırakılırsa ${fmtLife(R.o.decay)} sonra düşer.`,`Lower orbits give better images and links but drag brings the satellite down; higher orbits last longer but have more debris and radiation. ${alt} Left alone at this altitude, the satellite falls after ${fmtLife(R.o.decay)}.`),
+    Math.abs(bst[0]-R.h)>15&&bst[1]-R.overall>.5?L(`Site aynı tasarım için ${fmt(bst[0],0)} km’de skoru ${fmt(bst[1]-R.overall,1)} puan daha yüksek buluyor; neden onu seçmediğinizi hazırlayın.`,`For the same design the site scores ${fmt(bst[0],0)} km ${fmt(bst[1]-R.overall,1)} points higher; prepare why you did not choose it.`):L('Site aynı tasarımı bütün önerilen aralıkta denedi; belirgin biçimde daha iyi bir yükseklik bulmadı.','The site tried the same design across the advised band and found no clearly better altitude.'));
+  if(reg.length)A(8,L('İzinlerin hepsi tamam mı?','Are all permits in place?'),
+    L(`Hayır. ${R.reg.man} zorunlu maddeden ${reg.length} tanesi eksik: ${reg.slice(0,4).map(i=>L(i.tr,i.en)).join(', ')}${reg.length>4?' ve diğerleri':''}. En uzun süreç yaklaşık ${R.reg.months} ay sürer; bu yüzden başvurular geliştirmeyle aynı anda başlar.`,`No. ${reg.length} of ${R.reg.man} mandatory items are missing: ${reg.slice(0,4).map(i=>i.en).join(', ')}${reg.length>4?' and others':''}. The longest process takes about ${R.reg.months} months, so applications start together with development.`),'');
+  else A(4,L('Hangi izinler gerekiyor?','Which permits are needed?'),L(`${R.reg.man} zorunlu madde var ve planda hepsi karşılanmış sayılıyor: uluslararası antlaşmalar, ulusal lisans, frekans hakkı ve sorumluluk sigortası.`,`There are ${R.reg.man} mandatory items and the plan counts all of them as covered: international treaties, national licence, frequency rights and liability insurance.`),L('Bunlar planın varsayımıdır; alınmış belge gibi anlatmayın.','These are assumptions of the plan; do not present them as documents already obtained.'));
+  const bad=!R.sus.act&&R.o.decay>5;A(bad?9:5,L('Görev bitince uydular ne olacak?','What happens to the satellites after the mission?'),
+    R.sus.act?L(`Plan, uyduları kendi motoruyla ya da sürüklenmeyle aşağı indirir. Bunun için yaklaşık ${fmt(R.o.dvDeorbit,0)} m/s hız değişimi gerekir. Kendi hâline bırakılsa ${fmtLife(R.o.decay)} sürerdi; güncel ABD kuralı en çok 5 yıldır.`,`The plan brings the satellites down with their engine or drag. That takes about ${fmt(R.o.dvDeorbit,0)} m/s of velocity change. Left alone it would take ${fmtLife(R.o.decay)}; the current US rule allows 5 years.`):bad?L(`Bu bir eksik: çıkış planı yok ve uydular kendi hâline kalırsa ${fmtLife(R.o.decay)} yörüngede kalır. Güncel ABD kuralı en çok 5 yıldır. Çözüm, itki sistemi ve çıkış yakıtı eklemektir.`,`This is a gap: there is no de-orbit plan and the satellites would stay up for ${fmtLife(R.o.decay)}. The current US rule allows 5 years. The fix is a propulsion system and propellant for disposal.`):L(`Uydular kendiliğinden ${fmtLife(R.o.decay)} içinde atmosferde yanar; güncel ABD kuralı en çok 5 yıldır.`,`The satellites burn up on their own within ${fmtLife(R.o.decay)}; the current US rule allows 5 years.`),'');
+  A(cs.pLife>.01?7:5,L('Uydunuz bir enkaz parçasına çarparsa?','What if your satellite hits a piece of debris?'),
+    L(`İzlenen bir nesneyle çarpışma olasılığı, bütün filo ve görev boyunca ${sci(cs.pLife)}. Takip edilemeyen 1 cm’den büyük parçalar için bu ${sci(R.cas.p1)}. ${S.sus.cola?'İzlenen nesneler için kaçınma manevrası planlandı.':'Plan şu an kaçınma manevrası içermiyor.'}`,`The chance of hitting a tracked object is ${sci(cs.pLife)} for the whole fleet and mission. For untracked pieces larger than 1 cm it is ${sci(R.cas.p1)}. ${S.sus.cola?'Avoidance manoeuvres are planned for tracked objects.':'The plan has no avoidance manoeuvres yet.'}`),'');
+  const st=stormCalc(R,5,1);A(st.loss>5000?7:3,L('Büyük bir güneş fırtınası olursa?','What if there is a major solar storm?'),
+    L(`En güçlü düzeyde (G5) ${fmt(R.h,0)} km’deki hava yoğunluğu ${fmt(st.k,1)} katına çıkar. Uydu bir günde ${mTxt(st.loss)} alçalır ve beklenen yerinden ${slTxt(st.slip)} sapar.${st.kg!=null?` Eski yüksekliğe dönmek ${kg2(st.kg)} yakıt ister.`:' Motoru olmadığı için bu kayıp geri alınamaz.'}`,`At the strongest level (G5) air density at ${fmt(R.h,0)} km rises ${fmt(st.k,1)} times. The satellite sinks ${mTxt(st.loss)} in a day and drifts ${slTxt(st.slip)} from its expected place.${st.kg!=null?` Getting back takes ${kg2(st.kg)} of propellant.`:' Without an engine the loss cannot be recovered.'}`),L('Göstermek için: Risk adımındaki güneş fırtınası kartı.','To show: the solar storm card in the Risk step.'));
+  if(R.eng.link)A(R.eng.link.margin<3?8:3,L('Uydudan veriyi yere indirebiliyor musunuz?','Can you get the data down from the satellite?'),
+    L(`${R.eng.st.length} yer istasyonuyla günde ${fmt(R.eng.contact,0)} dakika bağlantı var. Sinyal payı ${fmt(R.eng.link.margin,1)} dB; en az 3 dB önerilir${R.eng.link.margin<3?' ve bu tasarım o sınırın altında. Çözüm daha büyük anten ya da daha düşük veri hızıdır':''}.`,`With ${R.eng.st.length} ground stations there are ${fmt(R.eng.contact,0)} minutes of contact a day. The signal margin is ${fmt(R.eng.link.margin,1)} dB; 3 dB or more is advised${R.eng.link.margin<3?' and this design is below it. The fix is a larger antenna or a lower data rate':''}.`),'');
+  else A(6,L('Uydudan veriyi yere nasıl indireceksiniz?','How will you get the data down from the satellite?'),L('Planda frekans bandı seçilmemiş, bu yüzden bağlantı hesabı yok. Jüriden önce Mevzuat adımından bant, Mühendislik adımından yer istasyonu seçin.','No frequency band has been chosen, so there is no link calculation. Choose a band in the Compliance step and a ground station in the Engineering step before the jury.'),'');
+  const t=rg.filter(r=>!['demand','debris','drag','disposal','permit','link','small'].includes(r.k))[0];if(t)A(5,L(`En çok “${t.n.toLocaleLowerCase('tr')}” riski görünüyor. Ne yapacaksınız?`,`“${t.n}” stands out as a risk. What will you do about it?`),t.why+' '+t.mit,L(`İzlenecek işaret: ${t.trig}.`,`Sign to watch: ${t.trig}.`));
+  return o.sort((a,b)=>b.w-a.w).map(x=>[x.q,x.a,x.s])}
+const jurySets=R=>[[L('Projeniz hakkında','About your project'),juryProj(R),'p'],[L('Araç ve yöntem hakkında','About the tool and method'),juryTool(),'t']];
+function outJury(){
+  const el=$('#juryBox'),R=LAST;if(!el||!R||S.tab!=='results')return;const G2=jurySets(R);
+  el.innerHTML=`<div class="card"><h3>${L('Jüri soru-cevap hazırlığı','Preparing for the jury')}</h3><p class="lead">${L(`Jürinin sorabileceği ${G2[0][1].length+G2[1][1].length} soru ve sayılarıyla hazır cevapları. Proje soruları tasarımınızın zayıf noktalarından çıkarılır; girdiler değişince cevaplar da değişir.`,`${G2[0][1].length+G2[1][1].length} questions a jury may ask, with ready answers and numbers. Project questions come from the weak points of your design; answers change when the inputs change.`)}</p>
+   ${G2.map(([t,Q,k])=>`<h4>${t}</h4><div class="jry">${Q.map(([q,a,s],i)=>`<details data-jq="${k+i}" ${JURY.open[k+i]?'open':''}><summary>${esc(q)}</summary><p>${esc(a)}</p>${s?`<p class="muted small">${esc(s)}</p>`:''}</details>`).join('')}</div>`).join('')}
+   <div class="row" style="margin-top:14px"><button class="btn pri" id="btnJury">${L('PDF olarak indir','Download as PDF')}</button><button class="btn" id="btnJuryAll">${L('Hepsini aç','Open all')}</button></div></div>`}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.jq;if(k)JURY.open[k]=e.target.open},true);
+function juryBlocks(R,toolFirst){const G2=jurySets(R),B=[];if(toolFirst){G2.reverse();G2[1][0]=L('Örnek proje hakkında','About the sample project')}
+  B.push({t:'sec',n:null,title:L('Nasıl kullanılır?','How to use this'),sub:`${S.m.name||L('Adsız proje','Untitled project')} · ${L(R.T.tr,R.T.en)} · ${fmt(R.h,0)} km`},
+   {t:'p',x:L('Bu belge, jürinin sorabileceği soruları ve kısa cevapları içerir. Cevapları ezberlemek yerine içindeki sayıyı ve nedenini öğrenin. Bilmediğiniz bir soru gelirse tahmin yürütmeyin; hangi veriyle cevaplanabileceğini söyleyin.','This document lists questions a jury may ask with short answers. Rather than memorising them, learn the number and the reason behind each one. If you do not know an answer, do not guess; say which data would answer it.')},
+   {t:'kpis',items:[K4(L('Genel skor','Overall score'),fmt(R.overall,0),'/ 100',sTone(R.overall)),K4(L('Yatırım','Investment'),cm(R.fin.base.capex),cu()),K4(L('Geri dönüş','Payback'),R.fin.base.payback==null?L('yok','none'):fmt(R.fin.base.payback,1),R.fin.base.payback==null?'':L('yıl','yr')),K4(L('Değer yaratma olasılığı','Chance of creating value'),fmt(R.x.mc.prob*100,0),'%',sTone(R.x.mc.prob*100))]},
+   {t:'h',x:L('Aklınızda kalması gereken doğruluk sayıları','Accuracy numbers to remember')},
+   {t:'table',cols:[[L('Sınama','Test'),.28],[L('Gelir','Revenue'),.16,'r'],[L('Gider','Operating cost'),.18,'r'],['EBITDA',.16,'r'],[L('Ortalama','Average'),.22,'r']],rows:Object.values(JURY_ACC).map(a=>[{v:`${a.n} ${a.y}`,b:1},jNum(a.rev,1),jNum(a.ox,1),jNum(a.eb,1),{v:jNum(a.all,1),b:1}])},
+   {t:'p',z:7.8,c:PAL.muted,x:L('Doğruluk = 100 − beş yılın ortalama yüzde sapması. Siteye yalnızca başlangıç yılında bilinen veriler girildi.','Accuracy = 100 − average percentage error over five years. Only data known in the starting year was entered.')});
+  G2.forEach(([t,Q],i)=>{B.push({t:'sec',n:i+1,flow:1,title:t,sub:L(`${Q.length} soru`,`${Q.length} questions`)});Q.forEach(([q,a,s],j)=>{B.push({t:'h',x:`${j+1}. ${q}`},{t:'p',x:a});if(s)B.push({t:'p',z:8,c:PAL.muted,x:s})})});
+  return B}
+async function juryPdf(btn){if(!window.jspdf)return toast(L('PDF bileşeni yüklenemedi.','The PDF component could not load.'));btn.disabled=true;
+  try{await new Promise(r=>setTimeout(r,30));const R=LAST,doc=await pdfFull(R,{},juryBlocks(R),L('Jüri soru-cevap','Jury questions and answers'));await saveFile(`leo-imt-juri-${slug()}.pdf`,doc.output('blob'),'application/pdf')}
+  catch(e){console.error(e);toast(L('PDF oluşturulamadı.','Could not create the PDF.'))}finally{btn.disabled=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.id==='btnJury')juryPdf(b);else if(b?.id==='btnJuryAll')$$('#juryBox details').forEach(d=>d.open=true)});
+</script>
+<script>
+'use strict';
 /* Arayüz hareketleri. Hepsi bir değişikliği anlatır: adım geçişinin yönü, hangi sonucun değiştiği, neyin açıldığı.
    Sistemde "hareketi azalt" açıksa hiçbiri çalışmaz (css/app.css ve calm()).
    Paneller her girdide yeniden çizildiği için giriş animasyonları yalnız kısa ömürlü sınıflarla tetiklenir. */
@@ -6197,11 +6672,11 @@ function showScenes(){
      <ul>${[[L('Sürdürülebilirlik','Sustainability'),R.sus.score],[L('Finans','Finance'),R.fin.score],[L('Mevzuat','Compliance'),R.reg.score],[L('Risk dayanıklılığı','Risk resilience'),R.risk.res]].map(([a,v])=>`<li><span>${a}</span><i><u style="width:${clamp(v,0,100)}%"></u></i><b>${fmt(v,0)}</b></li>`).join('')}</ul>
      <div class="row"><button class="gl-b pri" data-sh="re">${L('Baştan izle','Watch again')}</button><button class="gl-b" data-sh="x">${L('Siteye dön','Back to the site')}</button></div>`}
   ].filter(Boolean)}
-const showClear=()=>{G.controls.autoRotate=false;G.fly=null;if(G.kess)kessEnd(true);if(GL.sim){recAbort();simEnd(true)}if(G.insp)inspEnd();select(null);G.follow=null;camUp(new THREE.Vector3(0,1,0));CLK.t=Date.now();CLK.live=false;CLK.play=SHOW.play;applyLayers();requestProp()};
-function showStart(){
-  if(SHOW.on)return;$('#welcome')?.close?.();if(!POP.objs.length||!POP.P)return toast(L('Uydu verisi yükleniyor, birazdan yeniden deneyin.','Satellite data is loading; try again in a moment.'));
+const showClear=()=>{deepEnd();eyeEnd();quakeEnd();G.controls.autoRotate=false;G.fly=null;if(G.kess)kessEnd(true);if(GL.sim){recAbort();simEnd(true)}if(G.insp)inspEnd();select(null);G.follow=null;camUp(new THREE.Vector3(0,1,0));CLK.t=Date.now();CLK.live=false;CLK.play=SHOW.play;applyLayers();requestProp()};
+function showStart(make){ // make: başka bir sahne listesi (ör. derin uzay turu); verilmezse proje sunumu
+  if(SHOW.on)return;$('#welcome')?.close?.();if(!make&&(!POP.objs.length||!POP.P))return toast(L('Uydu verisi yükleniyor, birazdan yeniden deneyin.','Satellite data is loading; try again in a moment.'));
   SHOW.on=true;SHOW.play=true;SHOW.warp=CLK.warp;document.body.classList.add('showing');toggleFull(true);$('#glLayers').hidden=$('#glSug').hidden=true;
-  const d=document.createElement('div');d.id='show';d.setAttribute('role','dialog');d.setAttribute('aria-label',L('Sunum','Presentation'));SHOW.list=showScenes();
+  const d=document.createElement('div');d.id='show';d.setAttribute('role','dialog');d.setAttribute('aria-label',L('Sunum','Presentation'));SHOW.list=(make||showScenes)();
   d.innerHTML=`<div class="sh-bar" aria-hidden="true">${SHOW.list.map(()=>'<i><u></u></i>').join('')}</div><div class="sh-card" hidden></div><div class="sh-cap" aria-live="polite"><h2></h2><p></p></div>
    <div class="sh-ctl"><button class="gl-b" data-sh="prev" aria-label="${L('Önceki','Previous')}">←</button><button class="gl-b" data-sh="play" aria-label="${L('Duraklat / sürdür','Pause / resume')}">❚❚</button><button class="gl-b" data-sh="next" aria-label="${L('Sonraki','Next')}">→</button><button class="gl-b" data-sh="x">✕ ${L('Çık','Exit')}</button></div>`;
   document.body.appendChild(d);d.querySelector('[data-sh="next"]').focus({preventScroll:true});
@@ -6221,7 +6696,7 @@ function showEnd(){
   if(!SHOW.on)return;SHOW.on=false;cancelAnimationFrame(SHOW.raf);$('#show')?.remove();document.body.classList.remove('showing');SHOW.play=true;showClear();SHOW.lock?.release?.().catch?.(()=>{});SHOW.lock=null;
   CLK.live=CLK.play=true;CLK.warp=1;$('#glWarp').value='1';$('#glHud').hidden=true;homeView();toggleFull(false);if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});SHOW.fs=false;$('#btnShow')?.focus({preventScroll:true})}
 const showAct=a=>{if(a==='x')showEnd();else if(a==='next')SHOW.i<SHOW.list.length-1&&showGo(SHOW.i+1);else if(a==='prev')showGo(SHOW.el>3?SHOW.i:SHOW.i-1);else if(a==='play')showPlay();else if(a==='re'){SHOW.play||showPlay();showGo(0)}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.sh)showAct(b.dataset.sh);else if(b?.id==='btnShow')whenGlobe(showStart)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.sh)showAct(b.dataset.sh);else if(b?.id==='btnShow')whenGlobe(()=>showStart());else if(b?.id==='btnDeep')deepStart();else if(b?.id==='btnEye')eyeShow();else if(b?.id==='btnSide')sideShow()});
 // Küredeki kısayollardan önce yakalanır
 document.addEventListener('keydown',e=>{if(!SHOW.on)return;const a={Escape:'x',ArrowRight:'next',PageDown:'next',ArrowLeft:'prev',PageUp:'prev',' ':'play'}[e.key];if(!a)return;e.preventDefault();e.stopImmediatePropagation();showAct(a)},true);
 document.addEventListener('fullscreenchange',()=>{if(SHOW.on&&SHOW.fs&&!document.fullscreenElement)showEnd()}); // tarayıcının Esc'i yalnız bu olayı gönderir
@@ -6249,7 +6724,7 @@ function update(){
   $$('output[data-for]').forEach(e=>e.textContent=rngTxt(e.dataset.for,e.dataset.unit));
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
   outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
-  outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);checkFields();
+  outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);outQuake();outStorm();outJury();checkFields();
   if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   flashChanges();clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
@@ -6302,6 +6777,7 @@ function showTab(t,fromHash){
   if(t==='engineering'&&SKY.dirty!==false)outSky();
   if(t==='engineering'&&PASS.dirty)outPasses();
   if(t==='engineering'&&IMG.dirty)outImaging();
+  if(t==='engineering')outQuake();if(t==='risk')outStorm();if(t==='results')outJury();
   scrollFocus();persist();
 }
 // Kısa bildirim; act=[etiket, işlev] verilirse düğmeli ve daha uzun süre görünür.

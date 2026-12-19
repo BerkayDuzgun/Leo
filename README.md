@@ -19,7 +19,7 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 
 </div>
 
-> **In English:** Low Earth Orbit İ.M.T. (*İş Modeli Tasarımcısı*, Turkish for "business model designer") is a browser-based early feasibility tool for low Earth orbit ventures. It scores orbit, finance, engineering, compliance and collision risk together, and shows about 22,000 tracked objects on a live 3D globe. Tested against the real 2019–2023 results of Iridium NEXT, its five-year financial forecast was 92.6% accurate ([details below](#ne-kadar-doğru)). The interface and reports are available in Turkish and English.
+> **In English:** Low Earth Orbit İ.M.T. (*İş Modeli Tasarımcısı*, Turkish for "business model designer") is a browser-based early feasibility tool for low Earth orbit ventures. It scores orbit, finance, engineering, compliance and collision risk together, and shows about 22,000 tracked objects on a live 3D globe. Tested against the real results of two companies, its five-year revenue forecasts were 96.5% (Iridium NEXT) and 95.4% (Globalstar) accurate; profit was harder to predict ([details below](#ne-kadar-doğru)). The interface and reports are available in Turkish and English.
 
 ## Neler yapar?
 
@@ -32,6 +32,11 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | ⚠️ **Gerçek yakın geçişler** | Bu hafta hangi uydular birbirine yaklaşıyor? Kürede izleyin |
 | 🚀 **Kaçınma manevrası** | Ne kadar önce, ne kadar itki ve yakıtla kurtulursunuz? |
 | ⛓️ **Zincirleme etki** | Kopan parçalar 50, 100 ve 200 yılda başka uyduları nasıl etkiler? |
+| 👁️ **Uydunun gözünden** | Kamera uydunun yerine geçer; gördüğü alan haritada işaretlenir |
+| 📏 **Boy karşılaştırma** | İki aracı ve bir insanı aynı ölçekte yan yana koyun: Sputnik ile Starlink gibi |
+| 🪐 **Derin uzay turu** | Voyager, Juno ve Cassini gibi sekiz araç, gittikleri yerde |
+| 🆘 **Afet senaryosu** | İzmir’de deprem olsa uydunuz ilk görüntüyü kaç dakikada indirir? |
+| 🌩️ **Güneş fırtınası** | G1’den G5’e: alçalma, konum kayması, fazladan yakıt ve artan çarpışma riski |
 | 🕰️ **1957’den bugüne** | Yörüngenin yıl yıl nasıl dolduğunu gösteren zaman çizgisi |
 | 🔭 **Gökyüzü** | Şu anda tepenizden hangi uydular geçiyor, hangileri düşmek üzere? |
 | ▶️ **Sunum modu** | Tek düğmeyle kendi kendine ilerleyen tam ekran tur |
@@ -39,12 +44,28 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | 📡 **Mühendislik** | Bağlantı, güç ve yakıt bütçesi, kapsama, yer istasyonu teması |
 | 🚦 **Risk ve uyum** | 18 risklik matris, mevzuat ve sürdürülebilirlik kontrol listeleri |
 | 📄 **Raporlar** | Detaylı PDF, risk raporu, yatırımcı özeti ve PowerPoint sunumu |
+| 🎓 **Jüri hazırlığı** | Projenizin zayıf noktalarından çıkarılan sorular ve sayılı cevapları |
 
 Hesap açmak gerekmez. Projeniz tarayıcınızda kalır; isterseniz bağlantıyla paylaşırsınız.
 
 ## Ne kadar doğru?
 
-Siteyi gerçek bir görevle sınadık: **Iridium NEXT**, 780 km yükseklikte 66 uydulu bir haberleşme takımuydusu. Siteye yalnızca 2019 başında bilinen değerleri girdik ve 5 yıllık tahmini, şirketin açıkladığı 2019–2023 sonuçlarıyla karşılaştırdık.
+Siteyi iki gerçek şirketle sınadık. Her seferinde yalnızca başlangıç yılında bilinen değerleri girdik ve 5 yıllık tahmini, şirketin sonradan açıkladığı sonuçlarla karşılaştırdık.
+
+| Doğruluk | Iridium NEXT, 2019–2023 | Globalstar, 2014–2018 |
+|---|---:|---:|
+| Yıllık gelir | %96,5 | %95,4 |
+| İşletme gideri (OpEx) | %88,7 | %90,5 |
+| Faaliyet kârı (EBITDA) | %92,6 | %58,9 |
+| **Üçünün ortalaması** | **%92,6** | **%81,6** |
+| Her yılı ilk yılın aynısı saysaydık | %87,2 | %74,9 |
+| Yörünge periyodu | %99,95 | %99,99 |
+
+Globalstar'da kâr tahmini zayıf kaldı. Şirketin kâr payı ince olduğu için gelir ve giderdeki %5–10'luk hatalar, ikisinin farkı olan EBITDA'da katlandı. Kâr payı düşük projelerde tek sayıya değil, sitenin verdiği olasılık aralığına bakın.
+
+### İlk sınama: Iridium NEXT
+
+Iridium NEXT, 780 km yükseklikte 66 uydulu bir haberleşme takımuydusu. Siteye yalnızca 2019 başında bilinen değerleri girdik ve 5 yıllık tahmini, şirketin açıkladığı 2019–2023 sonuçlarıyla karşılaştırdık.
 
 | Ne tahmin edildi? | Ortalama sapma | Doğruluk |
 |---|---:|---:|
@@ -73,7 +94,6 @@ Doğruluk, 100'den ortalama mutlak yüzde hatanın (MAPE) çıkarılmasıyla bul
 - Her yıl ilk yılın aynısı varsayılsaydı ortalama sapma %12,8 olurdu; sitede %7,4.
 - En zayıf nokta giderdir. Site yıllık gideri sabit tutar; gerçek gider 2023'te 327,6 milyon dolara çıktı ve o yılki sapma %29,8 oldu.
 - Gelir tahmini, girdiğiniz büyüme oranına bağlıdır. Burada %7,5 girildi; gerçekte ortalama %9,0 oldu.
-- Bu tek bir görevdir. Başka projelerde oran farklı çıkabilir.
 
 Site ayrıca yatırımın 5 yılda geri dönmeyeceğini ve 780 km'deki Iridium 33 ile Kosmos 2251 enkazını doğru gösterdi.
 
@@ -93,6 +113,39 @@ Site ayrıca yatırımın 5 yılda geri dönmeyeceğini ve 780 km'deki Iridium 3
 Canlı uydu takibi ve uzay havası verisi kapalı tutuldu; böylece bugünün bilgisi 2019 hesabına karışmadı. Gerçek OpEx, gelirden operasyonel EBITDA çıkarılarak bulundu.
 
 Iridium'un açıklamaları (sec.gov): [2018 sonuçları ve 2019 beklentisi](https://www.sec.gov/Archives/edgar/data/1418819/000119312519055501/d715493dex991.htm), [2018 yıllık raporu](https://www.sec.gov/Archives/edgar/data/1418819/000141881919000005/irdm_12312018x10k.htm), [2020 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000119312521037283/d130609dex991.htm), [2022 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000141881923000008/pressreleaseq42022.htm), [2023 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000141881924000006/pressreleaseq42023.htm).
+
+</details>
+
+### İkinci sınama: Globalstar
+
+Globalstar, 1.414 km yükseklikte 24 yeni uydusunu 2013'te tamamladı. Tek bir kural kullandık: 2013'ün gelir artışı (%8,4) sürer, gider 2013 düzeyinde kalır. İlk yılın geliri de tahmindir.
+
+| Yıl | Gelir: gerçek | Gelir: site | Sapma | EBITDA: gerçek | EBITDA: site | Sapma |
+|---|---:|---:|---:|---:|---:|---:|
+| 2014 | 90,1 | 89,7 | −%0,4 | 17,4 | 18,8 | +%8,0 |
+| 2015 | 90,5 | 97,2 | +%7,4 | 16,0 | 26,3 | +%64,6 |
+| 2016 | 96,9 | 105,4 | +%8,8 | 20,5 | 34,5 | +%68,1 |
+| 2017 | 112,7 | 114,2 | +%1,4 | 32,2 | 43,3 | +%34,7 |
+| 2018 | 130,1 | 123,8 | −%4,9 | 40,6 | 52,9 | +%30,4 |
+| **Toplam** | **520,2** | **530,2** | **+%1,9** | **126,7** | **175,9** | **+%38,8** |
+
+İki sınamada da en zayıf nokta giderdi: site yıllık gideri sabit tutar, gerçekte gider artar. İki şirket küçük bir örnektir ve ikisi de haberleşme uydusu işletir; başka projelerde oran farklı çıkabilir.
+
+<details>
+<summary><b>Girdiler ve kaynaklar</b></summary>
+<br>
+
+| Girdi | Değer |
+|---|---|
+| Yörünge | 1.414 km, 52° eğim, 8 düzlemde 24 uydu, her biri 700 kg |
+| Yatırım | 1.070,7 milyon $ (uydu ve diğer 683,2, fırlatma 255,9, yer ağı 131,6) |
+| İlk yıl geliri / gideri | 89,66 / 70,86 milyon $ |
+| Gelir büyümesi / iskonto | %8,4 / %10 |
+| Ufuk | 5 yıl |
+
+Yörünge periyodunun gerçek değeri, CelesTrak kayıtlarındaki 23 uydunun ortak periyodudur (114,081 dk; site 114,089 dk).
+
+Globalstar'ın açıklamaları: [2013 yıllık raporu](https://www.sec.gov/Archives/edgar/data/0001366868/000114420414014640/v369443_10k.htm), [2014 sonuçları](https://www.sec.gov/Archives/edgar/data/0001366868/000136686815000010/gsat20141231-ex991.htm), [2015 yıllık raporu](https://www.sec.gov/Archives/edgar/data/0001366868/000136686816000113/gsat-20151231x10k.htm), [2017 sonuçları](https://www.sec.gov/Archives/edgar/data/0001366868/000136686818000005/gsat20171231-ex991.htm), [2018 yıllık raporu](https://www.sec.gov/Archives/edgar/data/1366868/000136686819000020/gsat-20181231x10k.htm).
 
 </details>
 
@@ -141,6 +194,12 @@ Arama kutusuna tıklayın, **Öne çıkanlar** listesinden birini seçin: TÜRKS
 Modeller gerçek ölçektedir. Biçimleri yayımlanmış ölçülere yakındır, yüzey ayrıntıları temsilidir.
 
 </details>
+
+### Boylarını karşılaştırın, derin uzaya gidin
+
+Kürenin altındaki **Boy karşılaştır** düğmesi iki aracı ve 1,75 m boyunda bir insanı yan yana koyar. **Derin uzay turu** sekiz aracı gittikleri gök cisminin önünde kısa anlatımla gösterir.
+
+![Sputnik ile ISS yan yana, Juno ve Jüpiter, Cassini ve Satürn, uydunun gözünden ufuk](docs/img/derin-uzay.jpg)
 
 ### Çarpışmayı izleyin
 

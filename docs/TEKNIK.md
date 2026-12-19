@@ -34,6 +34,7 @@ js/core/util.js         DOM kısayolları, dil, sayı ve para birimi biçimlendi
 js/core/spaceweather.js NOAA F10.7 güneş akısı: ölçüm + çevrim tahmini, ömür ölçeklemesi
 js/core/state.js        varsayılan durum, birleştirme, localStorage
 js/core/calc.js         saf hesaplar: yörünge, nakit akışı, skorlar, bütçeler, Monte Carlo
+js/core/storm.js        saf hesaplar: güneş fırtınasında yoğunluk artışı, alçalma, konum kayması
 js/core/biz.js          saf hesaplar: müşteri ve pazar, yatırım turları, görüntüleme planı
 js/core/share.js        bağlantıyla paylaşım, dışarıdan gelen projenin temizlenmesi
 js/ui/labels.js         TR/EN etiketler, sözlük
@@ -43,6 +44,8 @@ js/ui/charts.js         nakit grafiği, yer izi haritası, yedek Plotly küre
 js/ui/passes.js         geçiş tahmini ve kullanıcı yer istasyonları
 js/ui/sky.js            gökyüzü haritası
 js/ui/decay.js          yakında düşecek nesneler
+js/ui/quake.js          afet senaryosu: ilk görüntünün süresi, iyileştirme denemeleri, kürede izleme
+js/ui/storm.js          güneş fırtınası kartı
 js/ui/show.js           sunum modu
 js/ui/app.js            uygulama yükleme ve çevrimdışı kayıt
 js/ui/goal.js           hedefe göre öneri, fırlatma aracı karşılaştırması
@@ -66,6 +69,9 @@ js/globe/space.js       yıldızlar, Samanyolu, Güneş, Ay, bulutlar, kutup ı�
 js/globe/near.js        kendiniz yaklaşınca yakındaki uyduların modele dönüşmesi
 js/globe/touch.js       telefon ve tablette küre kontrolü: parmak hareketleri, yakınlaştırma düğmeleri, dik ekrana sığdırma
 js/globe/inspect.js     yakından inceleme: parça adları, iç görünüm, model seçimi, fotoğraf
+js/globe/side.js        iki modeli ve insan siluetini aynı ölçekte yan yana koyma
+js/globe/eye.js         uydunun gözünden bakış, görülen alanın haritası ve küredeki ufuk çemberi
+js/globe/deep.js        derin uzay turu: gök cisimleri ve sekiz araç, ayrı sahne
 js/globe/breakup.js     NASA Standart Parçalanma Modeli ve parça ömrü (saf hesap)
 js/globe/kessler.js     zincirleme çarpışma modeli (saf hesap)
 js/globe/kessview.js    zincirleme etki kartı, grafikleri ve kürede yıl yıl izleme
@@ -81,6 +87,7 @@ js/export.js            TXT/JSON/CSV, dosya kaydetme, Claude değerlendirmesi
 js/report/report.js     rapor merkezi: detaylı PDF, yatırımcı özeti, sunum, HTML rapor
 js/report/riskrep.js    risk raporu ve detaylı raporun ek bölümleri
 js/report/pptx.js       aynı sunumun PowerPoint çıktısı
+js/report/jury.js       jüri soru-cevap kartı ve PDF'i
 js/ui/motion.js         arayüz hareketleri: adım geçişi, skor sayacı, tema geçişi
 js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
@@ -189,6 +196,16 @@ etkili kayma     √( (y·cos(α/2))² + x² )      α: iki hız arasındaki aç
 
 **Gökyüzü.** Küredeki SGP4 konumları seçilen yerin ufuk sistemine çevrilir. Bir uydu, hava karanlıksa (Güneş −6°'nin altında), Güneş alıyorsa ve en az 15° yüksekteyse "gözle görülebilir" sayılır. Uydunun gerçek parlaklığı hesaba katılmaz; bu yüzden sayı bir üst sınırdır.
 
+## Afet ve güneş fırtınası senaryoları
+
+**Afet senaryosu.** Takımuydu dairesel yörünge ve J2 ile 20 saniyelik adımlarla yayılır. Her uydu için zincir şöyledir: komut, uydunun gördüğü ilk yer istasyonundan yüklenir; aynı uydu bölgeyi çeker; görüntü ilk istasyona iner; seçilen işleme süresi eklenir. En erken biten uydu sayılır. Deprem saati şansa bağlı olduğundan hesap pencerenin ilk bölümündeki her an için yinelenir ve ortanca ile %90 değeri gösterilir. Pencere, uydu sayısına göre 8–96 saattir. Optik kamerada Güneş en az 10° yüksekte olmalıdır. Bulut, uydular arası bağlantı ve uydunun dönme süresi hesaba katılmaz.
+
+**Güneş fırtınası.** NOAA'nın G1–G5 ölçeği Kp 5–9'a karşılık gelir. Üst atmosferin ısınması `ΔT = 28·Kp + 0,03·e^Kp` (Jacchia 1977) ile bulunur. Yoğunluk artışı, 120 km'den yukarıda N₂, O₂, O ve He için dağılım dengesi çözümünden (Walker 1965) gelir. Alçalma, sitenin ömür modelindeki günlük değerin bu katla çarpımıdır; konum kayması `¾·n·ȧ·t²` ile hesaplanır. Kayma 1 km'yi aşınca yakın geçiş uyarıları güvenilmez sayılır ve çarpışma önlemenin puan indirimi kalkar. Fırtınanın süre boyunca tepe düzeyinde kaldığı varsayılır; sonuçlar üst sınıra yakındır. Karşılaştırma: model 400 km'de G5 için yaklaşık 4,9 kat artış verir. Mayıs 2024 fırtınasında NRLMSISE-00 modeli aynı irtifada 6 kata kadar artış göstermiştir ([Parker ve Linares](https://arxiv.org/abs/2406.08617)). Bu iki kart genel skoru değiştirmez.
+
+## Jüri soru-cevap
+
+Proje soruları `juryProj()` içinde, yalnızca tasarım için geçerli olan zayıflıklardan üretilir ve ağırlığa göre sıralanır. Araç soruları `juryTool()` içindedir. Buradaki doğruluk sayıları (`JURY_ACC`) iki geriye dönük sınamadan elle yazılmıştır; gelir, gider ya da ömür modeli değişirse sınamalar yinelenip bu sayılar güncellenmelidir.
+
 ## Zincirleme etki modeli (Kessler)
 
 ![Zincirleme çarpışmanın kürede izlenmesi](img/zincir.jpg)
@@ -239,7 +256,7 @@ Finans adımında para birimi EUR ya da TRY seçilince "Güncel kuru çek" düğ
 
 ## Sunum modu
 
-Sahneler `js/ui/show.js` içindeki `showScenes()` listesindedir: süre, başlık, altyazı ve çalıştırılacak işlev. Çarpışma gibi süresi değişen sahneler olay bittiğinde ilerler. Sunum projeyi değiştirmez; çıkınca küre ve saat eski hâline döner.
+Sahneler `js/ui/show.js` içindeki `showScenes()` listesindedir: süre, başlık, altyazı ve çalıştırılacak işlev. Çarpışma gibi süresi değişen sahneler olay bittiğinde ilerler. Sunum projeyi değiştirmez; çıkınca küre ve saat eski hâline döner. `showStart(sahneler)` başka bir sahne listesi de oynatır; derin uzay turu bu yolla çalışır. Turdaki gök cisimleri gölgelendiriciyle çizilir, boyları ve uzaklıkları temsilidir.
 
 ## Çevrimdışı çalışma
 

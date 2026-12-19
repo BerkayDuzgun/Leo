@@ -17,8 +17,8 @@ const ctx = {
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
-const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
+const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -270,4 +270,17 @@ test('yakın geçiş listesi: okuma ve SOCRATES kısaltma', async () => {
   const s = socrates(H + '1,A [+],1,2,B DEB [-],1,2026-12-20 16:07:22.584,0.050,9.5,1.0E-02,0\n3,C,1,4,D,1,2026-12-20 16:07:22,0.001,0.000,3E-01,0\n1,A,1,9,YOK,1,2026-12-21 00:00:00,0.1,8,5E-01,0\n', new Set(['1', '2', '3', '4'])), r = X.socParse(s.csv);
   assert.equal(r.length, 1, 'birlikte uçanlar ve bilinmeyenler elenir'); assert.equal(r[0].b.n, 'B DEB'); assert.equal(r[0].t, Date.UTC(2026, 11, 20, 16, 7, 22, 584)); near(r[0].km, .05, 1e-9);
   assert.ok(X.socParse(fs.readFileSync(path.join(ROOT, 'data/yakin.csv'), 'utf8')).length > 20); assert.equal(X.socParse('<html>').length, 0);
+});
+test('güneş fırtınası: şiddet ve irtifayla artar, bilinen aralıkta kalır', () => {
+  for (const h of [300, 400, 550]) { const k = [5, 6, 7, 8, 9].map(q => X.stmRatio(h, q)); k.forEach((v, i) => assert.ok(v > (i ? k[i - 1] : 1), h + ' km')); }
+  assert.ok(X.stmRatio(550, 9) > X.stmRatio(400, 9) && X.stmRatio(400, 9) > X.stmRatio(300, 9));
+  assert.ok(X.stmRatio(210, 5) > 1.1 && X.stmRatio(210, 5) < 1.5, 'Şubat 2022: sürüklenme en çok %50 arttı'); assert.ok(X.stmRatio(400, 9) > 3 && X.stmRatio(400, 9) < 8, 'Mayıs 2024: 6 kata kadar');
+  const st = X.defaults(), R = X.compute(st), a = X.stormCalc(R, 3, 1), b = X.stormCalc(R, 3, 2); near(b.loss, 2 * a.loss, 1e-9); near(b.slip, 4 * a.slip, 1e-9); assert.ok(X.stormLife(R).dv > 0);
+});
+test('afet senaryosu: süre tutarlı, radar ve ek uydu yavaşlatmaz', () => {
+  const st = X.defaults(); st.m = { ...st.m, alt: 520, inc: 97.5, count: 6, mass: 120 }; st.eng.planes = 3; st.eng.st.ankara = st.eng.st.svalbard = true;
+  const mk = n => { st.m.count = n; const R = X.compute(st); R.eng = X.engCalc(st, R); return R }, t0 = Date.UTC(2026, 5, 1), R = mk(6), o = X.quakeRun(st, R, 38.42, 27.14, { t0 }), s = X.quakeRun(st, R, 38.42, 27.14, { t0, sar: true }), b = X.quakeRun(st, mk(24), 38.42, 27.14, { t0 });
+  assert.ok(o.med > 15 && o.best >= 15 && o.best <= o.med && o.med <= o.p90 && o.p90 <= o.worst); assert.ok(s.med < o.med, 'radar geceyi beklemez'); assert.ok(b.med <= o.med, 'daha çok uydu');
+  if (o.ev) assert.ok(o.ev.cmd <= o.ev.shot && o.ev.shot <= o.ev.down);
+  const no = JSON.parse(JSON.stringify(st)); for (const k in no.eng.st) no.eng.st[k] = false; assert.equal(X.quakeRun(no, R, 38.42, 27.14, { t0 }).none, 'st');
 });
