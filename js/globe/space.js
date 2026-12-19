@@ -1,0 +1,135 @@
+'use strict';
+/* Uzay arka planı ve Dünya'nın canlı katmanları. Hepsi sade tutulur: uydular ve yörüngeler önde kalmalı.
+   Gerçek olanlar: 5044 yıldızın yeri, parlaklığı ve rengi (Hipparcos), Güneş ve Ay'ın o anki yönü, Ay'ın uzaklığı ve boyu, bulutlar (NASA VIIRS, son tam gün).
+   Temsilî olanlar: Samanyolu'nun dokusu ve kutup ışıkları (yeri manyetik kutba göre doğru, biçimi değil).
+   Veri js/data/stars.js içindedir (tools/gokyuzu.mjs üretir). */
+const SPC={cloud:null,day:'',t0:0},SPC_NOISE=`float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=0.,w=.5;for(int i=0;i<5;i++){a+=w*vn(p);p=p*2.03+17.1;w*=.5;}return a;}`;
+const MOON_TEX='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/moon_1024.jpg';
+const skyDir=(lo,la,r)=>{const a=lo*D2R,b=la*D2R;return [r*Math.cos(b)*Math.cos(a),r*Math.sin(b),-r*Math.cos(b)*Math.sin(a)]}; // sağ açıklık/dik açıklık → sahne
+const DEPTH_V='#include <logdepthbuf_pars_vertex>',DEPTH_F='#include <logdepthbuf_pars_fragment>';
+
+function starField(){
+  const b=atob(SKY_DATA.s),n=b.length/6,P=new Float32Array(n*3),C=new Float32Array(n*3),Z=new Float32Array(n),i16=k=>{const v=b.charCodeAt(k)|b.charCodeAt(k+1)<<8;return v>32767?v-65536:v},i8=k=>{const v=b.charCodeAt(k);return v>127?v-256:v};
+  for(let i=0;i<n;i++){const k=i*6,m=i8(k+4)/20,c=clamp(i8(k+5)/50,-.3,1.8);P.set(skyDir(i16(k)/80,i16(k+2)/80,1800),3*i);Z[i]=clamp(4.6-.72*m,1.15,5.6);
+    const a=clamp(1.12-.15*m,.22,1),w=c<.4?(c+.3)/.7:1,q=c>.4?(c-.4)/1.4:0;C.set([a*(.68+.32*w),a*(.8+.18*w-.28*q),a*(1-.55*q)],3*i)} // mavi → beyaz → turuncu
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('sz',new THREE.BufferAttribute(Z,1));
+  return new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{px:{value:G.renderer.getPixelRatio()}},
+    vertexShader:`#include <common>
+${DEPTH_V}
+attribute float sz;attribute vec3 color;uniform float px;varying vec3 vC;void main(){vC=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=sz*px;
+#include <logdepthbuf_vertex>
+}`,fragmentShader:`${DEPTH_F}
+varying vec3 vC;void main(){
+#include <logdepthbuf_fragment>
+float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*smoothstep(1.,.15,r),1.);}`}))}
+
+function milkyWay(){ // bir kez küçük bir dokuya çizilir, sonra yalnız okunur
+  const rt=new THREE.WebGLRenderTarget(1024,512,{type:THREE.HalfFloatType,depthBuffer:false}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`varying vec2 u;${SPC_NOISE}
+float n3(vec3 p,float s){vec3 w=abs(p);w/=w.x+w.y+w.z;return fbm(p.yz*s)*w.x+fbm(p.zx*s+9.)*w.y+fbm(p.xy*s+23.)*w.z;}
+void main(){float a=u.x*6.2831853+3.14159265,d=(u.y-.5)*3.14159265;vec3 p=vec3(cos(d)*cos(a),cos(d)*sin(a),sin(d));
+float sb=dot(p,vec3(-.8676,-.1981,.4560)),cl=dot(p,vec3(-.0549,-.8734,-.4838)); // gökada kutbu ve merkezi
+float n=n3(p,3.2),f=n3(p,9.),w=.13+.07*smoothstep(.2,1.,cl),b=exp(-pow((sb+(n-.5)*.09)/w,2.));
+float rift=smoothstep(.1,.0,abs(sb-.012+(f-.5)*.1))*smoothstep(-.1,.75,cl)*smoothstep(.36,.6,n);
+float g=b*(.4+.75*smoothstep(-.3,1.,cl))*(.35+1.1*f)*(1.-.78*rift)+exp(-pow(sb/.16,2.))*pow(max(cl,0.),14.)*.5;
+gl_FragColor=vec4(mix(vec3(.46,.6,1.),vec3(1.,.88,.74),smoothstep(.5,1.,cl)*b)*g*.07,1.);}`}));
+  const s=new THREE.Scene();s.add(q);const r=G.renderer;r.setRenderTarget(rt);r.render(s,new THREE.Camera());r.setRenderTarget(null);q.geometry.dispose();q.material.dispose();
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1900,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:rt.texture}},
+    vertexShader:`#include <common>
+${DEPTH_V}
+varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,fragmentShader:`${DEPTH_F}
+uniform sampler2D t;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){
+#include <logdepthbuf_fragment>
+gl_FragColor=vec4(max(texture2D(t,u).rgb,0.),1.);
+#include <colorspace_fragment>
+gl_FragColor.rgb=max(gl_FragColor.rgb*.55+(h(gl_FragCoord.xy)-.5)/160.,0.);}`}));m.renderOrder=-9;return m}
+
+const skyLines=(list,k,r,f)=>{const p=[];for(const l of list){let x=0,y=0,a=null;for(let i=0;i<l.length;i+=2){x+=l[i];y+=l[i+1];const X=x/k,Y=y/k;if(a){let dx=X-a[0];if(dx>180)dx-=360;if(dx<-180)dx+=360;const n=Math.max(1,Math.ceil(Math.hypot(dx,Y-a[1])));for(let j=0;j<n;j++)p.push(...f(a[0]+dx*j/n,a[1]+(Y-a[1])*j/n,r),...f(a[0]+dx*(j+1)/n,a[1]+(Y-a[1])*(j+1)/n,r))}a=[X,Y]}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));return g};
+
+/* ---- bulutlar: gerçek uydu görüntüsünden ayıklanır. Parlak ve renksiz pikseller buluttur; kar ve çöl, bulutsuz haritayla karşılaştırılıp elenir. ---- */
+const CLOUD_FRAG=`${DEPTH_F}
+uniform sampler2D cT,dayT;uniform vec3 sunL,camL;uniform float op,near;uniform vec2 res;varying vec2 vUv;varying vec3 vP;
+${SPC_NOISE}
+float mn(vec3 c){return min(c.r,min(c.g,c.b));}
+vec3 soft(vec2 u){vec2 p=u*res-.5,f=fract(p);p-=f;vec2 f2=f*f,f3=f2*f,a=(1.-f)*(1.-f)*(1.-f)/6.,b=(4.-6.*f2+3.*f3)/6.,c=(1.+3.*f+3.*f2-3.*f3)/6.,d=f3/6.,g=a+b,h=c+d,q=(p-.5+b/g)/res,r=(p+1.5+d/h)/res;
+return (texture2D(cT,q).rgb*g.x+texture2D(cT,vec2(r.x,q.y)).rgb*h.x)*g.y+(texture2D(cT,vec2(q.x,r.y)).rgb*g.x+texture2D(cT,r).rgb*h.x)*h.y;} // kübik örnekleme: yakında kare kare görünmesin
+float dens(vec2 u){vec3 c=near>0.?soft(u):texture2D(cT,u).rgb;float m=mn(c);return smoothstep(.13,.78,m-.62*mn(texture2D(dayT,u).rgb));}
+void main(){
+#include <logdepthbuf_fragment>
+vec3 n=normalize(vP),s=normalize(sunL),v=normalize(camL-vP);float d=dot(n,s),cl=max(sqrt(1.-n.y*n.y),.08);
+vec3 e=normalize(vec3(n.z,0.,-n.x)),no=cross(n,e);float h=.0035/max(d,.25);vec2 off=vec2(dot(s,e)*h/(cl*6.2832),dot(s,no)*h/3.1416);
+float a=dens(vUv),b=dens(vUv+off),sm=smoothstep(.006,.034,min(vUv.x,1.-vUv.x)+.012*(vn(vUv*vec2(1.,70.))-.5));a*=sm;b*=sm; // günün başladığı meridyende görüntü eksik: yumuşak geçiş
+if(near>0.){vec2 w=vUv*vec2(2.,1.)*380.;float f=fbm(w+2.2*fbm(w*.6))*.6+fbm(w*7.)*.4-.48;a=clamp(a+f*near*2.8*a*(1.2-a),0.,1.);}
+float k=smoothstep(-.1,.2,d),lit=(.3+.78*max(d,0.))*(1.-.38*clamp(b-a*.35,0.,1.));
+vec3 c=vec3(lit);c=mix(c,c*vec3(1.14,.8,.6),(1.-smoothstep(.02,.34,d))*.7);c=mix(vec3(.012,.016,.028),c,k);
+float A=a*mix(.45,.94,k),sh=b*.42*k*(1.-A),o=A+sh;
+gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(.02,.22,dot(n,v)));
+#include <colorspace_fragment>
+}`;
+function cloudLoad(back=1){ // son tam gün; görüntü işlenmemişse bir önceki
+  const day=new Date(Date.now()-(6+24*back)*36e5).toISOString().slice(0,10),w=Math.min(innerWidth,innerHeight)<700?2048:4096;SPC.day='…';
+  const l=new THREE.ImageBitmapLoader();l.setOptions({imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});l.setCrossOrigin('anonymous');
+  l.load(`https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&SRS=EPSG:4326&BBOX=-180,-90,180,90&FORMAT=image/jpeg&STYLES=&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&TIME=${day}&WIDTH=${w}&HEIGHT=${w/2}`,
+    b=>{const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,64,32);const p=g.getImageData(0,0,64,32).data;let dark=0;for(let i=0;i<p.length;i+=4)dark+=p[i]+p[i+1]+p[i+2]<24;
+      if(dark>64*32*.3){b.close?.();return back<3?cloudLoad(back+1):cloudFail()} // gün henüz tamamlanmamış
+      const t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.wrapS=THREE.RepeatWrapping;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;SPC.cloud.material.uniforms.cT.value=t;SPC.cloud.material.uniforms.res.value.set(w,w/2);SPC.day=day;SPC.t0=performance.now();if(!$('#glLayers').hidden)layersUI()},
+    undefined,()=>back<3?cloudLoad(back+1):cloudFail())}
+const cloudFail=()=>{SPC.day='';if(!$('#glLayers').hidden)layersUI()};
+const cloudNote=()=>/^\d/.test(SPC.day)?` <small>NASA, ${new Date(SPC.day+'T12:00Z').toLocaleDateString(L('tr-TR','en-GB'),{day:'numeric',month:'short',timeZone:'UTC'})}</small>`:'';
+
+function aurora(){ // manyetik kutupların çevresindeki halka, yalnız gece tarafında
+  const m=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0172,128,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},t:{value:0},op:{value:1}},
+    vertexShader:`#include <common>
+${DEPTH_V}
+varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,fragmentShader:`${DEPTH_F}
+uniform vec3 sunL,camL;uniform float t,op;varying vec3 vP;
+${SPC_NOISE}
+void main(){
+#include <logdepthbuf_fragment>
+vec3 n=normalize(vP),m=vec3(.0481,.9868,.1543),x=normalize(cross(m,vec3(1.,0.,0.))),y=cross(m,x);
+float ml=degrees(asin(clamp(abs(dot(n,m)),0.,1.)));if(ml<55.)discard;float a=atan(dot(n,y),dot(n,x)),d=dot(n,normalize(sunL));
+float w=fbm(vec2(a*3.,t*.04))*5.-2.5,c=67.+2.*d+w,q=(ml-c)/2.2,b=exp(-q*q)*(q>0.?1.:.75);
+float r=.45+.55*fbm(vec2(a*34.,t*.12+ml*.12));b*=r*r*1.7*smoothstep(.06,-.28,d);
+float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*.17*op,1.);}`}));m.renderOrder=-1;return m}
+
+function spaceInit(){
+  SPC.sky=new THREE.Group();SPC.sky.add(milkyWay());SPC.stars=starField();SPC.stars.renderOrder=-8;G.scene.add(SPC.sky,SPC.stars);
+  SPC.cons=new THREE.LineSegments(skyLines(SKY_DATA.c,10,1790,skyDir),new THREE.LineBasicMaterial({color:0x7f9ad0,transparent:true,opacity:.26,depthWrite:false}));SPC.cons.renderOrder=-7;SPC.sky.add(SPC.cons);
+  // Güneş: gerçek boyunda disk (0,53°) ve yumuşak parıltı
+  const glow=cTex(256,256,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);for(const [k,a] of [[0,1],[.045,1],[.07,.62],[.13,.3],[.26,.12],[.5,.035],[1,0]])q.addColorStop(k,`rgba(255,${Math.round(246-k*40)},${Math.round(226-k*90)},${a})`);g.fillStyle=q;g.fillRect(0,0,w,w)});
+  SPC.sun=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));SPC.sun.scale.setScalar(300);SPC.sun.renderOrder=-6;SPC.sky.add(SPC.sun);
+  // Ay: gerçek uzaklık ve boy; hep aynı yüzü Dünya'ya dönük
+  SPC.moon=new THREE.Mesh(new THREE.SphereGeometry(1737.4*KM,48,24),new THREE.ShaderMaterial({uniforms:{t:{value:blankTex()},sun:G.earthMat.uniforms.sun,has:{value:0}},vertexShader:EARTH_VERT,fragmentShader:`${DEPTH_F}
+uniform sampler2D t;uniform vec3 sun;uniform float has;varying vec2 vUv;varying vec3 vN;varying vec3 vW;void main(){
+#include <logdepthbuf_fragment>
+float d=max(dot(normalize(vN),sun),0.);gl_FragColor=vec4(mix(vec3(.4),texture2D(t,vUv).rgb,has)*(.012+1.25*pow(d,.7)),1.);
+#include <colorspace_fragment>
+}`}));G.scene.add(SPC.moon);
+  const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');tl.load(MOON_TEX,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const u=SPC.moon.material.uniforms;u.t.value=t;u.has.value=1},undefined,()=>{});
+  tl.load(TEX+'earth-topology.png',t=>{t.wrapS=THREE.RepeatWrapping;const u=G.earthMat.uniforms;u.topoT.value=t;u.relief.value=1},undefined,()=>{});
+  // Dünya katmanları
+  SPC.cloud=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0018,192,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{cT:{value:null},dayT:G.earthMat.uniforms.dayT,sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},op:{value:0},near:{value:0},res:{value:new THREE.Vector2(4096,2048)}},
+    vertexShader:`#include <common>
+${DEPTH_V}
+varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,fragmentShader:CLOUD_FRAG}));SPC.cloud.renderOrder=-2;SPC.cloud.visible=false;
+  SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),new THREE.LineBasicMaterial({color:0xffe9b8,transparent:true,opacity:.4,depthWrite:false}));
+  G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>cloudLoad(),{timeout:5000})}
+
+let _spi,_spc;
+function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
+  _spi=_spi||new THREE.Quaternion();_spc=_spc||new THREE.Vector3();const C=G.camera.position,alt=C.length()-RE*KM,e=moonEci(CLK.t),d=CLK.t/864e5+2440587.5-2451545,M=(134.963+13.064993*d)*D2R,D=(297.85+12.190749*d)*D2R,km=385001-20905*Math.cos(M)-3699*Math.cos(2*D-M)-2956*Math.cos(2*D);
+  SPC.sun.position.copy(sv).multiplyScalar(1500);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
+  {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
+  _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
+  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*clamp(.12+(alt-.15)/1.1,.12,1)} // alçaktan bakınca yeryüzü görünsün
+  SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.material.uniforms;a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000}
+  SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}

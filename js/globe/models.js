@@ -216,7 +216,7 @@ const KIND_B={iss:4.4,css:4.2,tele:4.2,caps:4}; // gerçek boyutu kütleden bağ
 // Tasarımdan gelen özellikler: itki türü ve parlaklık azaltan koyu kaplama
 const ourSpec=()=>({prop:S.sus.prop,dark:!!S.sus.brightness});
 function buildModel(kind,mass,seed,name,o={}){
-  mdlInit();const b=KIND_B[kind]||sizeOf(mass),g=new THREE.Group();(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);const marks=bakeModel(g),wings=[];
+  mdlInit();const b=KIND_B[kind]||sizeOf(mass),g=new THREE.Group();INKIND=kind;(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);const marks=bakeModel(g),wings=[];
   const bb=new THREE.Box3(),q=new THREE.Box3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld))}if(m.userData.sun)wings.push(m)});
   function own(m){for(let p=m;p;p=p.parent)if(p.userData.inner)return true;return false}
   const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings};return g}

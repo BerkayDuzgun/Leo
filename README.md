@@ -26,7 +26,8 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | | |
 |---|---|
 | 🌍 **Canlı küre** | Yaklaşık 22 bin uydu, roket gövdesi ve enkaz parçası gerçek konumunda |
-| 🛰️ **101 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, içini açın |
+| 🛰️ **172 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, göreve göre değişen içini açın |
+| ☁️ **Gerçek bulutlar ve gökyüzü** | NASA’nın son günlük bulut görüntüsü, 5044 gerçek yıldız, Ay ve Güneş yerinde |
 | 💥 **Çarpışma simülatörü** | Uydunuz gerçek bir nesneye çarparsa ne olur, kaç parça çıkar? |
 | ⚠️ **Gerçek yakın geçişler** | Bu hafta hangi uydular birbirine yaklaşıyor? Kürede izleyin |
 | 🚀 **Kaçınma manevrası** | Ne kadar önce, ne kadar itki ve yakıtla kurtulursunuz? |
@@ -129,11 +130,13 @@ Arama kutusuna tıklayın, **Öne çıkanlar** listesinden birini seçin: TÜRKS
 
 | Grup | Modellerden bazıları |
 |---|---|
-| Haberleşme ve konumlama | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT tipi, Inmarsat, GPS, GLONASS |
-| Gözlem ve bilim | Landsat, GÖKTÜRK-1 tipi, ICEYE, NISAR, GOES, Meteosat, SWOT, GRACE-FO, Hubble, Fermi, XMM-Newton, LAGEOS |
-| Küçük uydular ve servis | Dove, Lemur-2, HawkEye 360, mikro uydu, servis aracı, MEV |
-| İstasyonlar ve araçlar | ISS, Tiangong, Soyuz, Cygnus, Tianzhou, kapsül |
-| Roketler | Falcon 9, Centaur, Zenit-2, Uzun Yürüyüş, Delta II, Fregat, Block DM, Electron |
+| Haberleşme ve konumlama | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT tipi, Inmarsat, GPS, GLONASS, NavIC, Molniya |
+| Gözlem ve bilim | Landsat, GÖKTÜRK-1 tipi, ICEYE, NISAR, GOES, Meteosat, SWOT, GRACE-FO, Hubble, Fermi, XMM-Newton, LAGEOS, Sentinel-1, MetOp, Envisat, Gaia, Euclid |
+| Küçük uydular ve servis | Dove, Lemur-2, HawkEye 360, mikro uydu, servis aracı, MEV, GHGSat, cep uydusu, güneş yelkenlisi |
+| İstasyonlar ve araçlar | ISS, Tiangong, Soyuz, Cygnus, Tianzhou, Crew Dragon, Starliner, Orion, HTV, ATV |
+| Derin uzay | Voyager, Cassini, New Horizons, Juno, Parker, Rosetta, Lucy |
+| Uzay tarihi | Sputnik 1, Explorer 1, Vostok 1, Gemini, Apollo, Salyut, Skylab, Corona |
+| Roketler | Falcon 9, Centaur, Zenit-2, Uzun Yürüyüş, Delta II, Fregat, Block DM, Electron, Ariane 5 ve 6, H-IIA, Saturn V |
 
 Modeller gerçek ölçektedir. Biçimleri yayımlanmış ölçülere yakındır, yüzey ayrıntıları temsilidir.
 

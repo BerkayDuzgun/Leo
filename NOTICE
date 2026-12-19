@@ -26,6 +26,13 @@ Included in this repository
   (js/data/history.js), derived from CelesTrak. https://celestrak.org
 - Close approach list (data/yakin.csv), derived from CelesTrak SOCRATES.
   https://celestrak.org/SOCRATES/
+- Stars and constellation lines (js/data/stars.js), derived from
+  d3-celestial 0.7.35, Copyright (c) 2015, Olaf Frohn. BSD 3-Clause License.
+  https://github.com/ofrohn/d3-celestial/blob/master/LICENSE
+  Star positions: ESA Hipparcos catalogue.
+- Country borders (js/data/stars.js), derived from Natural Earth (public
+  domain) through world-atlas 2.0.2 (ISC License). Borders follow that source
+  and express no view on any territory. https://www.naturalearthdata.com
 
 Loaded from the internet when the site runs
 -------------------------------------------
@@ -37,7 +44,9 @@ Loaded from the internet when the site runs
 - three-globe 2.31 (Earth textures distributed with the package) . MIT License
 - Noto Sans, IBM Plex Sans, IBM Plex Mono, Saira Semi Condensed
   ........................... SIL Open Font License 1.1
-- NASA Global Imagery Browse Services (GIBS), Blue Marble and Black Marble.
+- Moon texture from the Three.js r170 examples.
+- NASA Global Imagery Browse Services (GIBS): Blue Marble, Black Marble and
+  the daily VIIRS NOAA-20 image used for clouds.
   We acknowledge the use of imagery provided by services from NASA's Global
   Imagery Browse Services (GIBS), part of NASA's Earth Science Data and
   Information System (ESDIS).
@@ -70,3 +79,20 @@ substitute for operational conjunction analysis, flight safety assessment,
 engineering approval or investment advice.
 
 These notes are informational and do not modify the License.
+
+
+D3-CELESTIAL LICENSE (BSD 3-Clause)
+===================================
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

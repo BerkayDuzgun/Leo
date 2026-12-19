@@ -137,7 +137,7 @@ function innards(g,W,H,D,b,o={}){const q=inner(g,o.x||0,o.y||0,o.z||0),m=Math.mi
   battery(bx(.34,-.3,.2),m);boards(bx(-.36,.28,.15),m);wheels(bx(.3,.3,-.22),m);
   {const a=bx(-.33,-.3,-.2);part(a,cbox(m*.28,m*.14,m*.3,m*.015),'dark');for(let i=0;i<5;i++)part(a,cyl(m*.02,m*.02,m*.03,10),'gold',(i-2)*m*.05,0,m*.165,HP,0,0);part(a,cbox(m*.2,m*.07,m*.18,m*.01),'gold',0,m*.11,0);mark(a,0,m*.14,0,'Haberleşme alıcı-vericisi','Radio transceiver','Komutları alır, telemetriyi ve görev verisini yere gönderir.','Receives commands and sends telemetry and payload data to the ground.')}
   for(let i=0;i<9;i++){const s=i%2?1:-1,y=(r()-.5)*H*.7;tube(q,[[s*W*.34,y,-D*.4],[s*W*(.4+.05*r()),y*.6,-D*.1],[s*W*.42,-y*.5,D*.2],[s*W*.3,-y,D*.42]],m*(.006+.006*r()),['kapton','dark','copper'][i%3],20)}
-  for(const z of [-.2,.25])part(q,cyl(m*.016,m*.016,W*.8,12),'copper',0,H*.43,z*D,0,0,HP);return q} // manyetik tork çubukları
+  for(const z of [-.2,.25])part(q,cyl(m*.016,m*.016,W*.8,12),'copper',0,H*.43,z*D,0,0,HP);insideKit(q,W,H,D,m,o.kit||(!KIT_OF[INKIND]&&o.prop==='elec'?'ebus':''));return q} // manyetik tork çubukları
 
 function decal(g,text,w,h,x,y,z,ry=0){ // gövdeye işlenmiş ad ve şerit
   const t=cTex(512,Math.round(512*h/w),(c,W,H)=>{c.fillStyle='#d9dce1';c.fillRect(0,0,W,H);c.fillStyle='#e4572e';c.fillRect(0,H*.84,W,H*.07);c.fillStyle='#15223b';let z=H*.5;c.font=`700 ${z}px "Saira Semi Condensed",sans-serif`;while(c.measureText(text).width>W*.88&&z>8){z*=.9;c.font=`700 ${z}px "Saira Semi Condensed",sans-serif`}c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,H*.45)});

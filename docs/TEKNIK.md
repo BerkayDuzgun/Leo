@@ -27,6 +27,7 @@ index.html              yalnızca işaretleme (markup)
 css/app.css             tüm stiller
 js/data/land.js         kıta kıyı çizgileri (küre ve yer izi haritası)
 js/data/pdf-font.js     PDF için gömülü font
+js/data/stars.js        5044 yıldız, takımyıldız çizgileri ve ülke sınırları (tools/gokyuzu.mjs üretir)
 js/data/history.js      zaman çizgisi verisi (tools/gecmis.mjs üretir, gerektiğinde yüklenir)
 js/data/domain.js       sabitler, iş modelleri, bantlar, temsili katalog, yer istasyonları
 js/core/util.js         DOM kısayolları, dil, sayı ve para birimi biçimlendirme
@@ -52,12 +53,16 @@ js/tle/tle.js           gerçek takip verisi: CelesTrak'ten otomatik çekme, dos
 js/globe/globe.js       Three.js küre: SGP4 işçisi, katmanlar, arama, takip, zaman hızı
 js/globe/materials.js   model dokuları, malzemeler, gölge düzeltmesi
 js/globe/parts.js       uydu parça kütüphanesi: panel, anten, itici, yalıtım, iç donanım; geometri birleştirme
+js/globe/inside.js      göreve özel iç donanım: 24 takım (yükselteç tüpleri, atom saatleri, radar kondansatörleri, deney dolapları…)
 js/globe/models.js      18 genel model (uydular, istasyonlar, kapsül, roket kademesi, enkaz) ve model seçimi
 js/globe/fleet.js       26 gerçek tip (Starlink V2, sabit yörünge, GLONASS, Landsat, Soyuz, Falcon 9…), ad eşleştirme, öne çıkanlar
 js/globe/fleet2.js      25 gerçek tip daha (Kuiper, ICEYE, Dove, O3b, NISAR, Fermi, Tianzhou, Zenit-2, Delta II…)
 js/globe/fleet3.js      17 gerçek tip: TÜRKSAT 6A, GÖKTÜRK-2, İMECE, RASAT, CONNECTA, GPS, Galileo, BeiDou, ViaSat-3, SkySat, SMOS…
 js/globe/fleet4.js      15 gerçek tip: Crew Dragon, Uzay Mekiği, X-37B, James Webb, Mir, Sputnik 1, Titan…; eski sade modellere ek ayrıntı (moreDetail)
+js/globe/fleet5.js      37 gerçek tip: Sentinel-1, WorldView, MetOp, Envisat, DFH-4, Boeing 702, NavIC, Rassvet, GHGSat, LightSail…
+js/globe/fleet6.js      34 gerçek tip: Voyager, Cassini, Juno, Gaia, Vostok, Apollo, Orion, Skylab, Ariane 5 ve 6, Delta IV, Saturn V…
 js/globe/tiles.js       yakından Dünya: NASA GIBS karoları, gece ışıkları
+js/globe/space.js       yıldızlar, Samanyolu, Güneş, Ay, bulutlar, kutup ışıkları, ülke sınırları, takımyıldızlar
 js/globe/near.js        kendiniz yaklaşınca yakındaki uyduların modele dönüşmesi
 js/globe/touch.js       telefon ve tablette küre kontrolü: parmak hareketleri, yakınlaştırma düğmeleri, dik ekrana sığdırma
 js/globe/inspect.js     yakından inceleme: parça adları, iç görünüm, model seçimi, fotoğraf
@@ -81,6 +86,7 @@ js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
 sw.js                   çevrimdışı çalışma (service worker)
 manifest.webmanifest    yüklenebilir uygulama bildirimi
+tools/gokyuzu.mjs       yıldız, takımyıldız ve sınır verisini üretir
 tools/gecmis.mjs        zaman çizgisi verisini uydu kataloğundan üretir
 tools/build.mjs         tek dosya derleyici
 tools/veri.mjs          takip verisinin küçültülmüş kopyasını hazırlar
@@ -136,14 +142,16 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 
 ### Modeller ve çarpışma anı
 
-- Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Kendi uydunuzun modeli görev türüne göre, gerçek nesnelerinki adına göre seçilir. 101 model vardır: 18 genel tip ve 83 gerçek tip. Artık yörüngede olmayan ya da yayımlanan takip verisinde bulunmayanlar (Sputnik 1, Mir, Uzay Mekiği, James Webb…) yakından inceleme ekranındaki model listesinden açılır. Adı tanınmayan nesneler mikro uydu ya da küp uydu olarak çizilir; ölçüler yayımlanmış boyutlara yakındır, yüzey ayrıntısı temsilidir. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
+- Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Kendi uydunuzun modeli görev türüne göre, gerçek nesnelerinki adına göre seçilir. 172 model vardır: 18 genel tip ve 154 gerçek tip. Artık yörüngede olmayan ya da yayımlanan takip verisinde bulunmayanlar (Sputnik 1, Apollo, Voyager, Mir, James Webb…) yakından inceleme ekranındaki model listesinden açılır. Adı tanınmayan nesneler mikro uydu ya da küp uydu olarak çizilir; ölçüler yayımlanmış boyutlara yakındır, yüzey ayrıntısı temsilidir. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
 - Yaklaşma boyunca kamera uydumuzun birkaç on metre arkasından karşı nesneye bakar (takip çekimi); karşı nesne uzaktayken işaret ve etiketle görünür, yaklaştıkça modeli büyür. Son yüzlerce metrede kamera iki gövdeyi yandan gören çekime geçer. Zaman ölçeği 1/5000×'e kadar iner; temas anı gövde boyutlarından hesaplanır. Kamerayı elle oynatırsanız "Oto kamera" düğmesiyle geri dönebilirsiniz.
 - Yıkıcı çarpışmada kırılma temas noktasından gövdeye doğru ilerler: paneller hücrelerine, kutular levhalara, silindirler eğri plakalara ayrılır. Kıvılcım izleri, parlayan folyo, plazma ve gecikmeli patlamalar eklenir. Yıkıcı olmayan çarpışmada büyük gövde hayatta kalır ve takla atar.
 - İşletim sisteminde "hareketi azalt" açıksa ekrandaki flaş ve başlık animasyonları kapatılır.
-- Dünya yaklaştıkça netleşir: 9.000 km'nin altında NASA GIBS'in açık karoları (gündüz Blue Marble, gece Black Marble, en ince düzey 500 m/piksel) yüklenir. Servise ulaşılamazsa tek parça doku (yaklaşık 10 km/piksel) gösterilir. Görüntü canlı değildir; bulutsuz bir birleştirmedir.
+- Dünya yaklaştıkça netleşir: 9.000 km'nin altında NASA GIBS'in açık karoları (gündüz Blue Marble, gece Black Marble, en ince düzey 500 m/piksel) yüklenir. Servise ulaşılamazsa tek parça doku (yaklaşık 10 km/piksel) gösterilir. Yüzey görüntüsü canlı değildir; bulutsuz bir birleştirmedir.
+- **Bulutlar gerçektir:** NASA'nın NOAA-20 uydusundan son tam günün görüntüsü indirilir, parlak ve renksiz pikseller bulut sayılır, kar ve çöl bulutsuz haritayla karşılaştırılıp elenir. Tarih katman menüsünde yazar. Kutup gecesinde görüntü olmadığından orada bulut çizilmez; bağlantı yoksa katman boş kalır. Çok yakında eklenen ince doku temsilidir. Alçaldıkça bulutlar saydamlaşır.
+- **Gökyüzü gerçektir:** 5044 yıldızın yeri, parlaklığı ve rengi Hipparcos kataloğundandır. Güneş ve Ay o andaki yönünde, Ay gerçek uzaklığında, boyunda ve evresindedir. Samanyolu'nun dokusu ve kutup ışıklarının biçimi temsilidir.
 - Kürede bir uyduya tekerlekle ya da iki parmakla yaklaştığınızda nokta, 3B modele dönüşür (en yakın 5 nesne, yaklaşık 700 km içinde). İmleç uydunun üstündeyken kamera ona kilitlenir, iyice uzaklaşınca bırakır. Model uzaktan okunur boyda büyütülür, yaklaşık son 100 metrede gerçek ölçeğine iner. Zaman hızı 60 katı aşınca yakındaki modeller gizlenir.
 - Boş arama kutusuna tıklayınca **Öne çıkanlar** listesi açılır (ISS, TÜRKSAT 6A, GÖKTÜRK-1, İMECE, Hubble, GPS…); seçilen uydu doğrudan yakından açılır.
-- Kürede seçilen nesne "Yakından incele" ile gerçek ölçekli modelinde görülebilir. Model türe göre temsilidir ve çoğu yüzlerce parçadan oluşur. **Parça adları** her parçanın görevini anlatır, **İçini göster** yakıt tankı, batarya ve tepki tekerlerini açar, **Fotoğraf** görüntüyü PNG olarak kaydeder. Güneş panelleri Güneş'i izler. Kendi uydunuzda itki türü ve koyu kaplama tasarımınızdan gelir; gövde tipi listeden değiştirilebilir.
+- Kürede seçilen nesne "Yakından incele" ile gerçek ölçekli modelinde görülebilir. Model türe göre temsilidir ve çoğu yüzlerce parçadan oluşur. **Parça adları** her parçanın görevini anlatır, **İçini göster** ortak sistemleri ve göreve özel donanımı açar (haberleşmede yükselteç tüpleri, konumlamada atom saatleri, radarda kondansatörler, istasyonda deney dolapları…), **Fotoğraf** görüntüyü PNG olarak kaydeder. Güneş panelleri Güneş'i izler. Kendi uydunuzda itki türü ve koyu kaplama tasarımınızdan gelir; gövde tipi listeden değiştirilebilir.
 
 ### Model ne kadar tutuyor?
 

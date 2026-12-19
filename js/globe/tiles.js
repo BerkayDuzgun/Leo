@@ -9,7 +9,7 @@ const TL={node:new Map(),ready:[],want:[],busy:0,frame:0,err:0,pause:0,on:false,
 // Işıklandırma tek parça doku ile karolarda aynıdır, geçiş belli olmasın
 const EARTH_LIT=`vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s){
 float d=dot(n,s),k=smoothstep(-.12,.18,d),nv=max(dot(n,v),0.);
-night*=vec3(1.5,1.3,1.);
+night=vec3(1.,.76,.44)*(1.-exp(-1.9*max(night.r-night.b*.5-.004,0.)))+day*vec3(.016,.024,.046); // yalnız şehir ışıkları; kara ay ışığında belli belirsiz
 vec3 lit=day*(.3+.85*max(d,0.));lit=mix(lit,lit*vec3(1.12,.84,.66),(1.-smoothstep(.02,.32,d))*.55); // gün doğumu ve batımı kuşağı
 vec3 col=mix(mix(day*.07,night,hasN),lit,k),r=reflect(-s,n);float rv=max(dot(r,v),0.);
 col+=vec3(1.,.95,.85)*(pow(rv,140.)*.45+pow(rv,18.)*.07)*w*k; // denizde güneş parıltısı
@@ -58,7 +58,7 @@ function tileBest(n,k){for(let a=n;a;a=tileUp(a)){if(a[k]?.st===2){a.used=TL.fra
 
 function tilesFrame(now){
   const C=G.camera.position,alt=C.length()-RE*KM,on=alt<TILE_ALT;
-  G.coast.material.opacity=.22*clamp((alt-1.2)/4,0,1);G.coast.visible=alt>1.2; // kaba kıyı çizgisi yakında gerçek kıyıyla örtüşmez
+  G.coast.material.opacity=.22*clamp((alt-1.2)/4,0,1);G.coast.visible=LAY.coast&&alt>1.2; // kaba kıyı çizgisi yakında gerçek kıyıyla örtüşmez
   if(!TL.grp){if(!on)return;TL.grp=new THREE.Group();G.earth.add(TL.grp);if(Math.min(innerWidth,innerHeight)<700)TL.max=60}
   if(on!==TL.on){TL.on=on;TL.grp.visible=on;G.earthMesh.visible=!on}
   if(!on)return;TL.frame++;
@@ -78,7 +78,8 @@ function tilesFrame(now){
     m.visible=true;TL.vis.push(n);
     for(const [k,ok] of [['d',hi>-.13],['n',lo<.19]])if(ok)for(let a=n;a&&a.z>=2;a=tileUp(a))if(a===n||a.z===2||a.z===4){a.used=TL.frame;tileWant(a,k,(a===n?10+d:a.z)+(k==='n'&&hi>.19?5:0))}
     // gündüz: yeni karo, o an görünen dokunun üstüne yumuşakça biner
-    const b=tileBest(n,'d'),bt=b?b.d.t:U.dayT.value;if(u.tB.value!==bt){const first=!u.tB.value;u.tA.value=first?bt:u.tB.value;u.xA.value.copy(u.xB.value);u.tB.value=bt;u.xB.value.set(...(b?tileIn(n,b):tileGlobal(n)));if(first)u.xA.value.copy(u.xB.value);n.from=n.src;n.src=b;n.t0=first?0:now}
+    const b=tileBest(n,'d'),bt=b?b.d.t:U.dayT.value,back=n.seen!==TL.frame-1;n.seen=TL.frame; // görünmezken eski dokusu bellekten atılmış olabilir: yeniden görünen karo geçişsiz başlar
+    if(u.tB.value!==bt||back){const first=back||!u.tB.value;u.tA.value=first?bt:u.tB.value;u.xA.value.copy(u.xB.value);u.tB.value=bt;u.xB.value.set(...(b?tileIn(n,b):tileGlobal(n)));if(first)u.xA.value.copy(u.xB.value);n.from=n.src;n.src=b;n.t0=first?0:now}
     if(n.from)n.from.used=TL.frame;u.mixK.value=n.t0?clamp((now-n.t0)/400,0,1):1;if(u.mixK.value>=1&&n.from!==n.src){n.from=n.src;u.tA.value=bt;u.xA.value.copy(u.xB.value)}
     const q=tileBest(n,'n');u.tN.value=q?q.n.t:U.nightT.value;u.xN.value.set(...(q?tileIn(n,q):tileGlobal(n)));u.hasNight.value=q?1:U.hasNight.value}
   if(now>TL.pause&&TL.want.length){TL.want.sort((a,b)=>a[0]-b[0]);for(const [,n,k] of TL.want){if(TL.busy+TL.ready.length>=8)break;if(!n[k]||n[k].st===3)tileLoad(n,k)}}

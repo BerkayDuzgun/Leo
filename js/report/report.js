@@ -196,9 +196,9 @@ function globeShot(){ // takımuydunun üstünden, gündüz tarafından bakan sa
     const r=G.renderer,cam=G.camera,c=G.controls,w=1200,h=860,pc=cam.position.clone(),tc=c.target.clone(),asp=cam.aspect,pr=r.getPixelRatio(),cc=new THREE.Color();r.getClearColor(cc);const ca=r.getClearAlpha();
     let dir=new THREE.Vector3(1,.45,1);if(G.mineDef&&G.mineDef.sats[0]){const q=minePos(G.mineDef.sats[0],CLK.t);dir=toS(q[0],q[1],q[2]).normalize()}
     const sun=G.earthMat.uniforms.sun.value.clone();dir.lerp(sun,.35).add(new THREE.Vector3(0,.25,0)).normalize();
-    r.setPixelRatio(1);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.copy(dir.multiplyScalar(RE*KM*3.3));cam.lookAt(0,0,0);const bgT=G.scene.background;G.scene.background=null;r.setClearColor(0x0e1a30,1);
+    r.setPixelRatio(1);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.copy(dir.multiplyScalar(RE*KM*3.3));cam.lookAt(0,0,0);const bgT=G.scene.background;G.scene.background=null;SPC.sky.visible=false;r.setClearColor(0x0e1a30,1);
     const vis=[G.selLine.visible,G.selPt.visible];G.selLine.visible=G.selPt.visible=false;G.labels.style.visibility='hidden';
-    r.render(G.scene,cam);const url=r.domElement.toDataURL('image/jpeg',.9);G.scene.background=bgT;
+    r.render(G.scene,cam);const url=r.domElement.toDataURL('image/jpeg',.9);G.scene.background=bgT;SPC.sky.visible=true;
     G.selLine.visible=vis[0];G.selPt.visible=vis[1];G.labels.style.visibility='';r.setClearColor(cc,ca);r.setPixelRatio(pr);cam.position.copy(pc);c.target.copy(tc);cam.aspect=asp;cam.updateProjectionMatrix();cam.lookAt(tc);G.lastW=0;
     return {src:url,r:h/w}}catch(e){return null}}
 function mapShot(){try{const c=$('#gmap');return c?{src:c.toDataURL('image/jpeg',.9),r:c.height/c.width}:null}catch(e){return null}}

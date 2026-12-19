@@ -14,7 +14,7 @@ const CLK={t:Date.now(),warp:1,play:true,last:0,live:true}; // live: saat gerçe
 const POP={objs:[],P:null,Q:null,W:null,tw:0,busy:false,worker:null,ok:false,v:-1,cls:null,geo:{},pts:{}};
 const POPC=['a','h','p','d']; // uydu, yüksek yörünge uydusu, roket gövdesi, enkaz
 const popC=o=>o.hi&&o.cls==='a'?'h':o.cls;
-const LAY={a:true,h:true,p:true,d:true,mine:true,st:true,coast:true};
+const LAY={a:true,h:true,p:true,d:true,mine:true,st:true,coast:true,bord:false,cloud:true,aur:true,cons:false};
 let G=null; // sahne nesneleri
 // Logaritmik derinlik, uydu modeli ölçeğinde (1 m = 1e-6 birim) de ayrıntı ayırabilsin diye 1e6 kat ölçeklenir; yoksa birkaç santimetrelik parçalar titrer.
 function patchDepth(){const c=THREE.ShaderChunk;if(c.leo)return;c.leo='';
@@ -63,23 +63,25 @@ function globeInit(){
   Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:RE*KM*1.012,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
   G={renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
 
-  // Işık (3B modeller için) ve yıldızlar
+  // Işık (3B modeller için)
   G.sunLight=new THREE.DirectionalLight(0xffffff,2.9);{const s=G.sunLight.shadow,z=Math.min(innerWidth,innerHeight)<700?1024:2048;G.sunLight.castShadow=true;s.mapSize.set(z,z);s.bias=-.0012;s.radius=1.6;s.intensity=0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false} // gölgeyi yalnız uydu modelleri kullanır (bkz. mdlShadow)
   scene.add(G.sunLight,new THREE.AmbientLight(0x8899bb,.45));G.earthLight=new THREE.DirectionalLight(0xb4c6de,.7);G.camLight=new THREE.DirectionalLight(0xdfe8ff,0);scene.add(G.earthLight,G.camLight); // Dünya'dan yansıyan ışık
-  {const n=2500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=1800;p[3*i]=r*Math.sqrt(1-u*u)*Math.cos(a);p[3*i+1]=r*u;p[3*i+2]=r*Math.sqrt(1-u*u)*Math.sin(a)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x9aa7c7,size:1.2,sizeAttenuation:false})))}
 
   // Dünya: gündüz/gece karışımı, su yansıması, atmosfer kenarı
   G.earth=new THREE.Group();scene.add(G.earth);
   const fb=landTexture();
-  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0}},
+  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0}},
     vertexShader:EARTH_VERT,
     fragmentShader:`#include <logdepthbuf_pars_fragment>
-uniform sampler2D dayT,nightT,waterT;uniform vec3 sun;uniform float hasNight;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
+uniform sampler2D dayT,nightT,waterT,topoT;uniform vec3 sun;uniform float hasNight,relief;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
 ${EARTH_LIT}
 void main(){
 #include <logdepthbuf_fragment>
-gl_FragColor=vec4(earthLit(texture2D(dayT,vUv).rgb,texture2D(nightT,vUv).rgb,hasNight,texture2D(waterT,vUv).r,normalize(vN),normalize(cameraPosition-vW),normalize(sun)),1.);
+vec3 n=normalize(vN),v=normalize(cameraPosition-vW),s=normalize(sun),e=normalize(vec3(n.z,0.,-n.x)+1e-5),q=cross(n,e);vec2 p=vec2(1./2048.,1./1024.);
+vec2 g=vec2(texture2D(topoT,vUv+vec2(p.x,0.)).r-texture2D(topoT,vUv-vec2(p.x,0.)).r,texture2D(topoT,vUv+vec2(0.,p.y)).r-texture2D(topoT,vUv-vec2(0.,p.y)).r); // dağların gölgeli yüzü
+float rl=dot(normalize(n-(e*g.x+q*g.y)*2.6*relief),s)-dot(n,s);
+vec3 day=texture2D(dayT,vUv).rgb*(1.+clamp(rl*1.3,-.5,.6));
+gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,texture2D(waterT,vUv).r,n,v,s),1.);
 #include <colorspace_fragment>
 }`});
   G.earthMesh=new THREE.Mesh(new THREE.SphereGeometry(RE*KM,160,80),G.earthMat);G.earth.add(G.earthMesh);
@@ -102,7 +104,7 @@ vec3 v=normalize(vW-cameraPosition),q=cameraPosition-v*dot(cameraPosition,v); //
 float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},e=exp(-h*4.2)*(1.-smoothstep(.55,1.,h)),l=.06+.94*smoothstep(-.22,.3,dot(normalize(q),normalize(sun)));
 vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l*1.15,e*l);}`}));
   scene.add(G.atmo);
-  G.coast=coastLines();G.earth.add(G.coast);
+  G.coast=coastLines();G.earth.add(G.coast);spaceInit();
   G.stations=new THREE.Group();G.earth.add(G.stations);
 
   // Nesne katmanları
@@ -277,7 +279,7 @@ function globeClick(e){
   switch(b.id){case 'glFull':toggleFull();break;case 'glLayersBtn':$('#glLayers').hidden=!$('#glLayers').hidden;layersUI();break;
     case 'glNow':if(!GL.sim&&!G.kess){CLK.t=Date.now();CLK.live=CLK.play=true;CLK.warp=1;$('#glWarp').value='1';requestProp()}break;case 'glPlay':CLK.play=!CLK.play;break;case 'glHome':homeView();break;case 'glMine':mineView();break}
 }
-function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (GPS, TÜRKSAT…)','High orbit (GPS, GEO…)'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines')};
+function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (GPS, TÜRKSAT…)','High orbit (GPS, GEO…)'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines'),bord:L('Ülke sınırları','Country borders'),cloud:L('Bulutlar','Clouds')+cloudNote(),aur:L('Kutup ışıkları','Aurora'),cons:L('Takımyıldızlar','Constellations')};
   $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')}
 function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev&&!s.P.ev.now)&&!(k&&(k.all||c==='d'));G.mine.visible=G.minePts.visible=LAY.mine&&!s&&!k?.all;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
@@ -302,7 +304,7 @@ function loop(now){
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
   G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
   G.camLight.position.copy(G.camera.position).sub(G.controls.target);G.camLight.intensity=GL.sim||G.kess?0:1.1; // gölgedeki yüzü de seçilsin
-  popFrame();mineFrame();
+  spaceFrame(now,sv);popFrame();mineFrame();
   if(G.kess)kessFrame(dtr);else if(GL.sim)simFrame(dtr);else if(G.insp)inspFrame(dtr);
   // seçili nesne ve takip
   if(G.sel&&Math.abs(CLK.t-G.selT)>Math.max(20e3,CLK.warp*1500))selLine(G.sel,hInfo(G.sel));
