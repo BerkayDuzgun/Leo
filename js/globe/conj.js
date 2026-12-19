@@ -52,7 +52,7 @@ function outConj(R){
   if(CJ.sel?.o){const f=TLE&&TLE.objs.find(q=>q.id&&q.id===CJ.sel.o.id);if(f&&f!==CJ.sel.o)CJ.sel={...CJ.sel,alt:f.alt,inc:f.inc,raan:f.raan,o:f};else if(!TLE)CJ.sel=null} // veri yenilendiyse güncel eleman
   if(CJ.sel&&!list.some(o=>same(o,CJ.sel)))list.unshift(CJ.sel);
   const ob=CJ.sel||list[0];
-  const P=ob?conjPair(R,ob):null,n50=R.nearN||st.N*2,cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')};
+  const P=ob?conjPair(R,ob):null,n50=R.nearN||st.N*2,cn=clsN();
   box.innerHTML=`<div class="card"><h3>${L('Çarpışma istatistiği ve simülatörü','Collision statistics and simulator')}</h3>
    <p class="lead">${L(`Yörüngenizin ±25 km kabuğunda ${fmt(st.N,0)} nesne var (${st.src==='tle'?'takip verisi, listede olmayan eski cisimler için model':'temsili model'}). Kinetik gaz modeliyle uydu başına beklenen değerler:`,`Your ±25 km shell holds ${fmt(st.N,0)} objects (${st.src==='tle'?'tracking data, plus a model for old objects not on the list':'illustrative model'}). Expected values per satellite from the kinetic gas model:`)}</p>
    <div class="kpis">${kpi(L('Ortalama bağıl hız','Mean relative speed'),fmt(st.vr,1),'km/s')}${kpi(L('Yakın geçiş < 1 km','Close approaches < 1 km'),fmt(st.c1,st.c1<10?1:0),L('/yıl','/yr'))}${kpi(L('Yakın geçiş < 200 m','Close approaches < 200 m'),fmt(st.c02,st.c02<10?2:0),L('/yıl','/yr'))}
@@ -155,7 +155,7 @@ function simFrame(dtr=1/60){
   if(G.simAuto){
     const far=after&&s.frags&&age>.25&&s.spread>400;
     if(far){ // bulut yörünge boyunca yayıldı: Dünya merkezine bak, kamerayı bulunduğu yönde radyal olarak dışarı çek (Dünya'nın içinden geçmez)
-      const want=Math.max(s.spread*1.7,RE*2.7)*KM;G.controls.target.lerp(new THREE.Vector3(),lf);G.camera.position.lerp(G.camera.position.clone().normalize().multiplyScalar(want),lf);
+      const want=Math.max(s.spread*1.7,RE*2.7)*KM*fitK();G.controls.target.lerp(new THREE.Vector3(),lf);G.camera.position.lerp(G.camera.position.clone().normalize().multiplyScalar(want),lf);
     }else{
       let tgt,kc=1; // kc: 1 = yan çekim (iki gövde), 0 = takip çekimi (bizim uydunun arkasından karşı nesneye bakış)
       if(!after){kc=s.done?1:clamp(1-sep/(s.dmin*8),0,1);tgt=add(pA,add(pB,pA,-1),.5*kc);dist=Math.max(s.dmin*(.72+.28*kc),sep*.9*kc);if(s.done)dist=Math.max(sep*1.7*Math.max(1,1/G.camera.aspect),.06)}

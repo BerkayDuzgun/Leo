@@ -55,7 +55,7 @@ function leaveShared(){SHARED=false;shareBar();try{history.replaceState(null,'',
 const scenarioOf=(st,R,name)=>{const c=clone(st);delete c.scenarios;return {name,type:c.m.type,ts:new Date().toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{dateStyle:'short',timeStyle:'short'}),state:c,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}}};
 document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id==='btnShare')shareLink();
-  else if(id==='btnShareSys')navigator.share?.({title:S.m.name||'LEO',url:$('#shareUrl').value}).catch(()=>{});
+  else if(id==='btnShareSys')navigator.share?.({title:S.m.name||'Low Earth Orbit İ.M.T.',url:$('#shareUrl').value}).catch(()=>{});
   else if(id==='shBack'){history.replaceState(null,'',location.pathname+location.search);location.reload()}
   else if(id==='shKeep'){const o=keepOwn(),m=mergeScenarios(o.list,S.scenarios);S.scenarios=m.list;leaveShared();update();
     toast((o.kept?L('Proje sizin oldu. Önceki projeniz Karşılaştır adımında duruyor.','The project is now yours. Your previous one is kept in the Compare step.'):L('Proje sizin oldu.','The project is now yours.'))+lostTxt(m.lost))}});

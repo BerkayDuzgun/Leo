@@ -36,7 +36,7 @@ test('yüklenebilir uygulama: bildirim, simgeler ve çevrimdışı dosya listesi
   for (const h of ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) assert.match(csp.match(/connect-src[^;]+/)[0], new RegExp(h), 'sw.js connect-src: ' + h);
 });
 test('tek dosya sürümü: gömülen her betik eksiksiz derlenir, yan dosya istemez', () => {
-  const d = read('dist/leo-is-modeli-tasarimcisi.html'), s = [...d.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  const d = read('dist/leo-imt.html'), s = [...d.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   assert.ok(s.length > 40); for (const x of s) new vm.Script(x);
   assert.ok(s.some(x => x.includes('window.LEO_HIST={')), 'zaman çizgisi verisi gömülü'); assert.ok(!/<(script|link)[^>]+(src|href)="(js|css|manifest)/.test(d));
 });

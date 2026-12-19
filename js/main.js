@@ -24,8 +24,11 @@ function update(){
   if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   flashChanges();clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
-  persist();
+  scrollFocus();persist();
 }
+// Yana kayan tablo ve cetveller klavyeyle de kaydırılabilsin (yalnızca taşanlar sekme sırasına girer)
+let sfT=0;function scrollFocus(){sfT=sfT||setTimeout(()=>{sfT=0;$$('.panel.on .tbl,.panel.on .rulerbox').forEach(e=>e.scrollWidth>e.clientWidth+1?e.tabIndex=0:e.removeAttribute('tabindex'))},300)}
+addEventListener('resize',scrollFocus);$$('.panel').forEach(e=>new MutationObserver(scrollFocus).observe(e,{childList:true,subtree:true}));document.addEventListener('toggle',scrollFocus,true);
 // Sayı kutularının altındaki uyarı: okunamayan, boş ya da sınır dışı değer
 function checkFields(){$$('.fld input[type=number][data-k]').forEach(el=>{const k=el.dataset.k,e=document.getElementById(el.id+'-err');if(!e)return;
   if(k!=='m.alt'&&k!=='m.inc'){const v=el.validity,money=k.startsWith('fin.')&&!k.startsWith('fin.fx.')&&k!=='fin.ppk';
@@ -40,8 +43,8 @@ function applyStatic(){
   document.documentElement.lang=S.lang;
   $$('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=S.lang==='en'?e.dataset.en:e.dataset.tr});
   $('#btnLang').textContent=S.lang==='en'?'Türkçe':'English';$('#btnLang').lang=S.lang==='en'?'tr':'en';renderGloss();if(typeof rpRender==='function')rpRender();
-  document.title=L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer');
-  stepNav();themeBtn();tabInk(true);const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
+  document.title=L('Low Earth Orbit İ.M.T. · Uydu girişimleri için fizibilite aracı','Low Earth Orbit İ.M.T. · Feasibility tool for satellite ventures');
+  $('#scorebar').setAttribute('aria-label',L('Skor özeti','Score summary'));stepNav();themeBtn();tabInk(true);const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
 }
 // Tema: açık başlar, düğme koyuya çevirir; seçim tarayıcıda saklanır (ilk boyama öncesi atama index.html başında)
 let THEME='light';try{if(localStorage.getItem('leo-theme')==='dark')THEME='dark'}catch(e){}
@@ -70,7 +73,7 @@ function showTab(t,fromHash){
   if(t==='engineering'&&SKY.dirty!==false)outSky();
   if(t==='engineering'&&PASS.dirty)outPasses();
   if(t==='engineering'&&IMG.dirty)outImaging();
-  persist();
+  scrollFocus();persist();
 }
 // Kısa bildirim; act=[etiket, işlev] verilirse düğmeli ve daha uzun süre görünür.
 let toastT;function toast(m,act){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.type='button';b.textContent=act[0];b.onclick=()=>{t.classList.remove('on');act[1]()};t.append(' ',b)}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?9000:3200)}
@@ -112,13 +115,13 @@ document.addEventListener('click',e=>{
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
    case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
    case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
-   case 'btnCsv':saveFile(`leo-nakit-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
+   case 'btnCsv':saveFile(`leo-imt-nakit-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
    case 'btnAi':askAi();break;
    case 'btnAiStop':aiCtl?.abort();break;
    case 'btnPdf':repMake('pdf');break;
    case 'btnFx':fetchFx();break;
-   case 'btnTxt':saveFile(`leo-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
-   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
+   case 'btnTxt':saveFile(`leo-imt-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
+   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-imt-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
    case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
    case 'btnSnap':{if(S.scenarios.length>=MAXSC){toast(L(`En çok ${MAXSC} kayıt tutulur. Önce birini silin.`,`Up to ${MAXSC} snapshots. Delete one first.`));break}
      S.scenarios.push(scenarioOf(S,LAST,S.m.name||L('Adsız','Untitled')));update();toast(L('Tasarım kaydedildi.','Design saved.'));break}

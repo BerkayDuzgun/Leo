@@ -38,7 +38,7 @@ function nearFrame(now){
   const s=main||NR.list[0];if(s?.m.visible&&s.m.userData.px>30)mdlShadow(s.m.position,s.m.userData.len*.56*s.m.userData.x);else mdlShadow(null,0,false);
   if(G.sel){const e=NR.list.find(e=>hKey(e.h)===hKey(G.sel));G.selPt.visible=!(e&&e.m.visible)}}
 // Tıklama: büyük görünen modelin herhangi bir yeri nesneyi seçer
-function nearPick(mx,my){let b=null;const v=new THREE.Vector3(),W=G.wrap.clientWidth,H=G.wrap.clientHeight;for(const e of NR.list){if(!e.m.visible)continue;v.copy(e.m.position).project(G.camera);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*W-mx,(1-v.y)/2*H-my);if(d<Math.max(12,e.m.userData.px*.42)&&(!b||d<b.d))b={h:e.h,d}}return b?.h||null}
+function nearPick(mx,my){let b=null;const v=new THREE.Vector3(),W=G.wrap.clientWidth,H=G.wrap.clientHeight;for(const e of NR.list){if(!e.m.visible)continue;v.copy(e.m.position).project(G.camera);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*W-mx,(1-v.y)/2*H-my);if(d<Math.max(G.touch?24:12,e.m.userData.px*.42)&&(!b||d<b.d))b={h:e.h,d}}return b?.h||null}
 
 /* Serbest yaklaşmada kilitlenme: uydular saniyede ~7,5 km gider ve yakınlaştırma Dünya'ya doğrudur; kilit olmazsa
    kamera uydunun yanından geçip yüzeye iner. İmleçteki uydu yakınsa hedef o olur, iyice uzaklaşınca bırakılır. */

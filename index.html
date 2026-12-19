@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <script>try{if(localStorage.getItem('leo-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LEO İş Modeli Tasarımcısı</title>
+<title>Low Earth Orbit İ.M.T. · Uydu girişimleri için fizibilite aracı</title>
 <meta name="claude:search" content="Alçak Dünya yörüngesi (LEO) iş modeli fizibilite aracı. Yörünge, mühendislik bütçeleri, sürdürülebilirlik, finans, mevzuat, risk ve takvim girdileri girilir; puanlar, NPV/IRR, Monte Carlo, bağlantı ve güç bütçesi, kıtaları gösteren 3B küre, yer izi haritası ve PDF rapor anında hesaplanır; gerçek TLE dosyası yüklenebilir. Türkçe ve İngilizce çalışan, açık ve koyu temalı tek sayfalık bir uzay görevi planlama hesaplayıcısı.">
 <meta name="description" content="Uydu girişiminiz tutar mı? Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını, çarpışma riskini ve raporu anında görün. Ücretsiz, hesap gerekmez.">
 <link rel="canonical" href="https://leo-pied-delta.vercel.app/">
 <meta name="theme-color" content="#15223b">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LEO İş Modeli Tasarımcısı">
+<meta property="og:site_name" content="Low Earth Orbit İ.M.T.">
 <meta property="og:title" content="Uydu girişiminiz tutar mı?">
 <meta property="og:description" content="Alçak Dünya yörüngesi için ücretsiz fizibilite aracı: gerçek uydularla 3B küre, çarpışma canlandırması, finans ve rapor.">
 <meta property="og:url" content="https://leo-pied-delta.vercel.app/">
 <meta property="og:image" content="https://leo-pied-delta.vercel.app/docs/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dünya çevresinde bir takımuydu ve LEO İş Modeli Tasarımcısı başlığı">
+<meta property="og:image:alt" content="Dünya çevresinde bir takımuydu ve Low Earth Orbit İ.M.T. adı">
 <meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,8 +34,8 @@
   <div class="brand">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--ink)"/><ellipse cx="20" cy="20" rx="18" ry="7.5" fill="none" stroke="var(--accent)" stroke-width="2" transform="rotate(-28 20 20)"/><circle cx="35.2" cy="10.6" r="2.6" fill="var(--accent)"/></svg>
     <div>
-      <h1 data-en="LEO Business Model Designer">LEO İş Modeli Tasarımcısı</h1>
-      <p data-en="Feasibility workbench for low Earth orbit ventures">Alçak Dünya yörüngesi girişimleri için fizibilite tezgâhı</p>
+      <h1>Low Earth Orbit İ.M.T.</h1>
+      <p data-en="Business model designer for low Earth orbit ventures">İş Modeli Tasarımcısı: alçak Dünya yörüngesi girişimleri için fizibilite tezgâhı</p>
     </div>
   </div>
   <div class="tools">
@@ -49,7 +49,7 @@
 </header>
 </div>
 
-<div class="scorebar">
+<div class="scorebar" id="scorebar" role="region">
   <div class="wrap">
     <div class="overall">
       <div class="ring" id="ring"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="var(--sunk)" stroke-width="6"/><circle id="ringArc" cx="29" cy="29" r="25" fill="none" stroke="var(--tone,var(--muted))" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/></svg><b id="ringVal"></b></div>
@@ -156,7 +156,7 @@
         <label class="btn" for="fileIn" data-en="Load JSON">JSON yükle</label>
         <input type="file" id="fileIn" accept=".json,application/json" hidden>
       </div>
-      <details><summary data-en="Preview report text">Rapor metnini önizle</summary><pre class="report" id="reportPre"></pre></details>
+      <details><summary data-en="Preview report text">Rapor metnini önizle</summary><pre class="report" id="reportPre" tabindex="0"></pre></details>
     </div>
   </section>
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
@@ -207,6 +207,7 @@
 <script src="js/globe/models.js"></script>
 <script src="js/globe/tiles.js"></script>
 <script src="js/globe/near.js"></script>
+<script src="js/globe/touch.js"></script>
 <script src="js/globe/inspect.js"></script>
 <script src="js/globe/breakup.js"></script>
 <script src="js/globe/kessler.js"></script>

@@ -6,7 +6,7 @@ const setP=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=
 const fid=p=>'f-'+p.replace(/\./g,'-');
 const fNum=(p,label,unit,hint,at='')=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="inp"><input type="number" id="${fid(p)}" data-k="${p}" value="${get(p)??''}" ${at} aria-describedby="${fid(p)}-err">${unit?`<span class="unit">${unit}</span>`:''}</div>${hint?`<small>${hint}</small>`:''}<small class="err" id="${fid(p)}-err"></small></div>`;
 const fRange=(p,label,min,max,step,unit,hint,dis)=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="rng"><input type="range" id="${fid(p)}" data-k="${p}" min="${min}" max="${max}" step="${step}" value="${get(p)}" ${dis?'disabled':''}><output data-for="${p}" data-unit="${unit}">${rngTxt(p,unit)}</output></div>${hint?`<small>${hint}</small>`:''}</div>`;
-const rngTxt=(p,unit)=>unit==='%'?pct(get(p)):get(p)+unit;
+const rngTxt=(p,unit)=>unit==='%'?pct(get(p)):get(p)==null?'–':nf(get(p))+unit;
 const fChk=(p,label,desc,tag='')=>`<label class="chk" for="${fid(p)}"><input type="checkbox" id="${fid(p)}" data-k="${p}" ${get(p)?'checked':''}><span><b>${label}</b>${tag}<small>${desc}</small></span></label>`;
 const pts=n=>`<span class="tag">${n} ${L('puan','pts')}</span>`;
 
@@ -94,7 +94,7 @@ function renderForms2(){
     ${fNum('eng.planes',L('Yörünge düzlemi sayısı','Number of orbital planes'),L('adet','units'),'<span id="planesHint"></span>','min="1" step="1"')}
     ${fRange('eng.elev',L('En düşük yükseklik açısı','Minimum elevation angle'),5,40,1,'°',L('Yer terminalinin uyduyu gördüğü en alçak açı. Yükseldikçe kapsama daralır.','Lowest angle at which a ground terminal sees the satellite. Higher means a smaller footprint.'))}
   </div></div>
-  <div class="card"><h3>${L('Yer istasyonları','Ground stations')}</h3><p class="lead">${L('Seçtikleriniz için üç günlük geçiş benzetimi yapılır.','A three-day pass simulation runs for the ones you select.')}</p><div class="types">${Object.entries(ST).map(([k,[n,lat,lon]])=>fChk('eng.st.'+k,esc(n),`${Math.abs(lat)}° ${lat>=0?L('K','N'):L('G','S')}, ${Math.abs(lon)}° ${lon>=0?L('D','E'):L('B','W')}`)).join('')}</div>${cstForm()}</div>
+  <div class="card"><h3>${L('Yer istasyonları','Ground stations')}</h3><p class="lead">${L('Seçtikleriniz için üç günlük geçiş benzetimi yapılır.','A three-day pass simulation runs for the ones you select.')}</p><div class="types">${Object.entries(ST).map(([k,[n,lat,lon]])=>fChk('eng.st.'+k,esc(n),`${nf(Math.abs(lat))}° ${lat>=0?L('K','N'):L('G','S')}, ${nf(Math.abs(lon))}° ${lon>=0?L('D','E'):L('B','W')}`)).join('')}</div>${cstForm()}</div>
   <div class="card"><h3>${L('Veri indirme bağlantısı','Downlink')}</h3><p class="lead" id="linkBand"></p><div class="grid">
     ${fNum('eng.txp',L('Verici gücü','Transmit power'),'W','','min="0.1" step="0.5"')}
     ${fNum('eng.txg',L('Uydu anten kazancı','Satellite antenna gain'),'dBi','','step="0.5"')}

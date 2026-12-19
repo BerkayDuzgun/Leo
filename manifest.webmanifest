@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "LEO İş Modeli Tasarımcısı",
-  "short_name": "LEO",
+  "name": "Low Earth Orbit İ.M.T.",
+  "short_name": "LEO İ.M.T.",
   "description": "Uydu girişimleri için fizibilite aracı: gerçek uydularla 3B küre, çarpışma canlandırması, finans ve rapor.",
   "lang": "tr",
   "start_url": "./",

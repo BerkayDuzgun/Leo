@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <script>try{if(localStorage.getItem('leo-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LEO İş Modeli Tasarımcısı</title>
+<title>Low Earth Orbit İ.M.T. · Uydu girişimleri için fizibilite aracı</title>
 <meta name="claude:search" content="Alçak Dünya yörüngesi (LEO) iş modeli fizibilite aracı. Yörünge, mühendislik bütçeleri, sürdürülebilirlik, finans, mevzuat, risk ve takvim girdileri girilir; puanlar, NPV/IRR, Monte Carlo, bağlantı ve güç bütçesi, kıtaları gösteren 3B küre, yer izi haritası ve PDF rapor anında hesaplanır; gerçek TLE dosyası yüklenebilir. Türkçe ve İngilizce çalışan, açık ve koyu temalı tek sayfalık bir uzay görevi planlama hesaplayıcısı.">
 <meta name="description" content="Uydu girişiminiz tutar mı? Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını, çarpışma riskini ve raporu anında görün. Ücretsiz, hesap gerekmez.">
 <link rel="canonical" href="https://leo-pied-delta.vercel.app/">
 <meta name="theme-color" content="#15223b">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LEO İş Modeli Tasarımcısı">
+<meta property="og:site_name" content="Low Earth Orbit İ.M.T.">
 <meta property="og:title" content="Uydu girişiminiz tutar mı?">
 <meta property="og:description" content="Alçak Dünya yörüngesi için ücretsiz fizibilite aracı: gerçek uydularla 3B küre, çarpışma canlandırması, finans ve rapor.">
 <meta property="og:url" content="https://leo-pied-delta.vercel.app/">
 <meta property="og:image" content="https://leo-pied-delta.vercel.app/docs/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dünya çevresinde bir takımuydu ve LEO İş Modeli Tasarımcısı başlığı">
+<meta property="og:image:alt" content="Dünya çevresinde bir takımuydu ve Low Earth Orbit İ.M.T. adı">
 <meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
 <style>
 /* Plan: görev dosyası (mission dossier). Serin kâğıt zemin, lacivert mürekkep, tek vurgu: havacılık turuncusu.
    Düzen: üstte canlı skor şeridi, solda adım adım formlar, sağda yapışkan yörünge paneli. İmza öğe: irtifa cetveli. */
-:root{--bg:#f2f4f8;--surface:#fff;--sunk:#e9edf3;--ink:#15223b;--muted:#5a667e;--line:#d6dde8;--accent:#e4572e;--accent-ink:#b23c15;--teal:#0e7483;--good:#1c8556;--warn:#a86a10;--bad:#bf3a2b;
+:root{--bg:#f2f4f8;--surface:#fff;--sunk:#e9edf3;--ink:#15223b;--muted:#5a667e;--line:#d6dde8;--accent:#e4572e;--accent-ink:#b23c15;--teal:#0e7483;--good:#17744a;--warn:#935a0a;--bad:#bf3a2b;
  --display:'Saira Semi Condensed','Arial Narrow',sans-serif;--body:'IBM Plex Sans',system-ui,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0d1420;--surface:#151f31;--sunk:#0f1828;--ink:#e7ecf5;--muted:#94a1b9;--line:#283650;--accent:#ff7a4d;--accent-ink:#ff936d;--teal:#4dbccb;--good:#4dc48c;--warn:#e2aa4c;--bad:#f07263}
 *{box-sizing:border-box;margin:0}
@@ -63,6 +63,7 @@ button,input,select{font:inherit;color:inherit}
 .sub span b{color:var(--ink);font:500 13px var(--mono)}
 .bar{height:5px;background:var(--sunk);border-radius:3px;margin-top:5px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--muted);transition:width .3s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .t-good{--tone:var(--good)}.t-warn{--tone:var(--warn)}.t-bad{--tone:var(--bad)}
 .bar i,.pill{background:var(--tone,var(--muted))}
 @media(max-width:640px){.subs{grid-template-columns:1fr 1fr}}
@@ -161,7 +162,7 @@ a{color:var(--accent-ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;z-index:50;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 aside{position:sticky;top:96px;display:grid;gap:16px;max-height:calc(100vh - 108px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
-@media(max-width:1020px){aside{position:static}}
+@media(max-width:1020px){aside{position:static;max-height:none;overflow:visible;overscroll-behavior:auto;padding-right:0}}
 #orbit3d{height:400px;border-radius:6px;overflow:hidden;background:var(--sunk)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .facts div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -390,6 +391,15 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
 .soc td[data-l]::before{content:attr(data-l);font-family:var(--body);font-size:13px;color:var(--muted)}
  .soc td:nth-child(1),.lst:not(.soc) td:nth-child(2){color:var(--muted);font-size:13px}.soc td:nth-child(2){grid-column:1;grid-row:2}.soc td:nth-child(3){grid-column:2;grid-row:1}.soc td:nth-child(4){display:none}.soc td:nth-child(5){grid-column:1;grid-row:3;text-align:left}.soc td:nth-child(6){grid-column:2;grid-row:2/4}
  .lst:not(.soc) td:nth-child(1){grid-column:1;grid-row:1/3}.lst:not(.soc) td:nth-child(2){grid-column:2;grid-row:1}.lst:not(.soc) td:nth-child(3){display:none}.lst:not(.soc) td:nth-child(4){grid-column:2;grid-row:2;text-align:right}}
+/* Dokunmatik ekranda küre: parmağa uygun düğmeler, sayfa kaydırmasını engellemeyen tuval */
+.gl-wrap:not(.full) canvas{touch-action:pan-y}
+.gl-zoom{display:none;position:absolute;right:8px;bottom:60px;gap:8px;z-index:2}
+@media(pointer:coarse){.gl-zoom{display:grid}.gl-zoom .gl-b{width:46px;height:46px;padding:0;font-size:24px;line-height:1;touch-action:none;-webkit-user-select:none}
+.gl-b{min-height:40px;min-width:40px;padding:6px 10px;font-size:13px;touch-action:manipulation}.gl-search input{height:40px;font-size:16px}.gl-sug .fam button,.gl-sug button,.gl-chk{min-height:38px}
+.gl-layers,.gl-info,.gl-hud{top:56px}.gl-info{max-width:min(360px,calc(100% - 16px))}.gl-info .row{gap:6px!important}.gl-info .gl-b{min-height:38px}
+.showing .gl-zoom,.gl-wrap:has(.gl-hud:not([hidden])) .gl-zoom{display:none}
+@container (max-width:460px){.gl-bar .gl-b{padding:6px 8px;font-size:12.5px}select.gl-b{width:64px}}}
+@media(pointer:coarse) and (max-width:560px){.gl-hud.kess{top:auto;bottom:84px}}
 </style>
 </head>
 <body>
@@ -400,8 +410,8 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
   <div class="brand">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--ink)"/><ellipse cx="20" cy="20" rx="18" ry="7.5" fill="none" stroke="var(--accent)" stroke-width="2" transform="rotate(-28 20 20)"/><circle cx="35.2" cy="10.6" r="2.6" fill="var(--accent)"/></svg>
     <div>
-      <h1 data-en="LEO Business Model Designer">LEO İş Modeli Tasarımcısı</h1>
-      <p data-en="Feasibility workbench for low Earth orbit ventures">Alçak Dünya yörüngesi girişimleri için fizibilite tezgâhı</p>
+      <h1>Low Earth Orbit İ.M.T.</h1>
+      <p data-en="Business model designer for low Earth orbit ventures">İş Modeli Tasarımcısı: alçak Dünya yörüngesi girişimleri için fizibilite tezgâhı</p>
     </div>
   </div>
   <div class="tools">
@@ -415,7 +425,7 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
 </header>
 </div>
 
-<div class="scorebar">
+<div class="scorebar" id="scorebar" role="region">
   <div class="wrap">
     <div class="overall">
       <div class="ring" id="ring"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="var(--sunk)" stroke-width="6"/><circle id="ringArc" cx="29" cy="29" r="25" fill="none" stroke="var(--tone,var(--muted))" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/></svg><b id="ringVal"></b></div>
@@ -522,7 +532,7 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
         <label class="btn" for="fileIn" data-en="Load JSON">JSON yükle</label>
         <input type="file" id="fileIn" accept=".json,application/json" hidden>
       </div>
-      <details><summary data-en="Preview report text">Rapor metnini önizle</summary><pre class="report" id="reportPre"></pre></details>
+      <details><summary data-en="Preview report text">Rapor metnini önizle</summary><pre class="report" id="reportPre" tabindex="0"></pre></details>
     </div>
   </section>
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
@@ -1064,7 +1074,7 @@ function leaveShared(){SHARED=false;shareBar();try{history.replaceState(null,'',
 const scenarioOf=(st,R,name)=>{const c=clone(st);delete c.scenarios;return {name,type:c.m.type,ts:new Date().toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{dateStyle:'short',timeStyle:'short'}),state:c,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}}};
 document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id==='btnShare')shareLink();
-  else if(id==='btnShareSys')navigator.share?.({title:S.m.name||'LEO',url:$('#shareUrl').value}).catch(()=>{});
+  else if(id==='btnShareSys')navigator.share?.({title:S.m.name||'Low Earth Orbit İ.M.T.',url:$('#shareUrl').value}).catch(()=>{});
   else if(id==='shBack'){history.replaceState(null,'',location.pathname+location.search);location.reload()}
   else if(id==='shKeep'){const o=keepOwn(),m=mergeScenarios(o.list,S.scenarios);S.scenarios=m.list;leaveShared();update();
     toast((o.kept?L('Proje sizin oldu. Önceki projeniz Karşılaştır adımında duruyor.','The project is now yours. Your previous one is kept in the Compare step.'):L('Proje sizin oldu.','The project is now yours.'))+lostTxt(m.lost))}});
@@ -1105,7 +1115,11 @@ const STAT=()=>({ready:[L('Fırlatmaya hazır','Launch-ready'),'t-good'],near:[L
 function fmtLife(y){return y<1/12?L(`${fmt(y*365,0)} gün`,`${fmt(y*365,0)} days`):y<1?L(`${fmt(y*12,0)} ay`,`${fmt(y*12,0)} months`):y>=1000?L(`${fmt(y/1000,0)} bin yıl`,`${fmt(y/1000,0)} thousand years`):L(`${fmt(y,y<10?1:0)} yıl`,`${fmt(y,y<10?1:0)} years`)}
 // Kapsama sürekliliği tek cümle
 const contTxt=c=>c.cont?L('Kesintisiz kapsama sağlanıyor.','Coverage is continuous.'):c.est?L('Uydu sayısı şerit ölçütünü karşılıyor; kutupsal olmayan bu eğimde kesintisizlik ayrıntılı benzetimle doğrulanmalı.','The satellite count meets the street criterion; at this non-polar inclination continuity must be confirmed with a detailed simulation.'):L(`Küresel süreklilik için yaklaşık ${c.reqTotal} uydu gerekir (${c.reqP} düzlem × ${c.reqS}).`,`Global continuity takes about ${c.reqTotal} satellites (${c.reqP} planes × ${c.reqS}).`);
-const pct=n=>L('%'+n,n+'%');
+// Girilen ham sayı: seçili dilin ondalık ve binlik ayracıyla; boş alan "–"
+const nf=v=>typeof v!=='number'?(v==null||v===''?'–':String(v)):isFinite(v)?v.toLocaleString(S.lang==='en'?'en-US':'tr-TR',{maximumFractionDigits:4}):'–';
+const pct=n=>{n=nf(n);return n==='–'?n:L('%'+n,n+'%')};
+// Nesne türü. 'p' takip verisinde roket gövdesi, temsili katalogda ise devre dışı uydudur (Envisat, ADEOS-II…).
+const clsN=()=>({a:L('uydu','payload'),p:TLE?L('roket gövdesi','rocket body'):L('devre dışı uydu','defunct satellite'),d:L('enkaz','debris')});
 // Birimi '%' olan gösterge: işaret Türkçede sayının önüne, İngilizcede arkasına yazılır (değer HTML içerebilir)
 const pctU=(v,u)=>u!=='%'?[v,u]:v==null||v==='–'?['–','']:[String(v).replace(/^(<[^>]*>)?([^<]+)/,(_,a,b)=>(a||'')+pct(b)),''];
 const M=v=>v==null||!isFinite(v)?'–':cm(v)+' '+cu();
@@ -1122,7 +1136,7 @@ const setP=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=
 const fid=p=>'f-'+p.replace(/\./g,'-');
 const fNum=(p,label,unit,hint,at='')=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="inp"><input type="number" id="${fid(p)}" data-k="${p}" value="${get(p)??''}" ${at} aria-describedby="${fid(p)}-err">${unit?`<span class="unit">${unit}</span>`:''}</div>${hint?`<small>${hint}</small>`:''}<small class="err" id="${fid(p)}-err"></small></div>`;
 const fRange=(p,label,min,max,step,unit,hint,dis)=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="rng"><input type="range" id="${fid(p)}" data-k="${p}" min="${min}" max="${max}" step="${step}" value="${get(p)}" ${dis?'disabled':''}><output data-for="${p}" data-unit="${unit}">${rngTxt(p,unit)}</output></div>${hint?`<small>${hint}</small>`:''}</div>`;
-const rngTxt=(p,unit)=>unit==='%'?pct(get(p)):get(p)+unit;
+const rngTxt=(p,unit)=>unit==='%'?pct(get(p)):get(p)==null?'–':nf(get(p))+unit;
 const fChk=(p,label,desc,tag='')=>`<label class="chk" for="${fid(p)}"><input type="checkbox" id="${fid(p)}" data-k="${p}" ${get(p)?'checked':''}><span><b>${label}</b>${tag}<small>${desc}</small></span></label>`;
 const pts=n=>`<span class="tag">${n} ${L('puan','pts')}</span>`;
 
@@ -1210,7 +1224,7 @@ function renderForms2(){
     ${fNum('eng.planes',L('Yörünge düzlemi sayısı','Number of orbital planes'),L('adet','units'),'<span id="planesHint"></span>','min="1" step="1"')}
     ${fRange('eng.elev',L('En düşük yükseklik açısı','Minimum elevation angle'),5,40,1,'°',L('Yer terminalinin uyduyu gördüğü en alçak açı. Yükseldikçe kapsama daralır.','Lowest angle at which a ground terminal sees the satellite. Higher means a smaller footprint.'))}
   </div></div>
-  <div class="card"><h3>${L('Yer istasyonları','Ground stations')}</h3><p class="lead">${L('Seçtikleriniz için üç günlük geçiş benzetimi yapılır.','A three-day pass simulation runs for the ones you select.')}</p><div class="types">${Object.entries(ST).map(([k,[n,lat,lon]])=>fChk('eng.st.'+k,esc(n),`${Math.abs(lat)}° ${lat>=0?L('K','N'):L('G','S')}, ${Math.abs(lon)}° ${lon>=0?L('D','E'):L('B','W')}`)).join('')}</div>${cstForm()}</div>
+  <div class="card"><h3>${L('Yer istasyonları','Ground stations')}</h3><p class="lead">${L('Seçtikleriniz için üç günlük geçiş benzetimi yapılır.','A three-day pass simulation runs for the ones you select.')}</p><div class="types">${Object.entries(ST).map(([k,[n,lat,lon]])=>fChk('eng.st.'+k,esc(n),`${nf(Math.abs(lat))}° ${lat>=0?L('K','N'):L('G','S')}, ${nf(Math.abs(lon))}° ${lon>=0?L('D','E'):L('B','W')}`)).join('')}</div>${cstForm()}</div>
   <div class="card"><h3>${L('Veri indirme bağlantısı','Downlink')}</h3><p class="lead" id="linkBand"></p><div class="grid">
     ${fNum('eng.txp',L('Verici gücü','Transmit power'),'W','','min="0.1" step="0.5"')}
     ${fNum('eng.txg',L('Uydu anten kazancı','Satellite antenna gain'),'dBi','','step="0.5"')}
@@ -1279,7 +1293,7 @@ function outMission(R){
   const b=$('#btnSSO');if(b)b.textContent=L(`Güneş eşzamanlı eğimi kullan (${fmt(o.sso,2)}°)`,`Use sun-synchronous inclination (${fmt(o.sso,2)}°)`);
   const e1=$('#f-m-alt-err'),e2=$('#f-m-inc-err');
   if(e1)e1.textContent=R.altOK?'':L(`160–2000 km arasında bir değer girin. Hesaplar ${Math.round(R.h)} km ile yapıldı.`,`Enter a value between 160 and 2000 km. Calculations used ${Math.round(R.h)} km.`);
-  if(e2)e2.textContent=R.incOK?'':L(`0–180° arasında bir değer girin. Hesaplar ${R.inc}° ile yapıldı.`,`Enter a value between 0 and 180°. Calculations used ${R.inc}°.`);
+  if(e2)e2.textContent=R.incOK?'':L(`0–180° arasında bir değer girin. Hesaplar ${nf(R.inc)}° ile yapıldı.`,`Enter a value between 0 and 180°. Calculations used ${R.inc}°.`);
 }
 const brk=(name,got,max)=>`<div><span>${name}<b>${fmt(got,1)} / ${max}</b></span><div class="bar ${tone(got/max*100)}"><i style="width:${clamp(got/max*100,0,100)}%"></i></div></div>`;
 function outSus(R){
@@ -1366,8 +1380,8 @@ function outResults(R){
 function outCompare(){
   const sc=S.scenarios,best=sc.length?Math.max(...sc.map(s=>s.sum.overall)):0;
   $('#snapHint').textContent=L(`${sc.length}/${MAXSC} kayıt`,`${sc.length}/${MAXSC} saved`);
-  $('#out-compare').innerHTML=sc.length?`<div class="card"><div class="tbl"><table class="cmp"><thead><tr><th>${L('Tasarım','Design')}</th><th>${L('İrtifa','Altitude')}</th><th>${L('Eğim','Incl.')}</th><th>${L('Genel','Overall')}</th><th>${L('Sürd.','Sust.')}</th><th>${L('Finans','Finance')}</th><th>${L('Mevzuat','Compl.')}</th><th>${L('Dayan.','Resil.')}</th><th>NPV</th><th>IRR</th><th></th></tr></thead><tbody>
-   ${sc.map((s,i)=>`<tr><td><b>${esc(s.name)}</b>${s.sum.overall===best&&sc.length>1?` <span class="tag req">${L('en iyi','best')}</span>`:''}<br><span class="muted small">${esc(L(TYPES[s.type]?.tr,TYPES[s.type]?.en))} · ${esc(s.ts)}</span></td><td class="n">${s.sum.alt} km</td><td class="n">${s.sum.inc}°</td><td class="n"><b>${fmt(s.sum.overall,1)}</b></td><td class="n">${fmt(s.sum.sus,0)}</td><td class="n">${fmt(s.sum.fin,0)}</td><td class="n">${fmt(s.sum.reg,0)}</td><td class="n">${fmt(s.sum.res,0)}</td><td class="n">${M(s.sum.npv)}</td><td class="n">${s.sum.irr==null?'–':pct(fmt(s.sum.irr*100,0))}</td><td class="acts2"><button class="btn sm" data-load="${i}">${L('Yükle','Load')}</button> <button class="btn sm" data-del="${i}" aria-label="${esc(L(`Sil: ${s.name}`,`Delete: ${s.name}`))}">${L('Sil','Delete')}</button></td></tr>`).join('')}</tbody></table></div></div>`
+  $('#out-compare').innerHTML=sc.length?`<div class="card"><div class="tbl"><table class="cmp"><thead><tr><th>${L('Tasarım','Design')}</th><th>${L('İrtifa','Altitude')}</th><th>${L('Eğim','Incl.')}</th><th>${L('Genel','Overall')}</th><th>${L('Sürd.','Sust.')}</th><th>${L('Finans','Finance')}</th><th>${L('Mevzuat','Compl.')}</th><th>${L('Dayan.','Resil.')}</th><th>NPV</th><th>IRR</th><th><span class="sr">${L('İşlem','Action')}</span></th></tr></thead><tbody>
+   ${sc.map((s,i)=>`<tr><td><b>${esc(s.name)}</b>${s.sum.overall===best&&sc.length>1?` <span class="tag req">${L('en iyi','best')}</span>`:''}<br><span class="muted small">${esc(L(TYPES[s.type]?.tr,TYPES[s.type]?.en))} · ${esc(s.ts)}</span></td><td class="n">${s.sum.alt} km</td><td class="n">${fmt(s.sum.inc,1)}°</td><td class="n"><b>${fmt(s.sum.overall,1)}</b></td><td class="n">${fmt(s.sum.sus,0)}</td><td class="n">${fmt(s.sum.fin,0)}</td><td class="n">${fmt(s.sum.reg,0)}</td><td class="n">${fmt(s.sum.res,0)}</td><td class="n">${M(s.sum.npv)}</td><td class="n">${s.sum.irr==null?'–':pct(fmt(s.sum.irr*100,0))}</td><td class="acts2"><button class="btn sm" data-load="${i}">${L('Yükle','Load')}</button> <button class="btn sm" data-del="${i}" aria-label="${esc(L(`Sil: ${s.name}`,`Delete: ${s.name}`))}">${L('Sil','Delete')}</button></td></tr>`).join('')}</tbody></table></div></div>`
    :`<div class="card"><p class="muted">${L('Henüz kayıt yok. Örneğin aynı iş modelini 520 km ve 700 km için kaydedip finans ve risk farkını görün.','Nothing saved yet. For example, save the same model at 520 km and 700 km to see how finance and risk differ.')}</p></div>`;
 }
 function reportText(R){
@@ -1377,7 +1391,7 @@ function reportText(R){
    `${L('GENEL SKOR','OVERALL SCORE')}: ${fmt(R.overall,1)}/100 - ${V[0]}`,V[1],'',
    `  ${L('Sürdürülebilirlik','Sustainability')} (${pct(20)}): ${fmt(R.sus.score,1)}`,`  ${L('Finans','Finance')} (${pct(40)}): ${fmt(R.fin.score,1)}`,`  ${L('Mevzuat','Compliance')} (${pct(25)}): ${fmt(R.reg.score,1)}`,`  ${L('Risk dayanıklılığı','Risk resilience')} (${pct(15)}): ${fmt(R.risk.res,1)}`,'',
    sb,L('1. GÖREV VE YÖRÜNGE','1. MISSION AND ORBIT'),sb,
-   `${L('İrtifa','Altitude')}: ${Math.round(R.h)} km (${L('önerilen','recommended')} ${T.r[0]}-${T.r[1]} km)`,`${L('Eğim','Inclination')}: ${R.inc} deg${o.isSSO?L(' (güneş eşzamanlı)',' (sun-synchronous)'):''}`,
+   `${L('İrtifa','Altitude')}: ${Math.round(R.h)} km (${L('önerilen','recommended')} ${T.r[0]}-${T.r[1]} km)`,`${L('Eğim','Inclination')}: ${nf(R.inc)}°${o.isSSO?L(' (güneş eşzamanlı)',' (sun-synchronous)'):''}`,
    `${L('Uydu','Satellites')}: ${R.count} x ${fmt(R.mass,0)} kg, ${L('tasarım ömrü','design life')} ${R.life} ${L('yıl','yr')}${S.m.crewed?L(', mürettebatlı',', crewed'):''}`,
    `${L('Periyot','Period')}: ${fmt(o.period,1)} ${L('dk','min')} | ${L('Hız','Velocity')}: ${fmt(o.v,2)} km/s | ${L('Tur/gün','Revs/day')}: ${fmt(o.revs,2)}`,
    `${L('En uzun gölge','Max eclipse')}: ${fmt(o.eclMin,1)} ${L('dk','min')} | ${L('Kapsama yarıçapı','Coverage radius')}: ${fmt(o.cov,0)} km`,
@@ -1413,7 +1427,7 @@ function outEng(R){
    :c.pneed==null?li('t-warn',L('Kapsama kesintili: düzlem içi boşluk var','Coverage has gaps within each plane'),L(`Düzlem başına en az ${c.sppF} uydu var; kesintisiz şerit için en az ${c.smin} gerekir. `,`At least ${c.sppF} satellites per plane; a continuous street needs at least ${c.smin}. `)+need)
    :li('t-warn',L('Kapsama kesintili: düzlemler arası boşluk var','Coverage has gaps between planes'),L(`${c.planes} düzlem var; bu dizilimde ${c.pneed} gerekir.`,`${c.planes} planes; this layout needs ${c.pneed}.`));
   const bud=l?`<div class="tbl"><table><tbody>
-    ${trow('EIRP',fmt(l.eirp,1)+' dBW')}${trow(L(`Eğik menzil (${E.elev}° yükseklikte)`,`Slant range (at ${E.elev}° elevation)`),fmt(l.d,0)+' km')}${trow(L(`Serbest uzay kaybı (${l.f} GHz)`,`Free-space path loss (${l.f} GHz)`),'−'+fmt(l.fspl,1)+' dB')}${trow(L('Atmosfer, yağmur ve yöneltme kaybı','Atmosphere, rain and pointing loss'),'−'+fmt(l.atm+1,1)+' dB')}${trow('C/N₀',fmt(l.cn0,1)+' dBHz')}${trow(L(`Eb/N₀ (${fmt(l.rate,l.rate<1?3:0)} Mbps)`,`Eb/N₀ (${fmt(l.rate,l.rate<1?3:0)} Mbps)`),fmt(l.ebn0,1)+' dB')}
+    ${trow('EIRP',fmt(l.eirp,1)+' dBW')}${trow(L(`Eğik menzil (${E.elev}° yükseklikte)`,`Slant range (at ${E.elev}° elevation)`),fmt(l.d,0)+' km')}${trow(L(`Serbest uzay kaybı (${nf(l.f)} GHz)`,`Free-space path loss (${nf(l.f)} GHz)`),'−'+fmt(l.fspl,1)+' dB')}${trow(L('Atmosfer, yağmur ve yöneltme kaybı','Atmosphere, rain and pointing loss'),'−'+fmt(l.atm+1,1)+' dB')}${trow('C/N₀',fmt(l.cn0,1)+' dBHz')}${trow(L(`Eb/N₀ (${fmt(l.rate,l.rate<1?3:0)} Mbps)`,`Eb/N₀ (${fmt(l.rate,l.rate<1?3:0)} Mbps)`),fmt(l.ebn0,1)+' dB')}
     <tr><td><b>${L('Marj (gerekli 4,5 dB)','Margin (4.5 dB required)')}</b></td><td class="n"><b>${fmt(l.margin,1)} dB</b> <span class="pill ${l.margin>=3?'t-good':l.margin>=0?'t-warn':'t-bad'}">${l.margin>=3?L('yeterli','healthy'):l.margin>=0?L('sınırda','thin'):L('kapanmıyor','no link')}</span></td></tr>
     ${trow(L('3 dB marjla en yüksek hız','Highest rate with 3 dB margin'),fmt(l.maxRate,l.maxRate<10?1:0)+' Mbps')}${trow(L('Günlük indirilebilir veri (uydu başına)','Daily downlink volume (per satellite)'),fmt(l.gb,1)+' GB')}</tbody></table></div>`
    :`<ul class="notes">${li('t-warn',L('Frekans bandı seçilmedi','No frequency band chosen'),L('Bağlantı bütçesi için Mevzuat adımında bir bant seçin.','Choose a band in the Compliance step to get a link budget.'))}</ul>`;
@@ -1489,7 +1503,7 @@ function canvasDraft(){
   const rv=[[L('Ana hizmet','Core service'),f.primary],[L('Yan hizmetler','Secondary services'),f.secondary],[L('Kamu sözleşmeleri','Government contracts'),f.gov],[L('Veri ve lisans','Data and licensing'),f.data],[L('Ortaklıklar','Partnerships'),f.partner]].filter(a=>nz(a[1])>0);
   put('rev',rv.map(a=>`${a[0]}: ${fmt(a[1],1)} M$/${L('yıl','yr')}`).join('\n'));
   put('cost',[`${L('Fırlatma','Launch')}: ${fmt(nz(f.launch),1)} M$`,`${L('Geliştirme','Development')}: ${fmt(nz(f.dev),1)} M$`,`${L('Yer segmenti','Ground segment')}: ${fmt(nz(f.ground),1)} M$`,`${L('Yıllık işletme','Annual running cost')}: ${fmt(nz(f.opex)+nz(f.ins),1)} M$`].join('\n'));
-  put('res',L(`${R.count} uydu (${fmt(R.mass,0)} kg), ${Math.round(R.h)} km / ${R.inc}° yörünge\nYer istasyonları: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpektrum hakkı: ${S.reg.band||'-'} bandı`,`${R.count} satellites (${fmt(R.mass,0)} kg), ${Math.round(R.h)} km / ${R.inc}° orbit\nGround stations: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpectrum rights: ${S.reg.band||'-'} band`));
+  put('res',L(`${R.count} uydu (${fmt(R.mass,0)} kg), ${Math.round(R.h)} km / ${nf(R.inc)}° yörünge\nYer istasyonları: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpektrum hakkı: ${S.reg.band||'-'} bandı`,`${R.count} satellites (${fmt(R.mass,0)} kg), ${Math.round(R.h)} km / ${R.inc}° orbit\nGround stations: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpectrum rights: ${S.reg.band||'-'} band`));
   put('act',L('Uydu tasarımı ve üretimi\nFırlatma ve devreye alma\nUydu operasyonu ve çarpışma önleme\nVeri işleme ve müşteri teslimi','Satellite design and build\nLaunch and commissioning\nSatellite operations and collision avoidance\nData processing and customer delivery'));
   put('par',L('Fırlatma sağlayıcı\nYer istasyonu ağı işletmecisi\nSigortacı\nUlusal uzay otoritesi','Launch provider\nGround-network operator\nInsurer\nNational space authority'));
 }
@@ -1564,7 +1578,7 @@ function finFig(R,pr){
   const ln=(x,n,c,d)=>({type:'scatter',mode:'lines+markers',x:ys,y:x.rows.map(r=>+(r.cum*k).toFixed(2)),name:n,line:{color:c,width:d?1.5:3,dash:d||'solid'},marker:{size:d?4:6},hovertemplate:'%{y:.1f} '+cu()+'<extra>'+n+'</extra>'});
   return {data:[{type:'bar',x:ys,y:F.base.rows.map(r=>+(r.net*k).toFixed(2)),name:L('Yıllık net (baz)','Annual net (base)'),marker:{color:mut,opacity:.35},hovertemplate:'%{y:.1f} '+cu()+'<extra></extra>'},
     ln(F.pess,L('Kötümser','Pessimistic'),col('bad'),'dot'),ln(F.opt,L('İyimser','Optimistic'),col('good'),'dot'),ln(F.base,L('Baz','Base'),col('accent'))],
-   layout:{paper_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',plot_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',font:{color:ink,family:pr?'Arial':'IBM Plex Sans',size:12},margin:{l:64,r:10,t:8,b:36},
+   layout:{separators:L(',.','.,'),paper_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',plot_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',font:{color:ink,family:pr?'Arial':'IBM Plex Sans',size:12},margin:{l:64,r:10,t:8,b:36},
     xaxis:{title:{text:L('Yıl','Year'),font:{size:11,color:mut}},dtick:1,gridcolor:line,zeroline:false,fixedrange:true},yaxis:{ticksuffix:' '+cu(),gridcolor:line,zerolinecolor:ink,zerolinewidth:1.5,fixedrange:true},
     legend:{orientation:'h',y:1.12,x:0,font:{size:11}},hovermode:'x unified',bargap:.5}};
 }
@@ -1934,10 +1948,10 @@ vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l
 
   // Etkileşim
   let down=null;
-  nearInput(canvas);
-  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-  canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const h=pick(e);if(h)select(h);else if(!GL.sim&&!G.insp)select(null)}down=null});
-  canvas.addEventListener('dblclick',e=>{const h=pick(e);if(h){select(h);followSel()}});
+  nearInput(canvas);touchInit(canvas);
+  canvas.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null});canvas.addEventListener('pointercancel',()=>{down=null});
+  canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(G.touch?14:5)&&!(G.touch&&touchTap(e))){const h=pick(e,G.touch?2.2:1);if(h)select(h);else if(!GL.sim&&!G.insp)select(null)}down=null});
+  canvas.addEventListener('dblclick',e=>{if(G.touch)return;const h=pick(e);if(h){select(h);followSel()}});
   canvas.addEventListener('pointermove',e=>{if(e.buttons)return;G.hoverEv=e});
   canvas.addEventListener('pointerleave',()=>{G.hoverEv=null;$('#glTip').hidden=true});
   controls.addEventListener('start',()=>{if(!flyHeld())G.fly=null;inspFlyEnd();if(GL.sim)G.simAuto=false});
@@ -2074,7 +2088,7 @@ function followSel(){if(G.insp)return inspEnd(true);if(!G.sel)return;G.follow=G.
   const back=p.clone().normalize().multiplyScalar(.11).add(p.clone().cross(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(.09));
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
-function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(14,9,16))}
+function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(14,9,16))}
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'); // "türksat" → TURKSAT, "İMECE" → IMECE
 function searchSuggest(){
@@ -2098,7 +2112,8 @@ function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (G
   $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')}
 function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev&&!s.P.ev.now)&&!(k&&(k.all||c==='d'));G.mine.visible=G.minePts.visible=LAY.mine&&!s&&!k?.all;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
-function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);$('#glFull').textContent=f?'✕':'⛶';G.lastW=0}
+function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);fullBtn();G.lastW=0}
+function fullBtn(){const f=G.wrap.classList.contains('full');$('#glFull').textContent=f?'✕':COARSE?'⛶ '+L('Tam ekran','Full screen'):'⛶';$('#glFull').title=f?L('Tam ekrandan çık','Exit full screen'):L('Tam ekran','Full screen')}
 
 /* ---------------- ana döngü ---------------- */
 function loop(now){
@@ -2109,7 +2124,7 @@ function loop(now){
   if(!CLK.play||warp!==1||GL.sim||G.kess)CLK.live=false;
   if(CLK.live)CLK.t=Date.now();else if(CLK.play)CLK.t+=dtr*1000*warp;
   // boyut
-  const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();
+  const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();fitResize();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of POPC){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
   // simülasyonda bilgi paneli solda durur: sahnenin merkezi biraz sağa kaydırılır (video kaydında değil)
   const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):0; // sunumda altyazı altta: sahne yukarı kayar
@@ -2130,7 +2145,7 @@ function loop(now){
   const alt=G.camera.position.length()-RE*KM;G.controls.rotateSpeed=G.follow||GL.sim?.5:clamp(alt/RE/KM*1.2,.04,.6);
   // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince
   {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):1.15}
-  G.controls.update();
+  touchFrame(dtr);G.controls.update();
   const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.hoverEv){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
   $('#glClock').textContent=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':'');
@@ -2144,12 +2159,13 @@ function loop(now){
 let glKey='',glPopV=-1;
 function globeSync(R){
   if(!GL.ready)return;
-  if(GL.lang!==S.lang){GL.lang=S.lang;$('#glSearch').placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
-    $('#glFull').title=L('Tam ekran','Full screen');$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
+  if(GL.lang!==S.lang){GL.lang=S.lang;$('#glSearch').placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
+    fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
   const key=[R.h,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
   if(key!==glKey){glKey=key;mineBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}
-  $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(tleAll().length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(tleAll().length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)
+  if(COARSE)$('#orbitLede').textContent=L('Yana kaydırınca döner, iki parmakla yaklaşırsınız. Rahat gezmek için tam ekranı açın; bir nesneye dokununca bilgisi çıkar.','Swipe sideways to rotate, pinch to zoom. Open full screen to explore freely; tap an object for details.')+' '+(TLE?L(`${fmt(tleAll().length,0)} nesne ${tleSrc()}.`,`${fmt(tleAll().length,0)} objects ${tleSrc(1)}.`):L('Gerçek nesneler için Risk adımında takip verisini açın.','Turn on tracking data in the Risk step for real objects.'));
+  else $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(tleAll().length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(tleAll().length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)
     :L('Sürükleyerek döndürün, tekerlekle yaklaşın. Gerçek nesneler için Risk adımında takip verisini açın.','Drag to rotate, scroll to zoom. Turn on tracking data in the Risk step for real objects.');
   $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#f2c14e',L('Yüksek yörünge','High orbit')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')]].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
 }
@@ -2825,7 +2841,7 @@ function nearFrame(now){
   const s=main||NR.list[0];if(s?.m.visible&&s.m.userData.px>30)mdlShadow(s.m.position,s.m.userData.len*.56*s.m.userData.x);else mdlShadow(null,0,false);
   if(G.sel){const e=NR.list.find(e=>hKey(e.h)===hKey(G.sel));G.selPt.visible=!(e&&e.m.visible)}}
 // Tıklama: büyük görünen modelin herhangi bir yeri nesneyi seçer
-function nearPick(mx,my){let b=null;const v=new THREE.Vector3(),W=G.wrap.clientWidth,H=G.wrap.clientHeight;for(const e of NR.list){if(!e.m.visible)continue;v.copy(e.m.position).project(G.camera);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*W-mx,(1-v.y)/2*H-my);if(d<Math.max(12,e.m.userData.px*.42)&&(!b||d<b.d))b={h:e.h,d}}return b?.h||null}
+function nearPick(mx,my){let b=null;const v=new THREE.Vector3(),W=G.wrap.clientWidth,H=G.wrap.clientHeight;for(const e of NR.list){if(!e.m.visible)continue;v.copy(e.m.position).project(G.camera);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*W-mx,(1-v.y)/2*H-my);if(d<Math.max(G.touch?24:12,e.m.userData.px*.42)&&(!b||d<b.d))b={h:e.h,d}}return b?.h||null}
 
 /* Serbest yaklaşmada kilitlenme: uydular saniyede ~7,5 km gider ve yakınlaştırma Dünya'ya doğrudur; kilit olmazsa
    kamera uydunun yanından geçip yüzeye iner. İmleçteki uydu yakınsa hedef o olur, iyice uzaklaşınca bırakılır. */
@@ -2842,6 +2858,53 @@ function nearInput(el){let pd=0;
   el.addEventListener('touchstart',()=>{pd=0},{passive:true});
   el.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;const [a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(!pd){pd=d;return}
     if(d>pd*1.06){pd=d;nearGrab((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,2.8,1.5)}else if(d<pd*.94){pd=d;nearRelease()}},{passive:true})}
+</script>
+<script>
+'use strict';
+/* Telefon ve tablette küre kontrolü. Fareyle kullanım değişmez; buradaki ayarlar son dokunuş parmakla yapıldıysa geçerlidir.
+   - Tek parmak döndürür, iki parmak yaklaştırır ve döndürür. Kaydırma (pan) yoktur: Dünya ekranın ortasından kaçmaz.
+   - Sayfa içindeyken yukarı-aşağı kaydırma sayfaya aittir; küre tam ekranda her yöne döner.
+   - Dönüş ve yakınlaşma hızı yüzeye uzaklıkla azalır; yakında da parmağı izler. */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const TCH={zq:0,hold:0,tap:0,tx:0,ty:0};
+
+// Dik ekranda kürenin yanları kesilmesin: genel bakış uzaklığı en-boy oranına göre artar (yatay ekranda 1)
+function fitK(){const w=G.wrap.clientWidth,h=Math.max(1,G.wrap.clientHeight);return Math.max(1,7.9/Math.sin(Math.atan(.4142*w/h))/23.1)}
+const fitV=(x,y,z)=>new THREE.Vector3(x,y,z).multiplyScalar(G.fitK=fitK()); // fitK saklanır: fitResize aynı oranı ikinci kez uygulamasın
+// Boyut değişince (tam ekran, telefonu yan çevirme) Dünya ekranda aynı oranda yer kaplasın
+function fitResize(){const k=fitK(),r=k/(G.fitK||1);G.fitK=k;if(Math.abs(r-1)<.01||G.follow||G.insp||GL.sim)return;
+  if(G.fly){if(G.fly.toT.lengthSq()<1e-6)G.fly.toC.multiplyScalar(r)}
+  else if(G.controls.target.lengthSq()<1e-6)G.camera.position.setLength(clamp(G.camera.position.length()*r,G.controls.minDistance,G.controls.maxDistance))}
+
+function touchInit(canvas){
+  const c=G.controls;G.touch=COARSE;c.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_ROTATE};
+  canvas.style.touchAction=''; // OrbitControls 'none' yazar; kural css'te: sayfada pan-y, tam ekranda none
+  G.wrap.addEventListener('pointerdown',e=>{G.touch=e.pointerType==='touch'},true);
+  canvas.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false}); // iki parmak sayfayı kaydırmasın
+  const z=document.createElement('div');z.className='gl-zoom';z.innerHTML='<button class="gl-b" data-z="1">+</button><button class="gl-b" data-z="-1">−</button>';G.wrap.appendChild(z);
+  const stop=()=>{TCH.hold=0};
+  z.addEventListener('pointerdown',e=>{const d=+e.target.dataset.z;if(!d)return;e.target.setPointerCapture?.(e.pointerId);zoomBy(d*.35);TCH.hold=d});
+  for(const t of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(t,stop);
+  z.addEventListener('contextmenu',e=>e.preventDefault());
+  z.addEventListener('click',e=>{if(!e.detail&&e.target.dataset.z)zoomBy(+e.target.dataset.z*.5)}); // klavye
+}
+// Yakınlaştırma kuyruğa yazılır, ana döngü yumuşakça uygular (artı: yaklaş)
+function zoomBy(q){if(flyHeld())return;G.fly=null;inspFlyEnd();if(GL.sim)G.simAuto=false;if(q<0&&nearRelease())return;TCH.zq=clamp(TCH.zq+q,-2.5,2.5)}
+
+// Çift dokunuş: nesneyse seç ve takip et, boşluksa yaklaş
+function touchTap(e){const n=performance.now(),two=n-TCH.tap<340&&Math.hypot(e.clientX-TCH.tx,e.clientY-TCH.ty)<34;TCH.tap=two?0:n;TCH.tx=e.clientX;TCH.ty=e.clientY;
+  if(!two||G.insp||GL.sim||G.kess)return false;
+  if(!G.follow){const h=pick(e,2.2);if(h){select(h);followSel();return true}}
+  zoomBy(.8);return true}
+
+function touchFrame(dt){const c=G.controls,cam=G.camera.position,free=!G.follow&&!G.insp&&!GL.sim&&c.target.lengthSq()<1e-6;
+  if(TCH.hold)zoomBy(TCH.hold*dt*1.6);
+  if(TCH.zq){const s=Math.abs(TCH.zq)<.004?TCH.zq:TCH.zq*(1-Math.exp(-dt*11));TCH.zq-=s;
+    if(free){const R=RE*KM,alt=Math.max(1e-3,cam.length()-R)*Math.exp(-s);cam.setLength(clamp(R+alt,c.minDistance,c.maxDistance))}
+    else{const v=cam.clone().sub(c.target),d=v.length();cam.copy(c.target).add(v.setLength(clamp(d*Math.exp(-s*1.6),c.minDistance,c.maxDistance)))}}
+  if(!G.touch)return;
+  const len=cam.length(),alt=Math.max(0,len-RE*KM);c.zoomToCursor=false;
+  if(free){c.rotateSpeed=clamp(.16*alt/(RE*KM),.003,.6);c.zoomSpeed=clamp(1.3*alt/len,.02,1.2)}else c.zoomSpeed=Math.min(c.zoomSpeed,2.2)}
 </script>
 <script>
 'use strict';
@@ -2916,7 +2979,7 @@ function mdlFrame(){
   const s=GL.sim;if(s&&!s.fx&&s.mA.visible&&s.mB.visible){const a=s.mA,b=s.mB,r=Math.max(a.userData.len,b.userData.len),d=a.position.distanceTo(b.position)/MK,t=G.controls.target,near=a.position.distanceTo(t)<b.position.distanceTo(t)?a:b;
     if(G.camera.position.distanceTo(near.position)<r*40*MK){const j=d<r*1.6;mdlShadow(j?G.tmp.copy(a.position).add(b.position).multiplyScalar(.5):near.position,j?r*.6+d/2:near.userData.len*.56);return}}
   mdlShadow(null,0,false)}
-function inspShot(){INSP.shot=false;G.canvas.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`leo-model-${G.insp?.kind||'uydu'}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},'image/png')}
+function inspShot(){INSP.shot=false;G.canvas.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`leo-imt-model-${G.insp?.kind||'uydu'}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},'image/png')}
 </script>
 <script>
 'use strict';
@@ -3167,7 +3230,7 @@ function outConj(R){
   if(CJ.sel?.o){const f=TLE&&TLE.objs.find(q=>q.id&&q.id===CJ.sel.o.id);if(f&&f!==CJ.sel.o)CJ.sel={...CJ.sel,alt:f.alt,inc:f.inc,raan:f.raan,o:f};else if(!TLE)CJ.sel=null} // veri yenilendiyse güncel eleman
   if(CJ.sel&&!list.some(o=>same(o,CJ.sel)))list.unshift(CJ.sel);
   const ob=CJ.sel||list[0];
-  const P=ob?conjPair(R,ob):null,n50=R.nearN||st.N*2,cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')};
+  const P=ob?conjPair(R,ob):null,n50=R.nearN||st.N*2,cn=clsN();
   box.innerHTML=`<div class="card"><h3>${L('Çarpışma istatistiği ve simülatörü','Collision statistics and simulator')}</h3>
    <p class="lead">${L(`Yörüngenizin ±25 km kabuğunda ${fmt(st.N,0)} nesne var (${st.src==='tle'?'takip verisi, listede olmayan eski cisimler için model':'temsili model'}). Kinetik gaz modeliyle uydu başına beklenen değerler:`,`Your ±25 km shell holds ${fmt(st.N,0)} objects (${st.src==='tle'?'tracking data, plus a model for old objects not on the list':'illustrative model'}). Expected values per satellite from the kinetic gas model:`)}</p>
    <div class="kpis">${kpi(L('Ortalama bağıl hız','Mean relative speed'),fmt(st.vr,1),'km/s')}${kpi(L('Yakın geçiş < 1 km','Close approaches < 1 km'),fmt(st.c1,st.c1<10?1:0),L('/yıl','/yr'))}${kpi(L('Yakın geçiş < 200 m','Close approaches < 200 m'),fmt(st.c02,st.c02<10?2:0),L('/yıl','/yr'))}
@@ -3270,7 +3333,7 @@ function simFrame(dtr=1/60){
   if(G.simAuto){
     const far=after&&s.frags&&age>.25&&s.spread>400;
     if(far){ // bulut yörünge boyunca yayıldı: Dünya merkezine bak, kamerayı bulunduğu yönde radyal olarak dışarı çek (Dünya'nın içinden geçmez)
-      const want=Math.max(s.spread*1.7,RE*2.7)*KM;G.controls.target.lerp(new THREE.Vector3(),lf);G.camera.position.lerp(G.camera.position.clone().normalize().multiplyScalar(want),lf);
+      const want=Math.max(s.spread*1.7,RE*2.7)*KM*fitK();G.controls.target.lerp(new THREE.Vector3(),lf);G.camera.position.lerp(G.camera.position.clone().normalize().multiplyScalar(want),lf);
     }else{
       let tgt,kc=1; // kc: 1 = yan çekim (iki gövde), 0 = takip çekimi (bizim uydunun arkasından karşı nesneye bakış)
       if(!after){kc=s.done?1:clamp(1-sep/(s.dmin*8),0,1);tgt=add(pA,add(pB,pA,-1),.5*kc);dist=Math.max(s.dmin*(.72+.28*kc),sep*.9*kc);if(s.done)dist=Math.max(sep*1.7*Math.max(1,1/G.camera.aspect),.06)}
@@ -3942,7 +4005,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ev],[data-
 const AN={ev:'',t:0};
 const serC=th=>th===TH_DARK?['#e8663c','#4a8fd8']:['#e4572e','#2f6fbd']; // [birinci gövde, ikinci gövde]
 const anNames=P=>[P.ev?evN(P.ev.a.n):S.m.name||L('Uydunuz','Your satellite'),P.ob.n];
-const anLegend=(it,P,x,th,y=9)=>anNames(P).forEach((n,i)=>{n=String(n).slice(0,22);it.push(['c',x+3,y-3,3,{f:serC(th)[i]}],['t',x+10,y,n,{z:8,c:th.ink}]);x+=twApprox(n,8)+30});
+const anLegend=(it,P,x,th,y=9)=>anNames(P).forEach((n,i)=>{n=short(n,26);it.push(['c',x+3,y-3,3,{f:serC(th)[i]}],['t',x+10,y,n,{z:8,c:th.ink}]);x+=twApprox(n,8)+30});
 
 function chGabbard(P,C,W,th=TH_LIGHT,H=220){ // her parça iki nokta: yerberi ve yeröte, periyoda göre
   const col=serC(th),it=[],L0=40,R0=W-8,T0=20,B0=H-30,idx=[];for(let i=0;i<C.n;i++)if(C.T[i]&&C.per[i]>0&&C.apo[i]<4000)idx.push(i);if(!idx.length)return null;
@@ -4028,7 +4091,7 @@ function recRun(P){
   const st=c.captureStream(30),mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:9e6}),ch=[];
   Object.assign(REC,{on:true,c,g:c.getContext('2d'),mr,v,t0:performance.now(),hit:0,ext:mime.includes('mp4')?'mp4':'webm',P,cancel:false});
   mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-carpisma-${slug()}.${REC.ext}`,b,b.type)};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-imt-carpisma-${slug()}.${REC.ext}`,b,b.type)};
   mr.start(500);toast(L('Kayıt başladı; yaklaşık yarım dakika sürer ve kendiliğinden biter.','Recording started; it takes about half a minute and stops by itself.'));simHud(true)}
 function recStop(){if(!REC.on)return;REC.on=false;try{REC.mr.stop()}catch(e){}if(GL.sim)simHud(true)}
 // Simülasyon kapanır, yeniden başlar ya da sekme gizlenirse yarım video indirilmez
@@ -4047,7 +4110,7 @@ function recFrame(){ // globe.js → loop: render'ın hemen ardından
   if(REC.hit&&s.mode==='hit'){if(a<.6){g.fillStyle=`rgba(255,236,210,${.95*Math.exp(-a*7)})`;g.fillRect(0,0,W,H)}
     if(a>.15&&a<4.5){g.globalAlpha=Math.min(1,(4.5-a)/1.2);g.textAlign='center';g.fillStyle='#ffd9bd';F(58,700);g.fillText(L('ÇARPIŞMA','IMPACT'),W/2,H*.24);F(19,500,1);g.fillStyle='#fff';g.fillText(`${fmt(P.ke/1000,P.ke<1e4?2:1)} GJ ≈ ${fmt(P.ke/4184,P.ke<4184?2:1)} ${L('ton TNT','t TNT')}`,W/2,H*.24+34*z);g.globalAlpha=1}
     if(a>6){g.globalAlpha=Math.min(1,(a-6)/.8);g.textAlign='center';F(v?30:34,700);g.fillStyle='#fff';g.fillText(L(`${fmt(P.N10,0)} izlenebilir parça`,`${fmt(P.N10,0)} trackable fragments`),W/2,H*.86);g.globalAlpha=1}}
-  g.textAlign='right';F(13,500);g.fillStyle='rgba(231,236,245,.7)';g.fillText(L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer'),W-x,H-26);
+  g.textAlign='right';F(13,500);g.fillStyle='rgba(231,236,245,.7)';g.fillText('Low Earth Orbit İ.M.T.',W-x,H-26);
   if(REC.hit&&a>(s.mode==='hit'?13:5)||performance.now()-REC.t0>75e3)recStop()}
 document.addEventListener('change',e=>{if(e.target.id==='recFmt')REC.fmt=e.target.value});
 </script>
@@ -4150,7 +4213,7 @@ function kessStart(sc='now'){
     fragmentShader:fh+`varying float k;void main(){\n#include <logdepthbuf_fragment>\nfloat d=length(gl_PointCoord-.5)*2.;float f=pow(max(0.,1.-d),2.5);gl_FragColor=vec4(mix(vec3(1.,.55,.2),vec3(1.),f)*f*k*1.6,f*k);}`});
   const grp=new THREE.Group(),p1=new THREE.Points(g,m),p2=new THREE.Points(g2,m2);p1.frustumCulled=p2.frustumCulled=false;grp.add(p1,p2);G.scene.add(grp);
   G.kess={sc,r,sm,w,grp,m,m2,y:keepY,T:0,warp:CLK.warp,hud:0};CLK.warp=60;$('#glWarp').value='60';CLK.play=true;POP.pts.d.visible=false;for(const c of ['a','p'])POP.pts[c].material.opacity=.4;
-  G.follow=null;toggleFull(true);if(!keepY){G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(13,8,15))}
+  G.follow=null;toggleFull(true);if(!keepY){G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(13,8,15))}
   const N2=KSN(),h=$('#glHud');h.hidden=false;h.classList.add('kess');h.innerHTML=`<b>${L('Yörüngenin geleceği','The future of the orbit')}</b><div class="gl-big num" id="ksY"></div><div class="seg">${['now','good','stop'].map(k=>`<label><input type="radio" name="kessc" value="${k}" ${k===sc?'checked':''}><span>${N2[k][0]}</span></label>`).join('')}</div>
    <input type="range" id="ksYr" min="0" max="${r.Y}" step="0.1" value="0" aria-label="${L('Yıl','Year')}"><dl><dt>${L('İzlenebilir parça','Trackable fragments')}</dt><dd id="ksD"></dd><dt>${L('Çarpışma','Collisions')}</dt><dd id="ksC"></dd><dt>${L('Kaybedilen uydu','Satellites lost')}</dt><dd id="ksL"></dd></dl><small class="ks-cap">${L('İrtifaya göre parça sayısı (200–2000 km)','Fragments by altitude (200–2000 km)')}</small><canvas id="ksCv" width="632" height="120"></canvas>
    <small class="ks-cap">${L(`Bir nokta ≈ ${fmt(w,w<10?1:0)} parça. Sayılar modelden, konumlar temsili.`,`One dot ≈ ${fmt(w,w<10?1:0)} fragments. Counts are from the model; positions are illustrative.`)}</small><div class="row" style="gap:5px;margin-top:6px"><button class="gl-b" id="ksPlay">❚❚</button><button class="gl-b pri" id="ksExit">${L('Çık','Exit')}</button></div>`;
@@ -4214,7 +4277,7 @@ varying vec3 c;varying float al;void main(){
 gl_FragColor=vec4(c,al);}`});
   const grp=new THREE.Group(),p=new THREE.Points(g,m);p.frustumCulled=false;grp.add(p);G.scene.add(grp);
   G.kess={hist:true,all:true,frame:histFrame,grp,m,d,w:1,y:opt.from??9,y1:opt.to??d.last+.99,s:opt.s||55,T:0,warp:CLK.warp,hud:0,show:!!opt.show};
-  CLK.warp=60;$('#glWarp').value='60';CLK.play=true;applyLayers();G.follow=null;toggleFull(true);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(12,8.5,14.5));
+  CLK.warp=60;$('#glWarp').value='60';CLK.play=true;applyLayers();G.follow=null;toggleFull(true);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(12,8.5,14.5));
   const h=$('#glHud');h.hidden=false;h.classList.add('kess','hist');h.innerHTML=`<b>${L('Uzay çağı: 1957’den bugüne','The space age: 1957 to today')}</b><div class="gl-big num" id="hsY"></div><small id="hsM" aria-live="polite"></small>
    <input type="range" id="hsYr" min="9" max="${d.last}" step="1" value="9" aria-label="${L('Yıl','Year')}">
    <dl><dt>${L('Yörüngedeki nesne','Objects in orbit')}</dt><dd id="hsN"></dd>${[L('Uydu','Satellites'),L('Roket gövdesi','Rocket bodies'),L('Enkaz parçası','Debris')].map((t,i)=>`<dt><i style="background:${HCOL[i]}"></i>${t}</dt><dd id="hsC${i}"></dd>`).join('')}<dt>${L('Bugüne dek düşen','Re-entered so far')}</dt><dd id="hsC3"></dd></dl>
@@ -4262,7 +4325,7 @@ function outSoc(){
    <p class="lead">${L('Şu anda yörüngedeki uydular ve enkaz arasında beklenen en riskli karşılaşmalar. “3B izle” iki nesneyi gerçek yörüngeleriyle o ana götürür.','The riskiest encounters expected between satellites and debris in orbit right now. “Watch in 3D” takes both objects to that moment on their real orbits.')}</p>
    ${!SOC.rows?`<p class="muted">${SOC.busy?L('Liste yükleniyor…','Loading the list…'):L('Liste şu anda alınamıyor.','The list is not available right now.')}</p>`:!up.length?`<ul class="notes">${li('',L('Elimizdeki liste eskidi.','The list we have is out of date.'),L('Yenisi gün içinde kendiliğinden gelir.','A new one arrives by itself during the day.'))}</ul>`
    :`<div class="row" style="margin:8px 0 10px"><div class="seg" role="radiogroup" aria-label="${L('Liste','List')}">${[[0,L('En riskli','Riskiest')],[1,L(`Türk uyduları (${tr.length})`,`Turkish satellites (${tr.length})`)]].map(([v,n])=>`<label><input type="radio" name="soctr" value="${v}" ${+SOC.tr===v?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
-   ${list.length?`<div class="tbl"><table class="soc lst"><thead><tr><th>${L('Zaman','Time')}</th><th>${L('Nesneler','Objects')}</th><th>${L('Mesafe','Distance')}</th><th>${L('Bağıl hız','Relative speed')}</th><th>${L('En yüksek olasılık','Max probability')}</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td>${dt(r.t)}</td><td><b>${esc(r.a.n)}</b><br>${esc(r.b.n)}</td><td class="n">${dist(r.km)}</td><td class="n">${fmt(r.v,1)} km/s</td><td class="n" data-l="${L('En çok olasılık','Max probability')}: "><b class="${r.p>=1e-2?'t-bad':r.p>=1e-4?'t-warn':'t-good'}" style="color:var(--tone)">${sci(r.p)}</b></td><td><button class="btn sm" data-soc="${socRow(r)}" aria-label="${L('3B izle','Watch in 3D')}: ${esc(r.a.n)} – ${esc(r.b.n)}">${L('3B izle','Watch in 3D')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">${L('Önümüzdeki günlerde listede Türk uydusu yok.','No Turkish satellite is on the list for the coming days.')}</p>`}
+   ${list.length?`<div class="tbl"><table class="soc lst"><thead><tr><th>${L('Zaman','Time')}</th><th>${L('Nesneler','Objects')}</th><th>${L('Mesafe','Distance')}</th><th>${L('Bağıl hız','Relative speed')}</th><th>${L('En yüksek olasılık','Max probability')}</th><th><span class="sr">${L('İşlem','Action')}</span></th></tr></thead><tbody>${list.map(r=>`<tr><td>${dt(r.t)}</td><td><b>${esc(r.a.n)}</b><br>${esc(r.b.n)}</td><td class="n">${dist(r.km)}</td><td class="n">${fmt(r.v,1)} km/s</td><td class="n" data-l="${L('En çok olasılık','Max probability')}: "><b class="${r.p>=1e-2?'t-bad':r.p>=1e-4?'t-warn':'t-good'}" style="color:var(--tone)">${sci(r.p)}</b></td><td><button class="btn sm" data-soc="${socRow(r)}" aria-label="${L('3B izle','Watch in 3D')}: ${esc(r.a.n)} – ${esc(r.b.n)}">${L('3B izle','Watch in 3D')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">${L('Önümüzdeki günlerde listede Türk uydusu yok.','No Turkish satellite is on the list for the coming days.')}</p>`}
    ${!SOC.tr&&up.length>10?`<p style="margin-top:8px"><button class="btn sm" id="btnSocAll">${SOC.all?L('Kısalt','Show fewer'):L(`Hepsini göster (${up.length})`,`Show all (${up.length})`)}</button></p>`:''}
    <p class="muted small">${L(`Kaynak: <a href="https://celestrak.org/SOCRATES/" target="_blank" rel="noopener">CelesTrak SOCRATES</a>, ${hm(SOC.t)}. Haftalık ${fmt(SOC.of,0)} karşılaşma içinden seçildi. Olasılık en kötü konum belirsizliği varsayılarak verilir, gerçek risk genellikle daha düşüktür. Aynı filodaki uydular (ör. Starlink) manevralarını kendi aralarında ayarlar.`,`Source: <a href="https://celestrak.org/SOCRATES/" target="_blank" rel="noopener">CelesTrak SOCRATES</a>, ${hm(SOC.t)}. Picked from ${fmt(SOC.of,0)} encounters this week. The probability assumes the worst position uncertainty, so the real risk is usually lower. Satellites of one fleet (such as Starlink) coordinate their own manoeuvres.`)}</p>`}</div>`}
 
@@ -4496,7 +4559,7 @@ function outDecay(){
   el.innerHTML=`<div class="card"><h3>${L('Yakında düşecek nesneler','Objects about to re-enter')}</h3>
    <p class="lead">${L(`Takip verisine göre önümüzdeki 60 günde yaklaşık ${fmt(U.length,0)} nesne kendiliğinden atmosfere girecek; ${fmt(n7,0)} tanesi bir hafta içinde. Ayrıca Starlink gibi filoların ${fmt(F.length,0)} uydusu 300 km’nin altında alçalıyor; bunların çoğu planlı iniştir. Küçük nesneler yere ulaşmadan yanar.`,`Tracking data suggests about ${fmt(U.length,0)} objects will re-enter on their own in the next 60 days, ${fmt(n7,0)} of them within a week. Another ${fmt(F.length,0)} satellites of fleets such as Starlink are coming down below 300 km, mostly on purpose. Small objects burn up before reaching the ground.`)}</p>
    <div class="row" style="margin:8px 0 10px"><div class="seg" role="radiogroup" aria-label="${L('Süzgeç','Filter')}">${[['all',L('Hepsi','All')],['a',L('Uydular','Satellites')],['p',L('Roketler','Rocket bodies')],['d',L('Enkaz','Debris')],['f',L('Filolar','Fleets')]].map(([v,n])=>`<label><input type="radio" name="decf" value="${v}" ${DEC.f===v?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
-   ${rows.length?`<div class="tbl"><table class="lst"><thead><tr><th>${L('Nesne','Object')}</th><th>${L('Tahmini düşüş','Expected re-entry')}</th><th>${L('İrtifa','Altitude')}</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.o.n)}</b><br><span class="muted small">${cn[x.o.cls]}${x.fleet?` · ${L('planlı iniş olabilir','may be a planned descent')}`:''}</span></td><td class="n">${rng(x)}</td><td class="n">${fmt(x.o.per,0)}–${fmt(x.o.apo,0)} km</td><td><button class="btn sm" data-dec="${esc(x.o.id)}" aria-label="${L('Kürede göster','Show on the globe')}: ${esc(x.o.n)}">${L('Kürede göster','Show on globe')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">${L('Bu türde nesne yok.','None of this kind.')}</p>`}
+   ${rows.length?`<div class="tbl"><table class="lst"><thead><tr><th>${L('Nesne','Object')}</th><th>${L('Tahmini düşüş','Expected re-entry')}</th><th>${L('İrtifa','Altitude')}</th><th><span class="sr">${L('İşlem','Action')}</span></th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.o.n)}</b><br><span class="muted small">${cn[x.o.cls]}${x.fleet?` · ${L('planlı iniş olabilir','may be a planned descent')}`:''}</span></td><td class="n">${rng(x)}</td><td class="n">${fmt(x.o.per,0)}–${fmt(x.o.apo,0)} km</td><td><button class="btn sm" data-dec="${esc(x.o.id)}" aria-label="${L('Kürede göster','Show on globe')}: ${esc(x.o.n)}">${L('Kürede göster','Show on globe')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">${L('Bu türde nesne yok.','None of this kind.')}</p>`}
    ${B.length>10?`<p style="margin-top:8px"><button class="btn sm" id="btnDecAll">${DEC.all?L('Kısalt','Show fewer'):L(`Daha fazla göster (${Math.min(60,B.length)})`,`Show more (${Math.min(60,B.length)})`)}</button></p>`:''}
    <p class="muted small">${L('Tahmindir: alçalma hızı ve atmosferin ölçek yüksekliğinden hesaplanır, hata payı yaklaşık %25’tir. Motorunu kullanan uydularda yanılabilir. Nereye düşeceği ancak son saatlerde belli olur.','An estimate from the rate of descent and the scale height of the atmosphere, with an error of about 25%. It can be wrong for satellites that use their engine. Where an object comes down is only known in the last hours.')}</p></div>`}
 // Kürede bir nesneye git (listelerden ortak kullanım)
@@ -4530,7 +4593,7 @@ function outGoal(force){
   el.innerHTML=`<div class="card"><h3>${L('Hedefe göre öneri','Suggestion for a goal')}</h3><p class="lead">${L('Bir hedef seçin; hangi uydu sayısı, irtifa ve fiyatla ulaşılacağını görün.','Pick a goal and see which satellite count, altitude and price reach it.')}</p>
    <div class="goalf"><div class="inp"><select id="goalK" aria-label="${L('Hedef','Goal')}">${Object.entries(K).map(([k,[n]])=>`<option value="${k}" ${GOAL.k===k?'selected':''}>${n}</option>`).join('')}</select></div><div class="inp"><input type="number" id="goalV" value="${GOAL.v[GOAL.k]}" step="1" min="0" aria-label="${L('Hedef değer','Goal value')}"><span class="unit">${K[GOAL.k][1]}</span></div><button class="btn pri" id="goalRun">${L('Yolları bul','Find ways')}</button></div>
    <p class="muted small">${met?L('Şu anki tasarım bu hedefi zaten tutturuyor.','The current design already meets this goal.'):L('Şu anki tasarım bu hedefin altında.','The current design is below this goal.')}</p>
-   ${!GOAL.rows?'':GOAL.rows.length?`<div class="tbl"><table><thead><tr><th>${L('Seçenek','Option')}</th><th>${L('İrtifa','Altitude')}</th><th>${L('Gelir fiyatı','Price')}</th><th>${L('Yatırım','Investment')}</th><th>IRR</th><th>NPV</th><th>${L('Geri dönüş','Payback')}</th><th>${L('Skor','Score')}</th><th></th></tr></thead><tbody>${GOAL.rows.map((r,i)=>`<tr><td><b>${L(`${r.n} uydu`,`${r.n} satellite${r.n>1?'s':''}`)}</b>${r.q===1?` <span class="muted small">${L('(şimdiki)','(current)')}</span>`:''}</td><td class="n">${fmt(r.h,0)} km</td><td class="n ${r.p>1.5?'t-bad':r.p>1.1?'t-warn':'t-good'}"><b style="color:var(--tone)">${r.p===1?L('değişmez','unchanged'):(r.p>1?'+':'−')+pctS(Math.abs(r.p-1))}</b></td><td class="n">${cm(r.b.capex)}</td><td class="n">${r.b.irr==null?'–':pctS(r.b.irr)}</td><td class="n">${cm(r.b.npv)}</td><td class="n">${r.b.payback==null?'–':fmt(r.b.payback,1)+' '+L('yıl','yr')}</td><td class="n">${fmt(r.s,0)}</td><td><button class="btn sm" data-goal="${i}">${L('Uygula','Apply')}</button></td></tr>`).join('')}</tbody></table></div>
+   ${!GOAL.rows?'':GOAL.rows.length?`<div class="tbl"><table><thead><tr><th>${L('Seçenek','Option')}</th><th>${L('İrtifa','Altitude')}</th><th>${L('Gelir fiyatı','Price')}</th><th>${L('Yatırım','Investment')}</th><th>IRR</th><th>NPV</th><th>${L('Geri dönüş','Payback')}</th><th>${L('Skor','Score')}</th><th><span class="sr">${L('İşlem','Action')}</span></th></tr></thead><tbody>${GOAL.rows.map((r,i)=>`<tr><td><b>${L(`${r.n} uydu`,`${r.n} satellite${r.n>1?'s':''}`)}</b>${r.q===1?` <span class="muted small">${L('(şimdiki)','(current)')}</span>`:''}</td><td class="n">${fmt(r.h,0)} km</td><td class="n ${r.p>1.5?'t-bad':r.p>1.1?'t-warn':'t-good'}"><b style="color:var(--tone)">${r.p===1?L('değişmez','unchanged'):(r.p>1?'+':'−')+pctS(Math.abs(r.p-1))}</b></td><td class="n">${cm(r.b.capex)}</td><td class="n">${r.b.irr==null?'–':pctS(r.b.irr)}</td><td class="n">${cm(r.b.npv)}</td><td class="n">${r.b.payback==null?'–':fmt(r.b.payback,1)+' '+L('yıl','yr')}</td><td class="n">${fmt(r.s,0)}</td><td><button class="btn sm" data-goal="${i}">${L('Uygula','Apply')}</button></td></tr>`).join('')}</tbody></table></div>
      <p class="muted small">${L(`Tutarlar ${cu()}. Varsayımlar: fırlatma ve sigorta uydu sayısıyla doğru orantılı, geliştirmenin yarısı sabit; operasyon gideri sayının 0,6, gelir 0,7 kuvvetiyle büyür. İrtifa, önerilen aralıkta en yüksek genel skoru veren değerdir.`,`Amounts in ${cu()}. Assumptions: launch and insurance scale with the satellite count and half of development is fixed; operations grow with count^0.6 and revenue with count^0.7. The altitude is the one with the highest overall score in the recommended range.`)}</p>`
     :`<ul class="notes">${li('t-bad',L('Bu hedefe ulaşan bir seçenek bulunamadı.','No option reaches this goal.'),L('Fiyat dört katına çıksa bile yetmiyor. Hedefi düşürün ya da yatırımı azaltın.','Even four times the price is not enough. Lower the goal or cut the investment.'))}</ul>`}</div>`}
 document.addEventListener('change',e=>{if(e.target.id==='goalK'){GOAL.k=e.target.value;GOAL.rows=null;outGoal()}else if(e.target.id==='goalV'){GOAL.v[GOAL.k]=Math.max(0,+e.target.value||0);GOAL.rows=null}});
@@ -4560,7 +4623,7 @@ function lvList(R){
 function outLaunch(R){
   const el=$('#lvBox');if(!el)return;const X=lvList(R),min=Math.min(...X.filter(x=>!x.no).map(x=>x.cost)),pol=R.inc>=80;
   el.innerHTML=`<div class="card"><h3>${L('Hangi roketle fırlatılır?','Which rocket could launch it?')}</h3><p class="lead">${L(`${R.count} uydu (${fmt(R.mass,0)} kg), ${fmt(R.h,0)} km ${pol?'kutupsal':'alçak eğimli'} yörünge için yaklaşık maliyet.`,`Approximate cost for ${R.count} satellite${R.count>1?'s':''} (${fmt(R.mass,0)} kg) to a ${fmt(R.h,0)} km ${pol?'polar':'low-inclination'} orbit.`)}</p>
-   <div class="tbl"><table><thead><tr><th>${L('Araç','Vehicle')}</th><th>${L('Kapasite','Capacity')}</th><th>${L('Fırlatma','Launches')}</th><th>${L('Doluluk','Fill')}</th><th>${L('Toplam','Total')} (${cu()})</th><th>$/kg</th><th></th></tr></thead><tbody>${X.map((x,i)=>`<tr><td><b>${x.v.n}</b>${!x.no&&x.cost===min?` <span class="tag req">${L('en ucuz','cheapest')}</span>`:''}<br><span class="muted small">${x.v.c} · <a href="${x.v.src}" target="_blank" rel="noopener">${L('kaynak','source')}</a></span></td>${x.no?`<td colspan="6" class="muted">${x.no}</td>`:`<td class="n">${x.v.share?L('paylaşımlı','shared'):'~'+fmt(x.cap,0)+' kg'}</td><td class="n">${x.n??'–'}</td><td class="n">${x.fill==null?'–':pctS(x.fill)}</td><td class="n"><b>${cm(x.cost)}</b></td><td class="n">${fmt(x.kg,0)}</td><td><button class="btn sm" data-lv="${i}">${L('Uygula','Apply')}</button></td>`}</tr>`).join('')}</tbody></table></div>
+   <div class="tbl"><table><thead><tr><th>${L('Araç','Vehicle')}</th><th>${L('Kapasite','Capacity')}</th><th>${L('Fırlatma','Launches')}</th><th>${L('Doluluk','Fill')}</th><th>${L('Toplam','Total')} (${cu()})</th><th>$/kg</th><th><span class="sr">${L('İşlem','Action')}</span></th></tr></thead><tbody>${X.map((x,i)=>`<tr><td><b>${x.v.n}</b>${!x.no&&x.cost===min?` <span class="tag req">${L('en ucuz','cheapest')}</span>`:''}<br><span class="muted small">${x.v.c} · <a href="${x.v.src}" target="_blank" rel="noopener">${L('kaynak','source')}</a></span></td>${x.no?`<td colspan="6" class="muted">${x.no}</td>`:`<td class="n">${x.v.share?L('paylaşımlı','shared'):'~'+fmt(x.cap,0)+' kg'}</td><td class="n">${x.n??'–'}</td><td class="n">${x.fill==null?'–':pctS(x.fill)}</td><td class="n"><b>${cm(x.cost)}</b></td><td class="n">${fmt(x.kg,0)}</td><td><button class="btn sm" data-lv="${i}">${L('Uygula','Apply')}</button></td>`}</tr>`).join('')}</tbody></table></div>
    <p class="muted small">${L('Değerler Aralık 2026 itibarıyla liste fiyatı, kamu sözleşmesi ya da ortalama satıştan alınmış kaba rakamlardır. Özel fırlatmada aracın tamamı ödenir.','Rough figures as of December 2026 from list prices, public contracts or average sales. A dedicated launch pays for the whole vehicle.')}${R.eng.con.planes>1?' '+L(`Uydular ${R.eng.con.planes} düzleme dağıldığı için daha fazla fırlatma gerekebilir.`,`With ${R.eng.con.planes} orbital planes, more launches may be needed.`):''}</p></div>`}
 </script>
 <script>
@@ -4710,7 +4773,7 @@ function outRiskReg(R){
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.rk;if(k)regOpen[k]=e.target.open},true);
 function riskCsv(R){const s=S.lang==='en'?',':';',q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',d=v=>v==null?'':S.lang==='en'?String(v):String(v).replace('.',','),C=RCAT(),V=LVL();
   return '\uFEFF'+[[L('No','No'),L('Risk','Risk'),L('Tür','Type'),L('Olasılık (1-5)','Likelihood (1-5)'),L('Etki (1-5)','Impact (1-5)'),L('Puan','Score'),L('Düzey','Level'),L('Olasılık (%)','Probability (%)'),L('Beklenen kayıp (M$)','Expected loss (M$)'),L('Neden','Why'),L('Önlem','Mitigation'),L('Erken uyarı','Early warning')].map(q).join(s),...riskReg(R).map(r=>[r.id,q(r.n),q(C[r.cat]),r.l,r.i,r.s,q(V[r.lv]),d(r.p==null?null:+(r.p*100).toPrecision(3)),d(r.loss==null?null:+r.loss.toFixed(3)),q(r.why),q(r.mit),q(r.trig)].join(s))].join('\r\n')}
-document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='btnRiskPdf')repMake('pdf',false,'risk');else if(id==='btnRiskHtml')repMake('html',false,'risk');else if(id==='btnRiskCsv')saveFile(`leo-riskler-${slug()}.csv`,riskCsv(LAST),'text/csv')});
+document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='btnRiskPdf')repMake('pdf',false,'risk');else if(id==='btnRiskHtml')repMake('html',false,'risk');else if(id==='btnRiskCsv')saveFile(`leo-imt-riskler-${slug()}.csv`,riskCsv(LAST),'text/csv')});
 </script>
 <script>
 'use strict';
@@ -4883,9 +4946,9 @@ function chDonut(parts,W,th=TH_LIGHT,H=150,title,center){
     it.push(['pl',pts,{f:c,s:th.bg,lw:1}]);a0=a1});
   if(center){it.push(['t',cx,cy+2,center[0],{z:r>40?12:10,b:1,a:'c',c:th.ink}],['t',cx,cy+12,center[1],{z:6.5,a:'c',c:th.muted}])}
   const lx=cx+r+16,lh=Math.min(17,(H-T0-8)/parts.length),ly=cy-parts.length*lh/2+lh*.65;
-  parts.forEach(([l,v,c],i)=>{const yy=ly+i*lh;it.push(['r',lx,yy-6.5,8,8,{f:c,rx:1.5}],['t',lx+13,yy,l,{z:7.5,c:th.ink}],['t',W,yy,`${cm(v)} · ${pct(fmt(v/tot*100,0))}`,{z:7.5,c:th.muted,a:'r',b:1}])});
+  parts.forEach(([l,v,c],i)=>{const yy=ly+i*lh,q=`${cm(v)} · ${pct(fmt(v/tot*100,0))}`,av=W-lx-13-twApprox(q,7.5)*1.12-5,z=clamp(av/Math.max(1,l.length)/.54,5.6,7.5);it.push(['r',lx,yy-6.5,8,8,{f:c,rx:1.5}],['t',lx+13,yy,short(l,Math.max(6,Math.floor(av/z/.54))),{z,c:th.ink}],['t',W,yy,q,{z:7.5,c:th.muted,a:'r',b:1}])}); // ad, değerin üstüne binmesin
   return {w:W,h:H,it}}
-const capexParts=R=>{const f=S.fin;return [[L('Fırlatma','Launch'),nz(f.launch),MIXC[0]],[L('Geliştirme ve üretim','Development and build'),nz(f.dev),MIXC[1]],[L('Yer segmenti','Ground segment'),nz(f.ground),MIXC[2]]]};
+const capexParts=R=>{const f=S.fin;return [[L('Fırlatma','Launch'),nz(f.launch),MIXC[0]],[L('Geliştirme','Development and build'),nz(f.dev),MIXC[1]],[L('Yer segmenti','Ground segment'),nz(f.ground),MIXC[2]]]};
 const revParts=R=>{const f=S.fin;return [[L('Ana hizmet','Core service'),nz(f.primary),MIXC[0]],[L('Yan hizmetler','Secondary services'),nz(f.secondary),MIXC[1]],[L('Kamu sözleşmeleri','Government'),nz(f.gov),MIXC[2]],[L('Veri ve lisans','Data and licensing'),nz(f.data),MIXC[3]],[L('Ortaklıklar','Partnerships'),nz(f.partner),MIXC[4]]]};
 function chMix(R,W,th=TH_LIGHT,H=150){const g=18,w=(W-g)/2,a=chDonut(capexParts(R),w,th,H,L('Yatırım dağılımı','Investment mix'),[cm(capexParts(R).reduce((s,p)=>s+p[1],0)),cu()]),b=chDonut(revParts(R),w,th,H,L('Gelir dağılımı (tam kapasite, yıllık)','Revenue mix (full capacity, per year)'),[cm(revParts(R).reduce((s,p)=>s+p[1],0)),cu()+'/'+L('yıl','yr')]);
   return {w:W,h:H,it:[...a.it,...b.it.map(([k,...v])=>shift([k,...v],w+g,0))]}}
@@ -5000,15 +5063,15 @@ function shellMix(R){if(!TLE||!TLE.objs.length)return null;const h=R.h,c={a:0,p:
   TLE.objs.forEach(q=>{const d=h<q.per?q.per-h:h>q.apo?h-q.apo:0;if(d<=25)c[q.cls]=(c[q.cls]||0)+1});const t=c.a+c.p+c.d||1;
   return [['a',L('Aktif ve pasif uydular','Payloads'),'warn'],['p',L('Roket gövdeleri','Rocket bodies'),'muted'],['d',L('Enkaz parçaları','Debris fragments'),'bad']].map(([k,n,tn])=>[n,c[k],t,tn,`${fmt(c[k],0)} · ${pct(fmt(c[k]/t*100,0))}`])}
 // Ek: tüm girdiler (raporu yeniden üretmeye yetecek ayrıntıda)
-function inputRows(R){const bl=v=>v==null||v===''?null:v,uu=(v,u)=>bl(v)==null?'–':v+u,m=S.m,e=S.eng,f=S.fin,su=S.sus,yn=v=>v?L('evet','yes'):L('hayır','no'),yr=L('yıl','yr'),U=cu(),nn=v=>{const x=+nz(v).toFixed(2);return fmt(x,Number.isInteger(x)?0:Number.isInteger(+(x*10).toFixed(6))?1:2)};
+function inputRows(R){const bl=v=>v==null||v===''?null:v,uu=(v,u)=>bl(v)==null?'–':nf(v)+u,m=S.m,e=S.eng,f=S.fin,su=S.sus,yn=v=>v?L('evet','yes'):L('hayır','no'),yr=L('yıl','yr'),U=cu(),nn=v=>{const x=+nz(v).toFixed(2);return fmt(x,Number.isInteger(x)?0:Number.isInteger(+(x*10).toFixed(6))?1:2)};
   const st=Object.keys(ST).filter(k=>e.st[k]).map(k=>ST[k][0]).join(', ')||'–';
   return [[L('Görev','Mission'),[[L('Proje adı','Project name'),m.name||'–'],[L('İş modeli','Business model'),L(R.T.tr,R.T.en)],[L('İrtifa','Altitude'),uu(m.alt,' km')],[L('Eğim','Inclination'),uu(m.inc,'°')],[L('Uydu kütlesi','Satellite mass'),uu(m.mass,' kg')],[L('Uydu sayısı','Satellites'),uu(m.count,'')],[L('Tasarım ömrü','Design life'),uu(m.life,' '+yr)],[L('Mürettebatlı','Crewed'),yn(m.crewed)],[L('Güneş aktivitesi','Solar activity'),S.env.sw==='auto'?L(`NOAA (F10.7 = ${fmt(R.F,0)})`,`NOAA (F10.7 = ${fmt(R.F,0)})`):`F10.7 = ${fmt(R.F,0)}`]]],
     [L('Mühendislik','Engineering'),[[L('Yörünge düzlemi','Orbital planes'),uu(e.planes,'')],[L('En düşük yükseklik açısı','Minimum elevation'),uu(e.elev,'°')],[L('Yer istasyonları','Ground stations'),st],[L('Verici gücü','Transmit power'),uu(e.txp,' W')],[L('Uydu anten kazancı','Satellite antenna gain'),uu(e.txg,' dBi')],[L('Yer istasyonu G/T','Ground G/T'),uu(e.gt,' dB/K')],[L('Veri hızı','Data rate'),uu(e.rate,' Mbps')],[L('Ortalama güç tüketimi','Average power'),uu(e.power,' W')],[L('Frekans bandı','Frequency band'),BANDS[S.reg.band]?BANDS[S.reg.band].n:'–']]],
     [L('Sürdürülebilirlik','Sustainability'),[[L('Görev enkazı önleme','Mission debris mitigation'),yn(su.mitigation)],[L('Yörüngeden çıkış planı','De-orbit plan'),yn(su.deorbit)],[L('Çarpışma önleme (COLA)','Collision avoidance (COLA)'),yn(su.cola)],[L('Pasivasyon','Passivation'),yn(su.passivation)],[L('İzlenebilirlik','Trackability'),yn(su.trackable)],[L('Parlaklık azaltma','Brightness mitigation'),yn(su.brightness)],[L('Güneş hücresi verimi','Solar cell efficiency'),pct(su.solar)],[L('Fırlatma emisyonu dengeleme','Launch emissions offset'),yn(su.carbon)],[L('Yeniden kullanılabilir fırlatıcı','Reusable launcher'),yn(su.reusable)],[L('İtki sistemi','Propulsion'),PROP[su.prop]?L(PROP[su.prop].tr,PROP[su.prop].en):su.prop]]],
-    [L('Finans','Finance'),[[L('Fırlatma','Launch'),nn(f.launch)+' M$'],[L('Geliştirme, üretim','Development, build'),nn(f.dev)+' M$'],[L('Yer segmenti','Ground segment'),nn(f.ground)+' M$'],[L('Hibe','Grant'),nn(f.grant)+' M$'],[L('Operasyon','Operations'),nn(f.opex)+' M$/'+yr],[L('Sigorta ve hukuk','Insurance and legal'),nn(f.ins)+' M$/'+yr],[L('Ana hizmet','Core service'),nn(f.primary)+' M$/'+yr],[L('Yan hizmetler','Secondary services'),nn(f.secondary)+' M$/'+yr],[L('Kamu sözleşmeleri','Government'),nn(f.gov)+' M$/'+yr],[L('Veri ve lisans','Data and licensing'),nn(f.data)+' M$/'+yr],[L('Ortaklıklar','Partnerships'),nn(f.partner)+' M$/'+yr],[L('Büyüme / ilk yıl kapasite','Growth / first-year utilisation'),pct(f.growth)+' / '+pct(f.ramp)],[L('İskonto / hedef IRR','Discount / target IRR'),pct(f.discount)+' / '+pct(f.target)],[L('Ufuk / fırlatma başarısı','Horizon / launch success'),`${f.horizon} ${yr} / ${pct(f.succ)}`],[L('Fırlatma sınıfı / fiyat','Launch class / price'),`${LCL[f.lclass]?L(LCL[f.lclass].tr,LCL[f.lclass].en):f.lclass} · ${fmt(nz(f.ppk)||6500,0)} $/kg`],[L('Yenileme yatırımı','Renewal investment'),yn(f.replace)],[L('Rapor para birimi','Report currency'),U+(f.cur!=='USD'?` (1 USD = ${fmt(f.fx[f.cur],4)})`:'')]]],
+    [L('Finans','Finance'),[[L('Fırlatma','Launch'),nn(f.launch)+' M$'],[L('Geliştirme, üretim','Development, build'),nn(f.dev)+' M$'],[L('Yer segmenti','Ground segment'),nn(f.ground)+' M$'],[L('Hibe','Grant'),nn(f.grant)+' M$'],[L('Operasyon','Operations'),nn(f.opex)+' M$/'+yr],[L('Sigorta ve hukuk','Insurance and legal'),nn(f.ins)+' M$/'+yr],[L('Ana hizmet','Core service'),nn(f.primary)+' M$/'+yr],[L('Yan hizmetler','Secondary services'),nn(f.secondary)+' M$/'+yr],[L('Kamu sözleşmeleri','Government'),nn(f.gov)+' M$/'+yr],[L('Veri ve lisans','Data and licensing'),nn(f.data)+' M$/'+yr],[L('Ortaklıklar','Partnerships'),nn(f.partner)+' M$/'+yr],[L('Büyüme / ilk yıl kapasite','Growth / first-year utilisation'),pct(f.growth)+' / '+pct(f.ramp)],[L('İskonto / hedef IRR','Discount / target IRR'),pct(f.discount)+' / '+pct(f.target)],[L('Ufuk / fırlatma başarısı','Horizon / launch success'),`${nf(f.horizon)} ${yr} / ${pct(f.succ)}`],[L('Fırlatma sınıfı / fiyat','Launch class / price'),`${LCL[f.lclass]?L(LCL[f.lclass].tr,LCL[f.lclass].en):f.lclass} · ${fmt(nz(f.ppk)||6500,0)} $/kg`],[L('Yenileme yatırımı','Renewal investment'),yn(f.replace)],[L('Rapor para birimi','Report currency'),U+(f.cur!=='USD'?` (1 USD = ${fmt(f.fx[f.cur],4)})`:'')]]],
     ...(S.mkt.on?[[L('Pazar','Market'),[...REVK.filter(k=>nz(S.mkt[k].n)).map(k=>[REVN()[k],`${fmt(S.mkt[k].n,0)} × ${pctS(nz(S.mkt[k].win)/100)} × ${fmt(S.mkt[k].price,0)} ${L('bin $','k$')}`]),[L('Yıllık müşteri kaybı','Yearly customer loss'),pctS(nz(S.mkt.churn)/100)],[L('Müşteri kazanma maliyeti','Customer acquisition cost'),fmt(S.mkt.cac,0)+' '+L('bin $','k$')]]]]:[]),
-    [L('Yatırım turları','Funding rounds'),[[L('Kasadaki para','Cash in hand'),nn(S.fund.cash)+' M$'],...FR.filter(k=>nz(S.fund[k].amt)).map(k=>[FRN()[k],`${nn(S.fund[k].amt)} M$ / ${nn(S.fund[k].pre)} M$, ${L('ay','month')} ${nz(S.fund[k].m)}`]),[L('Çalışan havuzu','Employee pool'),pctS(nz(S.fund.pool)/100)],[L('Çıkış çarpanı','Exit multiple'),nz(S.fund.exit)+'×']]],
-    ...(imgOn()?[[L('Görüntüleme','Imaging'),[[L('Hedef','Target'),`${S.img.lat}° / ${S.img.lon}°`],[L('Bölge / şerit','Region / swath'),`${S.img.size} / ${S.img.swath} km`],[L('En büyük yana yatma','Max off-nadir'),uu(S.img.ang,'°')],[L('Yalnızca gündüz','Daylight only'),yn(S.img.day)],[L('Hedef tekrar süresi','Target revisit'),S.img.rev+' '+L('saat','h')]]]]:[]),
+    [L('Yatırım turları','Funding rounds'),[[L('Kasadaki para','Cash in hand'),nn(S.fund.cash)+' M$'],...FR.filter(k=>nz(S.fund[k].amt)).map(k=>[FRN()[k],`${nn(S.fund[k].amt)} M$ / ${nn(S.fund[k].pre)} M$, ${L('ay','month')} ${nz(S.fund[k].m)}`]),[L('Çalışan havuzu','Employee pool'),pctS(nz(S.fund.pool)/100)],[L('Çıkış çarpanı','Exit multiple'),nf(nz(S.fund.exit))+'×']]],
+    ...(imgOn()?[[L('Görüntüleme','Imaging'),[[L('Hedef','Target'),`${nf(S.img.lat)}° / ${nf(S.img.lon)}°`],[L('Bölge / şerit','Region / swath'),`${nf(S.img.size)} / ${nf(S.img.swath)} km`],[L('En büyük yana yatma','Max off-nadir'),uu(S.img.ang,'°')],[L('Yalnızca gündüz','Daylight only'),yn(S.img.day)],[L('Hedef tekrar süresi','Target revisit'),uu(S.img.rev,' '+L('saat','h'))]]]]:[]),
     [L('Plan','Plan'),[[L('Planlanan fırlatma','Planned launch'),S.plan.launch||'–'],[L('Geliştirme süresi','Development time'),uu(S.plan.dev,' '+L('ay','mo'))]]]]}
 // Verilerden üretilen yorum: yönetici özeti metni ve her bölüm için öne çıkanlar
 function insights(R){
@@ -5035,7 +5098,7 @@ function insights(R){
       L(`Güç sisteminin uydu kütlesindeki payı %${fmt(p.frac*100,0)}; yakıt ${pr.m==null?'yok (itki sistemi seçilmedi)':`%${fmt(pr.frac*100,1)} (${fmt(pr.m,1)} kg)`}.`,`The power system is ${fmt(p.frac*100,0)}% of satellite mass; propellant ${pr.m==null?'none (no propulsion chosen)':`${fmt(pr.frac*100,1)}% (${fmt(pr.m,1)} kg)`}.`)],
     sus:[L(`Sürdürülebilirlik skoru ${fmt(R.sus.score,1)} / 100.`,`Sustainability score ${fmt(R.sus.score,1)} / 100.`),L(`En zayıf grup: ${G2[sg[0]]} (${fmt(sg[1],1)} / ${sg[2]}).`,`Weakest group: ${G2[sg[0]]} (${fmt(sg[1],1)} / ${sg[2]}).`),
       ...R.flags.filter(x=>x.tab==='sustainability').slice(0,2).map(x=>L(x.tr,x.en))],
-    fin:[L(`NPV ${cm(b.npv)} ${cu()}, IRR ${irr} (hedef %${S.fin.target}); ${pb}.`,`NPV ${cm(b.npv)} ${cu()}, IRR ${irr} (target ${S.fin.target}%); ${pb}.`),
+    fin:[L(`NPV ${cm(b.npv)} ${cu()}, IRR ${irr} (hedef ${pct(S.fin.target)}); ${pb}.`,`NPV ${cm(b.npv)} ${cu()}, IRR ${irr} (target ${pct(S.fin.target)}); ${pb}.`),
       L(`Değer yaratma olasılığı %${fmt(X.mc.prob*100,0)}; P10–P90 aralığı ${cm(X.mc.p10)} … ${cm(X.mc.p90)} ${cu()}.`,`Probability of creating value ${fmt(X.mc.prob*100,0)}%; P10–P90 range ${cm(X.mc.p10)} … ${cm(X.mc.p90)} ${cu()}.`),
       L(`NPV en çok ${SN[sens.k]} varsayımına duyarlı (${cm(sens.lo)} / +${cm(sens.hi)} ${cu()}).`,`NPV is most sensitive to ${SN[sens.k]} (${cm(sens.lo)} / +${cm(sens.hi)} ${cu()}).`),
       L(`Gelirin tek kalemden (${top[0].toLocaleLowerCase('tr')}) gelen payı %${fmt(top[1]/rt2*100,0)}.`,`${fmt(top[1]/rt2*100,0)}% of revenue comes from one stream (${top[0].toLowerCase()}).`)],
@@ -5063,7 +5126,7 @@ function execBlocks(R){
     ...(()=>{const I=insights(R),sn=[[L('Görev ve yörünge','Mission and orbit'),I.orbit],[L('Mühendislik','Engineering'),I.eng],[L('Sürdürülebilirlik','Sustainability'),I.sus],[L('Finans','Finance'),I.fin],[L('Mevzuat','Compliance'),I.reg],[L('Risk','Risk'),I.risk],[L('Plan','Plan'),I.plan]];
       return [{t:'h',x:L('Bölüm bölüm sonuçlar','Results by section')},{t:'table',cols:[[L('Bölüm','Section'),.22],[L('Bulgular','Findings'),.78]],rows:sn.map(([n,a])=>[{v:n,b:1},a.join('\n')])}]})()]}
 function repBlocks(R,imgs,app=true){
-  const o=R.o,F=R.fin,b=F.base,E=R.eng,X=R.x,T=R.T,f=S.fin,K=RISK(),LV=LVL(),B=[],cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')};
+  const o=R.o,F=R.fin,b=F.base,E=R.eng,X=R.x,T=R.T,f=S.fin,K=RISK(),LV=LVL(),B=[],cn=clsN();
   const yr=L('yıl','yr'),mo=L('ay','mo'),M2=v=>cm(v)+' '+cu(),I=insights(R);
   // 1 Görev ve yörünge
   B.push({t:'sec',n:1,title:L('Görev ve yörünge','Mission and orbit'),sub:`${L(T.tr,T.en)} · ${L(`${R.count} uydu × ${fmt(R.mass,0)} kg · ${R.life} yıl`,`${R.count} satellites × ${fmt(R.mass,0)} kg · ${R.life} years`)}`},{t:'key',items:I.orbit},
@@ -5082,7 +5145,7 @@ function repBlocks(R,imgs,app=true){
       [L('Yörünge periyodu','Orbital period'),fmt(o.period,2)+' '+L('dk','min'),L('Günlük tur','Revolutions a day'),fmt(o.revs,2)],
       [L('Yer kapsama yarıçapı (10°)','Ground coverage radius (10°)'),fmt(o.cov,0)+' km',L('Ulaşılan en yüksek enlem','Highest latitude reached'),'±'+fmt(o.maxLat,1)+'°'],
       [L('Güneş eşzamanlı mı','Sun-synchronous'),o.isSSO?L('evet','yes'):L('hayır','no'),L('Görev süresi / doğal ömür','Mission / natural lifetime'),fmt(R.life/Math.max(o.decay,.01),2)+'×']]},
-    {t:'h',x:L('İrtifaya göre doğal yörünge ömrü','Natural orbit lifetime by altitude')},{t:'chart',f:chDecay,cap:L(`Güncel güneş aktivitesiyle (F10.7 = ${fmt(R.F,0)} sfu) hesaplanmıştır. Turuncu nokta sizin irtifanız; kesikli çizgiler görev sonrası yörüngeden çıkış kurallarıdır. Yeşil bant iş modeli için önerilen irtifa aralığıdır.`,`Computed with current solar activity (F10.7 = ${fmt(R.F,0)} sfu). Orange dot: your altitude; dashed lines: post-mission disposal rules. Green band: recommended altitude range for the business model.`)},
+    {t:'h',x:L('İrtifaya göre doğal yörünge ömrü','Natural orbit lifetime by altitude')},{t:'chart',f:chDecay,cap:L(`F10.7 = ${fmt(R.F,0)} sfu güneş akısıyla hesaplanmıştır. Turuncu nokta sizin irtifanız; kesikli çizgiler görev sonrası yörüngeden çıkış kurallarıdır. Yeşil bant iş modeli için önerilen irtifa aralığıdır.`,`Computed with current solar activity (F10.7 = ${fmt(R.F,0)} sfu). Orange dot: your altitude; dashed lines: post-mission disposal rules. Green band: recommended altitude range for the business model.`)},
     {t:'h',x:L('İrtifa taraması','Altitude scan')},{t:'chart',f:chScan,cap:X.best[0]!==R.h?L(`Önerilen aralıkta en yüksek skor ${X.best[0]} km'de (${fmt(X.best[1],1)}, +${fmt(X.best[1]-R.overall,1)} puan). Turuncu nokta mevcut tasarım.`,`Best score inside the recommended band is at ${X.best[0]} km (${fmt(X.best[1],1)}, +${fmt(X.best[1]-R.overall,1)} pts). Orange dot: current design.`):L('Seçilen irtifa önerilen aralıktaki en iyi skora sahip.','The chosen altitude already has the best score in the recommended band.')});
   B.push(...altBlocks(R));
   // 2 Mühendislik
@@ -5095,7 +5158,7 @@ function repBlocks(R,imgs,app=true){
   B.push({t:'h',x:L(`Yer istasyonu teması · ${fmt(E.contact,0)} dk/gün`,`Ground station contact · ${fmt(E.contact,0)} min/day`)},
     E.st.length?{t:'table',cols:[[L('İstasyon','Station'),.4],[L('Geçiş/gün','Passes/day'),.2,'r'],[L('Temas dk/gün','Contact min/day'),.2,'r'],[L('En uzun boşluk','Longest gap'),.2,'r']],rows:E.st.map(s=>[s.n,s.passes?fmt(s.passes,1):'–',s.passes?fmt(s.min,0):{v:L('görünmüyor','not visible'),t:'bad'},s.passes?fmt(s.gap,1)+L(' sa',' h'):'–'])}:{t:'p',x:L('Yer istasyonu seçilmedi.','No ground station selected.')},
     {t:'h',x:L('Bağlantı bütçesi','Link budget')},
-    l?{t:'table',cols:[[L('Kalem','Item'),.65],[L('Değer','Value'),.35,'r']],rows:[['EIRP',fmt(l.eirp,1)+' dBW'],[L(`Eğik menzil (${E.elev}° yükseklik)`,`Slant range (${E.elev}° elevation)`),fmt(l.d,0)+' km'],[L(`Serbest uzay kaybı (${l.f} GHz)`,`Free-space path loss (${l.f} GHz)`),'−'+fmt(l.fspl,1)+' dB'],[L('Atmosfer, yağmur ve yöneltme kaybı','Atmosphere, rain and pointing loss'),'−'+fmt(l.atm+1,1)+' dB'],['C/N₀',fmt(l.cn0,1)+' dBHz'],[`Eb/N₀ (${fmt(l.rate,l.rate<1?3:0)} Mbps)`,fmt(l.ebn0,1)+' dB'],
+    l?{t:'table',cols:[[L('Kalem','Item'),.65],[L('Değer','Value'),.35,'r']],rows:[['EIRP',fmt(l.eirp,1)+' dBW'],[L(`Eğik menzil (${E.elev}° yükseklik)`,`Slant range (${E.elev}° elevation)`),fmt(l.d,0)+' km'],[L(`Serbest uzay kaybı (${nf(l.f)} GHz)`,`Free-space path loss (${nf(l.f)} GHz)`),'−'+fmt(l.fspl,1)+' dB'],[L('Atmosfer, yağmur ve yöneltme kaybı','Atmosphere, rain and pointing loss'),'−'+fmt(l.atm+1,1)+' dB'],['C/N₀',fmt(l.cn0,1)+' dBHz'],[`Eb/N₀ (${fmt(l.rate,l.rate<1?3:0)} Mbps)`,fmt(l.ebn0,1)+' dB'],
       [{v:L('Marj (gerekli 4,5 dB)','Margin (4.5 dB required)'),b:1},{v:fmt(l.margin,1)+' dB',b:1,t:l.margin>=3?'good':l.margin>=0?'warn':'bad'}],[L('3 dB marjla en yüksek hız','Highest rate at 3 dB margin'),fmt(l.maxRate,l.maxRate<10?1:0)+' Mbps'],[L('Günlük indirilebilir veri (uydu başına)','Daily downlink (per satellite)'),fmt(l.gb,1)+' GB']]}:{t:'notes',items:[['warn',L('Frekans bandı seçilmedi','No frequency band chosen')]]},
     {t:'h',x:L('Güç bütçesi','Power budget')},{t:'kpis',n:5,items:[K4(L('Panel gücü (ömür sonu)','Array power (EOL)'),fmt(p.psa,0),'W'),K4(L('Panel alanı','Array area'),fmt(p.area,2),'m²'),K4(L('Batarya','Battery'),fmt(p.batt,0),'Wh'),K4(L('Şarj çevrimi','Charge cycles'),fmt(p.cycles/1000,1),L('bin','k')),K4(L('Güç sistemi kütlesi','Power mass'),fmt(p.battKg+p.arrKg,1),'kg')]},
     {t:'p',z:7.8,c:PAL.muted,x:L(`Varsayımlar: ${fmt(o.eclMin,0)} dk gölge, %30 deşarj derinliği, yılda %2,5 hücre bozulması, 150 Wh/kg batarya, 2,8 kg/m² panel. Ortalama tüketim ${fmt(p.P,0)} W.`,`Assumptions: ${fmt(o.eclMin,0)} min eclipse, 30% depth of discharge, 2.5% cell degradation a year, 150 Wh/kg battery, 2.8 kg/m² array. Average load ${fmt(p.P,0)} W.`)},
@@ -5139,7 +5202,7 @@ function repBlocks(R,imgs,app=true){
       [L('Fırlatma','Launch'),M2(nz(f.launch)),L('Ana hizmet geliri','Core service revenue'),M2(nz(f.primary))+'/'+yr],[L('Geliştirme, üretim','Development, build'),M2(nz(f.dev)),L('Yan hizmetler','Secondary services'),M2(nz(f.secondary))+'/'+yr],
       [L('Yer segmenti','Ground segment'),M2(nz(f.ground)),L('Kamu sözleşmeleri','Government contracts'),M2(nz(f.gov))+'/'+yr],[L('Hibe ve teşvik','Grants'),M2(nz(f.grant)),L('Veri ve lisans','Data and licensing'),M2(nz(f.data))+'/'+yr],
       [L('Operasyon','Operations'),M2(nz(f.opex))+'/'+yr,L('Ortaklıklar','Partnerships'),M2(nz(f.partner))+'/'+yr],[L('Sigorta ve hukuk','Insurance and legal'),M2(nz(f.ins))+'/'+yr,L('Yıllık büyüme','Annual growth'),pct(f.growth)],
-      [L('İskonto oranı','Discount rate'),pct(f.discount),L('İlk yıl kapasite','First-year utilisation'),pct(f.ramp)],[L('Analiz ufku','Horizon'),f.horizon+' '+yr,L('Fırlatma başarı olasılığı','Launch success'),pct(f.succ)]]}]));
+      [L('İskonto oranı','Discount rate'),pct(f.discount),L('İlk yıl kapasite','First-year utilisation'),pct(f.ramp)],[L('Analiz ufku','Horizon'),nf(f.horizon)+' '+yr,L('Fırlatma başarı olasılığı','Launch success'),pct(f.succ)]]}]));
   B.push(...npvBlocks(R),...mktBlocks(R),...fundBlocks(R),...goalBlocks(R),...lvBlocks(R));
   // 5 Mevzuat
   const Rg=R.reg,st=STAT()[Rg.status],bd=BANDS[S.reg.band];
@@ -5169,7 +5232,7 @@ function repBlocks(R,imgs,app=true){
      {t:'chart',f:(R,W,th)=>chDv(CP,C,W,th),cap:L('Parçaların çarpışmada kazandığı hız. Daha hızlı parçalar daha geniş bir irtifa aralığına yayılır.','Velocity the fragments gained. Faster ones spread over a wider altitude range.')},
      {t:'chart',f:(R,W,th)=>chSize(CP,W,th),cap:L('Belirli bir boydan büyük parça sayısı. 10 cm altı yerden düzenli izlenemez.','Number of fragments above a given size. Below 10 cm they cannot be tracked routinely.')})}
   if(R.near.length)B.push({t:'h',x:L('Komşu nesneler (±50 km)','Neighbouring objects (±50 km)')},{t:'table',z:7.6,cols:[[L('Nesne','Object'),.42],[L('Tür','Class'),.16],[L('İrtifa','Altitude'),.14,'r'],['Δh',.14,'r'],['Δi',.14,'r']],rows:R.near.slice(0,15).map(x=>[x.n,cn[x.cls]||x.cls,fmt(x.alt,0)+' km',{v:fmt(x.d,0)+' km',t:x.d<=10?'bad':x.d<=25?'warn':'good'},fmt(x.di,1)+'°'])},
-    {t:'p',z:7.8,c:PAL.muted,x:TLE?L(`Kaynak: ${fmt(TLE.objs.length,0)} LEO nesnesi ${tleSrc()}. ±10 km: ${R.tle.c10}, ±25 km: ${R.tle.c25}, ±50 km: ${R.tle.c50} nesne.`,`Source: ${fmt(TLE.objs.length,0)} LEO objects ${tleSrc(1)}. ±10 km: ${R.tle.c10}, ±25 km: ${R.tle.c25}, ±50 km: ${R.tle.c50} objects.`):L('Kaynak: temsili katalog.','Source: illustrative catalogue.')});
+    {t:'p',z:7.8,c:PAL.muted,x:TLE&&R.tle?L(`Kaynak: ${fmt(TLE.objs.length,0)} LEO nesnesi ${tleSrc()}. ±10 km: ${R.tle.c10}, ±25 km: ${R.tle.c25}, ±50 km: ${R.tle.c50} nesne.`,`Source: ${fmt(TLE.objs.length,0)} LEO objects ${tleSrc(1)}. ±10 km: ${R.tle.c10}, ±25 km: ${R.tle.c25}, ±50 km: ${R.tle.c50} objects.`):L('Kaynak: temsili katalog.','Source: illustrative catalogue.')});
   B.push(...chainBlocks(R),...kesBlocks(R));
   // 7 Plan
   const PL=R.plan,cv=CANVAS().filter(([k])=>(S.plan.canvas[k]||'').trim());
@@ -5202,7 +5265,7 @@ function repBlocks(R,imgs,app=true){
         ['warn',L('Sınırlar','Limitations'),L('Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellerdir. Mühendislik kararları için görev analizi yazılımı, güncel efemeris ve CDM servisleri kullanılmalıdır.','Values come from approximate models for education and early feasibility. Use mission-analysis software, current ephemerides and CDM services for engineering decisions.')]]},
       {t:'gap',h:22},{t:'sec',n:'B',flow:1,title:L('Sözlük','Glossary')},{t:'table',z:7.8,cols:[[L('Terim','Term'),.2],[L('Açıklama','Meaning'),.8]],rows:GLOSS.map(([t,tr,en])=>[{v:t,b:1},L(tr,en)])},
       {t:'sec',n:'C',title:L('Tüm girdiler','All inputs'),sub:L('Bu raporu yeniden üretmek için gereken değerler (tutarlar girildiği gibi, milyon USD)','The values needed to reproduce this report (amounts as entered, million USD)')},
-      ...inputRows(R).map(([g,rows])=>[g,rows.map(([a,v])=>[a,S.lang!=='en'&&/^[%\d]/.test(v)?v.replace(/(\d)\.(\d)/g,'$1,$2'):v])]).flatMap(([g,rows])=>[{t:'h',x:g},{t:'table',z:7.8,cols:[[L('Girdi','Input'),.5],[L('Değer','Value'),.5,'r']],rows}]),
+      ...inputRows(R).map(([g,rows])=>[g,rows]).flatMap(([g,rows])=>[{t:'h',x:g},{t:'table',z:7.8,cols:[[L('Girdi','Input'),.5],[L('Değer','Value'),.5,'r']],rows}]),
       ...(S.scenarios.length?[{t:'sec',n:'D',title:L('Kayıtlı senaryolar','Saved scenarios'),sub:L(`${S.scenarios.length} kayıt · Karşılaştır adımından`,`${S.scenarios.length} saved · from the Compare step`)},
         {t:'table',z:7.6,cols:[[L('Senaryo','Scenario'),.24],[L('İrtifa / eğim','Alt. / incl.'),.14,'r'],[L('Genel','Overall'),.1,'r'],[L('Sürd.','Sust.'),.09,'r'],[L('Finans','Fin.'),.09,'r'],[L('Mevzuat','Comp.'),.09,'r'],[L('Dayan.','Resil.'),.09,'r'],['NPV',.16,'r']],
           rows:S.scenarios.map(c=>{const u=c.sum;return [{v:c.name+'\n'+c.ts,b:1},`${u.alt} km / ${fmt(u.inc,1)}°`,{v:fmt(u.overall,1),t:sTone(u.overall),b:1},fmt(u.sus,0),fmt(u.fin,0),fmt(u.reg,0),fmt(u.res,0),cm(u.npv)+' '+cu()]})}]:[]));
@@ -5259,7 +5322,7 @@ function pdfChrome(doc,font,ctx,from,title){
   for(let i=from;i<=N;i++){doc.setPage(i);doc.setFont(font,'normal');doc.setFontSize(7);doc.setTextColor(...rgb(PAL.muted));
     doc.text(TXT(`${S.m.name||L('Adsız proje','Untitled project')} · ${title}`),m,30);if(ctx.pageSec[i])doc.text(TXT(ctx.pageSec[i]),W-m,30,{align:'right'});
     doc.setDrawColor(...rgb(PAL.line));doc.setLineWidth(.5);doc.line(m,36,W-m,36);doc.line(m,H-38,W-m,H-38);
-    doc.text(TXT(`LEO ${L('İş Modeli Tasarımcısı','Business Model Designer')} · ${repDate()}`),m,H-26);doc.setFont(font,'bold');doc.text(`${i} / ${N}`,W-m,H-26,{align:'right'})}}
+    doc.text(TXT(`Low Earth Orbit İ.M.T. · ${repDate()}`),m,H-26);doc.setFont(font,'bold');doc.text(`${i} / ${N}`,W-m,H-26,{align:'right'})}}
 function pdfCover(doc,font,R,imgs,label){
   const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),m=46,V=VERD()[R.verdict],F=(z,b,c)=>{doc.setFont(font,b?'bold':'normal');doc.setFontSize(z);doc.setTextColor(...rgb(c))},band=478;
   doc.setFillColor(...rgb(PAL.navy));doc.rect(0,0,W,band,'F');
@@ -5278,13 +5341,13 @@ function pdfCover(doc,font,R,imgs,label){
   F(10.5,1,PAL.ink);doc.text(TXT(L('Skor özeti','Score summary')),m,band+22);
   pdfBlocks(doc,font,[{t:'bars',items:swList(R).rows.map(([k,n,v])=>[`${n} (${pct(WEIGHTS[k])})`,v,100,sTone(v),fmt(v,1)])},
     {t:'kpis',items:[K4('NPV',cm(b.npv),cu(),b.npv>0?'good':'bad'),K4('IRR',b.irr==null?'–':fmt(b.irr*100,1),'%'),K4(L('Geri dönüş','Payback'),b.payback==null?'–':fmt(b.payback,1),L('yıl','yr')),K4(L('NPV > 0 olasılığı','P(NPV > 0)'),fmt(R.x.mc.prob*100,0),'%',sTone(R.x.mc.prob*100))]}],R,ctx);
-  F(7,0,PAL.muted);doc.text(doc.splitTextToSize(TXT(L('Bu rapor LEO İş Modeli Tasarımcısı ile üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır; tutarlar ','This report was produced with the LEO Business Model Designer. Values come from approximate models for education and early feasibility; amounts in ')+cu()+'.'),W-2*m),m,H-30)}
+  F(7,0,PAL.muted);doc.text(doc.splitTextToSize(TXT(L('Bu rapor Low Earth Orbit İ.M.T. ile üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır; tutarlar ','This report was produced with Low Earth Orbit İ.M.T. Values come from approximate models for education and early feasibility; amounts in ')+cu()+'.'),W-2*m),m,H-30)}
 function pdfToc(doc,font,ctx,R){
   const W=doc.internal.pageSize.getWidth(),m=46,F=(z,b,c)=>{doc.setFont(font,b?'bold':'normal');doc.setFontSize(z);doc.setTextColor(...rgb(c))};
   F(24,1,PAL.ink);doc.text(TXT(L('İçindekiler','Contents')),m,92);doc.setDrawColor(...rgb(PAL.accent));doc.setLineWidth(1.4);doc.line(m,104,m+36,104);
   let y=136;ctx.secs.forEach(([n,t,p])=>{F(11,1,PAL.accent);doc.text(secNo(n),m,y);F(11.5,0,PAL.ink);doc.text(TXT(t),m+34,y);const tw=doc.getTextWidth(TXT(t));
     doc.setDrawColor(...rgb(PAL.line));doc.setLineWidth(.6);doc.setLineDashPattern([1,2.5],0);doc.line(m+40+tw,y-2,W-m-26,y-2);doc.setLineDashPattern([],0);F(11,1,PAL.ink);doc.text(String(p),W-m,y,{align:'right'});y+=27});
-  y+=18;doc.setFillColor(...rgb(PAL.sunk));const lines=[[L('Takip verisi','Tracking data'),TLE?L(`${fmt(TLE.objs.length,0)} LEO nesnesi ${tleSrc()}`,`${fmt(TLE.objs.length,0)} LEO objects ${tleSrc(1)}`):L('Temsili katalog','Illustrative catalogue')],[L('Uzay havası','Space weather'),`F10.7 = ${fmt(R.F,0)} sfu (${S.env.sw==='auto'?L('NOAA tahmini','NOAA forecast'):L('elle','manual')})`],[L('Para birimi','Currency'),cu()+(S.fin.cur!=='USD'&&S.fin.fxDate?` (${S.fin.fxDate})`:'')],[L('Dil','Language'),S.lang==='en'?'English':'Türkçe']];
+  y+=18;doc.setFillColor(...rgb(PAL.sunk));const lines=[[L('Takip verisi','Tracking data'),TLE?L(`${fmt(TLE.objs.length,0)} LEO nesnesi ${tleSrc()}`,`${fmt(TLE.objs.length,0)} LEO objects ${tleSrc(1)}`):L('Temsili katalog','Illustrative catalogue')],[L('Uzay havası','Space weather'),`F10.7 = ${fmt(R.F,0)} sfu (${S.env.sw==='auto'?L('NOAA tahmini','NOAA forecast'):S.env.sw==='off'?L('ortalama aktivite','average activity'):L('elle','manual')})`],[L('Para birimi','Currency'),cu()+(S.fin.cur!=='USD'&&S.fin.fxDate?` (${S.fin.fxDate})`:'')],[L('Dil','Language'),S.lang==='en'?'English':'Türkçe']];
   doc.roundedRect(m,y,W-2*m,24+lines.length*15,4,4,'F');F(9,1,PAL.ink);doc.text(TXT(L('Bu raporun verileri','Data behind this report')),m+12,y+16);lines.forEach(([a,b2],i)=>{F(8,1,PAL.muted);doc.text(TXT(a),m+12,y+32+i*15);F(8,0,PAL.ink);doc.text(TXT(b2),m+130,y+32+i*15)})}
 async function pdfFull(R,imgs,blocks,label=L('Fizibilite raporu','Feasibility report')){
   const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true}),font=await pdfFonts(doc),W=doc.internal.pageSize.getWidth();
@@ -5313,7 +5376,7 @@ async function pdfBrief(R,imgs){ // tek sayfa yatırımcı özeti
   pdfBlocks(doc,font,[{t:'notes',items:(weak.length?weak:[L('Belirgin zayıf yön yok','No clear weakness')]).slice(0,4).map(s=>[weak.length?'bad':'muted',s])}],R,cR);
   const A=(R.acts||actions(S,R)).slice(0,4),c3={x:m,w:W-2*m,y:Math.max(cL.y,cR.y)+4,top:0,bottom:20,pageSec:[],secs:[],cur:'',newPageSec:false};
   if(A.length){F(10,1,PAL.ink);doc.text(TXT(L('Sonraki adımlar','Next steps')),m,c3.y+6);c3.y+=14;pdfBlocks(doc,font,[{t:'table',z:7.8,cols:[['#',.06],[L('Adım','Action'),.76],[L('Skor kazancı','Score gain'),.18,'r']],rows:A.map((a,i)=>[String(i+1),L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}],R,c3)}
-  F(6.8,0,PAL.muted);doc.text(TXT(L(`LEO İş Modeli Tasarımcısı · ${repDate()} · tutarlar ${cu()} · yaklaşık modellere dayalı ön fizibilite`,`LEO Business Model Designer · ${repDate()} · amounts in ${cu()} · early feasibility from approximate models`)),m,H-18);
+  F(6.8,0,PAL.muted);doc.text(TXT(L(`Low Earth Orbit İ.M.T. · ${repDate()} · tutarlar ${cu()} · yaklaşık modellere dayalı ön fizibilite`,`Low Earth Orbit İ.M.T. · ${repDate()} · amounts in ${cu()} · early feasibility from approximate models`)),m,H-18);
   return doc}
 async function pdfDeck(R,imgs,mk){ // 16:9 sunum, koyu tema, 16–18 slayt
   const W=960,H=540,doc=mk?mk():new window.jspdf.jsPDF({unit:'pt',format:[W,H],orientation:'landscape',compress:true}),font=await pdfFonts(doc),m=48;
@@ -5477,7 +5540,7 @@ async function pdfDeck(R,imgs,mk){ // 16:9 sunum, koyu tema, 16–18 slayt
   Fn(36,1,dark(sTone(R.overall)));doc.text(TXT(V[0]),m,176);Fn(13,0,C.soft);doc.text(wrapT(V[1],520).slice(0,2),m,204,{lineHeightFactor:1.35});
   const keys=[I.fin[0],Rg.miss?I.reg[1]:I.reg[0],I.risk[2],...(A.length&&I.narr[4]?[I.narr[4]]:[])];bullets(keys,m,258,540,12.5,12,C.ink);
   ring(R.overall,W-m-110,H/2+6,74,12);Fn(44,1,'#ffffff');doc.text(fmt(R.overall,0),W-m-110,H/2+20,{align:'center'});Fn(10,0,C.soft);doc.text('/ 100',W-m-110,H/2+40,{align:'center'});
-  Fn(8.5,0,C.dim);doc.text(TXT(L('LEO İş Modeli Tasarımcısı ile üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır.','Produced with the LEO Business Model Designer. Values come from approximate models for education and early feasibility.')),m,H-38);
+  Fn(8.5,0,C.dim);doc.text(TXT(L('Low Earth Orbit İ.M.T. ile üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır.','Produced with Low Earth Orbit İ.M.T. Values come from approximate models for education and early feasibility.')),m,H-38);
 
   // alt bilgi ve ilerleme göstergesi (toplam slayt sayısı belli olduktan sonra)
   const N=doc.internal.getNumberOfPages();for(let i=1;i<=N;i++){doc.setPage(i);if(i===1)continue;
@@ -5534,14 +5597,14 @@ figure{margin:10px 0 18px}figure.ch svg{width:100%;height:auto;font-family:inher
 footer.f{padding:22px 56px;color:var(--mut);font-size:12.5px}
 @media (max-width:720px){.cover{grid-template-columns:1fr;padding:32px 24px}section,nav.toc,footer.f{padding-left:20px;padding-right:20px}nav.toc{columns:1}.bar{grid-template-columns:1fr 80px}.bar i{grid-column:1/-1;grid-row:2}}
 @media print{body{background:#fff}.page{box-shadow:none;max-width:none}section{break-before:page;border:0}.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}th,.kpi,.bar i,.bar u,tbody tr{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr,figure,.kpi,ul.notes li{break-inside:avoid}@page{size:A4;margin:14mm}}`;
-  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.m.name||'LEO')} · ${esc(label)}</title><style>${css}</style></head><body><div class="page">
+  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.m.name||'Low Earth Orbit İ.M.T.')} · ${esc(label)}</title><style>${css}</style></head><body><div class="page">
 <div class="cover"><div><div class="kick">${esc(label)}</div><h1>${esc(S.m.name||L('Adsız proje','Untitled project'))}</h1><div class="ty">${esc(L(R.T.tr,R.T.en))}</div>
 <div class="meta">${esc(`${Math.round(R.h)} km · ${fmt(R.inc,1)}° · ${L(`${R.count} uydu × ${fmt(R.mass,0)} kg · ${R.life} yıl`,`${R.count} satellites × ${fmt(R.mass,0)} kg · ${R.life} years`)}`)}<br>${esc(repDate())} · ${esc(L('tutarlar','amounts in'))} ${esc(cu())}</div>
 <div class="sc"><div class="ringv">${ring}<span>${fmt(R.overall,0)}</span></div><div><b>${esc(V[0])}</b><small>${esc(V[1])}</small></div></div></div>
 <div>${imgs.globe?`<img src="${imgs.globe.src}" alt="">`:''}</div></div>
 <nav class="toc">${secs.map(s=>`<a href="#s-${s.n??'x'}"><span>${secNo(s.n)}</span>${esc(s.title)}</a>`).join('')}</nav>
 ${htmlBlocks(blocks,R)}
-<footer class="f">${esc(L(`LEO İş Modeli Tasarımcısı ile ${repDate()} tarihinde üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır.`,`Produced with the LEO Business Model Designer on ${repDate()}. Values come from approximate models for education and early feasibility.`))}</footer></div></body></html>`}
+<footer class="f">${esc(L(`Low Earth Orbit İ.M.T. ile ${repDate()} tarihinde üretildi. Değerler eğitim ve ön fizibilite amaçlı yaklaşık modellere dayanır.`,`Produced with Low Earth Orbit İ.M.T. on ${repDate()}. Values come from approximate models for education and early feasibility.`))}</footer></div></body></html>`}
 
 /* ---------------- arayüz ---------------- */
 const secNo=n=>n==null?'—':typeof n==='number'?String(n).padStart(2,'0'):String(n);
@@ -5559,9 +5622,9 @@ async function repMake(kind,preview,tpl=RP.tpl){
   RP.busy=true;const st=$('#rpStat'),btns=$$('#repCard .btn,#regBox .row .btn'),risk=tpl==='risk',rl=L('Risk raporu','Risk report');btns.forEach(b=>b.disabled=true);if(st)st.textContent=L('Rapor hazırlanıyor…','Preparing the report…');
   await new Promise(r=>setTimeout(r,30)); // durum yazısı görünsün
   try{const R=LAST,imgs=RP.img?{globe:globeShot(),map:mapShot()}:{};
-    if(kind==='html'){const html=risk?htmlReport(R,imgs,riskBlocks(R),rl):htmlReport(R,imgs);if(preview){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-${risk?'risk-raporu':'rapor'}-${slug()}.html`,html,'text/html')}
+    if(kind==='html'){const html=risk?htmlReport(R,imgs,riskBlocks(R),rl):htmlReport(R,imgs);if(preview){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${risk?'risk-raporu':'rapor'}-${slug()}.html`,html,'text/html')}
     else{const doc=await (risk?pdfFull(R,imgs,riskBlocks(R),rl):(tpl==='brief'?pdfBrief:tpl==='deck'?pdfDeck:pdfFull)(R,imgs)),name={full:'rapor',brief:'ozet',deck:'sunum',risk:'risk-raporu'}[tpl];
-      if(preview){const u=URL.createObjectURL(doc.output('blob'));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-${name}-${slug()}.pdf`,doc.output('blob'),'application/pdf');
+      if(preview){const u=URL.createObjectURL(doc.output('blob'));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${name}-${slug()}.pdf`,doc.output('blob'),'application/pdf');
       if(RPF_MONO)toast(L('Yazı tipi indirilemedi; PDF yedek yazı tipiyle oluşturuldu.','The font could not be downloaded; the PDF used the fallback font.'))}
     if(st)st.textContent='';
   }catch(e){console.error(e);if(st)st.textContent='';toast(L('Rapor oluşturulamadı.','Could not create the report.'))}
@@ -5603,7 +5666,7 @@ function fundBlocks(R){const F=fundCalc(S,R),N=FRN(),every=F.N>96?12:6,rows=[];l
 function npvBlocks(R){const rv=[.7,.8,.9,1,1.1,1.2,1.3],cp=[.8,1,1.2,1.4];return [{t:'h',x:L('Gelir ve yatırım birlikte değişirse: NPV','NPV when revenue and investment change together')},
    {t:'table',cols:[[L('Yatırım \\ Gelir','Investment \\ Revenue'),.23],...rv.map(q=>[(q>=1?'+':'−')+pct(fmt(Math.abs(q-1)*100,0)),.11,'r'])],rows:cp.map(c=>[{v:(c>=1?'+':'−')+pct(fmt(Math.abs(c-1)*100,0)),b:1},...rv.map(q=>{const v=cash(S.fin,{rev:q,capex:c,fast:1},R.life).npv;return {v:cm(v),t:v>0?'good':'bad',b:q===1&&c===1}})])},
    {t:'p',z:7.8,c:PAL.muted,x:L(`Tutarlar ${cu()}. Yeşil hücrelerde proje değer yaratır.`,`Amounts in ${cu()}. The project creates value in the green cells.`)}]}
-function goalBlocks(R){const t=nz(S.fin.target)||20,q=goalSolve(S,'irr',t);return [{t:'h',x:L(`IRR %${t} hedefine götüren yollar`,`Ways to reach a ${t}% IRR`)},q.length?{t:'table',cols:[[L('Uydu','Satellites'),.14,'r'],[L('İrtifa','Altitude'),.15,'r'],[L('Gelir fiyatı','Price'),.17,'r'],[L('Yatırım','Investment'),.18,'r'],['NPV',.18,'r'],[L('Skor','Score'),.18,'r']],rows:q.map(r=>[{v:String(r.n),b:1},fmt(r.h,0)+' km',{v:r.p===1?L('değişmez','unchanged'):(r.p>1?'+':'−')+pct(fmt(Math.abs(r.p-1)*100,0)),t:r.p>1.5?'bad':r.p>1.1?'warn':'good'},cm(r.b.capex)+' '+cu(),cm(r.b.npv)+' '+cu(),fmt(r.s,0)])}:{t:'p',x:L('Fiyat dört katına çıksa bile bu hedefe ulaşılmıyor.','Even four times the price does not reach this goal.')}]}
+function goalBlocks(R){const t=nz(S.fin.target)||20,q=goalSolve(S,'irr',t);return [{t:'h',x:L(`IRR ${pct(t)} hedefine götüren yollar`,`Ways to reach a ${pct(t)} IRR`)},q.length?{t:'table',cols:[[L('Uydu','Satellites'),.14,'r'],[L('İrtifa','Altitude'),.15,'r'],[L('Gelir fiyatı','Price'),.17,'r'],[L('Yatırım','Investment'),.18,'r'],['NPV',.18,'r'],[L('Skor','Score'),.18,'r']],rows:q.map(r=>[{v:String(r.n),b:1},fmt(r.h,0)+' km',{v:r.p===1?L('değişmez','unchanged'):(r.p>1?'+':'−')+pct(fmt(Math.abs(r.p-1)*100,0)),t:r.p>1.5?'bad':r.p>1.1?'warn':'good'},cm(r.b.capex)+' '+cu(),cm(r.b.npv)+' '+cu(),fmt(r.s,0)])}:{t:'p',x:L('Fiyat dört katına çıksa bile bu hedefe ulaşılmıyor.','Even four times the price does not reach this goal.')}]}
 function lvBlocks(R){return [{t:'h',x:L('Fırlatma aracı karşılaştırması','Launch vehicle comparison')},{t:'table',z:7.8,cols:[[L('Araç','Vehicle'),.28],[L('Kapasite','Capacity'),.18,'r'],[L('Fırlatma','Launches'),.14,'r'],[L('Toplam','Total'),.2,'r'],['$/kg',.2,'r']],rows:lvList(R).map(x=>x.no?[{v:x.v.n,b:1},x.no,'–','–','–']:[{v:x.v.n,b:1},x.v.share?L('paylaşımlı','shared'):fmt(x.cap,0)+' kg',x.n==null?'–':String(x.n),cm(x.cost)+' '+cu(),fmt(x.kg,0)])},{t:'p',z:7.8,c:PAL.muted,x:L('Aralık 2026 itibarıyla kamuya açık kaynaklardan kaba fiyatlar; gerçek teklif göreve göre değişir.','Rough prices from public sources as of December 2026; a real quote depends on the mission.')}]}
 /* ---------- 6. bölüm: risk listesi ve zincirleme etki ---------- */
 function regBlocks(R,deep){const Q=riskReg(R),C=RCAT(),V=LVL(),loss=Q.reduce((a,r)=>a+(r.loss||0),0);return [{t:'h',x:L('Risk matrisi','Risk matrix')},{t:'chart',w:430,f:(R,W,th)=>chMatrix(Q,W,th),cap:L('Numaralar tablodaki sırayla eşleşir.','Numbers match the table.')},
@@ -5628,7 +5691,7 @@ function riskMeas(R){ // önlemlerin gerçek etkisi: her biri tek tek açılıp 
   for(const k of ['deorbit','cola','passivation','trackable'])if(!S.sus[k])add(L(SL[k][0],SL[k][1]),c=>c.sus[k]=true);if(S.sus.prop==='none')add(L('İtki sistemi ekleyin','Add propulsion'),c=>c.sus.prop='elec');
   for(const d of [-100,-50,50,100]){const h=R.h+d;if(h>=200&&h<=1500)add(L(`İrtifayı ${fmt(h,0)} km yapın`,`Move to ${fmt(h,0)} km`),c=>c.m.alt=h)}if(!S.reg.spectrum||!S.reg.band)add(L('Frekans bandını seçip lisansını alın','Choose a band and license it'),c=>{c.reg.band=c.reg.band||'X';c.reg.spectrum=true});return out.sort((a,b)=>a.d-b.d)}
 function riskBlocks(R,imgs){
-  const Q=riskReg(R),K=RISK(),V=LVL(),C=RCAT(),cs=conjStats(R),X=kesChain(R),CP=CJ.cur,B=[],yr=L('yıl','yr'),top=Q.slice(0,3),crit=Q.filter(r=>r.lv==='crit'),loss=Q.reduce((a,r)=>a+(r.loss||0),0),cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')},mx=riskMeas(R);
+  const Q=riskReg(R),K=RISK(),V=LVL(),C=RCAT(),cs=conjStats(R),X=kesChain(R),CP=CJ.cur,B=[],yr=L('yıl','yr'),top=Q.slice(0,3),crit=Q.filter(r=>r.lv==='crit'),loss=Q.reduce((a,r)=>a+(r.loss||0),0),cn=clsN(),mx=riskMeas(R);
   B.push({t:'sec',n:null,title:L('Yönetici özeti','Executive summary'),sub:`${S.m.name||L('Adsız proje','Untitled project')} · ${L(R.T.tr,R.T.en)} · ${Math.round(R.h)} km`},
    {t:'p',x:L(`${Q.length} risk incelendi; ${crit.length} tanesi kritik düzeyde. İlk üç sırada ${top.map(r=>r.n.toLocaleLowerCase('tr')).join(', ')} var. Uzay ortamı risklerinin ortalaması ${fmt(R.risk.avg,0)} / 100. Filonun görev boyunca izlenen bir nesneyle çarpışma olasılığı ${sci(cs.pLife)}, 1 cm’den büyük bir parçadan isabet alma olasılığı ${sci(R.cas.p1)}.${X?` Örnek çarpışma gerçekleşirse parçaları 100 yıl içinde ${sci(X.p2(100))} olasılıkla yeni bir çarpışma doğurur.`:''}`,`${Q.length} risks were reviewed; ${crit.length} are critical. The top three are ${top.map(r=>r.n.toLowerCase()).join(', ')}. The space environment risks average ${fmt(R.risk.avg,0)} / 100. The fleet's probability of colliding with a tracked object during the mission is ${sci(cs.pLife)}, and of being hit by a piece larger than 1 cm ${sci(R.cas.p1)}.${X?` If the sample collision happens, its fragments cause another collision within 100 years with probability ${sci(X.p2(100))}.`:''}`)},
    {t:'kpis',items:[K4(L('Kritik risk','Critical risks'),String(crit.length),'/ '+Q.length,crit.length?'bad':'good'),K4(L('Ortalama uzay riski','Average space risk'),fmt(R.risk.avg,0),'/ 100',sTone(100-R.risk.avg)),K4(L('Hesaplanabilen beklenen kayıp','Computable expected loss'),cm(loss,1),cu()),K4(L('Zincir katsayısı','Chain coefficient'),fmt(R.cas.R,2),'',numTone(R.cas.R,.15,.5)),K4(L('Çarpışma (görev)','Collision (mission)'),sci(cs.pLife)),K4(L('≥1 cm isabet (görev)','≥1 cm hit (mission)'),sci(R.cas.p1)),K4(L('Değer yaratma olasılığı','Chance of creating value'),fmt(R.x.mc.prob*100,0),'%',sTone(R.x.mc.prob*100)),K4(L('Eksik zorunlu madde','Missing mandatory items'),String(R.reg.miss),'',R.reg.miss?'bad':'good')]},
@@ -5697,9 +5760,9 @@ function pptDoc(P,real){
 async function pptMake(){
   if(RP.busy||!LAST)return;if(!window.jspdf)return toast(L('Sunum bileşeni yüklenemedi (çevrimdışı olabilirsiniz).','The slide component could not load (you may be offline).'));
   RP.busy=true;const st=$('#rpStat'),btns=$$('#repCard .btn');btns.forEach(b=>b.disabled=true);st.textContent=L('PowerPoint sunumu hazırlanıyor…','Preparing the PowerPoint deck…');
-  try{await pptLoad();const P=new window.PptxGenJS();P.defineLayout({name:'LEO',width:960/72,height:540/72});P.layout='LEO';P.title=S.m.name||'LEO';P.company='';P.author='LEO İş Modeli Tasarımcısı';
+  try{await pptLoad();const P=new window.PptxGenJS();P.defineLayout({name:'LEO',width:960/72,height:540/72});P.layout='LEO';P.title=S.m.name||'Low Earth Orbit İ.M.T.';P.company='';P.author='Low Earth Orbit İ.M.T.';
     await pdfDeck(LAST,RP.img?{globe:globeShot(),map:mapShot()}:{},()=>pptDoc(P,new window.jspdf.jsPDF({unit:'pt',format:[960,540],orientation:'landscape'})));
-    await saveFile(`leo-sunum-${slug()}.pptx`,await P.write({outputType:'blob'}),'application/vnd.openxmlformats-officedocument.presentationml.presentation')}
+    await saveFile(`leo-imt-sunum-${slug()}.pptx`,await P.write({outputType:'blob'}),'application/vnd.openxmlformats-officedocument.presentationml.presentation')}
   catch(e){console.error(e);toast(L('PowerPoint dosyası oluşturulamadı. Bağlantınızı kontrol edin.','Could not create the PowerPoint file. Check your connection.'))}
   finally{RP.busy=false;st.textContent='';btns.forEach(b=>b.disabled=false)}}
 document.addEventListener('click',e=>{if(e.target.closest('#btnPptx'))pptMake()});
@@ -5813,8 +5876,11 @@ function update(){
   if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   flashChanges();clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
-  persist();
+  scrollFocus();persist();
 }
+// Yana kayan tablo ve cetveller klavyeyle de kaydırılabilsin (yalnızca taşanlar sekme sırasına girer)
+let sfT=0;function scrollFocus(){sfT=sfT||setTimeout(()=>{sfT=0;$$('.panel.on .tbl,.panel.on .rulerbox').forEach(e=>e.scrollWidth>e.clientWidth+1?e.tabIndex=0:e.removeAttribute('tabindex'))},300)}
+addEventListener('resize',scrollFocus);$$('.panel').forEach(e=>new MutationObserver(scrollFocus).observe(e,{childList:true,subtree:true}));document.addEventListener('toggle',scrollFocus,true);
 // Sayı kutularının altındaki uyarı: okunamayan, boş ya da sınır dışı değer
 function checkFields(){$$('.fld input[type=number][data-k]').forEach(el=>{const k=el.dataset.k,e=document.getElementById(el.id+'-err');if(!e)return;
   if(k!=='m.alt'&&k!=='m.inc'){const v=el.validity,money=k.startsWith('fin.')&&!k.startsWith('fin.fx.')&&k!=='fin.ppk';
@@ -5829,8 +5895,8 @@ function applyStatic(){
   document.documentElement.lang=S.lang;
   $$('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=S.lang==='en'?e.dataset.en:e.dataset.tr});
   $('#btnLang').textContent=S.lang==='en'?'Türkçe':'English';$('#btnLang').lang=S.lang==='en'?'tr':'en';renderGloss();if(typeof rpRender==='function')rpRender();
-  document.title=L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer');
-  stepNav();themeBtn();tabInk(true);const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
+  document.title=L('Low Earth Orbit İ.M.T. · Uydu girişimleri için fizibilite aracı','Low Earth Orbit İ.M.T. · Feasibility tool for satellite ventures');
+  $('#scorebar').setAttribute('aria-label',L('Skor özeti','Score summary'));stepNav();themeBtn();tabInk(true);const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
 }
 // Tema: açık başlar, düğme koyuya çevirir; seçim tarayıcıda saklanır (ilk boyama öncesi atama index.html başında)
 let THEME='light';try{if(localStorage.getItem('leo-theme')==='dark')THEME='dark'}catch(e){}
@@ -5859,7 +5925,7 @@ function showTab(t,fromHash){
   if(t==='engineering'&&SKY.dirty!==false)outSky();
   if(t==='engineering'&&PASS.dirty)outPasses();
   if(t==='engineering'&&IMG.dirty)outImaging();
-  persist();
+  scrollFocus();persist();
 }
 // Kısa bildirim; act=[etiket, işlev] verilirse düğmeli ve daha uzun süre görünür.
 let toastT;function toast(m,act){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.type='button';b.textContent=act[0];b.onclick=()=>{t.classList.remove('on');act[1]()};t.append(' ',b)}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?9000:3200)}
@@ -5901,13 +5967,13 @@ document.addEventListener('click',e=>{
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
    case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
    case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
-   case 'btnCsv':saveFile(`leo-nakit-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
+   case 'btnCsv':saveFile(`leo-imt-nakit-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
    case 'btnAi':askAi();break;
    case 'btnAiStop':aiCtl?.abort();break;
    case 'btnPdf':repMake('pdf');break;
    case 'btnFx':fetchFx();break;
-   case 'btnTxt':saveFile(`leo-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
-   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
+   case 'btnTxt':saveFile(`leo-imt-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
+   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-imt-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
    case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
    case 'btnSnap':{if(S.scenarios.length>=MAXSC){toast(L(`En çok ${MAXSC} kayıt tutulur. Önce birini silin.`,`Up to ${MAXSC} snapshots. Delete one first.`));break}
      S.scenarios.push(scenarioOf(S,LAST,S.m.name||L('Adsız','Untitled')));update();toast(L('Tasarım kaydedildi.','Design saved.'));break}

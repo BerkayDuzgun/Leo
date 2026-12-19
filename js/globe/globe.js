@@ -117,10 +117,10 @@ vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l
 
   // Etkileşim
   let down=null;
-  nearInput(canvas);
-  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-  canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const h=pick(e);if(h)select(h);else if(!GL.sim&&!G.insp)select(null)}down=null});
-  canvas.addEventListener('dblclick',e=>{const h=pick(e);if(h){select(h);followSel()}});
+  nearInput(canvas);touchInit(canvas);
+  canvas.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null});canvas.addEventListener('pointercancel',()=>{down=null});
+  canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(G.touch?14:5)&&!(G.touch&&touchTap(e))){const h=pick(e,G.touch?2.2:1);if(h)select(h);else if(!GL.sim&&!G.insp)select(null)}down=null});
+  canvas.addEventListener('dblclick',e=>{if(G.touch)return;const h=pick(e);if(h){select(h);followSel()}});
   canvas.addEventListener('pointermove',e=>{if(e.buttons)return;G.hoverEv=e});
   canvas.addEventListener('pointerleave',()=>{G.hoverEv=null;$('#glTip').hidden=true});
   controls.addEventListener('start',()=>{if(!flyHeld())G.fly=null;inspFlyEnd();if(GL.sim)G.simAuto=false});
@@ -257,7 +257,7 @@ function followSel(){if(G.insp)return inspEnd(true);if(!G.sel)return;G.follow=G.
   const back=p.clone().normalize().multiplyScalar(.11).add(p.clone().cross(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(.09));
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
-function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(14,9,16))}
+function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(14,9,16))}
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'); // "türksat" → TURKSAT, "İMECE" → IMECE
 function searchSuggest(){
@@ -281,7 +281,8 @@ function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (G
   $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')}
 function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev&&!s.P.ev.now)&&!(k&&(k.all||c==='d'));G.mine.visible=G.minePts.visible=LAY.mine&&!s&&!k?.all;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
-function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);$('#glFull').textContent=f?'✕':'⛶';G.lastW=0}
+function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);fullBtn();G.lastW=0}
+function fullBtn(){const f=G.wrap.classList.contains('full');$('#glFull').textContent=f?'✕':COARSE?'⛶ '+L('Tam ekran','Full screen'):'⛶';$('#glFull').title=f?L('Tam ekrandan çık','Exit full screen'):L('Tam ekran','Full screen')}
 
 /* ---------------- ana döngü ---------------- */
 function loop(now){
@@ -292,7 +293,7 @@ function loop(now){
   if(!CLK.play||warp!==1||GL.sim||G.kess)CLK.live=false;
   if(CLK.live)CLK.t=Date.now();else if(CLK.play)CLK.t+=dtr*1000*warp;
   // boyut
-  const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();
+  const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();fitResize();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of POPC){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
   // simülasyonda bilgi paneli solda durur: sahnenin merkezi biraz sağa kaydırılır (video kaydında değil)
   const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):0; // sunumda altyazı altta: sahne yukarı kayar
@@ -313,7 +314,7 @@ function loop(now){
   const alt=G.camera.position.length()-RE*KM;G.controls.rotateSpeed=G.follow||GL.sim?.5:clamp(alt/RE/KM*1.2,.04,.6);
   // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince
   {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):1.15}
-  G.controls.update();
+  touchFrame(dtr);G.controls.update();
   const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.hoverEv){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
   $('#glClock').textContent=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':'');
@@ -327,12 +328,13 @@ function loop(now){
 let glKey='',glPopV=-1;
 function globeSync(R){
   if(!GL.ready)return;
-  if(GL.lang!==S.lang){GL.lang=S.lang;$('#glSearch').placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
-    $('#glFull').title=L('Tam ekran','Full screen');$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
+  if(GL.lang!==S.lang){GL.lang=S.lang;$('#glSearch').placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
+    fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
   const key=[R.h,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
   if(key!==glKey){glKey=key;mineBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}
-  $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(tleAll().length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(tleAll().length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)
+  if(COARSE)$('#orbitLede').textContent=L('Yana kaydırınca döner, iki parmakla yaklaşırsınız. Rahat gezmek için tam ekranı açın; bir nesneye dokununca bilgisi çıkar.','Swipe sideways to rotate, pinch to zoom. Open full screen to explore freely; tap an object for details.')+' '+(TLE?L(`${fmt(tleAll().length,0)} nesne ${tleSrc()}.`,`${fmt(tleAll().length,0)} objects ${tleSrc(1)}.`):L('Gerçek nesneler için Risk adımında takip verisini açın.','Turn on tracking data in the Risk step for real objects.'));
+  else $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(tleAll().length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(tleAll().length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)
     :L('Sürükleyerek döndürün, tekerlekle yaklaşın. Gerçek nesneler için Risk adımında takip verisini açın.','Drag to rotate, scroll to zoom. Turn on tracking data in the Risk step for real objects.');
   $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#f2c14e',L('Yüksek yörünge','High orbit')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')]].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
 }

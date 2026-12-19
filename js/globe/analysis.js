@@ -5,7 +5,7 @@
 const AN={ev:'',t:0};
 const serC=th=>th===TH_DARK?['#e8663c','#4a8fd8']:['#e4572e','#2f6fbd']; // [birinci gövde, ikinci gövde]
 const anNames=P=>[P.ev?evN(P.ev.a.n):S.m.name||L('Uydunuz','Your satellite'),P.ob.n];
-const anLegend=(it,P,x,th,y=9)=>anNames(P).forEach((n,i)=>{n=String(n).slice(0,22);it.push(['c',x+3,y-3,3,{f:serC(th)[i]}],['t',x+10,y,n,{z:8,c:th.ink}]);x+=twApprox(n,8)+30});
+const anLegend=(it,P,x,th,y=9)=>anNames(P).forEach((n,i)=>{n=short(n,26);it.push(['c',x+3,y-3,3,{f:serC(th)[i]}],['t',x+10,y,n,{z:8,c:th.ink}]);x+=twApprox(n,8)+30});
 
 function chGabbard(P,C,W,th=TH_LIGHT,H=220){ // her parça iki nokta: yerberi ve yeröte, periyoda göre
   const col=serC(th),it=[],L0=40,R0=W-8,T0=20,B0=H-30,idx=[];for(let i=0;i<C.n;i++)if(C.T[i]&&C.per[i]>0&&C.apo[i]<4000)idx.push(i);if(!idx.length)return null;

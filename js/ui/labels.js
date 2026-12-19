@@ -33,7 +33,11 @@ const STAT=()=>({ready:[L('Fırlatmaya hazır','Launch-ready'),'t-good'],near:[L
 function fmtLife(y){return y<1/12?L(`${fmt(y*365,0)} gün`,`${fmt(y*365,0)} days`):y<1?L(`${fmt(y*12,0)} ay`,`${fmt(y*12,0)} months`):y>=1000?L(`${fmt(y/1000,0)} bin yıl`,`${fmt(y/1000,0)} thousand years`):L(`${fmt(y,y<10?1:0)} yıl`,`${fmt(y,y<10?1:0)} years`)}
 // Kapsama sürekliliği tek cümle
 const contTxt=c=>c.cont?L('Kesintisiz kapsama sağlanıyor.','Coverage is continuous.'):c.est?L('Uydu sayısı şerit ölçütünü karşılıyor; kutupsal olmayan bu eğimde kesintisizlik ayrıntılı benzetimle doğrulanmalı.','The satellite count meets the street criterion; at this non-polar inclination continuity must be confirmed with a detailed simulation.'):L(`Küresel süreklilik için yaklaşık ${c.reqTotal} uydu gerekir (${c.reqP} düzlem × ${c.reqS}).`,`Global continuity takes about ${c.reqTotal} satellites (${c.reqP} planes × ${c.reqS}).`);
-const pct=n=>L('%'+n,n+'%');
+// Girilen ham sayı: seçili dilin ondalık ve binlik ayracıyla; boş alan "–"
+const nf=v=>typeof v!=='number'?(v==null||v===''?'–':String(v)):isFinite(v)?v.toLocaleString(S.lang==='en'?'en-US':'tr-TR',{maximumFractionDigits:4}):'–';
+const pct=n=>{n=nf(n);return n==='–'?n:L('%'+n,n+'%')};
+// Nesne türü. 'p' takip verisinde roket gövdesi, temsili katalogda ise devre dışı uydudur (Envisat, ADEOS-II…).
+const clsN=()=>({a:L('uydu','payload'),p:TLE?L('roket gövdesi','rocket body'):L('devre dışı uydu','defunct satellite'),d:L('enkaz','debris')});
 // Birimi '%' olan gösterge: işaret Türkçede sayının önüne, İngilizcede arkasına yazılır (değer HTML içerebilir)
 const pctU=(v,u)=>u!=='%'?[v,u]:v==null||v==='–'?['–','']:[String(v).replace(/^(<[^>]*>)?([^<]+)/,(_,a,b)=>(a||'')+pct(b)),''];
 const M=v=>v==null||!isFinite(v)?'–':cm(v)+' '+cu();

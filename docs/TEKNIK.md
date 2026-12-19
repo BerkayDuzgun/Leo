@@ -2,7 +2,7 @@
 
 [← README'ye dön](../README.md)
 
-Bu belge, LEO İş Modeli Tasarımcısı'nın iç yapısını ve kullandığı yöntemleri anlatır. Kurulum ve kullanım için README yeterlidir.
+Bu belge, Low Earth Orbit İ.M.T.'nin iç yapısını ve kullandığı yöntemleri anlatır. Kurulum ve kullanım için README yeterlidir.
 
 **İçindekiler**
 
@@ -59,6 +59,7 @@ js/globe/fleet3.js      17 gerçek tip: TÜRKSAT 6A, GÖKTÜRK-2, İMECE, RASAT,
 js/globe/fleet4.js      15 gerçek tip: Crew Dragon, Uzay Mekiği, X-37B, James Webb, Mir, Sputnik 1, Titan…; eski sade modellere ek ayrıntı (moreDetail)
 js/globe/tiles.js       yakından Dünya: NASA GIBS karoları, gece ışıkları
 js/globe/near.js        kendiniz yaklaşınca yakındaki uyduların modele dönüşmesi
+js/globe/touch.js       telefon ve tablette küre kontrolü: parmak hareketleri, yakınlaştırma düğmeleri, dik ekrana sığdırma
 js/globe/inspect.js     yakından inceleme: parça adları, iç görünüm, model seçimi, fotoğraf
 js/globe/breakup.js     NASA Standart Parçalanma Modeli ve parça ömrü (saf hesap)
 js/globe/kessler.js     zincirleme çarpışma modeli (saf hesap)
@@ -109,6 +110,7 @@ Betikler klasik `<script>` olarak sırayla yüklenir ve ortak global kapsamı pa
 Three.js (r170) ve satellite.js (SGP4) CDN üzerinden modül olarak yüklenir. Yüklenemezse eski Plotly küre kullanılır. Tüm katalog bir Web Worker içinde SGP4 ile hesaplanır. Ara kareler yörünge düzleminde döndürülerek hareket akıcı tutulur.
 
 - **Kontrol:** Sol tuşla sürükleyince döner, sağ tuşla sürükleyince kayar. Tekerlek imlecin bulunduğu noktaya yakınlaştırır. Tek tık nesneyi seçer, çift tık takip eder. `Esc` seçimi ve takibi bırakır. **Şimdi** düğmesi gerçek zamana döner.
+- **Telefonda kontrol:** Tek parmak döndürür, iki parmak yaklaştırır. Küre sayfanın içindeyken dikey kaydırma sayfaya aittir; tam ekranda dünya her yöne döner. Dönüş ve yakınlaşma hızı yüzeye yaklaştıkça azalır. `+` ve `−` düğmeleri basılı tutulabilir. Boşluğa çift dokunmak yaklaştırır, nesneye çift dokunmak takip eder. Dik ekranda genel bakış uzaklığı, Dünya yanlardan kesilmeyecek şekilde artar.
 - **Araçlar:**
   - Nesne arama (ad ya da NORAD no)
   - Katman menüsü (aktif, enkaz, roket gövdesi, istasyonlar, kendi takımyıldızımız, etiketler)

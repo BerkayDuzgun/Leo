@@ -67,7 +67,7 @@ function finFig(R,pr){
   const ln=(x,n,c,d)=>({type:'scatter',mode:'lines+markers',x:ys,y:x.rows.map(r=>+(r.cum*k).toFixed(2)),name:n,line:{color:c,width:d?1.5:3,dash:d||'solid'},marker:{size:d?4:6},hovertemplate:'%{y:.1f} '+cu()+'<extra>'+n+'</extra>'});
   return {data:[{type:'bar',x:ys,y:F.base.rows.map(r=>+(r.net*k).toFixed(2)),name:L('Yıllık net (baz)','Annual net (base)'),marker:{color:mut,opacity:.35},hovertemplate:'%{y:.1f} '+cu()+'<extra></extra>'},
     ln(F.pess,L('Kötümser','Pessimistic'),col('bad'),'dot'),ln(F.opt,L('İyimser','Optimistic'),col('good'),'dot'),ln(F.base,L('Baz','Base'),col('accent'))],
-   layout:{paper_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',plot_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',font:{color:ink,family:pr?'Arial':'IBM Plex Sans',size:12},margin:{l:64,r:10,t:8,b:36},
+   layout:{separators:L(',.','.,'),paper_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',plot_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',font:{color:ink,family:pr?'Arial':'IBM Plex Sans',size:12},margin:{l:64,r:10,t:8,b:36},
     xaxis:{title:{text:L('Yıl','Year'),font:{size:11,color:mut}},dtick:1,gridcolor:line,zeroline:false,fixedrange:true},yaxis:{ticksuffix:' '+cu(),gridcolor:line,zerolinecolor:ink,zerolinewidth:1.5,fixedrange:true},
     legend:{orientation:'h',y:1.12,x:0,font:{size:11}},hovermode:'x unified',bargap:.5}};
 }

@@ -47,7 +47,7 @@ varying vec3 c;varying float al;void main(){
 gl_FragColor=vec4(c,al);}`});
   const grp=new THREE.Group(),p=new THREE.Points(g,m);p.frustumCulled=false;grp.add(p);G.scene.add(grp);
   G.kess={hist:true,all:true,frame:histFrame,grp,m,d,w:1,y:opt.from??9,y1:opt.to??d.last+.99,s:opt.s||55,T:0,warp:CLK.warp,hud:0,show:!!opt.show};
-  CLK.warp=60;$('#glWarp').value='60';CLK.play=true;applyLayers();G.follow=null;toggleFull(true);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),new THREE.Vector3(12,8.5,14.5));
+  CLK.warp=60;$('#glWarp').value='60';CLK.play=true;applyLayers();G.follow=null;toggleFull(true);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(12,8.5,14.5));
   const h=$('#glHud');h.hidden=false;h.classList.add('kess','hist');h.innerHTML=`<b>${L('Uzay çağı: 1957’den bugüne','The space age: 1957 to today')}</b><div class="gl-big num" id="hsY"></div><small id="hsM" aria-live="polite"></small>
    <input type="range" id="hsYr" min="9" max="${d.last}" step="1" value="9" aria-label="${L('Yıl','Year')}">
    <dl><dt>${L('Yörüngedeki nesne','Objects in orbit')}</dt><dd id="hsN"></dd>${[L('Uydu','Satellites'),L('Roket gövdesi','Rocket bodies'),L('Enkaz parçası','Debris')].map((t,i)=>`<dt><i style="background:${HCOL[i]}"></i>${t}</dt><dd id="hsC${i}"></dd>`).join('')}<dt>${L('Bugüne dek düşen','Re-entered so far')}</dt><dd id="hsC3"></dd></dl>

@@ -1,8 +1,10 @@
 {
-  "name": "leo-is-modeli-tasarimcisi",
+  "name": "leo-imt",
   "version": "3.0.0",
   "private": true,
-  "description": "LEO iş modeli fizibilite aracı",
+  "description": "Low Earth Orbit İ.M.T.: alçak Dünya yörüngesi girişimleri için fizibilite aracı",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/BerkayDuzgun/Leo.git" },
   "scripts": {
     "dev": "node tools/serve.mjs 5173",
     "build": "node tools/build.mjs",

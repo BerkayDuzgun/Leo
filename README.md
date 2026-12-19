@@ -1,16 +1,17 @@
 <div align="center">
 
-# 🛰️ LEO İş Modeli Tasarımcısı
+# 🛰️ Low Earth Orbit İ.M.T.
 
-**Uzay girişiminizi yörüngeye çıkmadan önce tarayıcınızda deneyin.**
+**LEO İş Modeli Tasarımcısı:** uydu girişiminizi yörüngeye çıkmadan önce tarayıcınızda deneyin.
 
 Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdürülebilirlik,<br>mevzuat ve çarpışma riskini birlikte hesaplayıp 100 üzerinden puanlasın.
 
-[**Siteyi aç**](https://leo-pied-delta.vercel.app) · [Kurulum](#kurulum) · [Kullanım](#kullanım) · [Teknik belge](docs/TEKNIK.md)
+[**Siteyi aç**](https://leo-pied-delta.vercel.app) · [Ne kadar doğru?](#ne-kadar-doğru) · [Kullanım](#kullanım) · [Kurulum](#kurulum) · [Teknik belge](docs/TEKNIK.md)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-çerçevesiz-f7df1e?logo=javascript&logoColor=black)
 ![Three.js](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs)
 ![Dil](https://img.shields.io/badge/dil-Türkçe%20%7C%20English-2f6f8f)
+[![Lisans](https://img.shields.io/badge/lisans-Apache%202.0-15223b)](LICENSE)
 [![Testler](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml)
 [![Uydu verisi](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml)
 
@@ -18,7 +19,7 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 
 </div>
 
-> **In English:** A browser-based early feasibility tool for low Earth orbit ventures. It scores orbit, finance, engineering, compliance and collision risk together, and shows about 22,000 tracked objects on a live 3D globe. The interface and reports are available in Turkish and English.
+> **In English:** Low Earth Orbit İ.M.T. (*İş Modeli Tasarımcısı*, Turkish for "business model designer") is a browser-based early feasibility tool for low Earth orbit ventures. It scores orbit, finance, engineering, compliance and collision risk together, and shows about 22,000 tracked objects on a live 3D globe. Tested against the real 2019–2023 results of Iridium NEXT, its five-year financial forecast was 92.6% accurate ([details below](#ne-kadar-doğru)). The interface and reports are available in Turkish and English.
 
 ## Neler yapar?
 
@@ -39,6 +40,72 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | 📄 **Raporlar** | Detaylı PDF, risk raporu, yatırımcı özeti ve PowerPoint sunumu |
 
 Hesap açmak gerekmez. Projeniz tarayıcınızda kalır; isterseniz bağlantıyla paylaşırsınız.
+
+## Ne kadar doğru?
+
+Siteyi gerçek bir görevle sınadık: **Iridium NEXT**, 780 km yükseklikte 66 uydulu bir haberleşme takımuydusu. Siteye yalnızca 2019 başında bilinen değerleri girdik ve 5 yıllık tahmini, şirketin açıkladığı 2019–2023 sonuçlarıyla karşılaştırdık.
+
+| Ne tahmin edildi? | Ortalama sapma | Doğruluk |
+|---|---:|---:|
+| Yıllık gelir | %3,5 | %96,5 |
+| Faaliyet kârı (EBITDA) | %7,4 | %92,6 |
+| İşletme gideri (OpEx) | %11,3 | %88,7 |
+| **Finansal tahmin, üçünün ortalaması** | **%7,4** | **%92,6** |
+| Yörünge periyodu (100,45 dk; gerçekte ~100,4 dk) | %0,05 | %99,95 |
+
+Doğruluk, 100'den ortalama mutlak yüzde hatanın (MAPE) çıkarılmasıyla bulundu.
+
+### Yıl yıl sonuçlar (milyon $)
+
+| Yıl | Gelir: gerçek | Gelir: site | Sapma | EBITDA: gerçek | EBITDA: site | Sapma |
+|---|---:|---:|---:|---:|---:|---:|
+| 2019 | 560,4 | 560,0 | −%0,1 | 331,7 | 330,0 | −%0,5 |
+| 2020 | 583,4 | 602,0 | +%3,2 | 355,6 | 372,0 | +%4,6 |
+| 2021 | 614,5 | 647,2 | +%5,3 | 378,2 | 417,2 | +%10,3 |
+| 2022 | 721,0 | 695,7 | −%3,5 | 424,0 | 465,7 | +%9,8 |
+| 2023 | 790,7 | 747,9 | −%5,4 | 463,1 | 517,9 | +%11,8 |
+| **Toplam** | **3.270,0** | **3.252,7** | **−%0,5** | **1.952,6** | **2.102,7** | **+%7,7** |
+
+**Bu sonuç nasıl okunmalı?**
+
+- İlk yılın geliri ve gideri zaten girdiydi. Yalnız 2.–5. yıllara bakılırsa finansal doğruluk **%90,8** olur.
+- Her yıl ilk yılın aynısı varsayılsaydı ortalama sapma %12,8 olurdu; sitede %7,4.
+- En zayıf nokta giderdir. Site yıllık gideri sabit tutar; gerçek gider 2023'te 327,6 milyon dolara çıktı ve o yılki sapma %29,8 oldu.
+- Gelir tahmini, girdiğiniz büyüme oranına bağlıdır. Burada %7,5 girildi; gerçekte ortalama %9,0 oldu.
+- Bu tek bir görevdir. Başka projelerde oran farklı çıkabilir.
+
+Site ayrıca yatırımın 5 yılda geri dönmeyeceğini ve 780 km'deki Iridium 33 ile Kosmos 2251 enkazını doğru gösterdi.
+
+<details>
+<summary><b>Sınamayı tekrarlamak için girdiler ve kaynaklar</b></summary>
+<br>
+
+| Girdi | Değer |
+|---|---|
+| Yörünge | 780 km, 86,4° eğim, 6 düzlemde 66 uydu |
+| Uydu kütlesi | 860 kg |
+| Yatırım | 3.000 milyon $ (fırlatma 510, geliştirme ve üretim 2.300, yer segmenti 190) |
+| İlk yıl geliri / gideri | 560 / 230 milyon $ |
+| Gelir büyümesi / iskonto | %7,5 / %10 |
+| Ufuk | 5 yıl |
+
+Canlı uydu takibi ve uzay havası verisi kapalı tutuldu; böylece bugünün bilgisi 2019 hesabına karışmadı. Gerçek OpEx, gelirden operasyonel EBITDA çıkarılarak bulundu.
+
+Iridium'un açıklamaları (sec.gov): [2018 sonuçları ve 2019 beklentisi](https://www.sec.gov/Archives/edgar/data/1418819/000119312519055501/d715493dex991.htm), [2018 yıllık raporu](https://www.sec.gov/Archives/edgar/data/1418819/000141881919000005/irdm_12312018x10k.htm), [2020 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000119312521037283/d130609dex991.htm), [2022 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000141881923000008/pressreleaseq42022.htm), [2023 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000141881924000006/pressreleaseq42023.htm).
+
+</details>
+
+### Çarpışma ve enkaz modeli
+
+Parçalanma modelinin sonucu, yaşanmış üç olayda yörüngede kalan enkaz oranıyla karşılaştırıldı:
+
+| Olay | Geçen süre | Model | Gözlem | Uyum |
+|---|---|---:|---:|---|
+| Fengyun-1C (2007) | 9,8 yıl | %79–83 | %83 | iyi |
+| Iridium–Cosmos (2009) | ~7 yıl | %76–77 | %58–68 | biraz yüksek |
+| Cosmos 1408 (2021) | 2,75 yıl | %12–17 | %37 | zayıf |
+
+Yöntem ve varsayımlar [teknik belgede](docs/TEKNIK.md#model-ne-kadar-tutuyor) anlatılır.
 
 ## Yakından bakın
 
@@ -83,6 +150,12 @@ Ağır çekimde temas anı ve ardından parçaların yörüngeye yayılması. Pa
 Aynı verilerden PDF raporu, risk raporu, tek sayfalık yatırımcı özeti ve düzenlenebilir sunum çıkar.
 
 ![Otomatik üretilen sunumdan altı slayt](docs/img/sunum.png)
+
+### Telefondan gezin
+
+Küreyi tam ekran açın: tek parmakla döndürün, iki parmakla ya da **+** ve **−** düğmeleriyle yaklaşın, bir uyduya dokunup inceleyin.
+
+![Telefonda ana sayfa, tam ekran küre ve TÜRKSAT 6A](docs/img/telefon.jpg)
 
 ## Kurulum
 
@@ -169,4 +242,12 @@ Sonuçlar yaklaşık modellere dayanır; eğitim ve ön fizibilite içindir. Ope
 
 ## Lisans
 
-[MIT](LICENSE): kaynak göstererek kullanabilir, değiştirebilir ve dağıtabilirsiniz.
+Low Earth Orbit İ.M.T., [Apache Lisansı 2.0](LICENSE) ile yayımlanır. Aşağıdaki özet bilgi içindir; bağlayıcı olan lisans metnidir.
+
+| Yapabilirsiniz | Yapmanız gereken | Kapsam dışı |
+|---|---|---|
+| Ticari olanlar dahil kullanmak | Lisansın bir kopyasını ve [NOTICE](NOTICE) dosyasındaki bildirimleri eklemek | Garanti yoktur, yazılım olduğu gibi sunulur |
+| Değiştirmek ve dağıtmak | Değiştirdiğiniz dosyalarda bunu belirtmek | Geliştirici, doğan zarardan sorumlu tutulamaz |
+| Katkıların patentlerini bu yazılım içinde kullanmak | Telif ve atıf bildirimlerini korumak | Low Earth Orbit İ.M.T. adını marka olarak kullanma hakkı verilmez |
+
+Uydu verileri, NASA görüntüleri, fontlar ve kütüphaneler kendi koşullarına tabidir; listesi [NOTICE](NOTICE) dosyasındadır. 19 Aralık 2026'dan önce yayımlanan sürümler MIT lisanslıdır.

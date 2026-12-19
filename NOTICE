@@ -1,0 +1,72 @@
+Low Earth Orbit İ.M.T.
+Copyright 2026 BerkayDuzgun
+
+Bu ürün, BerkayDuzgun tarafından geliştirilen Low Earth Orbit İ.M.T. yazılımını içerir.
+This product includes the Low Earth Orbit İ.M.T. software developed by BerkayDuzgun.
+https://github.com/BerkayDuzgun/Leo
+
+Licensed under the Apache License, Version 2.0. The full, legally binding text
+is in the LICENSE file. Versions published before 19 December 2026 were
+released under the MIT License and remain available under those terms.
+
+
+THIRD-PARTY SOFTWARE, DATA AND IMAGERY
+======================================
+
+The Apache License above covers only the original work in this repository.
+The components below belong to their own authors and keep their own terms.
+
+Included in this repository
+---------------------------
+- DejaVu Sans Mono 2.37 (embedded subset in js/data/pdf-font.js)
+  Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.
+  DejaVu changes are in public domain. Bitstream Vera / DejaVu Fonts License.
+  https://dejavu-fonts.github.io/License.html
+- Satellite orbit data (data/) and the launch/decay timeline
+  (js/data/history.js), derived from CelesTrak. https://celestrak.org
+- Close approach list (data/yakin.csv), derived from CelesTrak SOCRATES.
+  https://celestrak.org/SOCRATES/
+
+Loaded from the internet when the site runs
+-------------------------------------------
+- Three.js r170 ............. MIT License
+- satellite.js 7.2 .......... MIT License
+- jsPDF 2.5 ................. MIT License
+- PptxGenJS 3.12 ............ MIT License
+- Plotly.js 2.27 ............ MIT License
+- three-globe 2.31 (Earth textures distributed with the package) . MIT License
+- Noto Sans, IBM Plex Sans, IBM Plex Mono, Saira Semi Condensed
+  ........................... SIL Open Font License 1.1
+- NASA Global Imagery Browse Services (GIBS), Blue Marble and Black Marble.
+  We acknowledge the use of imagery provided by services from NASA's Global
+  Imagery Browse Services (GIBS), part of NASA's Earth Science Data and
+  Information System (ESDIS).
+- NOAA Space Weather Prediction Center, solar activity data.
+- Frankfurter and ExchangeRate-API, exchange rates.
+
+Reference figures
+-----------------
+- Abandoned object counts: J. McDowell, General Catalog of Artificial Space
+  Objects (GCAT). https://planet4589.org/space/gcat
+
+
+NAMES AND MODELS
+================
+
+Satellite, rocket, company and agency names (for example TURKSAT, GOKTURK,
+Starlink, Iridium, NASA) belong to their owners and are used only to identify
+the objects shown. No endorsement or affiliation is implied. The 3D models are
+representative drawings made for this project.
+
+
+ÖNEMLİ KULLANIM NOTU / INTENDED USE
+===================================
+
+Bu yazılım eğitim ve ön fizibilite içindir. Operasyonel çarpışma analizi,
+uçuş güvenliği, mühendislik onayı ya da yatırım tavsiyesi yerine geçmez.
+
+This software is for education and early feasibility studies. It is not a
+substitute for operational conjunction analysis, flight safety assessment,
+engineering approval or investment advice.
+
+These notes are informational and do not modify the License.

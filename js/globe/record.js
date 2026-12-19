@@ -10,7 +10,7 @@ function recRun(P){
   const st=c.captureStream(30),mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:9e6}),ch=[];
   Object.assign(REC,{on:true,c,g:c.getContext('2d'),mr,v,t0:performance.now(),hit:0,ext:mime.includes('mp4')?'mp4':'webm',P,cancel:false});
   mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-carpisma-${slug()}.${REC.ext}`,b,b.type)};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-imt-carpisma-${slug()}.${REC.ext}`,b,b.type)};
   mr.start(500);toast(L('Kayıt başladı; yaklaşık yarım dakika sürer ve kendiliğinden biter.','Recording started; it takes about half a minute and stops by itself.'));simHud(true)}
 function recStop(){if(!REC.on)return;REC.on=false;try{REC.mr.stop()}catch(e){}if(GL.sim)simHud(true)}
 // Simülasyon kapanır, yeniden başlar ya da sekme gizlenirse yarım video indirilmez
@@ -29,6 +29,6 @@ function recFrame(){ // globe.js → loop: render'ın hemen ardından
   if(REC.hit&&s.mode==='hit'){if(a<.6){g.fillStyle=`rgba(255,236,210,${.95*Math.exp(-a*7)})`;g.fillRect(0,0,W,H)}
     if(a>.15&&a<4.5){g.globalAlpha=Math.min(1,(4.5-a)/1.2);g.textAlign='center';g.fillStyle='#ffd9bd';F(58,700);g.fillText(L('ÇARPIŞMA','IMPACT'),W/2,H*.24);F(19,500,1);g.fillStyle='#fff';g.fillText(`${fmt(P.ke/1000,P.ke<1e4?2:1)} GJ ≈ ${fmt(P.ke/4184,P.ke<4184?2:1)} ${L('ton TNT','t TNT')}`,W/2,H*.24+34*z);g.globalAlpha=1}
     if(a>6){g.globalAlpha=Math.min(1,(a-6)/.8);g.textAlign='center';F(v?30:34,700);g.fillStyle='#fff';g.fillText(L(`${fmt(P.N10,0)} izlenebilir parça`,`${fmt(P.N10,0)} trackable fragments`),W/2,H*.86);g.globalAlpha=1}}
-  g.textAlign='right';F(13,500);g.fillStyle='rgba(231,236,245,.7)';g.fillText(L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer'),W-x,H-26);
+  g.textAlign='right';F(13,500);g.fillStyle='rgba(231,236,245,.7)';g.fillText('Low Earth Orbit İ.M.T.',W-x,H-26);
   if(REC.hit&&a>(s.mode==='hit'?13:5)||performance.now()-REC.t0>75e3)recStop()}
 document.addEventListener('change',e=>{if(e.target.id==='recFmt')REC.fmt=e.target.value});
