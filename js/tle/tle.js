@@ -136,7 +136,7 @@ async function tleRefresh(manual){
   if(fetched||!TLE){await tleAssemble();tleSt.busy=false;if(LAST)update()}else{tleSt.busy=false;tleInfo()} // yeni veri yoksa küre ve seçim bozulmaz
   if(tleCfg.groups.join()!==gk&&!manual)return tleRefresh(false); // bu arada eklenen grup
   if(manual){
-    if(fetched)toast(L(`CelesTrak'ten ${fetched} grup güncellendi: ${fmt(TLE?TLE.objs.length:0,0)} LEO nesnesi.`,`Updated ${fetched} group(s) from CelesTrak: ${fmt(TLE?TLE.objs.length:0,0)} LEO objects.`));
+    if(fetched)toast(L(`CelesTrak'ten ${fetched} grup güncellendi: ${fmt(TLE?TLE.objs.length:0,0)} LEO nesnesi.`,Tx`Updated ${fetched} group(s) from CelesTrak: ${fmt(TLE?TLE.objs.length:0,0)} LEO objects.`));
     else if(tleSt.err.length)toast(L('CelesTrak\'e ulaşılamadı. Önbellekteki veri kullanılıyor.','Could not reach CelesTrak. Using cached data.'));
     else if(fresh)toast(L('Veri zaten güncel. CelesTrak 2 saatte bir yeniler; sonraki güncelleme otomatik yapılacak.','Data is already current. CelesTrak refreshes every 2 hours; the next update runs automatically.'));
   }
@@ -172,21 +172,21 @@ function renderTleCtl(){
     <a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener" class="small">celestrak.org</a></div>`;
 }
 const tleSrc=en=>TLE&&TLE.src==='auto'?(en?'from CelesTrak':'CelesTrak verisinden'):(en?'from your file':'dosyanızdan');
-const hm=t=>new Date(t).toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{dateStyle:'short',timeStyle:'short'});
+const hm=t=>new Date(t).toLocaleString(dLoc(),{dateStyle:'short',timeStyle:'short'});
 function tleInfo(R){
   R=R||LAST;const el=$('#tleInfo');if(!el)return;renderTleCtl();
   const p=[];
   if(tleSt.busy)p.push(L('CelesTrak\'ten indiriliyor…','Downloading from CelesTrak…'));
   if(TLE){
-    p.push(L(`${fmt(TLE.objs.length,0)} LEO nesnesi yüklü`,`${fmt(TLE.objs.length,0)} LEO objects loaded`)+(TLE.skipped?L(` (${fmt(TLE.skipped,0)} kayıt okunamadı)`,` (${fmt(TLE.skipped,0)} unreadable records)`):'')+'.');
-    if(TLE.extra?.length)p.push(L(`Kürede ayrıca ${fmt(TLE.extra.length,0)} nesne görünür: GPS ve TÜRKSAT gibi yüksek yörünge uyduları ile roket gövdeleri. Bunlar LEO hesaplarına katılmaz.`,`The globe also shows ${fmt(TLE.extra.length,0)} objects: high-orbit satellites such as GPS and TÜRKSAT, plus rocket bodies. These do not enter the LEO calculations.`));
-    if(TLE.src==='auto'&&tleSt.fetched)p.push(L(`Verinin tarihi ${hm(tleSt.fetched)}; sonraki kontrol ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))} civarı.`,`Data from ${hm(tleSt.fetched)}; next check around ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))}.`));
-    if(TLE.src==='file')p.push(L(`Kaynak: yüklenen dosya (${hm(TLE.t)}).`,`Source: uploaded file (${hm(TLE.t)}).`));
-    if(R&&R.tle)p.push(L(`Elemanların ortanca yaşı ~${fmt(R.tle.age,1)} gün.`,`Median element age ~${fmt(R.tle.age,1)} days.`));
-    p.push(TDENS?L('Nesne yoğunluğu ve enkaz riski bu veriden hesaplanıyor.','Object density and debris risk are computed from this data.'):L(`Yoğunluk için en az ${fmt(TDENS_MIN,0)} nesne gerekir; temsili model kullanılıyor.`,`Density needs at least ${fmt(TDENS_MIN,0)} objects; the illustrative model is used.`));
+    p.push(L(`${fmt(TLE.objs.length,0)} LEO nesnesi yüklü`,Tx`${fmt(TLE.objs.length,0)} LEO objects loaded`)+(TLE.skipped?L(` (${fmt(TLE.skipped,0)} kayıt okunamadı)`,Tx` (${fmt(TLE.skipped,0)} unreadable records)`):'')+'.');
+    if(TLE.extra?.length)p.push(L(`Kürede ayrıca ${fmt(TLE.extra.length,0)} nesne görünür: GPS ve TÜRKSAT gibi yüksek yörünge uyduları ile roket gövdeleri. Bunlar LEO hesaplarına katılmaz.`,Tx`The globe also shows ${fmt(TLE.extra.length,0)} objects: high-orbit satellites such as GPS and TÜRKSAT, plus rocket bodies. These do not enter the LEO calculations.`));
+    if(TLE.src==='auto'&&tleSt.fetched)p.push(L(`Verinin tarihi ${hm(tleSt.fetched)}; sonraki kontrol ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))} civarı.`,Tx`Data from ${hm(tleSt.fetched)}; next check around ${hm(Math.max(Date.now(),(tleSt.oldest||tleSt.fetched)+CT_MIN_AGE))}.`));
+    if(TLE.src==='file')p.push(L(`Kaynak: yüklenen dosya (${hm(TLE.t)}).`,Tx`Source: uploaded file (${hm(TLE.t)}).`));
+    if(R&&R.tle)p.push(L(`Elemanların ortanca yaşı ~${fmt(R.tle.age,1)} gün.`,Tx`Median element age ~${fmt(R.tle.age,1)} days.`));
+    p.push(TDENS?L('Nesne yoğunluğu ve enkaz riski bu veriden hesaplanıyor.','Object density and debris risk are computed from this data.'):L(`Yoğunluk için en az ${fmt(TDENS_MIN,0)} nesne gerekir; temsili model kullanılıyor.`,Tx`Density needs at least ${fmt(TDENS_MIN,0)} objects; the illustrative model is used.`));
   }else if(!tleSt.busy)p.push(tleCfg.mode==='auto'?L('Henüz veri yok. İndirme otomatik başlar.','No data yet. The download starts automatically.'):tleCfg.mode==='file'?L('CelesTrak\'ten indirdiğiniz TLE, 3LE, OMM CSV ya da OMM JSON dosyasını yükleyin. Veri tarayıcınızda kalır.','Load a TLE, 3LE, OMM CSV or OMM JSON file downloaded from CelesTrak. The data stays in your browser.'):L('Temsili katalog kullanılıyor.','The illustrative catalogue is in use.'));
-  if(tleSt.err.length)p.push(L(`Ulaşılamayan gruplar: ${tleSt.err.join(', ')} (çevrimdışı olabilirsiniz).`,`Unreachable groups: ${tleSt.err.join(', ')} (you may be offline).`));
-  if(tleSt.refused.length)p.push(L(`CelesTrak şu grupları şimdilik vermiyor (aynı veri son 2 saatte bu ağdan indirilmiş): ${tleSt.refused.join(', ')}. ${hm(Math.max(...tleSt.refused.map(backoff.get)))} sonrası yeniden denenecek; varsa önbellek kullanılıyor.`,`CelesTrak is withholding these groups for now (already downloaded from this network in the last 2 hours): ${tleSt.refused.join(', ')}. Retrying after ${hm(Math.max(...tleSt.refused.map(backoff.get)))}; the cache is used if present.`));
+  if(tleSt.err.length)p.push(L(`Ulaşılamayan gruplar: ${tleSt.err.join(', ')} (çevrimdışı olabilirsiniz).`,Tx`Unreachable groups: ${tleSt.err.join(', ')} (you may be offline).`));
+  if(tleSt.refused.length)p.push(L(`CelesTrak şu grupları şimdilik vermiyor (aynı veri son 2 saatte bu ağdan indirilmiş): ${tleSt.refused.join(', ')}. ${hm(Math.max(...tleSt.refused.map(backoff.get)))} sonrası yeniden denenecek; varsa önbellek kullanılıyor.`,Tx`CelesTrak is withholding these groups for now (already downloaded from this network in the last 2 hours): ${tleSt.refused.join(', ')}. Retrying after ${hm(Math.max(...tleSt.refused.map(backoff.get)))}; the cache is used if present.`));
   el.textContent=p.join(' ');
 }
 function tleApply(R){
@@ -195,7 +195,7 @@ function tleApply(R){
   near.sort((a,b)=>a.d-b.d||Math.abs(a.alt-h)-Math.abs(b.alt-h));
   const age=(Date.now()-TLE.epMed)/864e5;
   R.nearN=c50;R.near=near.slice(0,25);R.tleHist=TDENS?null:TLE.hist;R.tle={c10,c25,c50,age};
-  if(age>14)R.flags.push({t:'warn',tab:'risk',tr:`TLE verisi yaklaşık ${fmt(age,0)} günlük. İki haftadan eski veride konumlar güvenilmezdir; ${tleCfg.mode==='auto'?'bağlantınızı kontrol edin':'yeni dosya indirin'}.`,en:`The TLE data is about ${fmt(age,0)} days old. Positions are unreliable beyond two weeks; ${tleCfg.mode==='auto'?'check your connection':'download a fresh file'}.`});
+  if(age>14)R.flags.push({t:'warn',tab:'risk',tr:`TLE verisi yaklaşık ${fmt(age,0)} günlük. İki haftadan eski veride konumlar güvenilmezdir; ${tleCfg.mode==='auto'?'bağlantınızı kontrol edin':'yeni dosya indirin'}.`,en:Tx`The TLE data is about ${fmt(age,0)} days old. Positions are unreliable beyond two weeks; ${tleCfg.mode==='auto'?Tx('check your connection'):Tx('download a fresh file')}.`});
 }
 
 /* ---------- olaylar ---------- */
@@ -209,7 +209,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='tleIn'){const f=t.files[0];if(!f)return;const txt=await f.text();t.value='';const p=parseAny(txt);
     if(!p.objs.length){toast(L('Bu dosyada LEO için okunabilir TLE/OMM kaydı bulunamadı.','No readable LEO TLE/OMM records were found in this file.'));return}
     await idb.set('file2',{t:Date.now(),name:f.name,objs:p.objs,high:p.high,skipped:p.skipped});tleSet(p.objs,{extra:p.high,skipped:p.skipped,src:'file',name:f.name,t:Date.now()});update();
-    toast(L(`${fmt(p.objs.length,0)} nesne yüklendi.`,`${fmt(p.objs.length,0)} objects loaded.`))}
+    toast(L(`${fmt(p.objs.length,0)} nesne yüklendi.`,Tx`${fmt(p.objs.length,0)} objects loaded.`))}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;

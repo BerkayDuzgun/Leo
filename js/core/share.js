@@ -10,7 +10,7 @@ function cleanProject(p){
   // Tür denetimi: null yalnızca sayı alanlarında anlamlıdır (boş kutu)
   const fix=(o,b)=>{for(const k in b){if(Array.isArray(b[k]))continue;if(b[k]&&typeof b[k]==='object')o[k]&&typeof o[k]==='object'?fix(o[k],b[k]):o[k]=clone(b[k]);else if(typeof b[k]!=='number'&&typeof o[k]!==typeof b[k])o[k]=b[k]}};fix(s,d);
   const pick=(o,k,set,def)=>{if(!set.includes(o[k]))o[k]=def};
-  pick(s,'lang',['tr','en'],'tr');pick(s,'tab',['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'],'mission');
+  pick(s,'lang',Object.keys(LANGS),'en');pick(s,'tab',['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'],'mission');
   pick(s.m,'type',Object.keys(TYPES),'eo');if(s.m.count!=null)s.m.count=clamp(Math.round(s.m.count),1,MAXN);pick(s.sus,'prop',Object.keys(PROP),'none');pick(s.fin,'cur',['USD','EUR','TRY'],'USD');pick(s.fin,'lclass',Object.keys(LCL),'ride');pick(s.reg,'band',['',...Object.keys(BANDS)],'');
   for(const k in s.fin.fx)if(!(s.fin.fx[k]>0))s.fin.fx[k]=d.fin.fx[k];
   s.env.sw=s.env.sw.replace(/[^a-z0-9]/gi,'')||'auto';if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(s.plan.launch))s.plan.launch='';
@@ -23,7 +23,7 @@ function cleanStation(c){
   if(!c||typeof c!=='object')return null;const lat=+c.lat,lon=+c.lon,n=String(c.n??'').replace(/[<>]/g,'').trim().slice(0,24),id=String(c.id??'').replace(/[^a-z0-9]/gi,'').slice(0,12);
   return n&&id&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{id,n,lat:+lat.toFixed(3),lon:+lon.toFixed(3),on:c.on!==false}:null}
 
-const lostTxt=n=>n?L(` Sınır ${MAXSC} kayıt olduğu için en eski ${n} kayıt düştü.`,` The limit is ${MAXSC}, so the oldest ${n} were dropped.`):'';
+const lostTxt=n=>n?L(` Sınır ${MAXSC} kayıt olduğu için en eski ${n} kayıt düştü.`,Tx` The limit is ${MAXSC}, so the oldest ${n} were dropped.`):'';
 let SHARED=false; // true iken görüntülenen proje, ziyaretçinin kendi kaydının üstüne yazılmaz
 const b64u={enc:b=>{let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
@@ -34,7 +34,7 @@ async function pipeBytes(bytes,T,max=1e6){ // açılan veri 1 MB'ı geçerse dur
 // Yalnızca varsayılandan farklı alanlar yazılır: bağlantı kısa kalır.
 function diffObj(a,b){const o={};for(const k in a){if(a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])){const d=diffObj(a[k],b?.[k]||{});if(Object.keys(d).length)o[k]=d}else if(JSON.stringify(a[k])!==JSON.stringify(b?.[k]))o[k]=a[k]}return o}
 async function shareEncode(st){
-  const p=clone(st);delete p.scenarios;delete p.tab;delete p.example;const d=diffObj(p,defaults());d.v=2;const j=new TextEncoder().encode(JSON.stringify(d));
+  const p=clone(st);delete p.scenarios;delete p.tab;delete p.lang;delete p.example;const d=diffObj(p,defaults());d.v=2;const j=new TextEncoder().encode(JSON.stringify(d));
   return window.CompressionStream?'1'+b64u.enc(await pipeBytes(j,new CompressionStream('deflate-raw'))):'0'+b64u.enc(j)}
 async function shareDecode(s){
   if(s.length>60000)throw new Error('çok uzun');const b=b64u.dec(s.slice(1)),j=s[0]==='1'?await pipeBytes(b,new DecompressionStream('deflate-raw')):b;
@@ -52,7 +52,7 @@ function mergeScenarios(...lists){const seen=new Set(),all=lists.flat().filter(x
 // Paylaşılan projeye bakarken tarayıcıdaki kendi projeyi, üstüne yazılmadan önce senaryo olarak saklar.
 function keepOwn(){const own=loadLocal();if(!own||!own.m)return {list:[],kept:false};const c=cleanProject(own);return {list:[...c.scenarios,scenarioOf(c,compute(c),(c.m.name||L('Adsız','Untitled'))+L(' (önceki)',' (previous)'))],kept:true}}
 function leaveShared(){SHARED=false;shareBar();try{history.replaceState(null,'','#'+S.tab)}catch(_){}}
-const scenarioOf=(st,R,name)=>{const c=clone(st);delete c.scenarios;return {name,type:c.m.type,ts:new Date().toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{dateStyle:'short',timeStyle:'short'}),state:c,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}}};
+const scenarioOf=(st,R,name)=>{const c=clone(st);delete c.scenarios;return {name,type:c.m.type,ts:new Date().toLocaleString(dLoc(),{dateStyle:'short',timeStyle:'short'}),state:c,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}}};
 document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id==='btnShare')shareLink();
   else if(id==='btnShareSys')navigator.share?.({title:S.m.name||'Low Earth Orbit İ.M.T.',url:$('#shareUrl').value}).catch(()=>{});

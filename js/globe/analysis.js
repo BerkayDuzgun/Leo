@@ -12,14 +12,14 @@ function chGabbard(P,C,W,th=TH_LIGHT,H=220){ // her parça iki nokta: yerberi ve
   const ts=idx.map(i=>C.T[i]).sort((a,b)=>a-b),t0=ts[Math.floor(ts.length*.01)],t1=ts[Math.floor(ts.length*.985)],top=Math.min(3000,Math.max(1000,idx.map(i=>C.apo[i]).sort((a,b)=>a-b)[Math.floor(idx.length*.98)])),x=t=>L0+(t-t0)/(t1-t0||1)*(R0-L0),y=h=>B0-h/top*(B0-T0);
   niceTicks(0,top,5).forEach(v=>it.push(['l',L0,y(v),R0,y(v),{s:th.grid,lw:.6}],['t',L0-5,y(v)+3,fmt(v,0),{z:8,c:th.muted,a:'r'}]));niceTicks(t0,t1,5).forEach(v=>it.push(['t',x(v),B0+12,fmt(v,0),{z:8,c:th.muted,a:'c'}]));
   const st=Math.max(1,Math.ceil(idx.length/700));for(let k=0;k<idx.length;k+=st){const i=idx[k];if(C.T[i]<t0||C.T[i]>t1||C.apo[i]>top)continue;const X=x(C.T[i]),f=col[C.par[i]];it.push(['c',X,y(C.apo[i]),1.5,{f}],['c',X,y(C.per[i]),1.5,{f}])}
-  it.push(['l',L0,y(P.h),R0,y(P.h),{s:th.ink,lw:.8,d:[4,3]}],['t',R0,y(P.h)-4,L(`çarpışma ${fmt(P.h,0)} km`,`impact ${fmt(P.h,0)} km`),{z:8,c:th.ink,a:'r'}],['t',(L0+R0)/2,H-5,L('Periyot (dk)','Period (min)'),{z:8,c:th.muted,a:'c'}],['t',W-8,9,'km',{z:8,c:th.muted,a:'r'}]);
+  it.push(['l',L0,y(P.h),R0,y(P.h),{s:th.ink,lw:.8,d:[4,3]}],['t',R0,y(P.h)-4,L(`çarpışma ${fmt(P.h,0)} km`,Tx`impact ${fmt(P.h,0)} km`),{z:8,c:th.ink,a:'r'}],['t',(L0+R0)/2,H-5,L('Periyot (dk)','Period (min)'),{z:8,c:th.muted,a:'c'}],['t',W-8,9,'km',{z:8,c:th.muted,a:'r'}]);
   anLegend(it,P,L0,th);return {w:W,h:H,it}}
 
 function chRemain(P,C,W,th=TH_LIGHT,H=220){ // yörüngede kalan parça oranı
   const col=serC(th),it=[],L0=34,R0=W-12,T0=20,B0=H-30,life=[...C.life].sort((a,b)=>a-b),p90=life[Math.floor(life.length*.85)],X1=p90<.4?.5:p90<2?2:p90<8?10:25,x=t=>L0+t/X1*(R0-L0),y=v=>B0-v*(B0-T0);
   for(let v=0;v<=1.001;v+=.25)it.push(['l',L0,y(v),R0,y(v),{s:th.grid,lw:.6}],['t',L0-5,y(v)+3,fmt(v*100,0),{z:8,c:th.muted,a:'r'}]);niceTicks(0,X1,5).forEach(v=>it.push(['t',x(v),B0+12,X1<1?fmt(v*12,0):fmt(v,0),{z:8,c:th.muted,a:'c'}]));
   for(const p of [1,0]){const pts=[];for(let k=0;k<=60;k++){const t=k/60*X1;pts.push([x(t),y(alive(C,t,p))])}it.push(['pl',pts,{s:col[p],lw:2}])}
-  const o=P.ev&&P.ev.obs.left;if(o&&o[0]<=X1){it.push(['c',x(o[0]),y(o[1]),4.2,{f:th.ink,s:th.bg,lw:2}],['t',x(o[0])+(o[0]>X1*.6?-9:9),y(o[1])-8,L(`gerçek: %${fmt(o[1]*100,0)}`,`observed: ${fmt(o[1]*100,0)}%`),{z:8.5,c:th.ink,b:1,a:o[0]>X1*.6?'r':'l'}])}
+  const o=P.ev&&P.ev.obs.left;if(o&&o[0]<=X1){it.push(['c',x(o[0]),y(o[1]),4.2,{f:th.ink,s:th.bg,lw:2}],['t',x(o[0])+(o[0]>X1*.6?-9:9),y(o[1])-8,L(`gerçek: %${fmt(o[1]*100,0)}`,Tx`observed: ${fmt(o[1]*100,0)}%`),{z:8.5,c:th.ink,b:1,a:o[0]>X1*.6?'r':'l'}])}
   it.push(['t',(L0+R0)/2,H-5,X1<1?L('Çarpışmadan sonra geçen ay','Months after impact'):L('Çarpışmadan sonra geçen yıl','Years after impact'),{z:8,c:th.muted,a:'c'}],['t',W-12,9,'%',{z:8,c:th.muted,a:'r'}]);anLegend(it,P,L0,th);return {w:W,h:H,it}}
 
 function chDv(P,C,W,th=TH_LIGHT,H=200){ // hız dağılımı: logaritmik dilimlerde yığılmış sütun
@@ -35,7 +35,7 @@ function chSize(P,W,th=TH_LIGHT,H=200){ // Lc'den büyük parça sayısı, iki e
   it.push(['pl',[[x(-3),y(Math.log10(nMax))],[x(0),y(Math.max(0,Math.log10(sbmN(P.Me,1))))]],{s:serC(th)[0],lw:2}]);
   [[-3,'1 mm'],[-2,'1 cm'],[-1,'10 cm'],[0,'1 m']].forEach(([l,t])=>it.push(['t',x(l),B0+12,t,{z:8,c:th.muted,a:l===-3?'l':l===0?'r':'c'}]));
   [[-2,L('öldürücü','lethal')],[-1,L('izlenebilir','trackable')]].forEach(([l,t])=>{const N=sbmN(P.Me,10**l);it.push(['c',x(l),y(Math.log10(N)),4.2,{f:serC(th)[0],s:th.bg,lw:2}],['t',x(l)+8,y(Math.log10(N))-6,`${t}: ${fmt(N,0)}`,{z:8.5,c:th.ink,b:1}])});
-  if(P.ev)it.push(['c',x(-1),y(Math.log10(P.ev.obs.N)),4.2,{f:th.ink,s:th.bg,lw:2}],['t',x(-1)-8,y(Math.log10(P.ev.obs.N))+(P.ev.obs.N>P.N10?-6:14),L(`kataloglanan: ${fmt(P.ev.obs.N,0)}`,`catalogued: ${fmt(P.ev.obs.N,0)}`),{z:8.5,c:th.ink,a:'r'}]);
+  if(P.ev)it.push(['c',x(-1),y(Math.log10(P.ev.obs.N)),4.2,{f:th.ink,s:th.bg,lw:2}],['t',x(-1)-8,y(Math.log10(P.ev.obs.N))+(P.ev.obs.N>P.N10?-6:14),L(`kataloglanan: ${fmt(P.ev.obs.N,0)}`,Tx`catalogued: ${fmt(P.ev.obs.N,0)}`),{z:8.5,c:th.ink,a:'r'}]);
   it.push(['t',(L0+R0)/2,H-5,L('Parça boyutu','Fragment size'),{z:8,c:th.muted,a:'c'}]);return {w:W,h:H,it}}
 
 const SHH=[200,50,28]; // 200–1600 km, 50 km dilim
@@ -54,14 +54,14 @@ function anStats(P,C){
   const q=a=>{const s=[...a].sort((x,y)=>x-y);return p=>s[Math.floor(p*(s.length-1))]},dv=q(C.dv),am=q(C.am);let mass=0,hi=0;for(let k=0;k<C.n;k++){mass+=C.ms[k]*C.w;if(C.apo[k]>P.h+200)hi++}
   return {y1:alive(C,1),y5:alive(C,5),y25:alive(C,25),peak:[h0+pk*dh,h0+(pk+1)*dh,now[pk],pop?pop[pk]:null],own:now[i],hit,dv50:dv(.5)*1000,dv95:dv(.95)*1000,am50:am(.5),mass,hi:hi/C.n}}
 
-const pctS=v=>S.lang==='en'?fmt(v*100,0)+'%':'%'+fmt(v*100,0);
+const pctS=v=>pcW(fmt(v*100,0));
 function anPair(){const e=EVENTS.find(x=>x.id===AN.ev);return e?evPair(e):CJ.cur}
 function outAnalysis(){ // ağır hesap: yalnızca Risk adımı açıkken, kısa gecikmeyle
   const el=$('#anBox');if(!el||!LAST)return;clearTimeout(AN.t);if(S.tab!=='risk'){AN.dirty=true;return}AN.dirty=false;
   AN.t=setTimeout(()=>{const P=anPair();if(!P){el.innerHTML='';return}const C=cloudOf(P),A=anStats(P,C),th=document.documentElement.dataset.theme==='dark'?TH_DARK:TH_LIGHT,[nA,nB]=anNames(P),W=470,
     fig=(t,d,ch)=>ch?`<figure class="anf"><figcaption><b>${t}</b><small>${d}</small></figcaption>${svgOf(ch)}</figure>`:'';
    el.innerHTML=`<div class="card"><h3>${L('Enkaz çözümlemesi','Debris analysis')}: ${esc(nA)} × ${esc(nB)}</h3>
-    <p class="lead">${L(`NASA standart kırılma modeliyle ${fmt(P.N10,0)} izlenebilir parça (≥10 cm) üretildi; her birinin boyutu, kütlesi, hızı ve sürüklenme ömrü ayrı hesaplandı.`,`The NASA standard breakup model produced ${fmt(P.N10,0)} trackable fragments (≥10 cm); size, mass, speed and drag lifetime were computed for each one.`)}${P.ev?'':' '+L('Doğrudan çarpma varsayılır.','A direct hit is assumed.')}</p>
+    <p class="lead">${L(`NASA standart kırılma modeliyle ${fmt(P.N10,0)} izlenebilir parça (≥10 cm) üretildi; her birinin boyutu, kütlesi, hızı ve sürüklenme ömrü ayrı hesaplandı.`,Tx`The NASA standard breakup model produced ${fmt(P.N10,0)} trackable fragments (≥10 cm); size, mass, speed and drag lifetime were computed for each one.`)}${P.ev?'':' '+L('Doğrudan çarpma varsayılır.','A direct hit is assumed.')}</p>
     ${AN.ev?`<p><button class="btn sm" id="anOwn">← ${L('Kendi senaryoma dön','Back to my scenario')}</button></p>`:''}
     <div class="kpis">${kpi(L('1 yıl sonra yörüngede','In orbit after 1 year'),pctS(A.y1),'')}${kpi(L('5 yıl sonra','After 5 years'),pctS(A.y5),'')}${kpi(L('25 yıl sonra','After 25 years'),pctS(A.y25),'')}
      ${kpi(L('Ortanca saçılma hızı','Median ejection speed'),fmt(A.dv50,0),'m/s')}${kpi(L('200 km’den fazla yükselen parça','Fragments thrown 200+ km higher'),pctS(A.hi),'')}${P.ev?kpi(L('Gerçekte kataloglanan','Actually catalogued'),fmt(P.ev.obs.N,0),''):kpi(L('Filonuza 1 yılda ≥1 cm isabet','≥1 cm hit on your fleet in 1 year'),sci(A.hit),'')}</div>
@@ -71,9 +71,9 @@ function outAnalysis(){ // ağır hesap: yalnızca Risk adımı açıkken, kısa
      ${fig(L('Boyut dağılımı','Size distribution'),L('Yatay eksendeki boyuttan büyük parça sayısı. 1 cm’lik parça bile bir uyduyu durdurabilir.','Number of fragments larger than the size on the axis. Even a 1 cm piece can disable a satellite.'),chSize(P,W,th))}
      ${fig(L('Saçılma hızları','Ejection speeds'),L('Çarpışmanın parçalara kazandırdığı ek hız.','Extra speed the collision gives to the fragments.'),chDv(P,C,W,th))}
      <div class="anf"><b>${L('Ne anlama geliyor?','What does it mean?')}</b><ul class="notes">
-      ${li(A.y25>.4?'t-bad':A.y25>.1?'t-warn':'t-good',A.y25>.4?L('Kalıcı bir enkaz kuşağı oluşur.','It creates a lasting debris belt.'):A.y25>.1?L('Enkazın bir bölümü onlarca yıl kalır.','Part of the debris stays for decades.'):L('Atmosfer enkazın çoğunu temizler.','The atmosphere clears most of the debris.'),L(`Parçaların ${pctS(A.y25)} kadarı 25 yıl sonra hâlâ yörüngede.`,`About ${pctS(A.y25)} of the fragments are still in orbit after 25 years.`))}
-      ${li('',L(`En yoğun dilim ${A.peak[0]}–${A.peak[1]} km.`,`The densest band is ${A.peak[0]}–${A.peak[1]} km.`),A.peak[3]!=null?L(`Buraya ortalama ${fmt(A.peak[2],0)} parça eklenir; bugün ${fmt(A.peak[3],0)} nesne var (+${pctS(A.peak[2]/Math.max(1,A.peak[3]))}).`,`It gains about ${fmt(A.peak[2],0)} fragments; today it holds ${fmt(A.peak[3],0)} objects (+${pctS(A.peak[2]/Math.max(1,A.peak[3]))}).`):L(`İlk haftalarda ortalama ${fmt(A.peak[2],0)} parça bu dilimde bulunur.`,`About ${fmt(A.peak[2],0)} fragments are in this band in the first weeks.`))}
-      ${P.ev?li('',L(`Model ${fmt(P.N10,0)}, katalog ${fmt(P.ev.obs.N,0)} parça.`,`Model ${fmt(P.N10,0)}, catalogue ${fmt(P.ev.obs.N,0)} fragments.`),L('Model ortalama bir uyduya göre ayarlıdır; gerçek olaylarda sayı 2–4 kat farklı çıkabilir. Kütlesi ya da hızı yayımlanmamış değerler varsayımdır.','The model is tuned to an average satellite; real events can differ by a factor of 2–4. Masses or speeds that were never published are assumptions.')):''}
+      ${li(A.y25>.4?'t-bad':A.y25>.1?'t-warn':'t-good',A.y25>.4?L('Kalıcı bir enkaz kuşağı oluşur.','It creates a lasting debris belt.'):A.y25>.1?L('Enkazın bir bölümü onlarca yıl kalır.','Part of the debris stays for decades.'):L('Atmosfer enkazın çoğunu temizler.','The atmosphere clears most of the debris.'),L(`Parçaların ${pctS(A.y25)} kadarı 25 yıl sonra hâlâ yörüngede.`,Tx`About ${pctS(A.y25)} of the fragments are still in orbit after 25 years.`))}
+      ${li('',L(`En yoğun dilim ${A.peak[0]}–${A.peak[1]} km.`,Tx`The densest band is ${A.peak[0]}–${A.peak[1]} km.`),A.peak[3]!=null?L(`Buraya ortalama ${fmt(A.peak[2],0)} parça eklenir; bugün ${fmt(A.peak[3],0)} nesne var (+${pctS(A.peak[2]/Math.max(1,A.peak[3]))}).`,Tx`It gains about ${fmt(A.peak[2],0)} fragments; today it holds ${fmt(A.peak[3],0)} objects (+${pctS(A.peak[2]/Math.max(1,A.peak[3]))}).`):L(`İlk haftalarda ortalama ${fmt(A.peak[2],0)} parça bu dilimde bulunur.`,Tx`About ${fmt(A.peak[2],0)} fragments are in this band in the first weeks.`))}
+      ${P.ev?li('',L(`Model ${fmt(P.N10,0)}, katalog ${fmt(P.ev.obs.N,0)} parça.`,Tx`Model ${fmt(P.N10,0)}, catalogue ${fmt(P.ev.obs.N,0)} fragments.`),L('Model ortalama bir uyduya göre ayarlıdır; gerçek olaylarda sayı 2–4 kat farklı çıkabilir. Kütlesi ya da hızı yayımlanmamış değerler varsayımdır.','The model is tuned to an average satellite; real events can differ by a factor of 2–4. Masses or speeds that were never published are assumptions.')):''}
      </ul></div></div>
     <p class="muted small">${L('Yöntem: NASA SBM (Johnson ve ark., 2001), boyut N ∝ Lc⁻¹·⁷¹, A/M ve Δv lognormal. Ömür, sabit ortalama güneş etkinliğinde sürüklenmeyle hesaplanır; güneş basıncı ve parçaların kendi aralarındaki çarpışmalar yoktur.','Method: NASA SBM (Johnson et al., 2001), size N ∝ Lc⁻¹·⁷¹, lognormal A/M and Δv. Lifetimes use drag at constant mean solar activity; solar pressure and collisions between fragments are not included.')}</p></div>`},AN.first?220:30);AN.first=true}
 document.addEventListener('click',e=>{if(e.target.closest('#anOwn')){AN.ev='';outAnalysis()}});

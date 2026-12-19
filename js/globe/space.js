@@ -80,7 +80,7 @@ function cloudLoad(back=1){ // son tam gün; görüntü işlenmemişse bir önce
       const t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.wrapS=THREE.RepeatWrapping;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;SPC.cloud.material.uniforms.cT.value=t;SPC.cloud.material.uniforms.res.value.set(w,w/2);SPC.day=day;SPC.t0=performance.now();if(!$('#glLayers').hidden)layersUI()},
     undefined,()=>back<3?cloudLoad(back+1):cloudFail())}
 const cloudFail=()=>{SPC.day='';if(!$('#glLayers').hidden)layersUI()};
-const cloudNote=()=>/^\d/.test(SPC.day)?` <small>NASA, ${new Date(SPC.day+'T12:00Z').toLocaleDateString(L('tr-TR','en-GB'),{day:'numeric',month:'short',timeZone:'UTC'})}</small>`:'';
+const cloudNote=()=>/^\d/.test(SPC.day)?` <small>NASA, ${new Date(SPC.day+'T12:00Z').toLocaleDateString(dLoc(),{day:'numeric',month:'short',timeZone:'UTC'})}</small>`:'';
 
 function aurora(){ // manyetik kutupların çevresindeki halka, yalnız gece tarafında
   const m=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0172,128,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},t:{value:0},op:{value:1},sh:{value:0}},

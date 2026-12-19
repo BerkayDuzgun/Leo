@@ -40,7 +40,7 @@ function evPair(ev){const g=evGeom(ev),m1=ev.a.m,m2=ev.b.m,vr=g.vr,ms=Math.min(m
   return {ev,g,ob:{n:evN(ev.b.n),id:'',alt:ev.h,inc:ev.b.i||0,raan:0,cls:ev.b.cls,kind:ev.b.k},m1,m2,h:ev.h,v:g.v,a:g.ang,vr,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(vr*1e3)**2/1e6,Rhb:(sizeOf(m1)+sizeOf(m2))/2000,miss:0,pc:1,dh:0,life:decayYears(ev.h)/solarFactor(ev.obs.F,ev.h)}}
 
 function outEvents(){
-  const el=$('#evBox');if(!el)return;const d=t=>new Date(t).toLocaleDateString(S.lang==='en'?'en-GB':'tr-TR',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+  const el=$('#evBox');if(!el)return;const d=t=>new Date(t).toLocaleDateString(dLoc(),{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
   el.innerHTML=`<div class="card"><h3>${L('Yaşanmış olaylar','Events that really happened')}</h3><p class="lead">${L('Gerçek çarpışma ve uydu vurma olaylarını 3B izleyin. Parçalar NASA modeliyle üretilir; kataloglanan gerçek sayılarla karşılaştırma simülasyonun altındaki çözümlemede görünür.','Watch real collisions and satellite intercepts in 3D. Fragments come from the NASA model; the analysis below the simulator compares them with the numbers actually catalogued.')}</p>
    <div class="evs">${EVENTS.map(e=>`<article class="ev"><small>${d(e.t)} · ${e.h} km</small><h4>${esc(L(e.tr,e.en))}</h4><p>${esc(L(e.dtr,e.den))}</p>
      <dl><dt>${L('Çarpma hızı','Impact speed')}</dt><dd>${e.vrA?'~':''}${fmt(e.vr,1)} km/s</dd><dt>${L('Kataloglanan parça','Catalogued pieces')}</dt><dd>${fmt(e.obs.N,0)}</dd></dl>

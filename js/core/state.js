@@ -3,7 +3,7 @@
 /* ============ state ============ */
 function defaults(){
   const t=TYPES.eo;
-  return {v:2,lang:'tr',tab:'mission',example:true,
+  return {v:2,lang:'en',tab:'mission',example:true,
     m:{name:'OrbitTech',type:'eo',...clone(t.p)},
     sus:{mitigation:true,deorbit:true,cola:true,passivation:false,trackable:true,brightness:false,solar:30,water:90,carbon:false,reusable:true,prop:'elec'},
     fin:{launch:t.f[0],dev:t.f[1],ground:t.f[2],opex:t.f[3],ins:t.f[4],primary:t.f[5],secondary:t.f[6],gov:t.f[7],data:t.f[8],partner:t.f[9],growth:12,ramp:60,discount:10,horizon:7,target:20,replace:true,succ:95,grant:0,lclass:'ride',ppk:6500,cur:'USD',fx:{...FX0},fxDate:''},

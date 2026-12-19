@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
-const exportsList = 'GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun';
+const exportsList = 'Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -283,6 +283,21 @@ test('afet senaryosu: aynı proje günün her saatinde aynı sonucu verir', () =
     const eski = X.GL.t0; X.GL.t0 = undefined; const m = [0, 7, 14, 21].map(h => X.quakeRun(st, R, 38.42, 27.14, { t0: Date.UTC(2026, 11, 19, h) }).med); X.GL.t0 = eski;
     assert.ok(Math.max(...m) <= Math.min(...m) * 1.25 + 10, `${n} uydu: ${m.map(x => x.toFixed(0))}`);
   }
+});
+
+test('diller: şablon, çoğul ve biçim', () => {
+  const st = X.defaults(); assert.equal(st.lang, 'en'); X.setS(st); const f = n => X.L(`${n} uydu`, X.Tx`${n} test satellite${n > 1 ? 's' : ''}`);
+  X.I18N.de = { '{0} test satellite{1}': '{0} {1?Satelliten:Satellit}', Orbit: 'Umlaufbahn' };
+  assert.equal(f(2), '2 test satellites'); st.lang = 'tr'; assert.equal(f(2), '2 uydu');
+  st.lang = 'de'; assert.equal(f(2), '2 Satelliten'); assert.equal(f(1), '1 Satellit'); assert.equal(X.L('Yörünge', 'Orbit'), 'Umlaufbahn'); assert.equal(X.L('Yok', 'Not listed'), 'Not listed');
+  assert.equal(X.fmt(1234.5), '1.234,5'); assert.equal(X.pcW('5'), '5\u00a0%'); st.lang = 'en'; assert.equal(X.pcW('5'), '5%'); delete X.I18N.de;
+});
+
+test('dil sözlükleri yüklenir ve yer tutucuları uydurmaz', () => {
+  const dir = path.join(ROOT, 'js/i18n'), L = {}; for (const f of fs.readdirSync(dir)) vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), { I18N: L });
+  assert.deepEqual(Object.keys(L).sort(), Object.keys(X.LANGS).filter(k => k !== 'en' && k !== 'tr').sort());
+  const ph = s => new Set(s.match(/\{\d+/g) || []);
+  for (const l in L) { assert.ok(Object.keys(L[l]).length > 2500, l); for (const k in L[l]) { const a = ph(k); for (const p of ph(L[l][k])) assert.ok(a.has(p), `${l}: ${k}`); } }
 });
 
 test('büyük filo örneği bütün düzlemleri kapsar', () => {

@@ -34,11 +34,11 @@ async function swFetch(force){
 }
 function swInfoText(st,R){
   const e=st.env||{},F=R.F,fac=solarFactor(F,R.h);
-  const eff=L(`Bu irtifada atmosfer yoğunluğu ortalamanın ${fmt(fac,2)} katı; yörünge ömrü buna göre ölçeklendi.`,`At this altitude air density is ${fmt(fac,2)}× the average; orbit lifetime is scaled accordingly.`);
-  if(e.sw==='manual')return L(`Elle girilen F10.7 = ${fmt(F,0)} sfu. `,`Manual F10.7 = ${fmt(F,0)} sfu. `)+eff;
+  const eff=L(`Bu irtifada atmosfer yoğunluğu ortalamanın ${fmt(fac,2)} katı; yörünge ömrü buna göre ölçeklendi.`,Tx`At this altitude air density is ${fmt(fac,2)}× the average; orbit lifetime is scaled accordingly.`);
+  if(e.sw==='manual')return L(`Elle girilen F10.7 = ${fmt(F,0)} sfu. `,Tx`Manual F10.7 = ${fmt(F,0)} sfu. `)+eff;
   if(e.sw==='off')return L('Ortalama güneş aktivitesi varsayıldı (F10.7 = 140 sfu).','Average solar activity assumed (F10.7 = 140 sfu).');
   const [,hit]=swMission(st),life=clamp(Math.round(nz(st.m.life))||5,1,30);
-  const cur=SW.cur!=null?L(`Son ölçüm ${fmt(SW.cur,0)} sfu (${String(SW.curT).slice(0,10)}). `,`Latest measurement ${fmt(SW.cur,0)} sfu (${String(SW.curT).slice(0,10)}). `):'';
-  return (SW.pred.length?cur+L(`Görev boyunca beklenen ortalama F10.7 = ${fmt(F,0)} sfu (NOAA tahmini ${hit} ay, kalan ${life*12-hit} ay için uzun dönem ortalaması ${F_LONG}). `,`Expected mean F10.7 over the mission = ${fmt(F,0)} sfu (NOAA forecast for ${hit} months, long-term mean ${F_LONG} for the other ${life*12-hit}). `)+eff
+  const cur=SW.cur!=null?L(`Son ölçüm ${fmt(SW.cur,0)} sfu (${String(SW.curT).slice(0,10)}). `,Tx`Latest measurement ${fmt(SW.cur,0)} sfu (${String(SW.curT).slice(0,10)}). `):'';
+  return (SW.pred.length?cur+L(`Görev boyunca beklenen ortalama F10.7 = ${fmt(F,0)} sfu (NOAA tahmini ${hit} ay, kalan ${life*12-hit} ay için uzun dönem ortalaması ${F_LONG}). `,Tx`Expected mean F10.7 over the mission = ${fmt(F,0)} sfu (NOAA forecast for ${hit} months, long-term mean ${F_LONG} for the other ${life*12-hit}). `)+eff
     :SW.err?L('NOAA verisine ulaşılamadı; ortalama aktivite (140 sfu) kullanılıyor.','Could not reach NOAA; average activity (140 sfu) is used.'):L('NOAA verisi yükleniyor…','Loading NOAA data…'));
 }

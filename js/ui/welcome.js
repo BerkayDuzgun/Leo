@@ -11,7 +11,7 @@ function welcomeOpen(){
     <button data-w="show"><b>${L('Sunumu izle','Watch the presentation')}</b><span>${L('Uydular, çarpışma ve sonuç: kendi kendine ilerler','Satellites, a collision and the result: it runs by itself')}</span></button>
     <button data-w="new"><b>${L('Sıfırdan başla','Start from scratch')}</b><span>${L('Boş bir proje açın, adım adım doldurun','Open an empty project and fill it in step by step')}</span></button>
     <button data-w="sim"><b>${L('Çarpışmayı izle','Watch the collision')}</b><span>${L('2009’daki Iridium–Cosmos çarpışmasını 3B canlandırın','Replay the 2009 Iridium–Cosmos collision in 3D')}</span></button></div>
-   <button class="btn sm" data-w="lang">${S.lang==='en'?'Türkçe':'English'}</button>`;
+   <select class="btn sm lang" aria-label="${L('Dil','Language')}">${langOpts()}</select>`;
   if(!d.open)d.showModal()}
 function newProject(){
   const keep=S.scenarios,lang=S.lang;S=defaults();S.scenarios=keep;S.lang=lang;S.example=false;S.m.name='';Object.keys(S.reg).forEach(k=>S.reg[k]=typeof S.reg[k]==='boolean'?false:'');
@@ -32,7 +32,7 @@ function tourStep(i){
     const ph=p.offsetHeight,y=r.top+H+16+ph<innerHeight?r.top+H+16:Math.max(10,r.top-ph-16);p.style.left=clamp(r.left,10,innerWidth-p.offsetWidth-10)+'px';p.style.top=y+'px';(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true})})}
 function whenGlobe(f,n=0){if(GL.ready)return f();if(GL.failed||n>60)return toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));if(!n)toast(L('3B görünüm yükleniyor…','Loading the 3D view…'));setTimeout(()=>whenGlobe(f,n+1),300)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w],#btnHelp');if(!b)return;if(b.id==='btnHelp')return welcomeOpen();const w=b.dataset.w;
-  if(w==='next')return tourStep(tourI+1);if(w==='end')return tourStep(-1);if(w==='lang'){$('#btnLang').click();return welcomeOpen()}
+  if(w==='next')return tourStep(tourI+1);if(w==='end')return tourStep(-1);
   $('#welcome')?.close();if(w==='ex'){showTab('mission');tourStep(0)}
   else if(w==='new'){showTab('mission');if(!S.example)return toast(L('Açık bir projeniz var. Sıfırlamak için “Yeni proje” düğmesini kullanın.','You have a project open. Use “New project” to reset it.'));newProject();$('#f-m-name')?.focus()}
   else if(w==='show')whenGlobe(showStart);

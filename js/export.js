@@ -15,7 +15,7 @@ async function askAi(){
     else if(c!=='cancelled')toast(L('Değerlendirme alınamadı. Yeniden deneyebilirsiniz.','Could not get the review. You can try again.'))}
   finally{b.disabled=false;sp.hidden=true}
 }
-const pdfSafe=t=>[...t].map(ch=>ch==='\n'||PDF_CHARS.includes(ch)?ch:'?').join('');
+const pdfSafe=t=>[...t.replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/„/g,'"')].map(ch=>ch==='\n'||PDF_CHARS.includes(ch)?ch:'?').join('');
 // Nakit akışı: Türkçe Excel'de doğrudan açılsın diye ';' ayırıcı, virgüllü ondalık ve BOM; İngilizcede ',' ve nokta
 function cashCsv(R){const en=S.lang==='en',s=en?',':';',k=CUR().r,u=cu(),d=v=>en?v.toFixed(3):v.toFixed(3).replace('.',',');
   return '\uFEFF'+[[L('Yıl','Year'),...[L('Gelir','Revenue'),L('Gider','Cost'),L('Net','Net'),L('Kümülatif','Cumulative'),L('İskontolu kümülatif','Discounted cumulative')].map(h=>`${h} (${u})`)].join(s),...R.fin.base.rows.map(r=>[r.y,...[r.rev,r.cost,r.net,r.cum,r.dcum].map(v=>d(v*k))].join(s))].join('\r\n')}

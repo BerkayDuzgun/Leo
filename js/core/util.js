@@ -3,9 +3,24 @@
 /* ============ helpers ============ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let S;
-const L=(tr,en)=>S.lang==='en'?en:tr;
+/* Diller. Metinler kodda L('türkçe','english') çiftidir; öteki dillerin karşılığı js/i18n/<dil>.js sözlüğünde İngilizce metne göre aranır.
+   İçinde değer olan İngilizce cümle Tx`…${x}…` ile yazılır: sözlük anahtarı "…{0}…" olur. {0?A:B}: değer doluysa A, boşsa B (çoğul ekleri için). */
+const LANGS={en:['English','en-GB','en-US'],tr:['Türkçe','tr-TR','tr-TR'],de:['Deutsch','de-DE','de-DE'],fr:['Français','fr-FR','fr-FR'],es:['Español','es-ES','es-ES'],pt:['Português','pt-BR','pt-BR'],fi:['Suomi','fi-FI','fi-FI']};
+const I18N={},dLoc=()=>LANGS[S.lang][1],nLoc=()=>LANGS[S.lang][2];
+const trd=s=>I18N[S.lang]?.[s]??s;
+function Tx(s,...v){
+  if(!s?.raw)return trd(s);const d=I18N[S?.lang],k=d&&d[s.reduce((a,x,i)=>a+'{'+(i-1)+'}'+x)];
+  return k?k.replace(/\{(\d+)(?:\?([^{}:]*):([^{}]*))?\}/g,(_,i,a,b)=>a==null?v[i]:v[i]?a:b):s.reduce((a,x,i)=>a+v[i-1]+x)}
+const L=(tr,en)=>S.lang==='tr'?tr:S.lang==='en'?en:trd(en);
+const lcN=s=>S.lang==='de'?s:String(s).toLocaleLowerCase(nLoc()); // cümle içinde küçük harf; Almancada adlar büyük kalır
+const pcW=n=>({tr:'%'+n,en:n+'%',pt:n+'%'})[S.lang]??n+'\u00a0%'; // yüzde işaretinin yeri dile göre değişir
+// Dil seçimi projeden ayrı saklanır: yenileme, yeni proje ya da paylaşılan bağlantı onu değiştirmez
+const LANGKEY='leo-lang';
+const langSaved=()=>{try{const l=localStorage.getItem(LANGKEY);return Object.hasOwn(LANGS,l)?l:'en'}catch(e){return 'en'}};
+const langLoads={};
+const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/i18n/${l}.js`;s.onload=()=>I18N[l]?ok():no(Error(l));s.onerror=()=>{delete langLoads[l];s.remove();no(Error(l))};document.head.appendChild(s)});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(n,d=1)=>n!=null&&isFinite(n)?n.toLocaleString(S.lang==='en'?'en-US':'tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const fmt=(n,d=1)=>n!=null&&isFinite(n)?n.toLocaleString(nLoc(),{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
 const short=(s,n)=>(s=String(s),s.length>n?s.slice(0,n-1).trimEnd()+'…':s);
 const nz=x=>typeof x==='number'&&isFinite(x)?x:0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));

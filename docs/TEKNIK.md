@@ -83,11 +83,12 @@ js/globe/fx.js          çarpma anı: ilerleyen kırılma, kıvılcım, folyo, p
 js/globe/events.js      yaşanmış olaylar
 js/globe/analysis.js    enkaz çözümlemesi kartı ve grafikleri
 js/globe/record.js      çarpışma videosu kaydı
+js/i18n/                dil sözlükleri (de, fr, es, pt, fi)
 js/export.js            TXT/JSON/CSV, dosya kaydetme, Claude değerlendirmesi
 js/report/report.js     rapor merkezi: detaylı PDF, yatırımcı özeti, sunum, HTML rapor
 js/report/riskrep.js    risk raporu ve detaylı raporun ek bölümleri
 js/report/pptx.js       aynı sunumun PowerPoint çıktısı
-js/report/jury.js       jüri soru-cevap kartı ve PDF'i
+js/ui/faq.js            sık sorulan sorular
 js/ui/motion.js         arayüz hareketleri: adım geçişi, skor sayacı, tema geçişi
 js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
@@ -196,15 +197,26 @@ etkili kayma     √( (y·cos(α/2))² + x² )      α: iki hız arasındaki aç
 
 **Gökyüzü.** Küredeki SGP4 konumları seçilen yerin ufuk sistemine çevrilir. Bir uydu, hava karanlıksa (Güneş −6°'nin altında), Güneş alıyorsa ve en az 15° yüksekteyse "gözle görülebilir" sayılır. Uydunun gerçek parlaklığı hesaba katılmaz; bu yüzden sayı bir üst sınırdır.
 
+## Diller
+
+Site yedi dilde çalışır: İngilizce (varsayılan), Türkçe, Almanca, Fransızca, İspanyolca, Portekizce (Brezilya) ve Fince.
+
+- Kodda her metin `L('türkçe','english')` çiftidir. Öteki dillerin karşılığı `js/i18n/<dil>.js` sözlüğünde **İngilizce metne göre** aranır. Sözlükte yoksa İngilizcesi görünür.
+- İçinde değer olan İngilizce metin `Tx` ile yazılır: `` L(`${n} uydu`, Tx`${n} satellites`) ``. Sözlükteki anahtarı `{0} satellites` olur. Çeviride `{0}` yeri değişebilir; `{1?çoğul:tekil}`, 1 numaralı değer doluysa ilkini, boşsa ikincisini yazar.
+- Bir İngilizce metin değişirse sözlüklerdeki anahtarı da değiştirilmelidir.
+- Sözlük yalnızca o dil seçilince indirilir. Tek dosyalık `dist` sürümünde hepsi gömülüdür.
+- Seçim tarayıcıda `leo-lang` adıyla, projeden ayrı saklanır. Yenilemek, yeni proje açmak, dosya yüklemek ya da paylaşılan bağlantıyı açmak dili değiştirmez.
+- Sayı ve tarih biçimi `nLoc()` ve `dLoc()`, yüzde işaretinin yeri `pcW()` ile seçilir.
+
 ## Afet ve güneş fırtınası senaryoları
 
 **Afet senaryosu.** Takımuydu dairesel yörünge ve J2 ile 20 saniyelik (300'den büyük filoda 40) adımlarla yayılır. Uyduların başlangıç anı sabittir (`MINE_T0`, 20 Mart 2026 ekinoksu); bu yüzden aynı proje aynı gün içinde hangi saatte açılırsa açılsın çok yakın sonuç verir. Sonuç mevsimle değişir: kışın gündüz çekim fırsatı azdır. 600'den büyük filolarda her düzlemden eşit örnek alınır. Her uydu için zincir şöyledir: komut, uydunun gördüğü ilk yer istasyonundan yüklenir; aynı uydu bölgeyi çeker; görüntü ilk istasyona iner; seçilen işleme süresi eklenir. En erken biten uydu sayılır. Deprem saati şansa bağlı olduğundan hesap, pencerenin ilk yarısındaki her an için yinelenir ve ortanca ile %90 değeri gösterilir. Pencere, uydu sayısına göre 48–336 saattir. Görüntü gelmeyen anlar en uzun bekleme sayılır. Optik kamerada Güneş en az 10° yüksekte olmalıdır. Bulut, uydular arası bağlantı ve uydunun dönme süresi hesaba katılmaz.
 
 **Güneş fırtınası.** NOAA'nın G1–G5 ölçeği Kp 5–9'a karşılık gelir. Üst atmosferin ısınması `ΔT = 28·Kp + 0,03·e^Kp` (Jacchia 1977) ile bulunur. Yoğunluk artışı, 120 km'den yukarıda N₂, O₂, O ve He için dağılım dengesi çözümünden (Walker 1965) gelir. Alçalma, sitenin ömür modelindeki günlük değerin bu katla çarpımıdır; konum kayması `¾·n·ȧ·t²` ile hesaplanır. Kayma 1 km'yi aşınca yakın geçiş uyarıları güvenilmez sayılır ve çarpışma önlemenin puan indirimi kalkar. Fırtınanın süre boyunca tepe düzeyinde kaldığı varsayılır; sonuçlar üst sınıra yakındır. Karşılaştırma: model 400 km'de G5 için yaklaşık 4,9 kat artış verir. Mayıs 2024 fırtınasında NRLMSISE-00 modeli aynı irtifada 6 kata kadar artış göstermiştir ([Parker ve Linares](https://arxiv.org/abs/2406.08617)). Bu iki kart genel skoru değiştirmez.
 
-## Jüri soru-cevap
+## Sık sorulan sorular
 
-Proje soruları `juryProj()` içinde, yalnızca tasarım için geçerli olan zayıflıklardan üretilir ve ağırlığa göre sıralanır. Araç soruları `juryTool()` içindedir. Buradaki doğruluk sayıları (`JURY_ACC`) iki geriye dönük sınamadan elle yazılmıştır; gelir, gider ya da ömür modeli değişirse sınamalar yinelenip bu sayılar güncellenmelidir.
+Metinler `js/ui/faq.js` içindedir ve projeden bağımsızdır. Doğruluk sayıları (`FAQ_ACC`) iki geriye dönük sınamadan elle yazılmıştır; gelir, gider ya da ömür modeli değişirse sınamalar yinelenip bu sayılar güncellenmelidir.
 
 ## Zincirleme etki modeli (Kessler)
 

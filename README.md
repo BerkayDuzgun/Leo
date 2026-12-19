@@ -10,7 +10,7 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-çerçevesiz-f7df1e?logo=javascript&logoColor=black)
 ![Three.js](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs)
-![Dil](https://img.shields.io/badge/dil-Türkçe%20%7C%20English-2f6f8f)
+![Dil](https://img.shields.io/badge/dil-7%20dil-2f6f8f)
 [![Lisans](https://img.shields.io/badge/lisans-Apache%202.0-15223b)](LICENSE)
 [![Testler](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml)
 [![Uydu verisi](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml)
@@ -44,7 +44,8 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | 📡 **Mühendislik** | Bağlantı, güç ve yakıt bütçesi, kapsama, yer istasyonu teması |
 | 🚦 **Risk ve uyum** | 18 risklik matris, mevzuat ve sürdürülebilirlik kontrol listeleri |
 | 📄 **Raporlar** | Detaylı PDF, risk raporu, yatırımcı özeti ve PowerPoint sunumu |
-| 🎓 **Jüri hazırlığı** | Projenizin zayıf noktalarından çıkarılan sorular ve sayılı cevapları |
+
+Site İngilizce açılır. Sağ üstten Türkçe, Almanca, Fransızca, İspanyolca, Portekizce ya da Fince seçebilirsiniz; seçiminiz siz değiştirene kadar hatırlanır.
 
 Hesap açmak gerekmez. Projeniz tarayıcınızda kalır; isterseniz bağlantıyla paylaşırsınız.
 

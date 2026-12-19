@@ -63,7 +63,7 @@ function renderForms(){
   </div></div>
   <div class="card"><h3>${L('Sonuçların para birimi','Currency for results')}</h3><p class="lead">${L('Girdiler milyon USD kalır; sonuç kartları, tablolar ve grafik seçtiğiniz para birimiyle gösterilir.','Inputs stay in million USD; result cards, tables and the chart are shown in the currency you pick.')}</p><div class="grid">
     <div class="fld"><label for="f-fin-cur">${L('Para birimi','Currency')}</label><div class="inp"><select id="f-fin-cur" data-k="fin.cur">${[['USD','USD ($)'],['EUR','EUR (€)'],['TRY','TRY (₺)']].map(([k,n])=>`<option value="${k}" ${S.fin.cur===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
-    ${S.fin.cur==='USD'?'':fNum('fin.fx.'+S.fin.cur,L('Kur: 1 USD kaç '+S.fin.cur,'Rate: '+S.fin.cur+' per 1 USD'),S.fin.cur,(S.fin.fxDate?L(`Güncel kur: ${esc(S.fin.fxDate)}.`,`Current rate: ${esc(S.fin.fxDate)}.`):L('Yaklaşık kur; güncel değeri çekin ya da elle girin.','Approximate rate; fetch the current one or type it in.'))+` <button class="btn sm" id="btnFx" type="button">${L('Güncel kuru çek','Fetch current rate')}</button>`,'min="0" step="0.01"')}
+    ${S.fin.cur==='USD'?'':fNum('fin.fx.'+S.fin.cur,L('Kur: 1 USD kaç '+S.fin.cur,Tx`Rate: ${S.fin.cur} per 1 USD`),S.fin.cur,(S.fin.fxDate?L(`Güncel kur: ${esc(S.fin.fxDate)}.`,Tx`Current rate: ${esc(S.fin.fxDate)}.`):L('Yaklaşık kur; güncel değeri çekin ya da elle girin.','Approximate rate; fetch the current one or type it in.'))+` <button class="btn sm" id="btnFx" type="button">${L('Güncel kuru çek','Fetch current rate')}</button>`,'min="0" step="0.01"')}
   </div></div>
   <div class="card"><h3>${L('Varsayımlar','Assumptions')}</h3><div class="grid">
     ${fRange('fin.growth',L('Yıllık gelir büyümesi','Annual revenue growth'),0,50,1,'%')}
@@ -119,7 +119,7 @@ function renderForms2(){
 const MONTH_OK=(()=>{try{const i=document.createElement('input');i.type='month';return i.type==='month'}catch(e){return false}})();
 function monthSel(){
   const m=/^(\d{4})-(\d{2})$/.exec(S.plan.launch||''),y0=new Date().getFullYear(),cy=m?+m[1]:y0+2,cm=m?+m[2]:6;
-  const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleDateString(S.lang==='en'?'en-GB':'tr-TR',{month:'long'}));
+  const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleDateString(dLoc(),{month:'long'}));
   return `<select id="f-plan-launch" data-mk="m" aria-label="${L('Ay','Month')}">${months.map((n,i)=>`<option value="${i+1}" ${cm===i+1?'selected':''}>${n}</option>`).join('')}</select><select data-mk="y" aria-label="${L('Yıl','Year')}">${Array.from({length:16},(_,i)=>y0-1+i).map(y=>`<option ${cy===y?'selected':''}>${y}</option>`).join('')}</select>`;
 }
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset?.mk)return;const box=el.parentElement,y=box.querySelector('[data-mk=y]').value,mo=box.querySelector('[data-mk=m]').value;

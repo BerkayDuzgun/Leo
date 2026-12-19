@@ -10,6 +10,8 @@ let html = read('index.html');
 let n = 0;
 // Tek dosyada yan dosya yoktur: zaman çizgisi verisi sayfaya gömülür, uygulama bildirimi ve yerel simge bağlantısı çıkarılır.
 html = html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>\n?/g, '').replace('</body>', () => '<script src="js/data/history.js"></script>\n</body>');
+// Dil sözlükleri de gömülür: tek dosya internetsiz ve yan dosyasız çalışır.
+html = html.replace('<script src="js/main.js">', m => fs.readdirSync(path.join(ROOT, 'js/i18n')).map(f => `<script src="js/i18n/${f}"></script>\n`).join('') + m);
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => /^https?:/.test(href) ? m : (n++, `<style>\n${read(href)}</style>`));
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => /^https?:/.test(src) ? m : (n++, `<script>\n${read(src).replace(/<\/script/gi, '<\\/script')}</script>`));
 const out = path.join(ROOT, 'dist', 'leo-imt.html');

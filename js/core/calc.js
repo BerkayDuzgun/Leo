@@ -69,9 +69,9 @@ function compute(st){
   const env=[['carbon',s.carbon?10:0,10],['reusable',s.reusable?10:0,10],['prop',(PROP[s.prop]||PROP.none).pts,8],['brightness',s.brightness?7:0,7]];
   const sum=a=>a.reduce((x,y)=>x+y[1],0);
   R.sus={score:sum(debris)+sum(energy)+sum(env),groups:[['debris',debris,45],['energy',energy,20],['env',env,35]],deKey,hasProp,act};
-  if(s.deorbit&&!hasProp&&h>600)R.flags.push({t:'warn',tab:'sustainability',tr:`${Math.round(h)} km'de itki olmadan aktif yörüngeden çıkış yapılamaz. İtki sistemi seçin ya da sürükleme yelkeni planlayın.`,en:`Active de-orbit from ${Math.round(h)} km is not possible without propulsion. Pick a propulsion system or plan a drag sail.`});
-  if(!hasProp&&o.decay<life)R.flags.push({t:'bad',tab:'mission',tr:`Doğal yörünge ömrü (~${fmt(o.decay,1)} yıl) tasarım ömründen (${life} yıl) kısa. İtki olmadan görev erken biter.`,en:`Natural orbit lifetime (~${fmt(o.decay,1)} yr) is shorter than the design life (${life} yr). Without propulsion the mission ends early.`});
-  if(!R.inBand)R.flags.push({t:'warn',tab:'mission',tr:`${T.tr} için önerilen aralık ${T.r[0]}–${T.r[1]} km. Seçilen irtifa bu aralığın dışında.`,en:`Recommended band for ${T.en} is ${T.r[0]}–${T.r[1]} km. The chosen altitude is outside it.`});
+  if(s.deorbit&&!hasProp&&h>600)R.flags.push({t:'warn',tab:'sustainability',tr:`${Math.round(h)} km'de itki olmadan aktif yörüngeden çıkış yapılamaz. İtki sistemi seçin ya da sürükleme yelkeni planlayın.`,en:Tx`Active de-orbit from ${Math.round(h)} km is not possible without propulsion. Pick a propulsion system or plan a drag sail.`});
+  if(!hasProp&&o.decay<life)R.flags.push({t:'bad',tab:'mission',tr:`Doğal yörünge ömrü (~${fmt(o.decay,1)} yıl) tasarım ömründen (${life} yıl) kısa. İtki olmadan görev erken biter.`,en:Tx`Natural orbit lifetime (~${fmt(o.decay,1)} yr) is shorter than the design life (${life} yr). Without propulsion the mission ends early.`});
+  if(!R.inBand)R.flags.push({t:'warn',tab:'mission',tr:`${T.tr} için önerilen aralık ${T.r[0]}–${T.r[1]} km. Seçilen irtifa bu aralığın dışında.`,en:Tx`Recommended band for ${Tx(T.en)} is ${T.r[0]}–${T.r[1]} km. The chosen altitude is outside it.`});
 
   /* finance */
   const f=st.fin,C=a=>cash(f,a,life),base=C(),pess=C({rev:.75,capex:1.2,g:-5}),opt=C({rev:1.2,capex:.95,g:5});
@@ -86,7 +86,7 @@ function compute(st){
   R.fin={score:sum(fp),parts:fp,base,pess,opt,hhi,tot,launchEst:mass*count*(nz(f.ppk)||6500)/1e6,
     sens:[sv('rev',{rev:.8},{rev:1.2}),sv('capex',{capex:1.2},{capex:.8}),sv('opex',{opex:1.2},{opex:.8}),sv('growth',{g:-5},{g:5})]};
   if(pess.npv<=0&&base.npv>0)R.flags.push({t:'warn',tab:'finance',tr:'Kötümser senaryoda NPV negatife dönüyor. Gelir tarafında güvenlik payı az.',en:'NPV turns negative in the pessimistic scenario. There is little margin on the revenue side.'});
-  if(base.payback==null)R.flags.push({t:'bad',tab:'finance',tr:`Yatırım ${base.H} yıllık ufukta geri dönmüyor.`,en:`The investment does not pay back within the ${base.H}-year horizon.`});
+  if(base.payback==null)R.flags.push({t:'bad',tab:'finance',tr:`Yatırım ${base.H} yıllık ufukta geri dönmüyor.`,en:Tx`The investment does not pay back within the ${base.H}-year horizon.`});
 
   /* compliance */
   const items=regItems(st),man=items.filter(i=>i.m),rec=items.filter(i=>!i.m),md=man.filter(i=>i.done).length,rd=rec.filter(i=>i.done).length;
@@ -152,14 +152,14 @@ function engCalc(st,R){
   if(b&&FREQ[b]){const d=RE*(Math.sqrt((a/RE)**2-Math.cos(el)**2)-Math.sin(el)),fspl=92.45+20*Math.log10(d)+20*Math.log10(FREQ[b]),eirp=10*Math.log10(Math.max(.01,nz(e.txp)))+nz(e.txg),cn0=eirp-fspl-ATM[b]-1+nz(e.gt)+228.6,rate=Math.max(.001,nz(e.rate)),ebn0=cn0-10*Math.log10(rate*1e6);
     E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,(cn0-7.5)/10)/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
     E.link.gb=E.link.margin>=0?rate*E.contact*60/8/1000:0;
-    if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
-    else if(E.link.margin<3)F('warn',`Bağlantı marjı düşük (${fmt(E.link.margin,1)} dB); en az 3 dB hedefleyin.`,`Link margin is thin (${fmt(E.link.margin,1)} dB); aim for at least 3 dB.`);}
+    if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,Tx`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
+    else if(E.link.margin<3)F('warn',`Bağlantı marjı düşük (${fmt(E.link.margin,1)} dB); en az 3 dB hedefleyin.`,Tx`Link margin is thin (${fmt(E.link.margin,1)} dB); aim for at least 3 dB.`);}
   const P=Math.max(1,nz(e.power)),eta=clamp(nz(st.sus.solar),5,45)/100,Te=o.eclMin,Td=o.period-Te,psa=P*(Te/.6+Td/.8)/Td,area=psa/(1361*eta*.85*Math.pow(.975,R.life)),batt=P*Te/60/(.3*.9);
   E.pow={P,psa,area,batt,battKg:batt/150,arrKg:area*2.8,cycles:o.revs*365*R.life};E.pow.frac=(E.pow.battKg+E.pow.arrKg)/R.mass;
-  if(E.pow.frac>.35)F('warn',`Güç sistemi (panel + batarya) uydu kütlesinin yaklaşık %${fmt(E.pow.frac*100,0)} kadarı. Güç tüketimi bu kütle için yüksek.`,`The power system (array + battery) is about ${fmt(E.pow.frac*100,0)}% of satellite mass. Power draw is high for this mass.`);
+  if(E.pow.frac>.35)F('warn',`Güç sistemi (panel + batarya) uydu kütlesinin yaklaşık %${fmt(E.pow.frac*100,0)} kadarı. Güç tüketimi bu kütle için yüksek.`,Tx`The power system (array + battery) is about ${fmt(E.pow.frac*100,0)}% of satellite mass. Power draw is high for this mass.`);
   const isp=ISP[st.sus.prop]||0,dvK=o.dvKeep*R.life,dvD=st.sus.deorbit?o.dvDeorbit:0,dvC=st.sus.cola?1.5*R.life:0,dv=(dvK+dvD+dvC)*1.1;
   E.prop={isp,dvK,dvD,dvC,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
-  if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)} kadarı. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
+  if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)} kadarı. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,Tx`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
   return E;
 }
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -193,7 +193,7 @@ function planCalc(st,R){
   const toL=(+m[1]-now.getFullYear())*12+(+m[2]-1-now.getMonth()),dev=clamp(Math.round(nz(p.dev))||12,1,180),life=R.life*12,disp=Math.max(3,Math.round((R.sus.act?1:Math.min(R.o.decay,25))*12));
   Object.assign(P,{toL,dev,bars:[['permit',0,R.reg.months],['dev',toL-dev,toL],['launch',toL,toL+3],['ops',toL+3,toL+3+life],['disp',toL+3+life,toL+3+life+disp]],t0:Math.min(0,toL-dev),t1:toL+3+life+disp});
   if(toL<=0)F('bad','Planlanan fırlatma tarihi geçmişte.','The planned launch date is in the past.');
-  else{if(toL<dev)F('warn',`Geliştirme ${dev} ay sürüyor, fırlatmaya ${toL} ay var: takvim ${dev-toL} ay açık veriyor.`,`Development takes ${dev} months but launch is ${toL} months away: the schedule is ${dev-toL} months short.`);
-    if(R.reg.months>toL)F('bad',`Kalan izin süreçleri en az ${R.reg.months} ay sürer; fırlatmaya ${toL} ay var.`,`Remaining permits take at least ${R.reg.months} months; launch is ${toL} months away.`)}
+  else{if(toL<dev)F('warn',`Geliştirme ${dev} ay sürüyor, fırlatmaya ${toL} ay var: takvim ${dev-toL} ay açık veriyor.`,Tx`Development takes ${dev} months but launch is ${toL} months away: the schedule is ${dev-toL} months short.`);
+    if(R.reg.months>toL)F('bad',`Kalan izin süreçleri en az ${R.reg.months} ay sürer; fırlatmaya ${toL} ay var.`,Tx`Remaining permits take at least ${R.reg.months} months; launch is ${toL} months away.`)}
   return P;
 }

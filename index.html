@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <script>try{if(localStorage.getItem('leo-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Low Earth Orbit İ.M.T. · Uydu girişimleri için fizibilite aracı</title>
-<meta name="claude:search" content="Alçak Dünya yörüngesi (LEO) iş modeli fizibilite aracı. Yörünge, mühendislik bütçeleri, sürdürülebilirlik, finans, mevzuat, risk ve takvim girdileri girilir; puanlar, NPV/IRR, Monte Carlo, bağlantı ve güç bütçesi, kıtaları gösteren 3B küre, yer izi haritası ve PDF rapor anında hesaplanır; gerçek TLE dosyası yüklenebilir. Türkçe ve İngilizce çalışan, açık ve koyu temalı tek sayfalık bir uzay görevi planlama hesaplayıcısı.">
-<meta name="description" content="Uydu girişiminiz tutar mı? Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını, çarpışma riskini ve raporu anında görün. Ücretsiz, hesap gerekmez.">
+<title>Low Earth Orbit İ.M.T. · Feasibility tool for satellite ventures</title>
+<meta name="claude:search" content="Low Earth orbit (LEO) business model feasibility tool. Enter the orbit, engineering budgets, sustainability, finance, compliance, risk and schedule; get scores, NPV/IRR, Monte Carlo, link and power budgets, a 3D globe with real satellites, a ground track map and a PDF report at once. Works in English, Turkish, German, French, Spanish, Portuguese and Finnish.">
+<meta name="description" content="Will your satellite venture work? Enter the orbit, costs and risks; see the score, cash flow, collision risk and report at once. Free, no account needed.">
 <link rel="canonical" href="https://leo-pied-delta.vercel.app/">
 <meta name="theme-color" content="#15223b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Low Earth Orbit İ.M.T.">
-<meta property="og:title" content="Uydu girişiminiz tutar mı?">
-<meta property="og:description" content="Alçak Dünya yörüngesi için ücretsiz fizibilite aracı: gerçek uydularla 3B küre, çarpışma canlandırması, finans ve rapor.">
+<meta property="og:title" content="Will your satellite venture work?">
+<meta property="og:description" content="Free feasibility tool for low Earth orbit: a 3D globe with real satellites, collision animation, finance and report.">
 <meta property="og:url" content="https://leo-pied-delta.vercel.app/">
 <meta property="og:image" content="https://leo-pied-delta.vercel.app/docs/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dünya çevresinde bir takımuydu ve Low Earth Orbit İ.M.T. adı">
-<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
+<meta property="og:image:alt" content="A constellation around the Earth and the name Low Earth Orbit İ.M.T.">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="fi_FI">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<noscript><p style="max-width:640px;margin:40px auto;padding:0 20px;font:16px/1.5 sans-serif">Bu araç tüm hesapları tarayıcıda yapar; çalışması için JavaScript açık olmalı. / This tool runs entirely in your browser and needs JavaScript.</p></noscript>
+<noscript><p style="max-width:640px;margin:40px auto;padding:0 20px;font:16px/1.5 sans-serif">This tool runs entirely in your browser and needs JavaScript.</p></noscript>
 
 <div class="wrap">
 <header class="top">
@@ -35,16 +35,16 @@
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--ink)"/><ellipse cx="20" cy="20" rx="18" ry="7.5" fill="none" stroke="var(--accent)" stroke-width="2" transform="rotate(-28 20 20)"/><circle cx="35.2" cy="10.6" r="2.6" fill="var(--accent)"/></svg>
     <div>
       <h1>Low Earth Orbit İ.M.T.</h1>
-      <p data-en="Business model designer for low Earth orbit ventures">İş Modeli Tasarımcısı: alçak Dünya yörüngesi girişimleri için fizibilite tezgâhı</p>
+      <p data-tr="İş Modeli Tasarımcısı: alçak Dünya yörüngesi girişimleri için fizibilite tezgâhı">Business model designer for low Earth orbit ventures</p>
     </div>
   </div>
   <div class="tools">
-    <button class="btn pri" id="btnShow" data-en="▶ Presentation">▶ Sunum</button>
-    <button class="btn" id="btnInst" hidden data-en="Install app">Uygulamayı yükle</button>
-    <button class="btn" id="btnNew" data-en="New project">Yeni proje</button>
-    <button class="btn" id="btnHelp" aria-label="Yardım / Help" title="Yardım / Help">?</button>
-    <button class="btn" id="btnTheme" aria-label="Tema / Theme">◐</button>
-    <button class="btn" id="btnLang" lang="en">English</button>
+    <button class="btn pri" id="btnShow" data-tr="▶ Sunum">▶ Presentation</button>
+    <button class="btn" id="btnInst" hidden data-tr="Uygulamayı yükle">Install app</button>
+    <button class="btn" id="btnNew" data-tr="Yeni proje">New project</button>
+    <button class="btn" id="btnHelp" aria-label="Help" title="Help">?</button>
+    <button class="btn" id="btnTheme" aria-label="Theme">◐</button>
+    <select class="btn lang" id="langSel" aria-label="Language"><option value="en">English</option></select>
   </div>
 </header>
 </div>
@@ -53,7 +53,7 @@
   <div class="wrap">
     <div class="overall">
       <div class="ring" id="ring"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="var(--sunk)" stroke-width="6"/><circle id="ringArc" cx="29" cy="29" r="25" fill="none" stroke="var(--tone,var(--muted))" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/></svg><b id="ringVal"></b></div>
-      <div><small data-en="Overall score">Genel skor</small><strong id="verdict" aria-live="polite"></strong></div>
+      <div><small data-tr="Genel skor">Overall score</small><strong id="verdict" aria-live="polite"></strong></div>
     </div>
     <div class="subs" id="subs"></div>
   </div>
@@ -62,41 +62,41 @@
 <div class="wrap layout">
 <main>
   <nav class="tabs" role="tablist" id="tabs">
-    <button class="tab" role="tab" id="tab-mission" aria-controls="p-mission" data-tab="mission"><i>1</i><span data-en="Mission">Görev</span></button>
-    <button class="tab" role="tab" id="tab-engineering" aria-controls="p-engineering" data-tab="engineering"><i>2</i><span data-en="Engineering">Mühendislik</span></button>
-    <button class="tab" role="tab" id="tab-sustainability" aria-controls="p-sustainability" data-tab="sustainability"><i>3</i><span data-en="Sustainability">Sürdürülebilirlik</span></button>
-    <button class="tab" role="tab" id="tab-finance" aria-controls="p-finance" data-tab="finance"><i>4</i><span data-en="Finance">Finans</span></button>
-    <button class="tab" role="tab" id="tab-compliance" aria-controls="p-compliance" data-tab="compliance"><i>5</i><span data-en="Compliance">Mevzuat</span></button>
-    <button class="tab" role="tab" id="tab-risk" aria-controls="p-risk" data-tab="risk"><i>6</i><span data-en="Risk">Risk</span></button>
-    <button class="tab" role="tab" id="tab-plan" aria-controls="p-plan" data-tab="plan"><i>7</i><span data-en="Plan">Plan</span></button>
-    <button class="tab" role="tab" id="tab-results" aria-controls="p-results" data-tab="results"><i>8</i><span data-en="Results">Sonuç</span></button>
-    <button class="tab" role="tab" id="tab-compare" aria-controls="p-compare" data-tab="compare"><i>9</i><span data-en="Compare">Karşılaştır</span></button>
+    <button class="tab" role="tab" id="tab-mission" aria-controls="p-mission" data-tab="mission"><i>1</i><span data-tr="Görev">Mission</span></button>
+    <button class="tab" role="tab" id="tab-engineering" aria-controls="p-engineering" data-tab="engineering"><i>2</i><span data-tr="Mühendislik">Engineering</span></button>
+    <button class="tab" role="tab" id="tab-sustainability" aria-controls="p-sustainability" data-tab="sustainability"><i>3</i><span data-tr="Sürdürülebilirlik">Sustainability</span></button>
+    <button class="tab" role="tab" id="tab-finance" aria-controls="p-finance" data-tab="finance"><i>4</i><span data-tr="Finans">Finance</span></button>
+    <button class="tab" role="tab" id="tab-compliance" aria-controls="p-compliance" data-tab="compliance"><i>5</i><span data-tr="Mevzuat">Compliance</span></button>
+    <button class="tab" role="tab" id="tab-risk" aria-controls="p-risk" data-tab="risk"><i>6</i><span data-tr="Risk">Risk</span></button>
+    <button class="tab" role="tab" id="tab-plan" aria-controls="p-plan" data-tab="plan"><i>7</i><span data-tr="Plan">Plan</span></button>
+    <button class="tab" role="tab" id="tab-results" aria-controls="p-results" data-tab="results"><i>8</i><span data-tr="Sonuç">Results</span></button>
+    <button class="tab" role="tab" id="tab-compare" aria-controls="p-compare" data-tab="compare"><i>9</i><span data-tr="Karşılaştır">Compare</span></button>
   </nav>
 
   <section class="panel" id="p-mission" role="tabpanel" aria-labelledby="tab-mission">
-    <header><h2 data-en="Mission and orbit">Görev ve yörünge</h2><p data-en="Pick the business model and describe the orbit. Every score on the page updates as you type.">İş modelini seçin, yörüngeyi tanımlayın. Sayfadaki tüm skorlar siz yazdıkça güncellenir.</p></header>
+    <header><h2 data-tr="Görev ve yörünge">Mission and orbit</h2><p data-tr="İş modelini seçin, yörüngeyi tanımlayın. Sayfadaki tüm skorlar siz yazdıkça güncellenir.">Pick the business model and describe the orbit. Every score on the page updates as you type.</p></header>
     <div id="form-mission"></div><div id="out-mission"></div>
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
-    <header><h2 data-en="Engineering budgets">Mühendislik bütçeleri</h2><p data-en="Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.">Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.</p></header>
+    <header><h2 data-tr="Mühendislik bütçeleri">Engineering budgets</h2><p data-tr="Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.">Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.</p></header>
     <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="quakeBox"></div><div id="skyBox"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
-    <header><h2 data-en="Sustainability">Sürdürülebilirlik</h2><p data-en="Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.">Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.</p></header>
+    <header><h2 data-tr="Sürdürülebilirlik">Sustainability</h2><p data-tr="Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.">Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.</p></header>
     <div id="form-sustainability"></div><div id="out-sustainability"></div>
   </section>
   <section class="panel" id="p-finance" role="tabpanel" aria-labelledby="tab-finance">
-    <header><h2 data-en="Financial feasibility">Finansal fizibilite</h2><p data-en="All amounts in million USD. Year 0 is the investment; revenue starts in year 1.">Tüm tutarlar milyon USD. 0. yıl yatırım yılıdır; gelir 1. yılda başlar.</p></header>
+    <header><h2 data-tr="Finansal fizibilite">Financial feasibility</h2><p data-tr="Tüm tutarlar milyon USD. 0. yıl yatırım yılıdır; gelir 1. yılda başlar.">All amounts in million USD. Year 0 is the investment; revenue starts in year 1.</p></header>
     <div id="form-finance"></div><div id="form-mkt"></div><div id="out-finance"></div><div id="form-fund"></div><div id="goalBox"></div><div id="lvBox"></div>
   </section>
   <section class="panel" id="p-compliance" role="tabpanel" aria-labelledby="tab-compliance">
-    <header><h2 data-en="Regulatory compliance">Mevzuat uyumu</h2><p data-en="Tick what is already in place. Mandatory items block a launch licence; recommended items raise the score.">Tamamlananları işaretleyin. Zorunlu maddeler fırlatma lisansını engeller; önerilenler skoru yükseltir.</p></header>
+    <header><h2 data-tr="Mevzuat uyumu">Regulatory compliance</h2><p data-tr="Tamamlananları işaretleyin. Zorunlu maddeler fırlatma lisansını engeller; önerilenler skoru yükseltir.">Tick what is already in place. Mandatory items block a launch licence; recommended items raise the score.</p></header>
     <div id="form-compliance"></div><div id="out-compliance"></div>
   </section>
   <section class="panel" id="p-risk" role="tabpanel" aria-labelledby="tab-risk">
-    <header><h2 data-en="Risk analysis">Risk analizi</h2><p data-en="Derived from the orbit and your choices in the other steps. Nothing to fill in here.">Yörüngeden ve diğer adımlardaki seçimlerinizden türetilir. Burada doldurulacak alan yok.</p></header>
-    <div class="card" id="tleCard"><h3 data-en="Real tracking data (TLE / OMM)">Gerçek takip verisi (TLE / OMM)</h3>
-      <p class="lead" data-en="Current CelesTrak orbital elements come from a copy refreshed several times a day, or directly from CelesTrak when needed, and are kept in your browser. The neighbour screen, debris density, altitude ruler and 3D view then use real orbits. CelesTrak refreshes every 2 hours, so the page asks no more often than that.">CelesTrak’in güncel yörünge elemanları günde birkaç kez yenilenen hazır kopyadan, gerekirse doğrudan CelesTrak’ten alınır ve tarayıcınızda saklanır. Komşu nesne taraması, enkaz yoğunluğu, irtifa cetveli ve 3B görünüm gerçek yörüngeleri kullanır. CelesTrak veriyi 2 saatte bir yenilediği için sayfa daha sık istek atmaz.</p>
+    <header><h2 data-tr="Risk analizi">Risk analysis</h2><p data-tr="Yörüngeden ve diğer adımlardaki seçimlerinizden türetilir. Burada doldurulacak alan yok.">Derived from the orbit and your choices in the other steps. Nothing to fill in here.</p></header>
+    <div class="card" id="tleCard"><h3 data-tr="Gerçek takip verisi (TLE / OMM)">Real tracking data (TLE / OMM)</h3>
+      <p class="lead" data-tr="CelesTrak’in güncel yörünge elemanları günde birkaç kez yenilenen hazır kopyadan, gerekirse doğrudan CelesTrak’ten alınır ve tarayıcınızda saklanır. Komşu nesne taraması, enkaz yoğunluğu, irtifa cetveli ve 3B görünüm gerçek yörüngeleri kullanır. CelesTrak veriyi 2 saatte bir yenilediği için sayfa daha sık istek atmaz.">Current CelesTrak orbital elements come from a copy refreshed several times a day, or directly from CelesTrak when needed, and are kept in your browser. The neighbour screen, debris density, altitude ruler and 3D view then use real orbits. CelesTrak refreshes every 2 hours, so the page asks no more often than that.</p>
       <div id="tleCtl"></div><input type="file" id="tleIn" accept=".txt,.tle,.3le,.csv,.json,text/plain,text/csv,application/json" hidden>
       <p class="muted small" id="tleInfo" style="margin-top:8px" aria-live="polite"></p></div>
     <div id="out-risk"></div>
@@ -111,59 +111,59 @@
     <div id="evBox"></div>
   </section>
   <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan">
-    <header><h2 data-en="Plan">Plan</h2><p data-en="Schedule, business model canvas and notes.">Takvim, iş modeli tuvali ve notlar.</p></header>
+    <header><h2 data-tr="Plan">Plan</h2><p data-tr="Takvim, iş modeli tuvali ve notlar.">Schedule, business model canvas and notes.</p></header>
     <div id="form-plan"></div><div id="out-plan"></div><div id="form-plan2"></div>
   </section>
   <section class="panel" id="p-results" role="tabpanel" aria-labelledby="tab-results">
-    <header><h2 data-en="Results and report">Sonuç ve rapor</h2><p data-en="The verdict, what to fix first, and the exportable report.">Genel değerlendirme, önce neyin düzeltileceği ve dışa aktarılabilir rapor.</p></header>
+    <header><h2 data-tr="Sonuç ve rapor">Results and report</h2><p data-tr="Genel değerlendirme, önce neyin düzeltileceği ve dışa aktarılabilir rapor.">The verdict, what to fix first, and the exportable report.</p></header>
     <div id="out-results"></div>
     <div class="card" id="aiCard" hidden>
-      <h3 data-en="Ask Claude for a review">Claude’dan değerlendirme iste</h3>
-      <p class="lead" data-en="Sends the report text to Claude on your own account and returns a short critique. This spends your Claude usage.">Rapor metnini kendi hesabınız üzerinden Claude’a gönderir ve kısa bir eleştiri döndürür. Claude kullanım hakkınızdan harcar.</p>
-      <div class="row"><button class="btn pri" id="btnAi" data-en="Request review">Değerlendirme iste</button><button class="btn" id="btnAiStop" hidden data-en="Stop">Durdur</button></div>
+      <h3 data-tr="Claude’dan değerlendirme iste">Ask Claude for a review</h3>
+      <p class="lead" data-tr="Rapor metnini kendi hesabınız üzerinden Claude’a gönderir ve kısa bir eleştiri döndürür. Claude kullanım hakkınızdan harcar.">Sends the report text to Claude on your own account and returns a short critique. This spends your Claude usage.</p>
+      <div class="row"><button class="btn pri" id="btnAi" data-tr="Değerlendirme iste">Request review</button><button class="btn" id="btnAiStop" hidden data-tr="Durdur">Stop</button></div>
       <div id="aiOut" class="aiout" hidden></div>
     </div>
     <div class="card" id="repCard">
-      <h3 data-en="Report centre">Rapor merkezi</h3>
-      <p class="lead" data-en="Choose a design. Reports include vector charts, collision statistics and the 3D view; tables and text follow the selected language and currency.">Bir tasarım seçin. Raporlar vektör grafikler, çarpışma istatistikleri ve 3B görünüm içerir; tablo ve metinler seçili dil ve para birimini izler.</p>
+      <h3 data-tr="Rapor merkezi">Report centre</h3>
+      <p class="lead" data-tr="Bir tasarım seçin. Raporlar vektör grafikler, çarpışma istatistikleri ve 3B görünüm içerir; tablo ve metinler seçili dil ve para birimini izler.">Choose a design. Reports include vector charts, collision statistics and the 3D view; tables and text follow the selected language and currency.</p>
       <div class="rp-tpls" id="rpTpls" role="radiogroup"></div>
       <div class="rp-opts">
-        <label><input type="checkbox" id="rpImg" checked> <span data-en="Add globe and map images">Küre ve harita görüntüsü ekle</span></label>
-        <label><input type="checkbox" id="rpApp" checked> <span data-en="Add method and glossary appendices">Yöntem ve sözlük eklerini ekle</span></label>
+        <label><input type="checkbox" id="rpImg" checked> <span data-tr="Küre ve harita görüntüsü ekle">Add globe and map images</span></label>
+        <label><input type="checkbox" id="rpApp" checked> <span data-tr="Yöntem ve sözlük eklerini ekle">Add method and glossary appendices</span></label>
       </div>
       <div class="row">
         <button class="btn pri" id="btnRepPdf">PDF indir</button>
-        <button class="btn" id="btnPptx" data-en="PowerPoint deck (PPTX)">PowerPoint sunumu (PPTX)</button>
-        <button class="btn" id="btnRepPrev" data-en="Preview PDF">PDF önizle</button>
-        <button class="btn" id="btnRepHtml" data-en="Web report (HTML)">Web raporu (HTML)</button>
-        <button class="btn" id="btnRepHtmlPrev" data-en="Open web report">Web raporunu aç</button>
+        <button class="btn" id="btnPptx" data-tr="PowerPoint sunumu (PPTX)">PowerPoint deck (PPTX)</button>
+        <button class="btn" id="btnRepPrev" data-tr="PDF önizle">Preview PDF</button>
+        <button class="btn" id="btnRepHtml" data-tr="Web raporu (HTML)">Web report (HTML)</button>
+        <button class="btn" id="btnRepHtmlPrev" data-tr="Web raporunu aç">Open web report</button>
         <span class="rp-stat" id="rpStat" aria-live="polite"></span>
       </div>
     </div>
-    <div id="juryBox"></div>
     <div class="card" id="shareCard">
-      <h3 data-en="Share with a link">Bağlantıyla paylaş</h3>
-      <p class="lead" data-en="The open project is stored inside the link and nothing is uploaded; designs saved in the Compare step are not included. Anyone who has the link can see every input, including your financials.">Açık proje bağlantının içinde saklanır, hiçbir yere yüklenmez; Karşılaştır adımındaki kayıtlar bağlantıya girmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.</p>
-      <div class="row"><button class="btn pri" id="btnShare" data-en="Copy link">Bağlantıyı kopyala</button><button class="btn" id="btnShareSys" hidden data-en="Send…">Gönder…</button></div>
+      <h3 data-tr="Bağlantıyla paylaş">Share with a link</h3>
+      <p class="lead" data-tr="Açık proje bağlantının içinde saklanır, hiçbir yere yüklenmez; Karşılaştır adımındaki kayıtlar bağlantıya girmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.">The open project is stored inside the link and nothing is uploaded; designs saved in the Compare step are not included. Anyone who has the link can see every input, including your financials.</p>
+      <div class="row"><button class="btn pri" id="btnShare" data-tr="Bağlantıyı kopyala">Copy link</button><button class="btn" id="btnShareSys" hidden data-tr="Gönder…">Send…</button></div>
       <div id="shareOut" hidden><div class="inp" style="margin-top:10px"><input id="shareUrl" readonly aria-label="Paylaşım bağlantısı / Share link"></div></div>
     </div>
     <div class="card">
-      <h3 data-en="Data export and import">Veri dışa ve içe aktarma</h3>
-      <p class="lead" data-en="JSON keeps every input and can be loaded back. TXT is the plain-text report; its amounts stay in USD.">JSON tüm girdileri saklar ve geri yüklenebilir. TXT düz metin rapordur; tutarları USD kalır.</p>
+      <h3 data-tr="Veri dışa ve içe aktarma">Data export and import</h3>
+      <p class="lead" data-tr="JSON tüm girdileri saklar ve geri yüklenebilir. TXT düz metin rapordur; tutarları USD kalır.">JSON keeps every input and can be loaded back. TXT is the plain-text report; its amounts stay in USD.</p>
       <div class="row">
-        <button class="btn" id="btnTxt" data-en="Report (TXT)">Rapor (TXT)</button>
-        <button class="btn" id="btnJson" data-en="Download project (JSON)">Projeyi indir (JSON)</button>
-        <button class="btn" id="btnCsv" data-en="Cash flow (CSV)">Nakit akışı (CSV)</button>
-        <button class="btn" id="btnCopy" data-en="Copy report">Raporu kopyala</button>
-        <label class="btn" for="fileIn" data-en="Load JSON">JSON yükle</label>
+        <button class="btn" id="btnTxt" data-tr="Rapor (TXT)">Report (TXT)</button>
+        <button class="btn" id="btnJson" data-tr="Projeyi indir (JSON)">Download project (JSON)</button>
+        <button class="btn" id="btnCsv" data-tr="Nakit akışı (CSV)">Cash flow (CSV)</button>
+        <button class="btn" id="btnCopy" data-tr="Raporu kopyala">Copy report</button>
+        <label class="btn" for="fileIn" data-tr="JSON yükle">Load JSON</label>
         <input type="file" id="fileIn" accept=".json,application/json" hidden>
       </div>
-      <details><summary data-en="Preview report text">Rapor metnini önizle</summary><pre class="report" id="reportPre" tabindex="0"></pre></details>
+      <details><summary data-tr="Rapor metnini önizle">Preview report text</summary><pre class="report" id="reportPre" tabindex="0"></pre></details>
     </div>
+    <div class="card" id="faqBox"></div>
   </section>
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
-    <header><h2 data-en="Compare scenarios">Senaryoları karşılaştır</h2><p data-en="Save the current design as a snapshot, change the inputs, save again, and compare them side by side.">Mevcut tasarımı anlık görüntü olarak kaydedin, girdileri değiştirin, yeniden kaydedin ve yan yana karşılaştırın.</p></header>
-    <div class="card"><div class="row"><button class="btn pri" id="btnSnap" data-en="Save current design">Mevcut tasarımı kaydet</button><label class="btn" for="cmpIn" data-en="Add from JSON">JSON’dan ekle</label><input type="file" id="cmpIn" accept=".json,application/json" hidden><span class="muted small" id="snapHint"></span></div></div>
+    <header><h2 data-tr="Senaryoları karşılaştır">Compare scenarios</h2><p data-tr="Mevcut tasarımı anlık görüntü olarak kaydedin, girdileri değiştirin, yeniden kaydedin ve yan yana karşılaştırın.">Save the current design as a snapshot, change the inputs, save again, and compare them side by side.</p></header>
+    <div class="card"><div class="row"><button class="btn pri" id="btnSnap" data-tr="Mevcut tasarımı kaydet">Save current design</button><label class="btn" for="cmpIn" data-tr="JSON’dan ekle">Add from JSON</label><input type="file" id="cmpIn" accept=".json,application/json" hidden><span class="muted small" id="snapHint"></span></div></div>
     <div id="out-compare"></div>
   </section>
 </main>
@@ -171,17 +171,17 @@
 
 <aside id="side">
   <div class="card" style="margin:0">
-    <h3 data-en="Orbit view">Yörünge görünümü</h3>
+    <h3 data-tr="Yörünge görünümü">Orbit view</h3>
     <p class="lead" id="orbitLede"></p>
     <div id="orbit3d"></div>
     <div class="legend" id="legend"></div>
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-en="1957 to today">1957’den bugüne</button><button class="btn sm" id="btnSky" data-en="Above me now">Şu an üstümde</button><button class="btn sm" id="btnEye" data-en="Satellite’s view">Uydunun gözünden</button><button class="btn sm" id="btnSide" data-en="Compare sizes">Boy karşılaştır</button><button class="btn sm" id="btnDeep" data-en="Deep space tour">Derin uzay turu</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-tr="1957’den bugüne">1957 to today</button><button class="btn sm" id="btnSky" data-tr="Şu an üstümde">Above me now</button><button class="btn sm" id="btnEye" data-tr="Uydunun gözünden">Satellite’s view</button><button class="btn sm" id="btnSide" data-tr="Boy karşılaştır">Compare sizes</button><button class="btn sm" id="btnDeep" data-tr="Derin uzay turu">Deep space tour</button></div>
   </div>
   <div class="card" style="margin:0">
-    <h3 data-en="Orbit data sheet">Yörünge künyesi</h3>
+    <h3 data-tr="Yörünge künyesi">Orbit data sheet</h3>
     <dl class="facts" id="facts"></dl>
   </div>
-  <div class="card" style="margin:0"><details><summary><b data-en="Glossary">Sözlük</b></summary><dl id="gloss"></dl></details></div>
+  <div class="card" style="margin:0"><details><summary><b data-tr="Sözlük">Glossary</b></summary><dl id="gloss"></dl></details></div>
 </aside>
 </div>
 <button class="btn globe-jump" id="btnGlobeJump">Küre ↓</button>
@@ -248,7 +248,7 @@
 <script src="js/report/report.js"></script>
 <script src="js/report/riskrep.js"></script>
 <script src="js/report/pptx.js"></script>
-<script src="js/report/jury.js"></script>
+<script src="js/ui/faq.js"></script>
 <script src="js/ui/motion.js"></script>
 <script src="js/ui/show.js"></script>
 <script src="js/main.js"></script>
