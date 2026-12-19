@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +17,8 @@ const ctx = {
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/ui/passes.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
-const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
+const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -231,4 +232,42 @@ test('risk listesi: skorlar 1–25, sıralı; metinlerde tanımsız değer yok',
     const Q = X.riskReg(full(mut)); assert.ok(Q.length >= 12);
     Q.forEach((r, i) => { assert.ok(r.s >= 1 && r.s <= 25 && (!i || r.s <= Q[i - 1].s)); assert.ok(!/undefined|NaN|null/.test(r.why + r.mit + r.trig), r.k + ': ' + r.why) });
   }
+});
+
+/* ---------- zaman çizgisi, yakın geçişler, kaçınma, düşüş, gökyüzü ---------- */
+test('kaçınma: tam turlarda kayma 3·Δv·t, kafa kafaya gelişte yalnız irtifa farkı işe yarar', () => {
+  const n = 2 * Math.PI / 5700;
+  near(X.avShift(5700 * 10, n, 0), 3 * 57000, 1, 'boylamsal');
+  near(X.avShift(2850, n, Math.PI), 4 / n, 1e-6, 'radyal');
+  assert.ok(X.avBest(86400, n, 1).s > X.avBest(3600, n, 1).s * 10);
+});
+test('düşüş kestirimi: King-Hele iki sınırda da bilinen formüle iner', () => {
+  const o = { n: 'X', cls: 'a', per: 250, apo: 250, k: [16.1, 0, 0, 0, 0, 0, 0, .005] }, a = 6378.137 + 250;
+  near(X.decayDays(o), 3 * 16.1 * X.scaleH(250) / (2 * a * .01), .01, 'yuvarlak yörünge');
+  const e = .15, p = { ...o, per: 250, apo: 250 + 2 * a * e / (1 - e), k: [12, e, 0, 0, 0, 0, 0, .005] };
+  near(X.decayDays(p) / (.75 * 12 * e / .01), 1, .03, 'basık yörünge');
+  assert.equal(X.decayDays({ ...o, k: [16, 0, 0, 0, 0, 0, 0, -.001] }), null, 'yükselen uydu düşmez');
+  assert.ok(!X.decayList([{ ...o, n: 'ISS (ZARYA)', ep: Date.now() }]).length, 'istasyon listeye girmez');
+});
+test('gökyüzü: tepe, Kutup Yıldızı ve gündüz görünmezlik', () => {
+  const t = Date.UTC(2026, 11, 19, 10), F = X.obsFrame(39.93, 32.86), g = X.gmstAt(t), k = 7000 / 6378, [x, y, z] = F.o, p = [(x * Math.cos(g) - y * Math.sin(g)) * k, (x * Math.sin(g) + y * Math.cos(g)) * k, z * k];
+  const q = X.skyList(F, t, [{ cls: 'a' }, { cls: 'a' }], i => i ? p.map(v => -v) : p);
+  assert.equal(q.list.length, 1); assert.ok(q.list[0].el > 89, 'tam tepede'); assert.equal(q.night, false); assert.equal(q.list[0].eye, false);
+  const d = 89.26 * Math.PI / 180, s = X.skyAt(F, t, [Math.cos(d), 0, Math.sin(d)]); near(s.el, 39.93, 1, 'Kutup Yıldızı enlem kadar yüksekte'); assert.ok(s.az < 2 || s.az > 358);
+});
+test('gökyüzü: dolunayda Ay Güneş’in karşısında', () => { // 24 Aralık 2026 01:28 UTC
+  const t = Date.UTC(2026, 11, 24, 1, 28), m = X.moonEci(t), s = X.sunEci(t); assert.ok(m[0] * s[0] + m[1] * s[1] + m[2] * s[2] < -.98);
+});
+test('zaman çizgisi verisi: katalogla uyumlu, büyük olaylar doğru yılda', async () => {
+  const w = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'js/data/history.js'), 'utf8'))(w);
+  const b = zlib.gunzipSync(Buffer.from(w.LEO_HIST.z, 'base64')), d = X.histUnpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), w.LEO_HIST.n), M = y => Math.round((y - 1957) * 12), c = X.histCount(d, M(2026)), deb = y => c[2][M(y)];
+  assert.equal(b.length, d.n * 10); assert.equal(c[0][8], 0, 'Ekim 1957 öncesi boş'); assert.ok(c[0][11] >= 1);
+  assert.ok(deb(2008) - deb(2006.9) > 2000, 'Fengyun-1C'); assert.ok(c[0][M(2026)] > 3 * c[0][M(2019)], 'mega takımuydular');
+  for (let i = 0; i < d.n; i += 97) assert.ok(d.end[i] > d.born[i] && d.apo[i] >= d.per[i] - 1 && d.inc[i] <= 180);
+});
+test('yakın geçiş listesi: okuma ve SOCRATES kısaltma', async () => {
+  const { socrates } = await import('../tools/veri.mjs'), H = 'NORAD_CAT_ID_1,OBJECT_NAME_1,DSE_1,NORAD_CAT_ID_2,OBJECT_NAME_2,DSE_2,TCA,TCA_RANGE,TCA_RELATIVE_SPEED,MAX_PROB,DILUTION\n';
+  const s = socrates(H + '1,A [+],1,2,B DEB [-],1,2026-12-20 16:07:22.584,0.050,9.5,1.0E-02,0\n3,C,1,4,D,1,2026-12-20 16:07:22,0.001,0.000,3E-01,0\n1,A,1,9,YOK,1,2026-12-21 00:00:00,0.1,8,5E-01,0\n', new Set(['1', '2', '3', '4'])), r = X.socParse(s.csv);
+  assert.equal(r.length, 1, 'birlikte uçanlar ve bilinmeyenler elenir'); assert.equal(r[0].b.n, 'B DEB'); assert.equal(r[0].t, Date.UTC(2026, 11, 20, 16, 7, 22, 584)); near(r[0].km, .05, 1e-9);
+  assert.ok(X.socParse(fs.readFileSync(path.join(ROOT, 'data/yakin.csv'), 'utf8')).length > 20); assert.equal(X.socParse('<html>').length, 0);
 });

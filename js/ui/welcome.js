@@ -8,6 +8,7 @@ function welcomeOpen(){
   d.innerHTML=`<button class="wx" data-w="x" aria-label="${L('Kapat','Close')}">✕</button><h2 id="wT">${L('Uydu girişiminiz tutar mı?','Will your satellite venture work?')}</h2>
    <p>${L('Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını ve raporu anında görün. Hesap gerekmez, veriler tarayıcınızda kalır.','Enter the orbit, costs and risks; see the score, cash flow and report at once. No account needed, and your data stays in your browser.')}</p>
    <div class="wopts"><button data-w="ex" autofocus><b>${L('Örnek projeyi incele','Explore the sample project')}</b><span>${L('12 uyduluk bir yer gözlem girişimi, kısa bir turla','A 12-satellite Earth-observation venture, with a short tour')}</span></button>
+    <button data-w="show"><b>${L('Sunumu izle','Watch the presentation')}</b><span>${L('Uydular, çarpışma ve sonuç: kendi kendine ilerler','Satellites, a collision and the result: it runs by itself')}</span></button>
     <button data-w="new"><b>${L('Sıfırdan başla','Start from scratch')}</b><span>${L('Boş bir proje açın, adım adım doldurun','Open an empty project and fill it in step by step')}</span></button>
     <button data-w="sim"><b>${L('Çarpışmayı izle','Watch the collision')}</b><span>${L('2009’daki Iridium–Cosmos çarpışmasını 3B canlandırın','Replay the 2009 Iridium–Cosmos collision in 3D')}</span></button></div>
    <button class="btn sm" data-w="lang">${S.lang==='en'?'Türkçe':'English'}</button>`;
@@ -34,6 +35,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-w],#btnHel
   if(w==='next')return tourStep(tourI+1);if(w==='end')return tourStep(-1);if(w==='lang'){$('#btnLang').click();return welcomeOpen()}
   $('#welcome')?.close();if(w==='ex'){showTab('mission');tourStep(0)}
   else if(w==='new'){showTab('mission');if(!S.example)return toast(L('Açık bir projeniz var. Sıfırlamak için “Yeni proje” düğmesini kullanın.','You have a project open. Use “New project” to reset it.'));newProject();$('#f-m-name')?.focus()}
+  else if(w==='show')whenGlobe(showStart);
   else if(w==='sim'){showTab('risk');whenGlobe(()=>evRun('irid'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)tourStep(-1)});
 addEventListener('resize',()=>{if(tourI>=0)tourStep(tourI)});

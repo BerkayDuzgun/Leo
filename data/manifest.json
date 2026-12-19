@@ -50,5 +50,11 @@
    "skipped": 0,
    "file": "stations.csv.gz"
   }
+ },
+ "socrates": {
+  "t": 1797662486242,
+  "n": 78,
+  "of": 140939,
+  "file": "yakin.csv"
  }
 }

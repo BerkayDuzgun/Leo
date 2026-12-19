@@ -20,7 +20,7 @@ function update(){
   $$('output[data-for]').forEach(e=>e.textContent=rngTxt(e.dataset.for,e.dataset.unit));
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
   outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
-  outConj(R);outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);checkFields();
+  outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);checkFields();
   if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   flashChanges();clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
@@ -65,6 +65,9 @@ function showTab(t,fromHash){
   if(t==='finance'&&LAST)plotFin(LAST);
   if(t==='risk'&&AN.dirty)outAnalysis();
   if(t==='risk'&&KES.dirty)outKess();
+  if(t==='risk'&&SOC.dirty)outSoc();
+  if(t==='risk'&&DEC.dirty)outDecay();
+  if(t==='engineering'&&SKY.dirty!==false)outSky();
   if(t==='engineering'&&PASS.dirty)outPasses();
   if(t==='engineering'&&IMG.dirty)outImaging();
   persist();
@@ -130,7 +133,7 @@ $('#cmpIn').addEventListener('change',e=>readProject(e,p=>{const m=mergeScenario
 // Aynı proje iki sekmede açıksa arka plandaki sekme öndekinin kaydını izler (eski hâliyle üstüne yazmaz).
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||SHARED||document.hasFocus())return;try{const t=S.tab;S=merge(defaults(),JSON.parse(e.newValue));S.tab=t;renderAll();clearTimeout(saveT);saveT=0}catch(_){}});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t.startsWith('p='))return location.reload();if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
-const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis();outKess();outFund(LAST);outRiskReg(LAST);IMG.key='';outImaging()}};
+const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis();outAvoid(LAST);outKess();outFund(LAST);outRiskReg(LAST);IMG.key='';outImaging()}};
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme);new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 
 /* ============ boot ============ */

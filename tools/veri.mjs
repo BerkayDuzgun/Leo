@@ -1,7 +1,7 @@
 // CelesTrak verisinin site için küçültülmüş kopyasını hazırlar.
 // Kullanım:  node tools/veri.mjs [klasör=data] [--onbellek]
 //   --onbellek  internete çıkmaz, yalnızca .cache/celestrak içindeki dosyaları kullanır
-// Çıktı: her grup için <grup>.csv.gz (yalnızca sitenin okuduğu sütunlar) ve manifest.json.
+// Çıktı: her grup için <grup>.csv.gz (yalnızca sitenin okuduğu sütunlar) ve manifest.json; ayrıca yakin.csv (SOCRATES yakın geçişleri).
 // CelesTrak kuralı: aynı grup 2 saatte bir kereden çok indirilmez. Bu yüzden 2 saatten genç yerel kopya yeniden kullanılır.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +26,20 @@ export function shrink(txt) {
   return { csv: out.join('\n') + '\n', n: out.length - 1, skipped };
 }
 
+// SOCRATES: önümüzdeki 7 günün yakın geçişleri. 20 MB'lık listeden yalnızca sitenin gösterdiği satırlar alınır.
+// Yan yana uçan çiftler (bağıl hız < 0,5 km/s) atılır: onlarda çarpışma tehlikesi değil, birlikte uçuş vardır.
+const SOC_URL = 'https://celestrak.org/SOCRATES/sort-minRange.csv', SOC_MIN = 11 * 3600e3;
+// known: sitenin yörüngesini bildiği nesneler. Yalnız onlar 3B gösterilebildiği için iki tarafı da bu kümede olan satırlar seçilir.
+export function socrates(txt, known) {
+  const ls = txt.split(/\r?\n/).filter(Boolean), H = ls[0].split(',').map(s => s.trim()), ix = ['NORAD_CAT_ID_1', 'OBJECT_NAME_1', 'NORAD_CAT_ID_2', 'OBJECT_NAME_2', 'TCA', 'TCA_RANGE', 'TCA_RELATIVE_SPEED', 'MAX_PROB'].map(c => H.indexOf(c));
+  if (ix.includes(-1)) throw new Error('beklenmeyen SOCRATES sütunları: ' + ls[0].slice(0, 120));
+  const nm = s => s.replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+  const r = ls.slice(1).map(l => { const c = l.split(','), x = ix.map(i => (c[i] || '').trim()); x[1] = nm(x[1]); x[3] = nm(x[3]); return x; }).filter(x => x.length === 8 && +x[6] >= .5 && +x[5] >= 0 && x[4] && (!known || known.has(x[0]) && known.has(x[2])));
+  const top = (re, n) => r.filter(x => !re || re.test(x[1]) || re.test(x[3])).sort((a, b) => b[7] - a[7]).slice(0, n);
+  const set = new Set([...top(null, 60), ...top(/^(GOKTURK|IMECE|RASAT|BILSAT|CONNECTA|TURKSAT|UBAKUSAT|ASELSAT|FGN)/, 12), ...top(/^(ISS \(|CSS \(|HST$)/, 6)]);
+  return { csv: ['id1,ad1,id2,ad2,tca,km,kms,olasilik', ...[...set].sort((a, b) => a[4] < b[4] ? -1 : 1).map(x => x.join(','))].join('\n') + '\n', n: set.size, of: r.length };
+}
+
 async function load(g, offline) {
   const f = path.join(CACHE, g + '.csv'), st = fs.existsSync(f) ? fs.statSync(f) : null;
   if (st && (offline || Date.now() - st.mtimeMs < TWO_H)) return { txt: fs.readFileSync(f, 'utf8'), t: st.mtimeMs, src: 'önbellek' };
@@ -39,7 +53,8 @@ async function load(g, offline) {
 async function main() {
   const args = process.argv.slice(2), offline = args.includes('--onbellek'), out = path.resolve(ROOT, args.find(a => !a.startsWith('--')) || 'data'), man = { v: 2, t: 0, groups: {} };
   fs.mkdirSync(out, { recursive: true });
-  let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')).groups || {}; } catch {}
+  let oldMan = {}; try { oldMan = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')); } catch {}
+  const old = oldMan.groups || {};
   for (const g of GROUPS) {
     let d = null; try { d = await load(g, offline); } catch (e) { console.error('alınamadı', e.message); if (g === 'active') process.exit(1); }
     if (!d) { // yan grup alınamadıysa en çok 14 günlük eski kopyası korunur
@@ -53,6 +68,15 @@ async function main() {
     console.log(g, s.n, 'nesne', (gz.length / 1024).toFixed(0) + ' KB', d.src);
   }
   if (!man.groups.active) process.exit(1); // ana grup olmadan eski kopyanın üstüne yazılmaz
+  const os = oldMan.socrates, keepS = os && fs.existsSync(path.join(out, os.file)) && Date.now() - os.t < 8 * 864e5;
+  if (keepS && (offline || Date.now() - os.t < SOC_MIN)) man.socrates = os; // günde iki kereden sık indirilmez
+  else if (!offline) try {
+    const r = await fetch(SOC_URL, { signal: AbortSignal.timeout(120000) }), txt = await r.text();
+    if (!r.ok || !txt.startsWith('NORAD_CAT_ID_1')) throw new Error(`HTTP ${r.status} ${txt.slice(0, 120)}`);
+    const known = new Set();
+    for (const g of Object.values(man.groups)) for (const l of zlib.gunzipSync(fs.readFileSync(path.join(out, g.file))).toString().split('\n').slice(1)) if (l) known.add(l.split(',').at(-4));
+    const s = socrates(txt, known); fs.writeFileSync(path.join(out, 'yakin.csv'), s.csv); man.socrates = { t: Date.now(), n: s.n, of: s.of, file: 'yakin.csv' }; console.log('yakın geçişler', s.n, '/', s.of);
+  } catch (e) { console.error('yakın geçişler alınamadı', e.message); if (keepS) man.socrates = os; }
   man.t = Math.max(...Object.values(man.groups).map(x => x.t));
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(man, null, 1) + '\n');
 }

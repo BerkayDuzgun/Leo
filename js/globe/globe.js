@@ -154,8 +154,10 @@ function coastLines(){
 }
 
 /* ---------------- popülasyon: SGP4 worker ---------------- */
-function startWorker(){
-  const code=`import * as sat from '${SAT_URL}';let R=[];
+// Kütüphanenin sonundaki export{a as b} listesi nesneye çevrilir; betik worker'ın içine gömülebilir
+const satInline=t=>{const m=/export\{([^{}]*)\};?[^{}]*$/.exec(t);return m?`const sat=(()=>{${t.slice(0,m.index)}\nreturn {${m[1].split(',').map(x=>{const[a,b]=x.trim().split(/\s+as\s+/);return (b||a)+':'+a}).join(',')}}})();`:null};
+function startWorker(lib){
+  const code=`${lib||`import * as sat from '${SAT_URL}';`}let R=[];
 onmessage=e=>{const d=e.data;
  if(d.type==='load'){R=d.els.map(k=>{try{return sat.json2satrec(k)}catch(_){return null}});postMessage({type:'loaded',bad:R.filter(r=>!r).length,v:d.v});return}
  if(d.type==='prop'){const t=new Date(d.t),n=R.length,P=new Float32Array(n*3),V=new Float32Array(n*3);
@@ -164,7 +166,8 @@ onmessage=e=>{const d=e.data;
   postMessage({type:'pos',t:d.t,P,V,v:d.v},[P.buffer,V.buffer])}};`;
   try{const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});
     w.onmessage=e=>{const d=e.data;if(d.v!==POP.v)return;if(d.type==='loaded'){POP.ok=true;POP.busy=false;requestProp()}else if(d.type==='pos'){POP.busy=false;setSamples(d.P,d.V,d.t)}};
-    w.onerror=()=>{POP.worker=null;POP.ok=false};POP.worker=w}catch(e){POP.worker=null}
+    w.onerror=()=>{POP.worker=null;POP.ok=POP.busy=false;if(!lib)fetch(SAT_URL).then(r=>r.text()).then(t=>{const s=satInline(t);if(s){startWorker(s);POP.worker&&popLoad()}}).catch(()=>{})}; // çevrimdışı: worker kendi başına kütüphaneyi indiremez, sayfanın sakladığı kopya gömülür
+    POP.worker=w}catch(e){POP.worker=null}
 }
 // Veri yenilenince seçili, takip edilen ve incelenen nesne NORAD numarasıyla yeni listede bulunur; bakış bozulmaz
 function popKeep(){const hs=[...new Set([G.sel,G.follow,G.insp?.h])].filter(h=>h?.kind==='pop'),ids=hs.map(h=>POP.objs[h.i]?.id);popLoad();let lost=false;
@@ -276,7 +279,7 @@ function globeClick(e){
 }
 function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (GPS, TÜRKSAT…)','High orbit (GPS, GEO…)'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines')};
   $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')}
-function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev)&&!(k&&c==='d');G.mine.visible=G.minePts.visible=LAY.mine&&!s;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
+function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev&&!s.P.ev.now)&&!(k&&(k.all||c==='d'));G.mine.visible=G.minePts.visible=LAY.mine&&!s&&!k?.all;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
 function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);$('#glFull').textContent=f?'✕':'⛶';G.lastW=0}
 
@@ -292,7 +295,8 @@ function loop(now){
   const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of POPC){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
   // simülasyonda bilgi paneli solda durur: sahnenin merkezi biraz sağa kaydırılır (video kaydında değil)
-  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;if(off!==G.off||W!==G.offW||H!==G.offH){G.off=off;G.offW=W;G.offH=H;off?G.camera.setViewOffset(W,H,off,0,W,H):G.camera.clearViewOffset()}
+  const off=GL.sim&&!REC.on&&W>900?-Math.round(W*.11):0;const offY=SHOW.on&&!SHOW.list[SHOW.i]?.end?Math.round(H*.1):0; // sunumda altyazı altta: sahne yukarı kayar
+  if(off!==G.off||offY!==G.offY||W!==G.offW||H!==G.offH){G.off=off;G.offY=offY;G.offW=W;G.offH=H;off||offY?G.camera.setViewOffset(W,H,off,offY,W,H):G.camera.clearViewOffset()}
   // Dünya dönüşü ve Güneş
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
   G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);

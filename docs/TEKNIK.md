@@ -10,10 +10,14 @@ Bu belge, LEO İş Modeli Tasarımcısı'nın iç yapısını ve kullandığı y
 - [Gerçek takip verisi (TLE / OMM)](#gerçek-takip-verisi-tle--omm)
 - [3B küre](#3b-küre)
 - [Çarpışma simülatörü](#çarpışma-simülatörü)
+- [Gerçek yakın geçişler ve kaçınma](#gerçek-yakın-geçişler-ve-kaçınma)
+- [Zaman çizgisi, düşüş tahmini ve gökyüzü](#zaman-çizgisi-düşüş-tahmini-ve-gökyüzü)
 - [Zincirleme etki modeli (Kessler)](#zincirleme-etki-modeli-kessler)
 - [Rapor merkezi](#rapor-merkezi)
 - [Uzay havası ve döviz kuru](#uzay-havası-ve-döviz-kuru)
 - [Arayüz ve tarayıcı uyumu](#arayüz-ve-tarayıcı-uyumu)
+- [Sunum modu](#sunum-modu)
+- [Çevrimdışı çalışma](#çevrimdışı-çalışma)
 - [Yayınlama ve güvenlik başlığı](#yayınlama-ve-güvenlik-başlığı)
 
 ## Klasör yapısı
@@ -23,6 +27,7 @@ index.html              yalnızca işaretleme (markup)
 css/app.css             tüm stiller
 js/data/land.js         kıta kıyı çizgileri (küre ve yer izi haritası)
 js/data/pdf-font.js     PDF için gömülü font
+js/data/history.js      zaman çizgisi verisi (tools/gecmis.mjs üretir, gerektiğinde yüklenir)
 js/data/domain.js       sabitler, iş modelleri, bantlar, temsili katalog, yer istasyonları
 js/core/util.js         DOM kısayolları, dil, sayı ve para birimi biçimlendirme
 js/core/spaceweather.js NOAA F10.7 güneş akısı: ölçüm + çevrim tahmini, ömür ölçeklemesi
@@ -35,6 +40,10 @@ js/ui/forms.js          form oluşturucular
 js/ui/outputs.js        sonuç panelleri, metin raporu
 js/ui/charts.js         nakit grafiği, yer izi haritası, yedek Plotly küre
 js/ui/passes.js         geçiş tahmini ve kullanıcı yer istasyonları
+js/ui/sky.js            gökyüzü haritası
+js/ui/decay.js          yakında düşecek nesneler
+js/ui/show.js           sunum modu
+js/ui/app.js            uygulama yükleme ve çevrimdışı kayıt
 js/ui/goal.js           hedefe göre öneri, fırlatma aracı karşılaştırması
 js/ui/biz.js            pazar, yatırım ve görüntüleme kartları
 js/ui/risks.js          risk listesi, matris, CSV
@@ -52,6 +61,9 @@ js/globe/inspect.js     yakından inceleme: parça adları, iç görünüm, mode
 js/globe/breakup.js     NASA Standart Parçalanma Modeli ve parça ömrü (saf hesap)
 js/globe/kessler.js     zincirleme çarpışma modeli (saf hesap)
 js/globe/kessview.js    zincirleme etki kartı, grafikleri ve kürede yıl yıl izleme
+js/globe/history.js     1957'den bugüne zaman çizgisi
+js/globe/socrates.js    gerçek yakın geçişler listesi ve 3B gösterimi
+js/globe/avoid.js       kaçınma manevrası hesabı ve kartı
 js/globe/conj.js        yakın geçiş istatistiği, 3B çarpışma simülasyonu
 js/globe/fx.js          çarpma anı: ilerleyen kırılma, kıvılcım, folyo, plazma
 js/globe/events.js      yaşanmış olaylar
@@ -64,10 +76,13 @@ js/report/pptx.js       aynı sunumun PowerPoint çıktısı
 js/ui/motion.js         arayüz hareketleri: adım geçişi, skor sayacı, tema geçişi
 js/main.js              güncelleme döngüsü, olaylar, açılış, döviz kuru
 tools/serve.mjs         canlı yenilemeli geliştirme sunucusu ve CelesTrak önbellek vekili
+sw.js                   çevrimdışı çalışma (service worker)
+manifest.webmanifest    yüklenebilir uygulama bildirimi
+tools/gecmis.mjs        zaman çizgisi verisini uydu kataloğundan üretir
 tools/build.mjs         tek dosya derleyici
 tools/veri.mjs          takip verisinin küçültülmüş kopyasını hazırlar
 data/                   siteyle gelen takip verisi (yedek)
-.github/workflows/      6 saatte bir çalışan veri güncellemesi
+.github/workflows/      veri.yml: 6 saatte bir veri güncellemesi; test.yml: her gönderimde testler
 tests/calc.test.mjs     birim testleri
 tests/site.test.mjs     yayın dosyaları ve güvenlik başlığı denetimi
 docs/                   bu belge ve README görselleri
@@ -138,6 +153,30 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 
 Konumlar idealleştirilmiş dairesel yörüngelerdir; nesne sınıfına göre kütleler varsayımdır. Simülasyon eğitim ve görselleştirme amaçlıdır, operasyonel konjonksiyon analizi değildir.
 
+## Gerçek yakın geçişler ve kaçınma
+
+**Liste.** `tools/veri.mjs`, CelesTrak SOCRATES'in 7 günlük listesini (yaklaşık 170 bin satır) günde en çok iki kez indirir. Bağıl hızı 0,5 km/s'nin altında olan, yani birlikte uçan çiftler atılır. Yalnızca iki tarafının da yörüngesi sitede bulunan çiftler kalır. En yüksek olasılıklı 60 satır, Türk uydularının 12 ve istasyonlarla Hubble'ın 6 satırı `data/yakin.csv` dosyasına yazılır. Ziyaretçinin tarayıcısı SOCRATES'e hiç gitmez.
+
+**3B gösterim.** İki nesnenin konumu ve hızı, en yakın an için SGP4 ile hesaplanır; yörünge düzlemleri ve karşılaşma açısı buradan gelir. Iska mesafesi ve olasılık SOCRATES'indir. Denenen 12 karşılaşmada hesaplanan bağıl hız SOCRATES değeriyle 0,01 km/s içinde aynı çıktı. Iskayı kendi elemanlarımızdan hesaplamak güvenilir değildir: elemanlar eskidikçe konum hatası kilometrelere ulaşır.
+
+**Kaçınma.** Hız yönünde verilen Δv'nin karşılaşma anındaki etkisi Clohessy–Wiltshire denklemlerinden bulunur (n: ortalama hareket, t: kalan süre):
+
+```
+yörünge boyunca  y = Δv · (4·sin(nt)/n − 3t)
+radyal           x = 2Δv · (1 − cos(nt)) / n
+etkili kayma     √( (y·cos(α/2))² + x² )      α: iki hız arasındaki açı
+```
+
+İtki anı son tur içindeki en verimli noktaya alınır. Yakıt hesabı geri dönüş itkisini de içerir. "Ömürden giden", aynı Δv ile kaç gün irtifa korunabileceğidir.
+
+## Zaman çizgisi, düşüş tahmini ve gökyüzü
+
+**Zaman çizgisi.** CelesTrak uydu kataloğundaki yaklaşık 71 bin nesnenin ortaya çıktığı ve düştüğü ay, türü, irtifası ve eğimi 219 KB'lık bir dosyada tutulur. Katalog, enkaz parçalarına ana uydunun fırlatma tarihini yazar. Parçanın gerçek ortaya çıkışı, katalog numaraları sırayla verildiği için, o numaraya kadar görülen en son fırlatmadan bulunur; Fengyun-1C parçaları böylece 1999'da değil 2007'de belirir. Düşmüş nesnelerin katalogda yalnız son irtifası yazdığından, görüntülenen irtifa ömründen kestirilir. Noktaların yörünge üstündeki yeri temsilidir. Veriyi yenilemek için `satcat.csv` indirip `node tools/gecmis.mjs satcat.csv` çalıştırın.
+
+**Düşüş tahmini.** Kalan ömür King-Hele bağıntısından hesaplanır: `t = ¾·(n/ṅ)·e·I₀(z)/I₁(z)`, `z = a·e/H`. Güneş etkinliği ve cismin takla atması nedeniyle ±%25 pay gösterilir. İstasyonlar, ziyaret araçları ve yükselen uydular elenir; motorlu filolar ayrı listelenir.
+
+**Gökyüzü.** Küredeki SGP4 konumları seçilen yerin ufuk sistemine çevrilir. Bir uydu, hava karanlıksa (Güneş −6°'nin altında), Güneş alıyorsa ve en az 15° yüksekteyse "gözle görülebilir" sayılır. Uydunun gerçek parlaklığı hesaba katılmaz; bu yüzden sayı bir üst sınırdır.
+
 ## Zincirleme etki modeli (Kessler)
 
 ![Zincirleme çarpışmanın kürede izlenmesi](img/zincir.jpg)
@@ -185,6 +224,16 @@ Finans adımında para birimi EUR ya da TRY seçilince "Güncel kuru çek" düğ
 - Kaçınma manevrası 0 çıktığında nedeni açıklanır (tek geçişte ulaşılabilecek en yüksek Pc = R²/2σ² eşiğin altında).
 
 `<input type="month">` desteklemeyen tarayıcılarda (Firefox masaüstü, Safari) yıl ve ay seçicileri otomatik olarak gösterilir.
+
+## Sunum modu
+
+Sahneler `js/ui/show.js` içindeki `showScenes()` listesindedir: süre, başlık, altyazı ve çalıştırılacak işlev. Çarpışma gibi süresi değişen sahneler olay bittiğinde ilerler. Sunum projeyi değiştirmez; çıkınca küre ve saat eski hâline döner.
+
+## Çevrimdışı çalışma
+
+`sw.js` sitenin kendi dosyalarını önce internetten ister, 4 saniyede yanıt gelmezse sakladığı kopyayı verir. Sürüm numaralı kütüphaneler ve dokular bir kez indirilir. Uydu verisi IndexedDB'de durur. Web Worker çevrimdışıyken satellite.js'i kendisi indiremediğinden, kütüphane sayfadaki kopyadan worker'ın içine gömülür.
+
+Geliştirme sırasında eski dosya görünmesin diye localhost'ta kapalıdır; denemek için adrese `?sw` ekleyin.
 
 ## Yayınlama ve güvenlik başlığı
 

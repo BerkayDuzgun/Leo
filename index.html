@@ -22,6 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%279%27 fill=%27%2315223b%27/%3E%3Cellipse cx=%2720%27 cy=%2720%27 rx=%2718%27 ry=%277.5%27 fill=%27none%27 stroke=%27%23e4572e%27 stroke-width=%273%27 transform=%27rotate(-28 20 20)%27/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="docs/img/app-192.png">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -37,6 +39,8 @@
     </div>
   </div>
   <div class="tools">
+    <button class="btn pri" id="btnShow" data-en="▶ Presentation">▶ Sunum</button>
+    <button class="btn" id="btnInst" hidden data-en="Install app">Uygulamayı yükle</button>
     <button class="btn" id="btnNew" data-en="New project">Yeni proje</button>
     <button class="btn" id="btnHelp" aria-label="Yardım / Help" title="Yardım / Help">?</button>
     <button class="btn" id="btnTheme" aria-label="Tema / Theme">◐</button>
@@ -75,7 +79,7 @@
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
     <header><h2 data-en="Engineering budgets">Mühendislik bütçeleri</h2><p data-en="Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.">Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.</p></header>
-    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="passBox"></div>
+    <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="skyBox"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
     <header><h2 data-en="Sustainability">Sürdürülebilirlik</h2><p data-en="Debris management, resource efficiency and environmental footprint. Point values are shown next to each choice.">Enkaz yönetimi, kaynak verimliliği ve çevresel ayak izi. Her seçimin puan değeri yanında yazar.</p></header>
@@ -97,8 +101,11 @@
       <p class="muted small" id="tleInfo" style="margin-top:8px" aria-live="polite"></p></div>
     <div id="out-risk"></div>
     <div id="regBox"></div>
+    <div id="socBox"></div>
     <div id="conjBox"></div>
+    <div id="avBox"></div>
     <div id="anBox"></div>
+    <div id="decBox"></div>
     <div id="kesBox"></div>
     <div id="evBox"></div>
   </section>
@@ -166,6 +173,7 @@
     <p class="lead" id="orbitLede"></p>
     <div id="orbit3d"></div>
     <div class="legend" id="legend"></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnHist" data-en="1957 to today">1957’den bugüne</button><button class="btn sm" id="btnSky" data-en="Above me now">Şu an üstümde</button></div>
   </div>
   <div class="card" style="margin:0">
     <h3 data-en="Orbit data sheet">Yörünge künyesi</h3>
@@ -210,7 +218,12 @@
 <script src="js/globe/analysis.js"></script>
 <script src="js/globe/record.js"></script>
 <script src="js/globe/kessview.js"></script>
+<script src="js/globe/history.js"></script>
+<script src="js/globe/socrates.js"></script>
+<script src="js/globe/avoid.js"></script>
 <script src="js/ui/passes.js"></script>
+<script src="js/ui/sky.js"></script>
+<script src="js/ui/decay.js"></script>
 <script src="js/ui/goal.js"></script>
 <script src="js/ui/biz.js"></script>
 <script src="js/ui/risks.js"></script>
@@ -220,7 +233,9 @@
 <script src="js/report/riskrep.js"></script>
 <script src="js/report/pptx.js"></script>
 <script src="js/ui/motion.js"></script>
+<script src="js/ui/show.js"></script>
 <script src="js/main.js"></script>
+<script src="js/ui/app.js"></script>
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">

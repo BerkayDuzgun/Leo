@@ -77,12 +77,12 @@ function outConj(R){
 }
 document.addEventListener('input',e=>{if(e.target.dataset?.cj==='dO')$('#cjDOo').textContent=e.target.value+'°'});
 document.addEventListener('change',e=>{const k=e.target.dataset?.cj;if(!k||!LAST)return;const v=e.target.value;
-  if(k==='obj'){CJ.sel=CJ.list[+v];CJ.m2=null}else if(k==='mode')CJ.mode=v;else if(k==='dO')CJ.dO=+v;else if(k==='m2')CJ.m2=+v>0?+v:null;outConj(LAST)});
+  if(k==='obj'){CJ.sel=CJ.list[+v];CJ.m2=null}else if(k==='mode')CJ.mode=v;else if(k==='dO')CJ.dO=+v;else if(k==='m2')CJ.m2=+v>0?+v:null;outConj(LAST);outAvoid(LAST)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='btnConjSeed'){CJ.seed++;outConj(LAST)}
+  if(b.id==='btnConjSeed'){CJ.seed++;outConj(LAST);outAvoid(LAST)}
   if(b.id==='btnRec'&&GL.ready)recRun(CJ.cur);
   if(b.id==='btnConj'){AN.ev='';outAnalysis();if(!GL.ready){toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));return}simStart(CJ.cur)}});
-function conjStartFromGlobe(o){AN.ev='';CJ.sel={n:o.n,id:o.id,alt:o.alt,inc:o.inc,raan:o.raan,cls:o.cls,o};CJ.m2=null;outConj(LAST);simStart(CJ.cur)}
+function conjStartFromGlobe(o){AN.ev='';CJ.sel={n:o.n,id:o.id,alt:o.alt,inc:o.inc,raan:o.raan,cls:o.cls,o};CJ.m2=null;outConj(LAST);outAvoid(LAST);simStart(CJ.cur)}
 
 /* ---------------- 3B animasyon ---------------- */
 /* Zaman: çarpışmaya τ saniye kala zaman ölçeği ~τ'ya iner (en az 1/5000×). Gövdeler birbirine ~10 km/s ile yaklaştığı için
@@ -114,7 +114,7 @@ function simStart(P){
   sim.dots.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array([1,.48,.3,1,1,1]),3));sim.dots.frustumCulled=false;g.add(sim.dots);
   sim.lA=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff7a4d}));sim.lB=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));
   sim.lA.frustumCulled=sim.lB.frustumCulled=false;g.add(sim.lA,sim.lB);
-  for(const c of POPC){POP.pts[c].material.opacity=.35;if(ev)POP.pts[c].visible=false} // tarihî olayda bugünkü nüfus gösterilmez
+  for(const c of POPC){POP.pts[c].material.opacity=.35;if(ev&&!ev.now)POP.pts[c].visible=false} // tarihî olayda bugünkü nüfus gösterilmez
   G.mine.visible=G.minePts.visible=false;
   select(null);G.follow=null;G.simAuto=true;G.controls.minDistance=4e-7;
   CLK.t=t0-(sim.bal?4:8)*60e3;CLK.play=true;CLK.warp=60;$('#glWarp').value='60';
@@ -143,7 +143,7 @@ function simFrame(dtr=1/60){
   const camD=G.camera.position.distanceTo(G.controls.target)/KM; // km
   const da=s.dots.geometry.attributes.position.array;da.set([pA[0]*KM,pA[2]*KM,-pA[1]*KM,pB[0]*KM,pB[2]*KM,-pB[1]*KM]);s.dots.geometry.attributes.position.needsUpdate=true;
   // işaret noktaları: model piksel boyutunun altındayken görünür (bizimki uzak planda, karşı nesne uzaktayken)
-  const dA=keepA&&camD>2.5,dB=keepB&&(camD>2.5||sep>.35)&&Math.hypot(...pB)>RE;s.dots.geometry.setDrawRange(dA?0:1,(dA?1:0)+(dB?1:0));s.dots.visible=dA||dB;
+  const dA=keepA&&(camD>2.5||s.done&&s.mode==='miss'&&camD>.4),dB=keepB&&(camD>2.5||sep>.35)&&Math.hypot(...pB)>RE;s.dots.geometry.setDrawRange(dA?0:1,(dA?1:0)+(dB?1:0));s.dots.visible=dA||dB;
   // son 3 dakikanın izi (yakın planda gizli: uzayda iz bırakılmaz, yalnızca yörüngeyi göstermek için)
   const arc=(w,keep)=>{const pts=[];if(keep)for(let k=0;k<=40;k++){const q=simPos(w,CLK.t-180e3*(1-k/40));if(Math.hypot(...q)>RE)pts.push(toS(q[0],q[1],q[2]))}return new THREE.BufferGeometry().setFromPoints(pts)};
   s.lA.geometry.dispose();s.lA.geometry=arc(0,keepA);s.lB.geometry.dispose();s.lB.geometry=arc(1,keepB);s.lA.visible=camD>.6;s.lB.visible=camD>.6||sep>1;
@@ -158,7 +158,7 @@ function simFrame(dtr=1/60){
       const want=Math.max(s.spread*1.7,RE*2.7)*KM;G.controls.target.lerp(new THREE.Vector3(),lf);G.camera.position.lerp(G.camera.position.clone().normalize().multiplyScalar(want),lf);
     }else{
       let tgt,kc=1; // kc: 1 = yan çekim (iki gövde), 0 = takip çekimi (bizim uydunun arkasından karşı nesneye bakış)
-      if(!after){kc=clamp(1-sep/(s.dmin*8),0,1);tgt=add(pA,add(pB,pA,-1),.5*kc);dist=Math.max(s.dmin*(.72+.28*kc),sep*.9*kc);if(s.done)dist=Math.max(dist,.06)}
+      if(!after){kc=s.done?1:clamp(1-sep/(s.dmin*8),0,1);tgt=add(pA,add(pB,pA,-1),.5*kc);dist=Math.max(s.dmin*(.72+.28*kc),sep*.9*kc);if(s.done)dist=Math.max(sep*1.7*Math.max(1,1/G.camera.aspect),.06)}
       else if(age<.25||!s.frags){tgt=comPos(CLK.t);dist=Math.max(s.dmin,(s.fx?s.fx.spread:0)*2.2)}
       else{tgt=s.cent;dist=clamp(s.spread*2.4,.06,1200)}
       dist=Math.min(dist,6000);
@@ -232,7 +232,7 @@ function simHud(force){
    <dl>${!s.done||s.mode==='miss'?`<dt>${L('Mesafe','Separation')}</dt><dd>${sep<10?fmt(sep*1000,0)+' m':fmt(sep,0)+' km'}</dd>`:''}
     <dt>${L('Zaman ölçeği','Time scale')}</dt><dd>${!CLK.play?L('duraklatıldı','paused'):wn>=1?fmt(wn,0)+'×':'1/'+fmt(1/Math.max(wn,1e-9),0)+'×'}</dd><dt>${L('Karşı nesne','Other object')}</dt><dd title="${KIND_N()[s.kB]}">${KIND_N()[s.kB]}</dd><dt>${L('Kütleler','Masses')}</dt><dd>${fmt(P.m1,0)} + ${fmt(P.m2,P.m2<10?1:0)} kg</dd><dt>${L('Bağıl hız','Relative speed')}</dt><dd>${fmt(P.vr,2)} km/s</dd><dt>${L('Açı','Angle')}</dt><dd>${fmt(P.a/D2R,0)}°</dd><dt>${L('İrtifa','Altitude')}</dt><dd>${fmt(P.h,0)} km</dd>
     ${s.mode==='hit'?`<dt>${L('Enerji','Energy')}</dt><dd>${fmt(P.ke/1000,P.ke<1e4?2:1)} GJ ≈ ${fmt(P.ke/4184,P.ke<4184?2:1)} ${L('t TNT','t TNT')}</dd><dt>EMR</dt><dd>${fmt(P.emr,0)} J/g ${P.cat?L('(katastrofik)','(catastrophic)'):''}</dd><dt>${L('Parça ≥10 cm','Fragments ≥10 cm')}</dt><dd>${fmt(P.N10,0)}${s.frags?` · ${L('yörüngede','in orbit')} ${fmt(s.frags.alive/s.frags.n*100,0)}%`:''}</dd>${s.frags?`<dt>${L('Bulut genişliği','Cloud size')}</dt><dd>${s.spread<1?fmt(s.spread*1000,0)+' m':fmt(s.spread,0)+' km'}</dd>`:''}`
-    :`<dt>${L('Iska','Miss')}</dt><dd>${fmt(P.miss*1000,0)} m</dd><dt>Pc</dt><dd>${sci(P.pc)}</dd>`}</dl>
+    :`<dt>${L('Iska','Miss')}</dt><dd>${fmt(P.miss*1000,0)} m</dd><dt>Pc</dt><dd>${sci(P.pc)}</dd>${P.av?`<dt>${L('Manevra','Manoeuvre')}</dt><dd>${leadTxt(AV.lead)} ${L('önce','before')} · ${dvTxt(P.av.dv).join(' ')}</dd>`:''}`}</dl>
    <div class="row" style="gap:5px;margin-top:6px">${s.done?`<button class="gl-b" data-gl="sim:h">+1 ${L('sa','h')}</button><button class="gl-b" data-gl="sim:d">+1 ${L('gün','d')}</button><button class="gl-b" data-gl="sim:m">+30 ${L('gün','d')}</button><button class="gl-b" data-gl="sim:y">+1 ${L('yıl','yr')}</button>`:''}
     <button class="gl-b" data-gl="sim:rec">${REC.on?L('● Kaydı bitir','● Stop recording'):L('● Video','● Video')}</button><button class="gl-b" data-gl="sim:replay">${L('Baştan','Replay')}</button>${G.simAuto?'':`<button class="gl-b" data-gl="sim:auto">${L('Oto kamera','Auto camera')}</button>`}<button class="gl-b pri" data-gl="sim:exit">${L('Çık','Exit')}</button></div>`;
 }

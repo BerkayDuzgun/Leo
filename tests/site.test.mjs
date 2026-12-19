@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -23,4 +24,19 @@ test('kodun istek attığı her adres güvenlik başlığında izinli', () => {
 test('sayfanın çağırdığı yerel dosyaların hepsi var', () => {
   const f = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]); assert.ok(f.length > 25);
   for (const x of f) assert.ok(fs.existsSync(path.join(ROOT, x)), x);
+});
+test('bütün betikler tek kapsamda birlikte derlenir (aynı ad iki kez tanımlanmamış)', () => {
+  const f = [...html.matchAll(/<script src="(js\/[^"]+)"/g)].map(m => m[1]);
+  new vm.Script(f.map(x => read(x)).join('\n;\n'));
+});
+test('yüklenebilir uygulama: bildirim, simgeler ve çevrimdışı dosya listesi geçerli', () => {
+  const m = JSON.parse(read('manifest.webmanifest')), has = f => assert.ok(fs.existsSync(path.join(ROOT, f)), f);
+  assert.ok(m.icons.some(i => i.sizes === '512x512') && m.icons.some(i => i.purpose === 'maskable')); m.icons.forEach(i => has(i.src));
+  const sw = read('sw.js'); new vm.Script(sw); JSON.parse(sw.match(/EXTRA = (\[[^\]]+\])/)[1].replace(/'/g, '"')).forEach(has);
+  for (const h of ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) assert.match(csp.match(/connect-src[^;]+/)[0], new RegExp(h), 'sw.js connect-src: ' + h);
+});
+test('tek dosya sürümü: gömülen her betik eksiksiz derlenir, yan dosya istemez', () => {
+  const d = read('dist/leo-is-modeli-tasarimcisi.html'), s = [...d.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(s.length > 40); for (const x of s) new vm.Script(x);
+  assert.ok(s.some(x => x.includes('window.LEO_HIST={')), 'zaman çizgisi verisi gömülü'); assert.ok(!/<(script|link)[^>]+(src|href)="(js|css|manifest)/.test(d));
 });

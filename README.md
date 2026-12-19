@@ -11,6 +11,7 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 ![JavaScript](https://img.shields.io/badge/JavaScript-çerçevesiz-f7df1e?logo=javascript&logoColor=black)
 ![Three.js](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs)
 ![Dil](https://img.shields.io/badge/dil-Türkçe%20%7C%20English-2f6f8f)
+[![Testler](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml)
 [![Uydu verisi](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml)
 
 <img src="docs/img/arayuz.jpg" alt="Görev adımı, skorlar ve canlı 3B küre" width="900">
@@ -26,7 +27,12 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | 🌍 **Canlı küre** | Yaklaşık 22 bin uydu, roket gövdesi ve enkaz parçası gerçek konumunda |
 | 🛰️ **69 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, içini açın |
 | 💥 **Çarpışma simülatörü** | Uydunuz gerçek bir nesneye çarparsa ne olur, kaç parça çıkar? |
+| ⚠️ **Gerçek yakın geçişler** | Bu hafta hangi uydular birbirine yaklaşıyor? Kürede izleyin |
+| 🚀 **Kaçınma manevrası** | Ne kadar önce, ne kadar itki ve yakıtla kurtulursunuz? |
 | ⛓️ **Zincirleme etki** | Kopan parçalar 50, 100 ve 200 yılda başka uyduları nasıl etkiler? |
+| 🕰️ **1957’den bugüne** | Yörüngenin yıl yıl nasıl dolduğunu gösteren zaman çizgisi |
+| 🔭 **Gökyüzü** | Şu anda tepenizden hangi uydular geçiyor, hangileri düşmek üzere? |
+| ▶️ **Sunum modu** | Tek düğmeyle kendi kendine ilerleyen tam ekran tur |
 | 💰 **Finans** | NPV, IRR, geri dönüş süresi, üç senaryo, Monte Carlo, yatırım turları |
 | 📡 **Mühendislik** | Bağlantı, güç ve yakıt bütçesi, kapsama, yer istasyonu teması |
 | 🚦 **Risk ve uyum** | 18 risklik matris, mevzuat ve sürdürülebilirlik kontrol listeleri |
@@ -97,7 +103,11 @@ Ardından tarayıcıda `http://localhost:5173` adresini açın.
 | `npm run build` | Her şeyi tek HTML dosyasında toplar (`dist/`) |
 | `npm run veri` | Siteyle gelen uydu verisini yeniler |
 
-3B küre, uydu verisi ve PDF yazı tipi için internet bağlantısı gerekir.
+İlk açılışta 3B küre ve uydu verisi için internet gerekir.
+
+### Telefona veya bilgisayara yükleme
+
+Siteyi açıp **Uygulamayı yükle** düğmesine basın. Düğme görünmüyorsa tarayıcı menüsünden **Ana ekrana ekle**'yi seçin (iPhone'da Safari → Paylaş). Yüklenen uygulama internet yokken de son kaydedilen verilerle açılır.
 
 ## Kullanım
 
@@ -107,6 +117,8 @@ Ardından tarayıcıda `http://localhost:5173` adresini açın.
 4. **Plan:** Takvimi ve kilometre taşlarını belirleyin.
 5. **Sonuç:** Raporunuzu indirin.
 6. **Karşılaştır:** Kayıtlı tasarımları yan yana görün.
+
+Projenizi birine göstermek için sağ üstteki **▶ Sunum** düğmesine basın. Boşluk duraklatır, ok tuşları sahne değiştirir, `Esc` çıkar.
 
 Nereden başlayacağınızı bilmiyorsanız ilk adımdaki **Bu model için tipik değerleri doldur** düğmesini kullanın.
 
@@ -143,6 +155,7 @@ Dosya dosya açıklama, çarpışma ve zincirleme etki yöntemi, modelin gerçek
 | Kaynak | Ne için? |
 |---|---|
 | [CelesTrak](https://celestrak.org) | Uydu, roket gövdesi ve enkaz yörüngeleri |
+| [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) | Önümüzdeki 7 günün yakın geçişleri |
 | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Yakından Dünya görüntüsü |
 | [NOAA SWPC](https://www.swpc.noaa.gov) | Güneş aktivitesi |
 | [J. McDowell, GCAT](https://www.planet4589.org/space/stats/acdec.html) | Terk edilmiş gövde ve parça sayıları |
@@ -153,3 +166,7 @@ Fırlatma fiyatları ve kapasiteleri Aralık 2026'daki kamuya açık kaynaklarda
 ## Sınırlar
 
 Sonuçlar yaklaşık modellere dayanır; eğitim ve ön fizibilite içindir. Operasyonel çarpışma analizi, mühendislik kararı ya da yatırım tavsiyesi olarak kullanmayın.
+
+## Lisans
+
+[MIT](LICENSE): kaynak göstererek kullanabilir, değiştirebilir ve dağıtabilirsiniz.
