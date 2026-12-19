@@ -34,8 +34,11 @@ function rod(g,a,b,r,mk='alu',s=8){const A=new THREE.Vector3(...a),B=new THREE.V
 // Gövde kutusu: kırılabilir ana kutu + köşe profilleri ve köşe takozları
 function bodyBox(g,w,h,d,mk,x=0,y=0,z=0,rail=.022){const m=tagBrk(part(g,box(w,h,d),mk,x,y,z),{t:'box',w,h,d,mk}),t=Math.min(w,h,d)*rail*1.6,q=t*.35;
   for(const a of [-1,1])for(const b of [-1,1]){part(g,box(t,h+q,t),'alu',x+a*w/2,y,z+b*d/2);part(g,box(w+q,t,t),'alu',x,y+a*h/2,z+b*d/2);part(g,box(t,t,d+q),'alu',x+a*w/2,y+b*h/2,z);
-    for(const c of [-1,1])part(g,cbox(t*2.1,t*2.1,t*2.1,t*.4),'ti',x+a*w/2,y+b*h/2,z+c*d/2)}return m}
-function bodyCyl(g,r,len,mk,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=48){return tagBrk(part(g,cyl(r,r,len,s),mk,x,y,z,rx,ry,rz),{t:'cyl',r,len,mk})}
+    for(const c of [-1,1])part(g,cbox(t*2.1,t*2.1,t*2.1,t*.4),'ti',x+a*w/2,y+b*h/2,z+c*d/2);
+    const r=t*.2,n=5;for(let i=0;i<n;i++){const k=(i+.5)/n-.5;part(g,cyl(r,r,t*.25,6),'ti',x+a*(w/2+t*.55),y+k*h,z+b*d/2,0,0,HP);part(g,cyl(r,r,t*.25,6),'ti',x+k*w,y+a*(h/2+t*.55),z+b*d/2);part(g,cyl(r,r,t*.25,6),'ti',x+a*(w/2+t*.55),y+b*h/2,z+k*d,0,0,HP)}} // köşe profillerinin cıvataları
+  return m}
+function bodyCyl(g,r,len,mk,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=48){const q=grp(g,x,y,z,rx,ry,rz),u=r*.012;for(const e of [-.485,.485])around(28,(c,n,a)=>part(q,cyl(u,u,u*1.4,6),'ti',c*r*1.003,e*len,n*r*1.003,0,-a,HP));around(3,(c,n,a)=>part(q,box(u*2.2,len*.96,u),'alu',c*r*1.001,0,n*r*1.001,0,HP-a,0),.5); // perçin sıraları ve boyuna kaynaklar
+  return tagBrk(part(g,cyl(r,r,len,s),mk,x,y,z,rx,ry,rz),{t:'cyl',r,len,mk})}
 // Gövde yüzü: yerel +Z dışarı bakan, merkezi yüzün ortasında olan alt grup; w,h yüz ölçüsü
 function face(g,dir,W,H,D,x=0,y=0,z=0){const T={px:[W/2,0,0,0,HP,D,H],nx:[-W/2,0,0,0,-HP,D,H],pz:[0,0,D/2,0,0,W,H],nz:[0,0,-D/2,0,PI,W,H],py:[0,H/2,0,-HP,0,W,D],ny:[0,-H/2,0,HP,0,W,D]}[dir];
   const f=grp(g,x+T[0],y+T[1],z+T[2],T[3],T[4],0);f.w=T[5];f.h=T[6];return f}
@@ -85,7 +88,7 @@ function ring(f,b,r=.3,n=24){part(f,cyl(r*b,r*b,.06*b,56,true),'alu',0,0,.03*b,H
 /* ---- antenler ---- */
 // Çanak: kaburgalı yansıtıcı, kenar halkası, üç ayaklı besleme, arkada mafsal. Yerel +Y bakış yönü.
 function dish(g,R,dep,o={}){const s=o.s||64,n=o.n||12,fy=o.fy||R*.95;part(g,paraboloid(R,dep,s),o.mk||'dish');if(o.rib!==0){around(n,(c,q)=>{const pts=[];for(let k=0;k<=5;k++){const u=.12+.86*k/5;pts.push([c*R*u,dep*u*u-R*.018,q*R*u])}tube(g,pts,R*.013,'cfrp',8)});for(const k of [.35,.7])part(g,tor(R*k,R*.011,s,6),'cfrp',0,dep*k*k-R*.02,0,HP,0,0)}
-  part(g,tor(R,R*.014,s,8),'alu',0,dep,0,HP,0,0);
+  part(g,tor(R,R*.014,s,8),'alu',0,dep,0,HP,0,0);around(n*2,(c,q,a)=>part(g,box(R*.045,R*.03,R*.02),'ti',c*R*1.005,dep,q*R*1.005,0,HP-a,0));part(g,cyl(R*.16,R*.16,R*.012,28),'alu',0,R*.012,0);around(8,(c,q)=>part(g,cyl(R*.011,R*.011,R*.012,6),'ti',c*R*.13,R*.022,q*R*.13));
   part(g,cyl(R*.05,R*.1,R*.2,24),'gold',0,fy-R*.02,0);part(g,cyl(R*.1,R*.1,R*.03,24),'alu',0,fy-R*.12,0);part(g,cyl(R*.07,R*.07,R*.16,16),'foilG',0,fy+R*.14,0);around(3,(c,q)=>rod(g,[c*R*.9,dep*.82,q*R*.9],[c*R*.06,fy,q*R*.06],R*.012,'cfrp'),.3);
   tube(g,[[R*.05,fy+R*.1,0],[R*.5,fy*.62,R*.1],[R*.88,dep*.8,R*.16]],R*.009,'copper',14);
   part(g,cyl(R*.13,R*.16,R*.16,24),'ti',0,-R*.1,0);part(g,cyl(R*.09,R*.09,R*.34,20),'dark',0,-R*.2,0,0,0,HP);for(const a of [-1,1])part(g,cyl(R*.11,R*.11,R*.03,20),'alu',a*R*.17,-R*.2,0,0,0,HP)}
@@ -103,7 +106,8 @@ function solarPanel(W,b,cx,y,z,pw,ph,th,back='cfrp'){
   const e=.012*b;for(const s of [-1,1]){part(W,box(pw,th*1.35,e),'cfrp',cx,y,z+s*ph/2);part(W,box(e,th*1.35,ph),'cfrp',cx+s*pw/2,y,z)}
   for(const u of [-.3,0,.3])part(W,box(.018*b,th*.9,ph*.95),'cfrp',cx+u*pw,y-th*.9,z);for(const v of [-.36,.36])part(W,box(pw*.95,th*.8,.018*b),'cfrp',cx,y-th*.9,z+v*ph);
   tube(W,[[cx-pw/2,y-th*1.4,z+ph*.1],[cx-pw*.2,y-th*1.6,z+ph*.13],[cx+pw*.2,y-th*1.6,z+ph*.08],[cx+pw/2,y-th*1.4,z+ph*.1]],.008*b,'kapton',12);for(let i=0;i<6;i++){const u=cx+(i/5-.5)*pw*.8;part(W,box(.03*b,th*.4,.02*b),'gold',u,y-th*.75,z+ph*.17);rod(W,[u,y-th*1.2,z+ph*.1],[u,y-th*.9,z+ph*.17],.003*b,'copper',5)}
-  for(const s of [-1,1])for(const q of [-1,1]){part(W,cyl(.022*b,.022*b,th*1.9,14),'ti',cx+q*pw*.32,y,z+s*ph*.3);part(W,cyl(.012*b,.012*b,th*2.1,8),'blk',cx+q*pw*.32,y,z+s*ph*.3)}}
+  for(const s of [-1,1]){part(W,box(pw*.9,th*.16,.007*b),'alu',cx,y+th*.56,z+s*ph*.462);for(let i=0;i<4;i++)part(W,box(.02*b,th*.3,.014*b),'gold',cx+(i/3-.5)*pw*.8,y+th*.6,z+s*ph*.478)} // ön yüz akım barası ve diyotlar
+  for(const s of [-1,1])for(const q of [-1,1]){part(W,cbox(.045*b,th*1.5,.045*b,.006*b),'ti',cx+q*(pw/2-.012*b),y,z+s*(ph/2-.012*b));part(W,cyl(.022*b,.022*b,th*1.9,14),'ti',cx+q*pw*.32,y,z+s*ph*.3);part(W,cyl(.012*b,.012*b,th*2.1,8),'blk',cx+q*pw*.32,y,z+s*ph*.3)}}
 const panMark=(W,x,y,z)=>mark(W,x,y,z,'Güneş paneli','Solar array','Üç eklemli hücreler; kanat kendi ekseninde dönerek Güneş’i izler.','Triple-junction cells; the wing turns on its axis to track the Sun.');
 function wing(g,side,b,nP,pw,ph,y=0,z=0,back='cfrp'){ // kanat: tahrik (SADA), kafes boyunduruk, menteşeli paneller, uç güneş algılayıcısı
   const W=grp(g,0,y,z);W.userData.wing=W.userData.sun=true;const x0=.5*b,gap=.05*b,yl=.35*b,th=.022*b,X=x0+yl;

@@ -25,7 +25,7 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | | |
 |---|---|
 | 🌍 **Canlı küre** | Yaklaşık 22 bin uydu, roket gövdesi ve enkaz parçası gerçek konumunda |
-| 🛰️ **69 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, içini açın |
+| 🛰️ **101 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, içini açın |
 | 💥 **Çarpışma simülatörü** | Uydunuz gerçek bir nesneye çarparsa ne olur, kaç parça çıkar? |
 | ⚠️ **Gerçek yakın geçişler** | Bu hafta hangi uydular birbirine yaklaşıyor? Kürede izleyin |
 | 🚀 **Kaçınma manevrası** | Ne kadar önce, ne kadar itki ve yakıtla kurtulursunuz? |
@@ -58,7 +58,7 @@ Arama kutusuna tıklayın, **Öne çıkanlar** listesinden birini seçin: TÜRKS
 <summary><b>Model galerisi</b></summary>
 <br>
 
-![On iki örnek model](docs/img/modeller.jpg)
+![On altı örnek model](docs/img/modeller.jpg)
 
 | Grup | Modellerden bazıları |
 |---|---|

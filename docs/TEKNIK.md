@@ -55,6 +55,8 @@ js/globe/parts.js       uydu parça kütüphanesi: panel, anten, itici, yalıtı
 js/globe/models.js      18 genel model (uydular, istasyonlar, kapsül, roket kademesi, enkaz) ve model seçimi
 js/globe/fleet.js       26 gerçek tip (Starlink V2, sabit yörünge, GLONASS, Landsat, Soyuz, Falcon 9…), ad eşleştirme, öne çıkanlar
 js/globe/fleet2.js      25 gerçek tip daha (Kuiper, ICEYE, Dove, O3b, NISAR, Fermi, Tianzhou, Zenit-2, Delta II…)
+js/globe/fleet3.js      17 gerçek tip: TÜRKSAT 6A, GÖKTÜRK-2, İMECE, RASAT, CONNECTA, GPS, Galileo, BeiDou, ViaSat-3, SkySat, SMOS…
+js/globe/fleet4.js      15 gerçek tip: Crew Dragon, Uzay Mekiği, X-37B, James Webb, Mir, Sputnik 1, Titan…; eski sade modellere ek ayrıntı (moreDetail)
 js/globe/tiles.js       yakından Dünya: NASA GIBS karoları, gece ışıkları
 js/globe/near.js        kendiniz yaklaşınca yakındaki uyduların modele dönüşmesi
 js/globe/inspect.js     yakından inceleme: parça adları, iç görünüm, model seçimi, fotoğraf
@@ -132,7 +134,7 @@ Simülasyon iki yoldan başlatılır: karttaki "Simülasyonu 3B izle" düğmesi 
 
 ### Modeller ve çarpışma anı
 
-- Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Kendi uydunuzun modeli görev türüne göre, gerçek nesnelerinki adına göre seçilir. 69 model vardır: 18 genel tip ve 51 gerçek tip. Adı tanınmayan nesneler mikro uydu ya da küp uydu olarak çizilir; ölçüler yayımlanmış boyutlara yakındır, yüzey ayrıntısı temsilidir. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
+- Nesneler gerçek boyutlarındadır (1 sahne birimi = 1000 km, model ölçeği 1 m). Kendi uydunuzun modeli görev türüne göre, gerçek nesnelerinki adına göre seçilir. 101 model vardır: 18 genel tip ve 83 gerçek tip. Artık yörüngede olmayan ya da yayımlanan takip verisinde bulunmayanlar (Sputnik 1, Mir, Uzay Mekiği, James Webb…) yakından inceleme ekranındaki model listesinden açılır. Adı tanınmayan nesneler mikro uydu ya da küp uydu olarak çizilir; ölçüler yayımlanmış boyutlara yakındır, yüzey ayrıntısı temsilidir. Dokular (MLI folyo, GaAs hücreler, radyatör, boya) tuval üzerinde üretilir; indirilen dosya yoktur.
 - Yaklaşma boyunca kamera uydumuzun birkaç on metre arkasından karşı nesneye bakar (takip çekimi); karşı nesne uzaktayken işaret ve etiketle görünür, yaklaştıkça modeli büyür. Son yüzlerce metrede kamera iki gövdeyi yandan gören çekime geçer. Zaman ölçeği 1/5000×'e kadar iner; temas anı gövde boyutlarından hesaplanır. Kamerayı elle oynatırsanız "Oto kamera" düğmesiyle geri dönebilirsiniz.
 - Yıkıcı çarpışmada kırılma temas noktasından gövdeye doğru ilerler: paneller hücrelerine, kutular levhalara, silindirler eğri plakalara ayrılır. Kıvılcım izleri, parlayan folyo, plazma ve gecikmeli patlamalar eklenir. Yıkıcı olmayan çarpışmada büyük gövde hayatta kalır ve takla atar.
 - İşletim sisteminde "hareketi azalt" açıksa ekrandaki flaş ve başlık animasyonları kapatılır.
