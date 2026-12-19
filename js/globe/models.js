@@ -247,7 +247,7 @@ function otherKind(ob){if(ob.kind)return ob.kind;const fk=fleetKind(ob);if(fk)re
   if(/IRIDIUM 1?\d{1,2}$/.test(n))return 'irid';if(/COSMOS|STRELA|GONETS|TSELINA|PARUS/.test(n))return 'cylsat';
   if(/SENTINEL|LANDSAT|WORLDVIEW|PLEIADES|SPOT|GAOFEN|YAOGAN|JILIN|SKYSAT|GOKTURK|GÖKTÜRK|RASAT|IMECE|KOMPSAT|CARTOSAT|RESURS|KANOPUS|SUPERVIEW/.test(n))return 'eo';
   if(/IRIDIUM|GLOBALSTAR|ORBCOMM|LYNK|AST |BLUEBIRD|TURKSAT/.test(n))return 'com';
-  return [...(ob.id||n)].reduce((a,c)=>a+c.charCodeAt(0),0)%2?'eo':'com'}
+  return [...(ob.id||n)].reduce((a,c)=>a+c.charCodeAt(0),0)%3?'micro':'cube'}
 const KIND_N=()=>({...Object.fromEntries(Object.entries(FLEET).map(([k,v])=>[k,L(v[0],v[1])])),eo:L('optik yer gözlem uydusu','optical Earth-observation satellite'),sar:L('radar uydusu','radar satellite'),com:L('haberleşme uydusu','communications satellite'),nav:L('konumlama uydusu','navigation satellite'),flat:L('düz gövdeli takımuydu uydusu','flat-panel constellation satellite'),cube:L('küp uydu','CubeSat'),srv:L('servis uydusu','servicing satellite'),tele:L('uzay teleskobu','space telescope'),mod:L('basınçlı modül','pressurised module'),
   iss:L('Uluslararası Uzay İstasyonu','International Space Station'),css:L('Tiangong istasyonu','Tiangong station'),caps:L('mürettebat/kargo kapsülü','crew/cargo capsule'),
   irid:L('Iridium (1. nesil)','Iridium (first generation)'),cylsat:L('silindir gövdeli uydu','cylindrical satellite'),wx:L('hava durumu uydusu','weather satellite'),rb:L('roket üst kademesi','rocket upper stage'),kkv:L('önleyici (kinetik)','kinetic interceptor'),deb:L('enkaz parçası','debris fragment')});
