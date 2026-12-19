@@ -39,10 +39,16 @@ async function load(g, offline) {
 async function main() {
   const args = process.argv.slice(2), offline = args.includes('--onbellek'), out = path.resolve(ROOT, args.find(a => !a.startsWith('--')) || 'data'), man = { t: 0, groups: {} };
   fs.mkdirSync(out, { recursive: true });
+  let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')).groups || {}; } catch {}
   for (const g of GROUPS) {
     let d = null; try { d = await load(g, offline); } catch (e) { console.error('alınamadı', e.message); if (g === 'active') process.exit(1); }
-    if (!d) continue;
-    const s = shrink(d.txt), gz = zlib.gzipSync(s.csv, { level: 9 }), file = g + '.csv.gz';
+    if (!d) { // yan grup alınamadıysa en çok 14 günlük eski kopyası korunur
+      const o = old[g]; if (o && Date.now() - o.t < 14 * 864e5 && fs.existsSync(path.join(out, o.file))) { man.groups[g] = o; console.log(g, 'eski kopya korundu'); }
+      continue;
+    }
+    const s = shrink(d.txt);
+    if (g === 'active' && s.n < 5000) { console.error('aktif uydu listesi eksik görünüyor:', s.n); process.exit(1); }
+    const gz = zlib.gzipSync(s.csv, { level: 9 }), file = g + '.csv.gz';
     fs.writeFileSync(path.join(out, file), gz); man.groups[g] = { t: Math.round(d.t), n: s.n, skipped: s.skipped, file };
     console.log(g, s.n, 'nesne', (gz.length / 1024).toFixed(0) + ' KB', d.src);
   }

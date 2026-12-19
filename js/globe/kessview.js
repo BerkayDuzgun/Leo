@@ -42,7 +42,7 @@ function chKesR(R,W,th=TH_LIGHT,H=200){ // zincir katsayısı, irtifaya göre
   if(R.h<=1800){const v=ksAt(C,R.h),r=R.h>1300;it.push(['c',x(R.h),y(v),4.2,{f:th.ink,s:th.bg,lw:2}],['t',x(R.h)+(r?-8:4),y(v)-(r?8:16),L(`siz: ${fmt(v,2)}`,`you: ${fmt(v,2)}`),{z:8.5,c:th.ink,b:1,a:r?'r':'l'}])}return {w:W,h:H,it}}
 function chKesOwn(X,W,th=TH_LIGHT,H=200){ // filonuzun yıllık ≥1 cm isabet olasılığı: çarpışma olmadan ve olduktan sonra
   const c=serC(th),O=X.H.own.slice(0,31),L0=52,R0=W-10,T0=24,B0=H-30,mx=Math.max(...O.flat(),1e-9)*1.08,x=i=>L0+i/30*(R0-L0),y=v=>B0-v/mx*(B0-T0),it=[];
-  niceTicks(0,mx*100,4).forEach(v=>{if(v<=mx*100)it.push(['l',L0,y(v/100),R0,y(v/100),{s:th.grid,lw:.6}],['t',L0-5,y(v/100)+3,fmt(v,v&&mx<.001?3:mx<.02?2:1)+'%',{z:8,c:th.muted,a:'r'}])});for(let q=0;q<=30;q+=5)it.push(['t',x(q),B0+12,fmt(q,0),{z:8,c:th.muted,a:'c'}]);it.push(['t',(L0+R0)/2,H-5,L('Çarpışmadan sonra yıl','Years after the collision'),{z:8,c:th.muted,a:'c'}]);
+  niceTicks(0,mx*100,4).forEach(v=>{if(v<=mx*100)it.push(['l',L0,y(v/100),R0,y(v/100),{s:th.grid,lw:.6}],['t',L0-5,y(v/100)+3,pct(fmt(v,v&&mx<.001?3:mx<.02?2:1)),{z:8,c:th.muted,a:'r'}])});for(let q=0;q<=30;q+=5)it.push(['t',x(q),B0+12,fmt(q,0),{z:8,c:th.muted,a:'c'}]);it.push(['t',(L0+R0)/2,H-5,L('Çarpışmadan sonra yıl','Years after the collision'),{z:8,c:th.muted,a:'c'}]);
   it.push(['pl',O.map((v,i)=>[x(i),y(v[0])]),{s:c[1],lw:2}],['pl',O.map((v,i)=>[x(i),y(v[1])]),{s:c[0],lw:2}]);let lx=L0;[[c[0],L('çarpışma olursa','with the collision')],[c[1],L('olmazsa','without it')]].forEach(([s,t])=>{it.push(['l',lx,8,lx+14,8,{s,lw:2}],['t',lx+19,11,t,{z:8,c:th.ink}]);lx+=twApprox(t,8)+40});return {w:W,h:H,it}}
 
 /* ---------- metinler (kart ve raporlar ortak) ---------- */
@@ -81,7 +81,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ksYr'&&G.kess){G.kess.y=
    Parça sayıları modelden gelir; tek tek konumlar temsilidir (dilim içinde rastgele düzlem). Her nokta w parçayı gösterir. */
 function kessStart(sc='now'){
   if(!GL.ready)return toast(L('3B küre bu tarayıcıda açılamadı.','The 3D globe could not start in this browser.'));
-  const R=LAST,r=kesData(R,sc),sm=r.sample,n=KS.n,keepY=G.kess?G.kess.y:0;if(G.kess)kessEnd(true);if(G.insp)inspEnd();select(null);
+  const R=LAST,r=kesData(R,sc),sm=r.sample,n=KS.n,keepY=G.kess?G.kess.y:0;if(G.kess)kessEnd(true);if(GL.sim){recAbort();simEnd(true)}if(G.insp)inspEnd();select(null);
   const mx=Array.from({length:n},(_,i)=>Math.max(...sm.sh.map(q=>q[i]))),tot=mx.reduce((a,b)=>a+b,0),w=Math.max(1,tot/45000),cnt=mx.map(v=>Math.ceil(v/w)),N=cnt.reduce((a,b)=>a+b,0),rnd=mulberry(99),A=new Float32Array(N*4),B=new Float32Array(N*2),pos=new Float32Array(N*3),incs=[98,98,82,74,65,53,87,71,100,28];let j=0;
   for(let i=0;i<n;i++)for(let k=0;k<cnt[i];k++,j++){A.set([RE+KS.h0+(i+rnd())*KS.dh,(incs[Math.floor(rnd()*10)]+rnd()*3-1.5)*D2R,rnd()*6.2832,rnd()*6.2832],4*j);B[2*j]=i;B[2*j+1]=k}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('orb',new THREE.BufferAttribute(A,4));g.setAttribute('sr',new THREE.BufferAttribute(B,2));
@@ -108,4 +108,4 @@ function kessFrame(dtr){
   $('#ksY').textContent=fmt(k.y,0)+'. '+L('yıl','year')+' · '+(new Date().getFullYear()+Math.floor(k.y));if(e?.id!=='ksYr'||CLK.play)$('#ksYr').value=k.y;$('#ksD').textContent=fmt(lp(k.sm.D),0);$('#ksC').textContent=fmt(lp(k.sm.col),0);$('#ksL').textContent=fmt(lp(k.sm.lost),0);$('#ksPlay').textContent=k.y>=r.Y?L('Baştan','Replay'):CLK.play?'❚❚':'▶';
   const g=$('#ksCv').getContext('2d'),W=632,H=120,n=KS.n,bw=W/n,mx=k.mx||(k.mx=Math.max(...k.sm.sh.map(q=>Math.max(...q))));g.clearRect(0,0,W,H);for(let q=0;q<n;q++){const v=c[q]*k.w/mx*(H-4),v0=k.sm.sh[0][q]/mx*(H-4);g.fillStyle='#ff6b29';g.fillRect(q*bw+1,H-v,bw-2,v);g.fillStyle='rgba(231,236,245,.55)';g.fillRect(q*bw+1,H-Math.min(v,v0),bw-2,Math.min(v,v0))}}
 function kessEnd(keep){const k=G.kess;if(!k)return;G.kess=null;G.scene.remove(k.grp);k.grp.children.forEach(p=>{p.geometry.dispose();p.material.dispose()});const h=$('#glHud');h.hidden=true;h.classList.remove('kess');h.innerHTML='';for(const c of ['a','p','d'])POP.pts[c].material.opacity=.9;applyLayers();if(keep){CLK.warp=k.warp;return}
-  CLK.warp=k.warp;$('#glWarp').value=String(k.warp);CLK.play=true;CLK.t=Date.now();requestProp();homeView();toggleFull(false)}
+  CLK.warp=k.warp;$('#glWarp').value=String(k.warp);CLK.play=CLK.live=true;CLK.t=Date.now();requestProp();homeView();toggleFull(false)}

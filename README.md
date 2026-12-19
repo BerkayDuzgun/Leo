@@ -55,7 +55,9 @@ Sunucu kurmadan denemek için `index.html` dosyasını çift tıklayarak da aça
 | `npm run dev` | Canlı yenilemeli geliştirme sunucusu |
 | `npm run build` | Paylaşılabilir tek dosya: `dist/leo-is-modeli-tasarimcisi.html` |
 | `npm run veri` | `data/` içindeki hazır takip verisini yeniler (`-- --onbellek` ile internete çıkmadan) |
-| `npm test` | Hesap, TLE/OMM ayrıştırma ve çarpışma fiziği, zincirleme model, pazar ve yatırım birim testleri |
+| `npm test` | Hesap, TLE/OMM ayrıştırma ve çarpışma fiziği, zincirleme model, pazar ve yatırım birim testleri; yayın dosyalarının denetimi |
+
+`index.html` içindeki satır içi betikleri değiştirirseniz `npm test`, `vercel.json` güvenlik başlığına yazılması gereken yeni özeti söyler.
 
 ## Kullanım
 
@@ -63,7 +65,9 @@ Sunucu kurmadan denemek için `index.html` dosyasını çift tıklayarak da aça
 2. **Mühendislik, Sürdürülebilirlik, Finans, Mevzuat** ve **Plan** adımlarını doldurun. Skorlar siz yazdıkça güncellenir.
 3. **Risk** adımında komşu nesneleri inceleyin ve çarpışma simülasyonunu başlatın.
 4. **Sonuç** adımındaki rapor merkezinden çıktınızı indirin.
-5. **Karşılaştır** adımında kaydettiğiniz tasarımları yan yana görün.
+5. **Karşılaştır** adımında kaydettiğiniz tasarımları yan yana görün (en çok 20 kayıt). **JSON’dan ekle** düğmesi, indirilmiş bir projeyi açık projenizi değiştirmeden listeye ekler.
+
+Proje yükleme, silme ve yeni proje gibi işlemlerden sonra çıkan **Geri al** düğmesi önceki hâle döndürür.
 
 ## Teknik ayrıntılar
 
@@ -115,6 +119,7 @@ tools/veri.mjs          takip verisinin küçültülmüş kopyasını hazırlar
 data/                   siteyle gelen takip verisi (yedek)
 .github/workflows/      6 saatte bir çalışan veri güncellemesi
 tests/calc.test.mjs     birim testleri
+tests/site.test.mjs     yayın dosyaları ve güvenlik başlığı denetimi
 docs/img/               README görselleri
 vercel.json             Vercel dağıtım ayarı
 ```
@@ -141,7 +146,7 @@ Betikler klasik `<script>` olarak sırayla yüklenir ve ortak global kapsamı pa
 
 Three.js (r170) ve satellite.js (SGP4) CDN üzerinden modül olarak yüklenir. Yüklenemezse eski Plotly küre kullanılır. Tüm katalog bir Web Worker içinde SGP4 ile hesaplanır. Ara kareler yörünge düzleminde döndürülerek hareket akıcı tutulur.
 
-- **Kontrol:** Sol tuşla sürükleyince döner, sağ tuşla sürükleyince kayar. Tekerlek imlecin bulunduğu noktaya yakınlaştırır. Tek tık nesneyi seçer, çift tık takip eder. `Esc` takibi bırakır.
+- **Kontrol:** Sol tuşla sürükleyince döner, sağ tuşla sürükleyince kayar. Tekerlek imlecin bulunduğu noktaya yakınlaştırır. Tek tık nesneyi seçer, çift tık takip eder. `Esc` seçimi ve takibi bırakır. **Şimdi** düğmesi gerçek zamana döner.
 - **Araçlar:**
   - Nesne arama (ad ya da NORAD no)
   - Katman menüsü (aktif, enkaz, roket gövdesi, istasyonlar, kendi takımyıldızımız, etiketler)

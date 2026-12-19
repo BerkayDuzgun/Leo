@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
+  push: # ilk kopya, iş akışı depoya girer girmez oluşsun
+    branches: [main]
+    paths: ['.github/workflows/veri.yml', 'tools/veri.mjs']
 permissions:
   contents: write
 concurrency: veri
@@ -23,6 +26,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/is/tools"
           cp tools/veri.mjs "$RUNNER_TEMP/is/tools/"
+          git clone -q --depth 1 -b data "https://github.com/${{ github.repository }}.git" "$RUNNER_TEMP/is/cikti" && rm -rf "$RUNNER_TEMP/is/cikti/.git" || true
           node "$RUNNER_TEMP/is/tools/veri.mjs" cikti
       - name: data dalına yaz
         run: |

@@ -1,7 +1,7 @@
 'use strict';
 /* Çarpışma simülatörü.
    İstatistik (Risk adımındaki kart):
-   - Uzaysal yoğunluk ρ: yörüngenizin ±25 km kabuğundaki nesne sayısı / kabuk hacmi (TLE yoksa temsili modelden).
+   - Uzaysal yoğunluk ρ: yörüngenizin ±25 km kabuğundaki nesne sayısı / kabuk hacmi (aktif uydular takip verisinden, listede olmayan eski cisimler modelden).
    - Ortalama bağıl hız: komşu nesnelerin eğimleri ve rastgele düğüm farkı (ΔΩ) için kesişme hızı 2v·sin(α/2).
    - Akı F = ρ·v_rel → yılda d mesafeden yakın geçiş sayısı F·πd²·yıl; ömür boyu çarpışma olasılığı 1−exp(−F·A·T) (kinetik gaz modeli).
    - Tek karşılaşma için çarpışma olasılığı Pc ≈ R²/(2σ²)·exp(−d²/2σ²) (2B Gauss, R ≪ σ); manevra eşiği 1e−4.
@@ -19,8 +19,10 @@ const pcOf=(d,R)=>Math.min(1,R*R/(2*SIG*SIG)*Math.exp(-d*d/(2*SIG*SIG)));
 
 function conjStats(R){
   const h=R.h,r=RE+h,V=4*Math.PI*r*r*50;let N,src,sample=[];
-  if(TLE&&TLE.objs.length){N=0;TLE.objs.forEach(o=>{if(Math.abs(o.alt-h)<=25){N++;if(sample.length<600)sample.push(o.inc)}});src='tle'}
-  else{N=Math.exp((dens(h)-3)/97*Math.log(8001))-1;CAT.forEach(c=>{if(Math.abs(c[1]-h)<=150)sample.push(c[2])});src='model'} // log yoğunluk ölçeğinin tersi
+  // Takip listesinde görevi bitmiş gövdelerin ve eski enkazın çoğu yok; zincir modeliyle aynı nüfus kullanılır (ksPop).
+  const P=ksPop(),rest=ksAt(P.I,h)+ksAt(P.D,h);
+  if(TLE&&TDENS){let a=0;TLE.objs.forEach(o=>{if(Math.abs(o.alt-h)<=25){if(o.cls!=='d')a++;if(sample.length<600)sample.push(o.inc)}});N=a+rest;src='tle'}
+  else{N=ksAt(P.A,h)+rest;CAT.forEach(c=>{if(Math.abs(c[1]-h)<=150)sample.push(c[2])});src='model'}
   if(!sample.length)sample=[R.inc,98,53];
   const v=vCirc(h);let s=0,k=0;sample.forEach(i2=>{for(let j=0;j<12;j++){s+=2*v*Math.sin(crossAng(R.inc,i2,(j+.5)*15)/2);k++}});const vr=s/k;
   const rho=N/V,F=rho*vr,Rhb=(sizeOf(R.mass)/2+.5)/1000; // F: km⁻²s⁻¹, Rhb: km
@@ -43,25 +45,27 @@ const sci=x=>{if(x>=.01){const v=fmt(x*100,x>=.1?1:2);return S.lang==='en'?v+'%'
 function outConj(R){
   const box=$('#conjBox');if(!box)return;
   const st=conjStats(R),list=conjObjs(R);
-  if(CJ.sel&&!list.some(o=>o.n===CJ.sel.n))list.unshift(CJ.sel);
+  const same=(a,b)=>a===b||(a.id||b.id?a.id===b.id:a.n===b.n);
+  if(CJ.sel?.o){const f=TLE&&TLE.objs.find(q=>q.id&&q.id===CJ.sel.o.id);if(f&&f!==CJ.sel.o)CJ.sel={...CJ.sel,alt:f.alt,inc:f.inc,raan:f.raan,o:f};else if(!TLE)CJ.sel=null} // veri yenilendiyse güncel eleman
+  if(CJ.sel&&!list.some(o=>same(o,CJ.sel)))list.unshift(CJ.sel);
   const ob=CJ.sel||list[0];
-  const P=ob?conjPair(R,ob):null,cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')};
+  const P=ob?conjPair(R,ob):null,n50=R.nearN||st.N*2,cn={a:L('uydu','payload'),p:L('roket gövdesi','rocket body'),d:L('enkaz','debris')};
   box.innerHTML=`<div class="card"><h3>${L('Çarpışma istatistiği ve simülatörü','Collision statistics and simulator')}</h3>
-   <p class="lead">${L(`Yörüngenizin ±25 km kabuğunda ${fmt(st.N,0)} nesne var (${st.src==='tle'?'güncel takip verisi':'temsili model'}). Kinetik gaz modeliyle uydu başına beklenen değerler:`,`Your ±25 km shell holds ${fmt(st.N,0)} objects (${st.src==='tle'?'current tracking data':'illustrative model'}). Expected values per satellite from the kinetic gas model:`)}</p>
+   <p class="lead">${L(`Yörüngenizin ±25 km kabuğunda ${fmt(st.N,0)} nesne var (${st.src==='tle'?'takip verisi, listede olmayan eski cisimler için model':'temsili model'}). Kinetik gaz modeliyle uydu başına beklenen değerler:`,`Your ±25 km shell holds ${fmt(st.N,0)} objects (${st.src==='tle'?'tracking data, plus a model for old objects not on the list':'illustrative model'}). Expected values per satellite from the kinetic gas model:`)}</p>
    <div class="kpis">${kpi(L('Ortalama bağıl hız','Mean relative speed'),fmt(st.vr,1),'km/s')}${kpi(L('Yakın geçiş < 1 km','Close approaches < 1 km'),fmt(st.c1,st.c1<10?1:0),L('/yıl','/yr'))}${kpi(L('Yakın geçiş < 200 m','Close approaches < 200 m'),fmt(st.c02,st.c02<10?2:0),L('/yıl','/yr'))}
     ${kpi(L('Kaçınma manevrası (Pc>10⁻⁴)','Avoidance manoeuvres (Pc>10⁻⁴)'),st.pmax<=PC_TH?'0':st.man<.01?sci(st.man):fmt(st.man,st.man<10?2:0),L('/yıl','/yr'))}${kpi(L(`Ömür boyu çarpışma (${R.count} uydu)`,`Lifetime collision (${R.count} sats)`),sci(st.pLife),'')}</div>
    ${st.pmax<=PC_TH?`<p class="muted small">${L(`Kaçınma manevrası neden 0: bu gövde boyutu ve σ = ${SIG*1000} m belirsizlikle tek bir geçişte ulaşılabilecek en yüksek olasılık Pc = R²/2σ² ≈ ${sci(st.pmax)}; bu, 10⁻⁴ manevra eşiğinin altında kalır. Daha büyük gövde, daha kötü yörünge bilgisi (σ büyük) ya da düşük eşik manevra gerektirebilir.`,`Why zero avoidance manoeuvres: with this body size and σ = ${SIG*1000} m, the highest probability one pass can reach is Pc = R²/2σ² ≈ ${sci(st.pmax)}, below the 10⁻⁴ manoeuvre threshold. A larger body, poorer orbit knowledge (larger σ) or a lower threshold may require manoeuvres.`)}</p>`:''}
    <p class="muted small">${L(`Varsayımlar: sert gövde yarıçapı ${fmt(st.Rhb*1000,1)} m, konum belirsizliği σ = ${SIG*1000} m, ${R.life} yıl. Manevrasız uçuşta çarpışma olasılığı bu değerdir; COLA ile manevra yapılan yakın geçişler çarpışmaya dönüşmez.`,`Assumptions: hard-body radius ${fmt(st.Rhb*1000,1)} m, position uncertainty σ = ${SIG*1000} m, ${R.life} years. This is the probability without manoeuvres; close approaches handled by COLA do not become collisions.`)}</p>
    ${ob?`<h3 style="margin-top:16px">${L('Tek karşılaşma senaryosu','Single encounter scenario')}</h3>
    <div class="grid" style="margin-top:8px">
-    <div class="fld"><label for="cjObj">${L('Karşı nesne','Other object')}</label><div class="inp"><select id="cjObj" data-cj="obj">${list.map((o,i)=>`<option value="${i}" ${o.n===ob.n?'selected':''}>${esc(o.n)} · ${fmt(o.alt,0)} km · ${fmt(o.inc,1)}°</option>`).join('')}</select></div><small>${L('Listede yörüngenize ±50 km yaklaşan nesneler var. 3B kürede bir nesneye tıklayıp da seçebilirsiniz.','Objects that come within ±50 km of your orbit. You can also pick one by clicking it on the 3D globe.')}</small></div>
+    <div class="fld"><label for="cjObj">${L('Karşı nesne','Other object')}</label><div class="inp"><select id="cjObj" data-cj="obj">${list.map((o,i)=>`<option value="${i}" ${same(o,ob)?'selected':''}>${esc(o.n)}${o.id?` (${esc(o.id)})`:''} · ${fmt(o.alt,0)} km · ${fmt(o.inc,1)}°</option>`).join('')}</select></div><small>${L('Listede yörüngenize ±50 km yaklaşan nesneler var. 3B kürede bir nesneye tıklayıp da seçebilirsiniz.','Objects that come within ±50 km of your orbit. You can also pick one by clicking it on the 3D globe.')}</small></div>
     <div class="fld"><label>${L('Senaryo','Scenario')}</label><div class="seg">${[['hit',L('Doğrudan çarpışma','Direct hit')],['miss',L('İstatistiksel yakın geçiş','Statistical close approach')]].map(([k,n])=>`<label><input type="radio" name="cjmode" data-cj="mode" value="${k}" ${CJ.mode===k?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
     <div class="fld"><label for="cjDO">${L('Düğüm farkı ΔΩ (karşılaşma açısı)','Node difference ΔΩ (encounter angle)')}</label><div class="rng"><input type="range" id="cjDO" data-cj="dO" min="0" max="180" step="1" value="${CJ.dO}"><output id="cjDOo">${CJ.dO}°</output></div><small>${L('Düzlemleriniz arasındaki açıyı belirler; 0° neredeyse aynı yönde, 180° karşı karşıya.','Sets the angle between the planes; 0° is nearly co-moving, 180° is head-on.')}</small></div>
     <div class="fld"><label for="cjM2">${L('Karşı nesnenin kütlesi','Mass of the other object')}</label><div class="inp"><input type="number" id="cjM2" data-cj="m2" min="0.01" step="1" value="${P.m2}"><span class="unit">kg</span></div><small>${L(`Varsayılan: ${cn[ob.cls]} için ${CLS_M[ob.cls]} kg.`,`Default: ${CLS_M[ob.cls]} kg for a ${cn[ob.cls]}.`)}</small></div>
    </div>
    <div class="kpis" style="margin-top:12px">${kpi(L('Karşılaşma açısı','Encounter angle'),fmt(P.a/D2R,0),'°')}${kpi(L('Bağıl hız','Relative speed'),fmt(P.vr,2),'km/s')}${kpi(L('Çarpma enerjisi','Impact energy'),fmt(P.ke,P.ke<10?2:0),'MJ')}${kpi('EMR',fmt(P.emr,0),'J/g')}
     ${CJ.mode==='miss'?kpi(L('Örneklenen ıska','Sampled miss'),fmt(P.miss*1000,0),'m')+kpi('Pc',sci(P.pc),P.pc>=PC_TH?L('manevra!','manoeuvre!'):''):kpi(L('İzlenebilir parça ≥10 cm','Trackable fragments ≥10 cm'),fmt(P.N10,0),'')+kpi(L('Öldürücü parça ≥1 cm','Lethal fragments ≥1 cm'),fmt(P.N1,0),'')}</div>
-   <ul class="notes">${CJ.mode==='hit'?li(P.cat?'t-bad':'t-warn',P.cat?L('Katastrofik çarpışma: iki nesne de tamamen parçalanır.','Catastrophic collision: both objects break up completely.'):L('Katastrofik olmayan çarpışma: küçük nesne parçalanır, büyük nesne hasarla devam eder.','Non-catastrophic collision: the smaller object breaks up, the larger one continues damaged.'),L(`EMR ${fmt(P.emr,0)} J/g (eşik 40). Parçalar bu irtifada yaklaşık ${fmtLife(P.life)} yörüngede kalır ve ±50 km kabuğunuza ~${fmt(P.N10,0)} izlenebilir nesne ekler (bugünkü ${fmt(st.N,0)} nesnenin %${fmt(P.N10/Math.max(1,st.N)*100,0)}'i).`,`EMR ${fmt(P.emr,0)} J/g (threshold 40). Fragments stay in orbit about ${fmtLife(P.life)} at this altitude and add ~${fmt(P.N10,0)} trackable objects to your ±50 km shell (${fmt(P.N10/Math.max(1,st.N)*100,0)}% of today's ${fmt(st.N,0)}).`))
+   <ul class="notes">${CJ.mode==='hit'?li(P.cat?'t-bad':'t-warn',P.cat?L('Katastrofik çarpışma: iki nesne de tamamen parçalanır.','Catastrophic collision: both objects break up completely.'):L('Katastrofik olmayan çarpışma: küçük nesne parçalanır, büyük nesne hasarla devam eder.','Non-catastrophic collision: the smaller object breaks up, the larger one continues damaged.'),L(`EMR ${fmt(P.emr,0)} J/g (eşik 40). Parçalar bu irtifada yaklaşık ${fmtLife(P.life)} yörüngede kalır ve ±50 km kabuğunuza ~${fmt(P.N10,0)} izlenebilir nesne ekler (bugün bu kabukta ${fmt(n50,0)} nesne var; artış %${fmt(P.N10/Math.max(1,n50)*100,0)}).`,`EMR ${fmt(P.emr,0)} J/g (threshold 40). Fragments stay in orbit about ${fmtLife(P.life)} at this altitude and add ~${fmt(P.N10,0)} trackable objects to your ±50 km shell (the shell holds ${fmt(n50,0)} today; an increase of ${fmt(P.N10/Math.max(1,n50)*100,0)}%).`))
      :li(P.pc>=PC_TH?'t-bad':'t-good',P.pc>=PC_TH?L('Bu yakın geçiş kaçınma manevrası gerektirir.','This close approach requires an avoidance manoeuvre.'):L('Bu yakın geçiş manevra eşiğinin altında.','This close approach is below the manoeuvre threshold.'),L(`1 km'lik tarama hacmine giren bir karşılaşmada ıska mesafesi rastgele örneklendi. Bu kabukta yılda ~${fmt(st.c1,1)} böyle karşılaşma beklenir.`,`Miss distance sampled at random for an encounter inside the 1 km screening volume. About ${fmt(st.c1,1)} such encounters a year are expected in this shell.`))}
      ${Math.abs(P.dh)>.5?li('',L(`Karşılaşma irtifası ${fmt(P.h,0)} km (tasarımınızdan ${fmt(P.dh,0)} km farklı). Simülasyonda uydunuz bu irtifadan geçerken gösterilir.`,`Encounter altitude ${fmt(P.h,0)} km (${fmt(P.dh,0)} km from your design). The simulation shows your satellite passing through this altitude.`)):''}</ul>
    <div class="row" style="margin-top:12px"><button class="btn pri" id="btnConj">${L('Simülasyonu 3B izle','Watch the simulation in 3D')}</button><select id="recFmt" class="btn" aria-label="Video"><option value="16:9" ${REC.fmt==='16:9'?'selected':''}>${L('Yatay 16:9','Landscape 16:9')}</option><option value="9:16" ${REC.fmt==='9:16'?'selected':''}>${L('Dikey 9:16','Portrait 9:16')}</option></select><button class="btn" id="btnRec">${L('Videosunu indir','Download the video')}</button>${CJ.mode==='miss'?`<button class="btn" id="btnConjSeed">${L('Yeni örnek','New sample')}</button>`:''}<span class="muted small">${GL.ready?'':L('3B görünüm yükleniyor…','3D view loading…')}</span></div>`
@@ -87,7 +91,7 @@ const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],d
   unit=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),scl=(a,k)=>a.map(x=>x*k);
 const WARP_MIN=2e-4;
 function simStart(P){
-  if(!P||!GL.ready)return;if(GL.sim)simEnd(true);if(G.insp)inspEnd();
+  if(!P||!GL.ready)return;recAbort();if(G.kess)kessEnd(true);if(GL.sim)simEnd(true);if(G.insp)inspEnd();
   const R=LAST,ob=P.ob,r=RE+P.h,w=Math.sqrt(MU/r**3),ev=P.ev,t0=ev?ev.t:Date.now()+8*60e3;
   const g0=pairGeom(P,sunEci(t0)),{u,n1,n2}=g0; // karşılaşma gündüz tarafında olsun (tarihî olaylarda gerçek konum)
   const v1=g0.bal?scl(g0.bal,1/g0.v):crs(n1,u),v2=crs(n2,u),vrel=add(v2,v1,-1);
@@ -233,5 +237,5 @@ function simAction(a){const s=GL.sim;if(!s)return;
   else if(a==='sim:rec'){REC.on?recStop():recRun(s.P);return}else if(a==='sim:replay')simStart(s.P);else if(a==='sim:auto')G.simAuto=true;else if(a==='sim:exit')simEnd();
   if(['sim:h','sim:d','sim:m','sim:y'].includes(a)){CLK.warp=Math.max(CLK.warp,a==='sim:h'?300:3600);$('#glWarp').value=String([1,10,60,300,1800,3600,21600].find(w=>w>=CLK.warp)||21600);G.simAuto=true;requestProp()}
   simHud()}
-function simEnd(keep){const s=GL.sim;if(!s)return;G.scene.remove(s.group);s.group.traverse(o=>{o.geometry?.dispose?.();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData?.shared)m.dispose?.()})});G.wrap.querySelectorAll('.gl-flash,.gl-impact').forEach(e=>e.remove());GL.sim=null;G.labels.innerHTML='';$('#glHud').hidden=true;
-  for(const c of ['a','p','d'])POP.pts[c].material.opacity=.9;applyLayers();if(keep)return;if(window.recStop)recStop();CLK.t=Date.now();CLK.warp=1;$('#glWarp').value='1';requestProp();homeView();toggleFull(false)}
+function simEnd(keep){const s=GL.sim;if(!s)return;G.scene.remove(s.group);disposeTree(s.group);G.wrap.querySelectorAll('.gl-flash,.gl-impact').forEach(e=>e.remove());GL.sim=null;G.labels.innerHTML='';$('#glHud').hidden=true;
+  for(const c of ['a','p','d'])POP.pts[c].material.opacity=.9;applyLayers();if(keep)return;recAbort();CLK.live=true;CLK.t=Date.now();CLK.warp=1;$('#glWarp').value='1';requestProp();homeView();toggleFull(false)}

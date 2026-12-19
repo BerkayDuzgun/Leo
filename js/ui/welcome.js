@@ -23,7 +23,7 @@ const TOUR=()=>[
   ['#tab-results',L('Rapor ve paylaşım','Report and sharing'),L('Sonuç adımında PDF, PowerPoint ve paylaşım bağlantısı var.','The Results step has the PDF, PowerPoint and a link to share.')]];
 let tourI=-1;
 function tourStep(i){
-  $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;return}
+  $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;$('#btnHelp')?.focus({preventScroll:true});return}
   const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:i?'center':'nearest'});
   requestAnimationFrame(()=>{if(tourI!==i)return;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
     o.id='tourHole';Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);
@@ -37,3 +37,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-w],#btnHel
   else if(w==='sim'){showTab('risk');whenGlobe(()=>evRun('irid'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)tourStep(-1)});
 addEventListener('resize',()=>{if(tourI>=0)tourStep(tourI)});
+// Tur açıkken sayfa kayarsa çerçeve ve kutu hedefle birlikte kayar
+let tourY=0;addEventListener('scroll',()=>{const y=scrollY,d=y-tourY;tourY=y;if(tourI<0||TOUR()[tourI][0]==='.scorebar .wrap')return;['#tourHole','#tourPop'].forEach(s=>{const e=$(s);if(e)e.style.top=parseFloat(e.style.top)-d+'px'})},{passive:true});

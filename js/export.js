@@ -16,28 +16,13 @@ async function askAi(){
   finally{b.disabled=false;sp.hidden=true}
 }
 const pdfSafe=t=>[...t].map(ch=>ch==='\n'||PDF_CHARS.includes(ch)?ch:'?').join('');
-async function makePdf(){
-  if(!window.jspdf){toast(L('PDF bileşeni yüklenemedi. TXT raporunu kullanın.','The PDF component could not load. Use the TXT report.'));return}
-  const R=LAST,doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=595.28,H=841.89,mx=42;
-  doc.addFileToVFS('mono.ttf',PDF_FONT);doc.addFont('mono.ttf','mono','normal');doc.setFont('mono','normal');
-  doc.setFillColor(21,34,59);doc.rect(0,0,W,78,'F');doc.setTextColor(255,255,255);doc.setFontSize(17);doc.text(pdfSafe(S.m.name||L('Adsız proje','Untitled project')),mx,34);
-  doc.setFontSize(8.5);doc.text(pdfSafe(L('LEO iş modeli fizibilite raporu','LEO business model feasibility report')+' · '+L(R.T.tr,R.T.en)+' · '+new Date().toLocaleDateString(S.lang==='en'?'en-GB':'tr-TR')),mx,54);
-  doc.setFontSize(24);doc.text(fmt(R.overall,0)+'/100',W-mx,38,{align:'right'});doc.setFontSize(8.5);doc.text(pdfSafe(VERD()[R.verdict][0]),W-mx,56,{align:'right'});
-  const sc=[[L('Sürdürülebilirlik','Sustainability'),R.sus.score],[L('Finans','Finance'),R.fin.score],[L('Mevzuat','Compliance'),R.reg.score],[L('Risk dayanıklılığı','Risk resilience'),R.risk.res]],bw=(W-2*mx-36)/4;
-  sc.forEach(([n,v],i)=>{const x=mx+i*(bw+12);doc.setTextColor(90,102,126);doc.setFontSize(7.5);doc.text(pdfSafe(n),x,100);doc.setTextColor(21,34,59);doc.text(fmt(v,0),x+bw,100,{align:'right'});
-    doc.setFillColor(233,237,243);doc.rect(x,105,bw,4,'F');const c=v>=70?[28,133,86]:v>=45?[168,106,16]:[191,58,43];doc.setFillColor(c[0],c[1],c[2]);doc.rect(x,105,bw*clamp(v,0,100)/100,4,'F')});
-  doc.setTextColor(30,36,50);doc.setFontSize(8);
-  const lines=doc.splitTextToSize(pdfSafe(reportText(R)),W-2*mx),lh=10.6;let y=132,pg=1;
-  const foot=()=>{doc.setFontSize(7);doc.setTextColor(120,130,150);doc.text(String(pg),W-mx,H-24,{align:'right'});doc.text('LEO',mx,H-24);doc.setFontSize(8);doc.setTextColor(30,36,50)};
-  lines.forEach(l=>{if(y>H-44){foot();doc.addPage();pg++;y=48}doc.text(l,mx,y);y+=lh});foot();
-  try{if(window.Plotly){const f=finFig(R,true);f.layout.width=1000;f.layout.height=470;const url=await Plotly.toImage(f,{format:'png',width:1000,height:470,scale:2});
-    doc.addPage();pg++;doc.setFontSize(11);doc.text(pdfSafe(L('Kümülatif nakit akışı','Cumulative cash flow')+' ('+cu()+')'),mx,52);doc.addImage(url,'PNG',mx,66,W-2*mx,(W-2*mx)*.47);foot()}}catch(e){}
-  saveFile(`leo-rapor-${slug()}.pdf`,doc.output('blob'),'application/pdf');
-}
+// Nakit akışı: Türkçe Excel'de doğrudan açılsın diye ';' ayırıcı, virgüllü ondalık ve BOM; İngilizcede ',' ve nokta
+function cashCsv(R){const en=S.lang==='en',s=en?',':';',k=CUR().r,u=cu(),d=v=>en?v.toFixed(3):v.toFixed(3).replace('.',',');
+  return '\uFEFF'+[[L('Yıl','Year'),...[L('Gelir','Revenue'),L('Gider','Cost'),L('Net','Net'),L('Kümülatif','Cumulative'),L('İskontolu kümülatif','Discounted cumulative')].map(h=>`${h} (${u})`)].join(s),...R.fin.base.rows.map(r=>[r.y,...[r.rev,r.cost,r.net,r.cum,r.dcum].map(v=>d(v*k))].join(s))].join('\r\n')}
 let DL=null;try{window.claude?.use?.('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}
 async function saveFile(name,text,mime){
   if(DL){try{await DL.save({filename:name,data:text});toast(L('Dosya kaydedildi.','File saved.'))}catch(e){toast(e&&e.code==='declined'?L('Kaydetme iptal edildi.','Save cancelled.'):L('Dosya kaydedilemedi. “Raporu kopyala” düğmesini kullanın.','Could not save the file. Use “Copy report”.'))}return}
   if(window.claude){toast(L('Bu görünümde indirme kapalı. “Raporu kopyala” düğmesini kullanın.','Downloads are off in this view. Use “Copy report”.'));return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(L('İndirme başlatıldı.','Download started.'))}catch(e){toast(L('İndirme başlatılamadı.','Could not start the download.'))}
 }
-const slug=()=>(S.m.name||'leo').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'leo';
+const slug=()=>(S.m.name||'leo').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'leo';

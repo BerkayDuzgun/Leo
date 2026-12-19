@@ -13,8 +13,8 @@ try{const c=JSON.parse(localStorage.getItem(SWKEY)||'null');if(c&&Array.isArray(
 
 const solarFactor=(F,h)=>Math.pow(clamp(F,60,320)/F_MEAN,1+clamp(h,160,2000)/350); // görece atmosfer yoğunluğu
 function swMission(st){ // [ortalama F10.7, kaç ayı tahminden geldi]
-  const m=/^(\d{4})-(\d{2})$/.exec(st.plan?.launch||''),life=clamp(Math.round(nz(st.m?.life))||5,1,30);
-  if(!SW.pred.length)return [SW.cur??F_MEAN,0];
+  const m=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(st.plan?.launch||''),life=clamp(Math.round(nz(st.m?.life))||5,1,30);
+  if(!SW.pred.length)return [F_MEAN,0]; // tek günlük ölçüm görev ortalaması yerine geçmez
   const map=new Map(SW.pred.map(p=>[p.t,p.f]));let y=m?+m[1]:new Date().getFullYear(),mo=m?+m[2]:new Date().getMonth()+1,sum=0,hit=0;
   for(let i=0;i<life*12;i++){const k=`${y}-${String(mo).padStart(2,'0')}`,f=map.get(k);sum+=f??F_LONG;if(f!=null)hit++;if(++mo>12){mo=1;y++}}
   return [sum/(life*12),hit];

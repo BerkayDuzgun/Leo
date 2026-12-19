@@ -10,7 +10,7 @@
 const GL={ready:false,failed:false,lang:null};
 const KM=1/1000, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
 const TEX='https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/';
-const CLK={t:Date.now(),warp:1,play:true,last:0};
+const CLK={t:Date.now(),warp:1,play:true,last:0,live:true}; // live: saat gerçek zamanı izler (1×, oynuyor, zaman kaydırılmamış)
 const POP={objs:[],P:null,Q:null,W:null,tw:0,busy:false,worker:null,ok:false,v:-1,cls:null,geo:{},pts:{}};
 const LAY={a:true,p:true,d:true,mine:true,st:true,coast:true};
 let G=null; // sahne nesneleri
@@ -38,6 +38,9 @@ const oK=o=>o.k||[o.mm,0,o.inc,o.raan,0,o.u0,0,0,0]; // eski kayıtlar için yak
 /* ---------------- kurulum ---------------- */
 function globeInit(){
   if(GL.ready||!window.THREE)return;
+  // Çizici önce kurulur: WebGL yoksa sayfa boş bir kutuyla kalmaz, yedek görünüme düşer
+  patchDepth();const cv=document.createElement('canvas');cv.id='glCanvas';let renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true,alpha:true})}catch(e){GL.failed=GL.nogl=true;if(LAST)plotOrbit(LAST);return}
   const host=$('#orbit3d');try{if(window.Plotly)Plotly.purge(host)}catch(e){}
   host.innerHTML=`<div class="gl-wrap" id="glWrap"><canvas id="glCanvas"></canvas>
    <div class="gl-tip" id="glTip" hidden></div>
@@ -49,8 +52,7 @@ function globeInit(){
    <div class="gl-bar"><button class="gl-b" id="glNow"></button><button class="gl-b" id="glPlay">❚❚</button>
     <select id="glWarp" class="gl-b">${[1,10,60,300,1800,3600,21600].map(w=>`<option value="${w}">${w}×</option>`).join('')}</select>
     <span id="glClock" class="num"></span><span class="gl-sp"></span><button class="gl-b" id="glHome"></button><button class="gl-b" id="glMine"></button></div></div>`;
-  patchDepth();const canvas=$('#glCanvas'),wrap=$('#glWrap');
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,alpha:true});
+  $('#glCanvas').replaceWith(cv);const canvas=cv,wrap=$('#glWrap');
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,1e-7,4000);
   camera.position.set(14,9,16);
@@ -129,7 +131,7 @@ vec3 v=normalize(cameraPosition-vW);float r=pow(clamp(1.-abs(dot(normalize(vN),v
   $('#glSearch').addEventListener('input',searchSuggest);
   $('#glSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#glSug button');if(f)f.click()}if(e.key==='Escape'){e.target.value='';$('#glSug').hidden=true}});
   $('#glWarp').addEventListener('change',e=>{CLK.warp=+e.target.value});
-  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full'))return;if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
+  document.addEventListener('keydown',e=>{if(!wrap.classList.contains('full')){if(e.key==='Escape'&&G.sel&&!e.target.closest?.('input,select,textarea,dialog')&&!document.querySelector('dialog[open]'))select(null);return}if(e.key==='Escape'){if(GL.sim)return;if(G.kess)return kessEnd();toggleFull(false)}if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();CLK.play=!CLK.play}});
   new ResizeObserver(()=>{G.lastW=0}).observe(wrap);
   try{new IntersectionObserver(es=>{G.visible=es[0].isIntersecting}).observe(wrap)}catch(e){}
 
@@ -189,13 +191,16 @@ function popFrame(){
       const a=w*dt,ca=Math.cos(a),sa=Math.sin(a),x=P[3*i]*ca+Q[3*i]*sa,y=P[3*i+1]*ca+Q[3*i+1]*sa,z=P[3*i+2]*ca+Q[3*i+2]*sa;
       arr[3*j]=x*KM;arr[3*j+1]=z*KM;arr[3*j+2]=-y*KM}
     POP.geo[c].attributes.position.needsUpdate=true}
-  if(Math.abs(CLK.t-POP.tw)>Math.max(1500,CLK.warp*400))requestProp();
+  if(Math.abs(CLK.t-POP.tw)>Math.max(1500,Math.min(CLK.warp*400,240e3)))requestProp();
 }
 function popPos(i){const w=POP.W[i];if(!(w===w))return null;const a=w*(CLK.t-POP.tw)/1000,ca=Math.cos(a),sa=Math.sin(a),{P,Q}=POP;return [P[3*i]*ca+Q[3*i]*sa,P[3*i+1]*ca+Q[3*i+1]*sa,P[3*i+2]*ca+Q[3*i+2]*sa]}
 
+/* Sahneden çıkan nesnelerin ekran kartı belleğini bırakır (paylaşılan malzemeler hariç) */
+function disposeTree(g){g.traverse(o=>{o.geometry?.dispose?.();if(o.isInstancedMesh)o.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData?.shared){m.map?.dispose?.();m.dispose?.()}})})}
+
 /* ---------------- kendi takımuydumuz ---------------- */
 function mineBuild(R){
-  G.mine.clear();const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),a=RE+R.h,n=Math.min(R.count,600);
+  disposeTree(G.mine);G.mine.clear();const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),a=RE+R.h,n=Math.min(R.count,600);
   const half=R.inc>80&&R.inc<100?2:1;G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:[]};
   for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
     for(let k=0;k<=180;k++){const q=circPV(a,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
@@ -205,13 +210,13 @@ function mineBuild(R){
 }
 function minePos(s,t){const d=G.mineDef;return circPV(d.a,d.inc,s.raan,s.u0,t,d.t0)}
 function mineFrame(){if(!G.mineDef)return;const arr=G.minePts.geometry.attributes.position.array;G.mineDef.sats.forEach((s,i)=>{const q=minePos(s,CLK.t);arr[3*i]=q[0]*KM;arr[3*i+1]=q[2]*KM;arr[3*i+2]=-q[1]*KM});G.minePts.geometry.attributes.position.needsUpdate=true}
-function stationsBuild(){G.stations.clear();const r=RE*1.002,m=new THREE.PointsMaterial({color:0xffffff,size:6,sizeAttenuation:false}),p=[];
+function stationsBuild(){disposeTree(G.stations);G.stations.clear();const r=RE*1.002,m=new THREE.PointsMaterial({color:0xffffff,size:6,sizeAttenuation:false}),p=[];
   Object.keys(ST).filter(k=>S.eng.st[k]).forEach(k=>{const la=ST[k][1]*D2R,lo=ST[k][2]*D2R;p.push(r*Math.cos(la)*Math.cos(lo)*KM,r*Math.sin(la)*KM,-r*Math.cos(la)*Math.sin(lo)*KM)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.stations.add(new THREE.Points(g,m))}
 
 /* ---------------- seçim, arama, takip ---------------- */
 function objPos(h,t=CLK.t){ // h: {kind:'pop',i} | {kind:'mine',i}
-  if(h.kind==='mine')return minePos(G.mineDef.sats[h.i],t);
+  if(h.kind==='mine'){const s=G.mineDef.sats[h.i];return s?minePos(s,t):null}
   if(h.kind==='pop'){if(t===CLK.t&&POP.P)return popPos(h.i);return anaPV(POP.objs[h.i],t).slice(0,3)}
   return null}
 function pick(e){
@@ -263,25 +268,25 @@ function globeClick(e){
   else if(a&&a.startsWith('lay:')){LAY[a.slice(4)]=!LAY[a.slice(4)];applyLayers();layersUI()}
   else if(a&&GL.sim)simAction(a);
   switch(b.id){case 'glFull':toggleFull();break;case 'glLayersBtn':$('#glLayers').hidden=!$('#glLayers').hidden;layersUI();break;
-    case 'glNow':CLK.t=Date.now();requestProp();break;case 'glPlay':CLK.play=!CLK.play;break;case 'glHome':homeView();break;case 'glMine':mineView();break}
+    case 'glNow':if(!GL.sim&&!G.kess){CLK.t=Date.now();CLK.live=CLK.play=true;CLK.warp=1;$('#glWarp').value='1';requestProp()}break;case 'glPlay':CLK.play=!CLK.play;break;case 'glHome':homeView();break;case 'glMine':mineView();break}
 }
 function layersUI(){const n={a:L('Uydular','Payloads'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines')};
   $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')}
-function applyLayers(){for(const c of ['a','p','d'])POP.pts[c].visible=LAY[c];G.mine.visible=G.minePts.visible=LAY.mine;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
+function applyLayers(){const s=GL.sim,k=G.kess;for(const c of ['a','p','d'])POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev)&&!(k&&c==='d');G.mine.visible=G.minePts.visible=LAY.mine&&!s;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
 function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);$('#glFull').textContent=f?'✕':'⛶';G.lastW=0}
 
 /* ---------------- yakından inceleme: seçili nesnenin gerçek ölçekli modeli ---------------- */
 function inspStart(){
-  const h=G.sel;if(!h||GL.sim)return;const I=hInfo(h),R=LAST,mass=I.mine?R.mass:CLS_M[I.o.cls],kind=I.mine?ourKind(R):otherKind(I.o),m=buildModel(kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'');
-  G.insp={h,m,kind,a:.6,warp:CLK.warp};G.scene.add(m);G.follow=h;G.fly=null;CLK.warp=1;$('#glWarp').value='1';CLK.t=Date.now();inspFrame(0);
+  const h=G.sel;if(!h||GL.sim||G.kess)return;const I=hInfo(h),R=LAST,mass=I.mine?R.mass:CLS_M[I.o.cls],kind=I.mine?ourKind(R):otherKind(I.o),m=buildModel(kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'');
+  G.insp={h,m,kind,a:.6,warp:CLK.warp};G.scene.add(m);G.follow=h;G.fly=null;CLK.warp=1;$('#glWarp').value='1';CLK.t=Date.now();CLK.live=true;inspFrame(0);
   const p=m.position,up=p.clone().normalize(),d=m.userData.len*MK*1.08,side=new THREE.Vector3().crossVectors(up,m.getWorldDirection(new THREE.Vector3())).normalize(),sun=G.earthMat.uniforms.sun.value;if(side.dot(sun)<0)side.negate();
   G.controls.target.copy(p);G.camera.position.copy(p).add(side.multiplyScalar(.55).addScaledVector(up,.35).addScaledVector(m.getWorldDirection(new THREE.Vector3()),.4).addScaledVector(sun,.7).normalize().multiplyScalar(d));G.controls.minDistance=m.userData.len*MK*.35;
   G.selPt.visible=false;G.selLine.material.opacity=.25;toggleFull(true);$('#glInfo').insertAdjacentHTML('beforeend',`<small class="insp">${KIND_N()[kind]} · ${L('temsili model, gerçek ölçek','illustrative model, real scale')} ≈ ${fmt(m.userData.len,1)} m · ${L('sürükleyin, tekerlekle yaklaşın','drag and scroll')}</small>`)}
 function inspFrame(dtr){const n=G.insp,q=objPos(n.h),q2=objPos(n.h,CLK.t+1000);if(!q)return;const p=toS(...q,n.m.position);n.m.up.copy(p).normalize();
   let v=q2?toS(...q2).sub(p):null;if(n.h.kind==='pop'){const o=POP.objs[n.h.i],i=n.h.i,a=POP.W[i]*(CLK.t-POP.tw)/1000,s=Math.sin(a),c=Math.cos(a),{P,Q}=POP;v=toS(Q[3*i]*c-P[3*i]*s,Q[3*i+1]*c-P[3*i+1]*s,Q[3*i+2]*c-P[3*i+2]*s)}
   if(v)n.m.lookAt(p.clone().add(v));if(n.kind==='rb'||n.kind==='deb'){n.a+=dtr*.12;n.m.rotateX(n.a)}G.selPt.visible=false}
-function inspEnd(back){const n=G.insp;if(!n)return;G.insp=null;G.scene.remove(n.m);n.m.traverse(o=>{o.geometry?.dispose?.()});G.selLine.material.opacity=.75;document.querySelector('.gl-info .insp')?.remove();G.controls.minDistance=.0003;if(back){G.selPt.visible=!!G.sel;followSel()}}
+function inspEnd(back){const n=G.insp;if(!n)return;G.insp=null;G.scene.remove(n.m);disposeTree(n.m);if(CLK.warp===1&&n.warp>1){CLK.warp=n.warp;$('#glWarp').value=String(n.warp)}G.selLine.material.opacity=.75;document.querySelector('.gl-info .insp')?.remove();G.controls.minDistance=.0003;if(back){G.selPt.visible=!!G.sel;followSel()}}
 
 /* ---------------- ana döngü ---------------- */
 function loop(now){
@@ -289,7 +294,8 @@ function loop(now){
   const dtr=Math.min(.25,(now-CLK.last)/1000);CLK.last=now;
   if(!G.visible&&!G.wrap.classList.contains('full'))return;
   let warp=CLK.warp;if(GL.sim)warp=simWarp(warp);
-  if(CLK.play)CLK.t+=dtr*1000*warp;
+  if(!CLK.play||warp!==1||GL.sim||G.kess)CLK.live=false;
+  if(CLK.live)CLK.t=Date.now();else if(CLK.play)CLK.t+=dtr*1000*warp;
   // boyut
   const W=G.wrap.clientWidth,H=G.wrap.clientHeight;if(W!==G.lastW||H!==G.lastH){G.lastW=W;G.lastH=H;G.renderer.setSize(W,H,false);G.camera.aspect=W/Math.max(1,H);G.camera.updateProjectionMatrix();
     const k=Math.max(.72,Math.min(1,Math.min(W,H*1.4)/900));for(const c of ['a','p','d']){const m=POP.pts[c]&&POP.pts[c].material;if(m)m.size=(c==='d'?2.2:2.6)*k}if(G.minePts)G.minePts.material.size=7*Math.max(.7,k)}
@@ -325,7 +331,7 @@ function globeSync(R){
     $('#glFull').title=L('Tam ekran','Full screen');$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popLoad();if(G.sel?.kind==='pop')select(null)}
   const key=[R.h,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
-  if(key!==glKey){glKey=key;mineBuild(R);stationsBuild();applyLayers()}
+  if(key!==glKey){glKey=key;mineBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}
   $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(TLE.objs.length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(TLE.objs.length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)
     :L('Sürükleyerek döndürün, tekerlekle yaklaşın. Gerçek nesneler için Risk adımında takip verisini açın.','Drag to rotate, scroll to zoom. Turn on tracking data in the Risk step for real objects.');
   $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')]].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');

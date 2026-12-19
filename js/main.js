@@ -6,6 +6,7 @@ let LAST,plotT,rafU=0;
 function scheduleUpdate(){if(!rafU)rafU=requestAnimationFrame(()=>{rafU=0;update()})}
 function update(){
   if(rafU){cancelAnimationFrame(rafU);rafU=0}
+  const fa=document.activeElement,fs=focusSel(fa);
   stSync();mktSync(S);const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
   // score bar
   const tn=tone(R.overall);$('#ring').className='ring '+tn;$('#ringArc').setAttribute('stroke-dashoffset',157*(1-R.overall/100));$('#ringVal').textContent=fmt(R.overall,0);
@@ -14,17 +15,29 @@ function update(){
 
   const o=R.o;
   $('#facts').innerHTML=[[L('Periyot','Period'),fmt(o.period,1)+L(' dk',' min')],[L('Hız','Velocity'),fmt(o.v,2)+' km/s'],[L('Tur / gün','Revs / day'),fmt(o.revs,2)],[L('En uzun gölge','Max eclipse'),fmt(o.eclMin,1)+L(' dk',' min')],[L('Kapsama yarıçapı','Coverage radius'),fmt(o.cov,0)+' km'],[L('Enlem kapsaması','Latitude reach'),'±'+fmt(o.maxLat,1)+'°'],[L('SSO eğimi','SSO inclination'),fmt(o.sso,2)+'°'],[L('Düğüm kayması','Nodal drift'),fmt(o.prec,2)+L('°/gün','°/day')],[L('Doğal ömür','Natural lifetime'),'~'+fmtLife(o.decay)],[L('Güneş akısı F10.7','Solar flux F10.7'),fmt(R.F,0)+' sfu'],[L('İrtifa koruma','Station-keeping'),'~'+fmt(o.dvKeep,0)+L(' m/s/yıl',' m/s/yr')],[L('Yörüngeden çıkış Δv','De-orbit Δv'),'~'+fmt(o.dvDeorbit,0)+' m/s'],[TDENS?L('Nesne yoğunluğu (TLE)','Object density (TLE)'):L('Nesne yoğunluğu','Object density'),fmt(R.density,0)+' / 100']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  $$('output[data-for]').forEach(e=>e.textContent=get(e.dataset.for)+e.dataset.unit);
+  $$('output[data-for]').forEach(e=>e.textContent=rngTxt(e.dataset.for,e.dataset.unit));
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
   outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
-  outConj(R);outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);
+  outConj(R);outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);checkFields();
+  if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
+  if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
   persist();
 }
+// Sayı kutularının altındaki uyarı: okunamayan, boş ya da sınır dışı değer
+function checkFields(){$$('.fld input[type=number][data-k]').forEach(el=>{const k=el.dataset.k,e=document.getElementById(el.id+'-err');if(!e)return;
+  if(k!=='m.alt'&&k!=='m.inc'){const v=el.validity,money=k.startsWith('fin.')&&!k.startsWith('fin.fx.')&&k!=='fin.ppk';
+    e.textContent=v.badInput?L('Geçerli bir sayı girin.','Enter a valid number.'):v.rangeUnderflow?L(`En az ${el.min} olmalı; hesapta ${el.min} kullanıldı.`,`Must be at least ${el.min}; ${el.min} was used.`):v.rangeOverflow?L(`En çok ${el.max} olmalı; hesapta ${el.max} kullanıldı.`,`Must be at most ${el.max}; ${el.max} was used.`)
+      :el.value===''&&!el.disabled&&!money&&/^(m|eng|plan|fin)\./.test(k)?L('Boş bırakıldı; hesapta varsayılan ya da 0 kullanılır.','Left empty; a default or 0 is used.'):''}
+  el.setAttribute('aria-invalid',!!e.textContent)})}
+// Panel yeniden çizilince kaybolan açık/kapalı durumu ve klavye odağı geri getirilir
+const OPEN=new Set(),dKey=d=>(d.closest('.panel')?.id||'')+'|'+(d.dataset.d||d.querySelector('summary')?.textContent||'');
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.isConnected){d.open?OPEN.add(dKey(d)):OPEN.delete(dKey(d));if(d.open&&LAST&&d.contains($('#reportPre')))$('#reportPre').textContent=reportText(LAST)}},true);
+const focusSel=a=>{if(!a||a===document.body)return null;if(a.id)return '#'+CSS.escape(a.id);for(const k of ['go','load','del','nb'])if(a.dataset?.[k]!=null){const s=a.dataset[k]?`[data-${k}="${a.dataset[k]}"]`:`[data-${k}]`,b=a.closest('[id]');return (b?'#'+b.id+' ':'')+s}return null};
 function applyStatic(){
   document.documentElement.lang=S.lang;
   $$('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=S.lang==='en'?e.dataset.en:e.dataset.tr});
-  $('#btnLang').textContent=S.lang==='en'?'Türkçe':'English';renderGloss();if(typeof rpRender==='function')rpRender();
+  $('#btnLang').textContent=S.lang==='en'?'Türkçe':'English';$('#btnLang').lang=S.lang==='en'?'tr':'en';renderGloss();if(typeof rpRender==='function')rpRender();
   document.title=L('LEO İş Modeli Tasarımcısı','LEO Business Model Designer');
   stepNav();themeBtn();const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
 }
@@ -53,7 +66,10 @@ function showTab(t,fromHash){
   if(t==='engineering'&&IMG.dirty)outImaging();
   persist();
 }
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+// Kısa bildirim; act=[etiket, işlev] verilirse düğmeli ve daha uzun süre görünür.
+let toastT;function toast(m,act){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.type='button';b.textContent=act[0];b.onclick=()=>{t.classList.remove('on');act[1]()};t.append(' ',b)}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?9000:3200)}
+// Projeyi toptan değiştiren işlemler: önceki durum saklanır, bildirimdeki düğmeyle geri gelir.
+function undoable(msg,f){const prev=clone(S),sh=SHARED;f();toast(msg,[L('Geri al','Undo'),()=>{const lang=S.lang;S=prev;S.lang=lang;SHARED=sh;renderAll();toast(L('Geri alındı.','Undone.'))}])}
 function renderAll(){stSync();shareBar();applyStatic();renderForms();showTab(S.tab,true);update()}
 
 /* ============ events ============ */
@@ -61,10 +77,11 @@ function onInput(e){
   const el=e.target,k=el.dataset?.k;if(!k)return;
   let v;if(el.type==='checkbox')v=el.checked;else if(el.type==='number'||el.type==='range')v=el.value===''?null:+el.value;else v=el.value;
   if(el.type==='radio'&&!el.checked)return;
-  setP(k,v);S.example=false;
+  // Kutudaki sınırın dışındaki sayı hesaba sınır değeriyle girer; irtifa ve eğimin kendi uyarısı var
+  if(el.type==='number'&&v!=null&&k!=='m.alt'&&k!=='m.inc'){if(el.min!==''&&v<+el.min)v=+el.min;if(el.max!==''&&v>+el.max)v=+el.max}
+  setP(k,v);if(k.startsWith('fin.fx.'))S.fin.fxDate='';S.example=false;
   if(k==='fin.cur'||k==='env.sw')renderForms();
   if(k==='fin.lclass'&&LCL[v]){S.fin.ppk=LCL[v].ppk;renderForms()}
-  if(k==='m.count'&&e.type==='change')renderForms();
   if(k==='m.type'||k==='m.crewed'){if(e.type==='change'||el.type!=='radio')renderForms()}
   e.type==='change'?update():scheduleUpdate();
 }
@@ -72,7 +89,6 @@ document.addEventListener('input',onInput);
 // Sekmelerde ok tuşlarıyla gezinme (WAI-ARIA tabs deseni)
 $('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(S.tab),d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:TABS.length-1-i}[e.key];if(d==null)return;e.preventDefault();const t=TABS[(i+d+TABS.length)%TABS.length];showTab(t);$(`.tab[data-tab="${t}"]`).focus()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k==='m.type'||k==='m.count'||e.target.tagName==='SELECT')onInput(e)});
-let newArmed=0;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-go]');if(!b)return;
   if(b.dataset.tab)return showTab(b.dataset.tab);
@@ -80,17 +96,17 @@ document.addEventListener('click',e=>{
   if(b.dataset.nb!=null){NB_ALL=!NB_ALL;return update()}
   if(b.id==='btnGlobeJump'){const r=$('#side').getBoundingClientRect();return r.top<innerHeight*.6?window.scrollTo({top:0,behavior:'smooth'}):$('#side').scrollIntoView({behavior:'smooth'})}
   if(b.id==='btnTheme'){setTheme(THEME==='dark'?'light':'dark');return toast(THEME==='dark'?L('Koyu tema','Dark theme'):L('Açık tema','Light theme'))}
-  if(b.dataset.load!=null){const s=S.scenarios[+b.dataset.load];if(s){const keep=S.scenarios,lang=S.lang;S=merge(defaults(),clone(s.state));S.scenarios=keep;S.lang=lang;S.tab='compare';S.example=false;renderAll();toast(L(`“${s.name}” yüklendi.`,`Loaded “${s.name}”.`))}return}
-  if(b.dataset.del!=null){S.scenarios.splice(+b.dataset.del,1);return update()}
+  if(b.dataset.load!=null){const s=S.scenarios[+b.dataset.load];if(s)undoable(L(`“${s.name}” yüklendi.`,`Loaded “${s.name}”.`),()=>{const keep=S.scenarios,lang=S.lang;S=merge(defaults(),clone(s.state));S.scenarios=keep;S.lang=lang;S.tab='compare';S.example=false;renderAll()});return}
+  if(b.dataset.del!=null){const s=S.scenarios[+b.dataset.del];if(s)undoable(L(`“${s.name}” silindi.`,`Deleted “${s.name}”.`),()=>{S.scenarios.splice(+b.dataset.del,1);update()});return}
   switch(b.id){
    case 'btnLang':S.lang=S.lang==='en'?'tr':'en';orbitKey='';renderAll();break;
-   case 'btnNew':if(Date.now()-newArmed<3500){newArmed=0;newProject();toast(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'))}else{newArmed=Date.now();toast(L('Girdiler sıfırlanacak. Onaylamak için yeniden tıklayın.','Inputs will be reset. Click again to confirm.'))}break;
-   case 'btnPreset':{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);if(S.mkt.on)mktSeed(S);S.example=false;renderForms();update();toast(L('Tipik değerler dolduruldu.','Typical values filled in.'));break}
+   case 'btnNew':undoable(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'),()=>{if(SHARED){S.scenarios=mergeScenarios(keepOwn().list,S.scenarios).list;leaveShared()}newProject()});break;
+   case 'btnPreset':undoable(L('Tipik değerler dolduruldu.','Typical values filled in.'),()=>{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);if(S.mkt.on)mktSeed(S);S.example=false;renderForms();update();});break;
    case 'btnSSO':S.m.inc=+LAST.o.sso.toFixed(2);S.example=false;renderForms();update();break;
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
    case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
    case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
-   case 'btnCsv':saveFile(`leo-nakit-${slug()}.csv`,'year,revenue,cost,net,cumulative,discounted_cumulative\n'+LAST.fin.base.rows.map(r=>[r.y,r.rev,r.cost,r.net,r.cum,r.dcum].map((v,i)=>i?v.toFixed(3):v).join(',')).join('\n'),'text/csv');break;
+   case 'btnCsv':saveFile(`leo-nakit-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
    case 'btnAi':askAi();break;
    case 'btnAiStop':aiCtl?.abort();break;
    case 'btnPdf':repMake('pdf');break;
@@ -98,12 +114,18 @@ document.addEventListener('click',e=>{
    case 'btnTxt':saveFile(`leo-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
    case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
    case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
-   case 'btnSnap':{if(S.scenarios.length>=8){toast(L('En çok 8 kayıt tutulur. Önce birini silin.','Up to 8 snapshots. Delete one first.'));break}
+   case 'btnSnap':{if(S.scenarios.length>=MAXSC){toast(L(`En çok ${MAXSC} kayıt tutulur. Önce birini silin.`,`Up to ${MAXSC} snapshots. Delete one first.`));break}
      S.scenarios.push(scenarioOf(S,LAST,S.m.name||L('Adsız','Untitled')));update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
   }
 });
-$('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const j=JSON.parse(r.result),p=j.project||j;if(!p||!p.m||!p.fin)throw 0;const lang=S.lang;S=cleanProject(p);S.lang=lang;S.example=false;S.tab='results';orbitKey='';renderAll();toast(L('Proje yüklendi.','Project loaded.'))}catch(_){toast(L('Bu dosya okunamadı. Bu araçtan indirilmiş bir JSON seçin.','Could not read this file. Choose a JSON downloaded from this tool.'))}e.target.value=''};r.readAsText(f)});
+function readProject(e,ok){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onerror=()=>toast(L('Dosya okunamadı.','Could not read the file.'));
+  r.onload=()=>{let p=null;try{const j=JSON.parse(r.result),q=j.project||j;if(!q||!q.m||!q.fin)throw 0;p=cleanProject(q)}catch(_){toast(L('Bu dosya okunamadı. Bu araçtan indirilmiş bir JSON seçin.','Could not read this file. Choose a JSON downloaded from this tool.'))}e.target.value='';if(p)ok(p)};r.readAsText(f)}
+$('#fileIn').addEventListener('change',e=>readProject(e,p=>{const own=SHARED?keepOwn().list:[],m=mergeScenarios(own,S.scenarios,p.scenarios);
+  undoable(L('Proje yüklendi. Karşılaştır adımındaki kayıtlarınız duruyor.','Project loaded. Your saved designs in the Compare step are kept.')+lostTxt(m.lost),()=>{const lang=S.lang;S=p;S.scenarios=m.list;S.lang=lang;S.example=false;S.tab='results';orbitKey='';if(SHARED)leaveShared();renderAll()})}));
+$('#cmpIn').addEventListener('change',e=>readProject(e,p=>{const m=mergeScenarios(S.scenarios,p.scenarios,[scenarioOf(p,compute(p),p.m.name||L('Adsız','Untitled'))]);
+  undoable(L(`“${p.m.name||L('Adsız','Untitled')}” karşılaştırmaya eklendi.`,`“${p.m.name||L('Adsız','Untitled')}” added to the comparison.`)+lostTxt(m.lost),()=>{S.scenarios=m.list;update()})}));
+// Aynı proje iki sekmede açıksa arka plandaki sekme öndekinin kaydını izler (eski hâliyle üstüne yazmaz).
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||SHARED||document.hasFocus())return;try{const t=S.tab;S=merge(defaults(),JSON.parse(e.newValue));S.tab=t;renderAll();clearTimeout(saveT);saveT=0}catch(_){}});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t.startsWith('p='))return location.reload();if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
 const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis();outKess();outFund(LAST);outRiskReg(LAST);IMG.key='';outImaging()}};
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme);new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}

@@ -8,7 +8,8 @@ const PASS={city:0,sat:'mine',me:null,el:10,key:''};
 const passSats=()=>{
   const o=[['mine',S.m.name||L('Sizin uydunuz','Your satellite')]],F=[[/^ISS \(ZARYA\)/,L('Uluslararası Uzay İstasyonu','International Space Station')],[/^CSS \(TIANHE/,'Tiangong'],[/^HST$/,'Hubble'],[/^GOKTURK[ -]?1/,'Göktürk-1'],[/^GOKTURK[ -]?2/,'Göktürk-2'],[/^IMECE/,'İMECE']];
   if(TLE)for(const[r,n]of F){const q=TLE.objs.find(x=>r.test(x.n));if(q)o.push([q.id,n,q])}
-  if(PASS.pick&&!o.some(x=>x[0]===PASS.pick.id))o.push([PASS.pick.id,PASS.pick.n,PASS.pick]);return o};
+  const pk=PASS.pick&&TLE&&(TLE.objs.find(x=>x.id&&x.id===PASS.pick.id)||TLE.objs.find(x=>x===PASS.pick)); // her zaman güncel elemanlar
+  if(pk&&!o.some(x=>x[0]===pk.id))o.push([pk.id,pk.n,pk]);return o};
 function passPV(q){ // zaman (ms) → ECI konumu (km)
   if(!q)return t=>circPV(RE+LAST.h,LAST.inc,20*D2R,0,t,GL.t0||(GL.t0=Date.now()));
   let rec=null;try{if(window.satellite)rec=satellite.json2satrec(omm({...q,k:oK(q)}))}catch(e){}
@@ -33,7 +34,7 @@ function outPasses(){
   const el=$('#passBox');if(!el||!LAST)return;if(S.tab!=='engineering'){PASS.dirty=true;return}PASS.dirty=false;
   const sats=passSats();if(!sats.some(x=>x[0]===PASS.sat))PASS.sat='mine';const sel=sats.find(x=>x[0]===PASS.sat),C=PASS.city==='me'&&PASS.me?[L('Konumum','My location'),...PASS.me]:CITIES[PASS.city]||CITIES[0];
   const key=[PASS.sat,C.join(),PASS.el,S.lang,tleV,PASS.sat==='mine'?LAST.h+'|'+LAST.inc:'',S.m.name,Math.floor(Date.now()/6e5),!!window.satellite].join('|');if(key===PASS.key&&el.innerHTML)return;PASS.key=key;
-  const P=passList(obsFrame(C[1],C[2]),passPV(sel[2]),Date.now(),48,PASS.el),dt=t=>new Date(t).toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),next=P[0],min=p=>fmt((p.t1-p.t0)/60e3,1);
+  const P=passList(obsFrame(C[1],C[2]),passPV(sel[2]),Date.now(),48,PASS.el),dt=t=>new Date(t).toLocaleString(S.lang==='en'?'en-GB':'tr-TR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),next=P[0],min0=PASS.next=P[0]?P[0].t1:0,min=p=>fmt((p.t1-p.t0)/60e3,1);
   const rows=P.slice(0,12).map(p=>`<tr><td>${dt(p.t0)}</td><td class="n">${min(p)} ${L('dk','min')}</td><td class="n">${fmt(p.el,0)}°</td><td class="n">${azN(p.a0)} → ${azN(p.a1)}</td><td class="n">${fmt(p.r,0)} km</td><td>${p.eye?`<b class="t-good" style="color:var(--tone)">${L('gözle görülür','visible to the eye')}</b>`:p.night?L('gece','night'):L('gündüz','day')}</td></tr>`).join('');
   el.innerHTML=`<div class="card"><h3>${L('Uydu üstümden ne zaman geçecek?','When will the satellite pass over?')}</h3><p class="lead">${L('Önümüzdeki 48 saatte seçtiğiniz yerden görülebilecek geçişler. Saatler cihazınızın saat dilimindedir.','Passes over your chosen place in the next 48 hours, in your device’s time zone.')}</p>
    <div class="grid"><div class="fld"><label for="psCity">${L('Yer','Place')}</label><div class="inp"><select id="psCity">${CITIES.map((c,i)=>`<option value="${i}" ${PASS.city===i?'selected':''}>${c[0]}</option>`).join('')}<option value="me" ${PASS.city==='me'?'selected':''}>${L('Bulunduğum yer','My location')}</option></select></div></div>
@@ -49,6 +50,9 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='psCity'){if(t.value==='me'&&!PASS.me){const no=()=>{toast(L('Konum alınamadı; listeden bir şehir seçin.','Location is not available; pick a city.'));PASS.key='';outPasses()};if(!navigator.geolocation)return no();
       navigator.geolocation.getCurrentPosition(p=>{PASS.me=[p.coords.latitude,p.coords.longitude];PASS.city='me';outPasses()},no,{timeout:10000});return}PASS.city=t.value==='me'?'me':+t.value}
   else return;outPasses()});
+
+// Sıradaki geçiş bittiğinde liste kendiliğinden yenilenir
+setInterval(()=>{if(!document.hidden&&S&&S.tab==='engineering'&&PASS.next&&Date.now()>PASS.next&&!$('#passBox')?.contains(document.activeElement)){PASS.key='';outPasses()}},30e3);
 
 /* ---------- kendi yer istasyonlarım ---------- */
 function stSync(){ // S.eng.cst → ST sözlüğü; açık/kapalı durumu diğer istasyonlar gibi S.eng.st üzerinden çalışır

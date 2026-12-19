@@ -6,7 +6,7 @@ function defaults(){
   return {v:2,lang:'tr',tab:'mission',example:true,
     m:{name:'OrbitTech',type:'eo',...clone(t.p)},
     sus:{mitigation:true,deorbit:true,cola:true,passivation:false,trackable:true,brightness:false,solar:30,water:90,carbon:false,reusable:true,prop:'elec'},
-    fin:{launch:t.f[0],dev:t.f[1],ground:t.f[2],opex:t.f[3],ins:t.f[4],primary:t.f[5],secondary:t.f[6],gov:t.f[7],data:t.f[8],partner:t.f[9],growth:12,ramp:60,discount:10,horizon:7,target:20,replace:true,succ:95,grant:0,lclass:'ride',ppk:6500,cur:'USD',fx:{EUR:0.92,TRY:51.3},fxDate:''},
+    fin:{launch:t.f[0],dev:t.f[1],ground:t.f[2],opex:t.f[3],ins:t.f[4],primary:t.f[5],secondary:t.f[6],gov:t.f[7],data:t.f[8],partner:t.f[9],growth:12,ramp:60,discount:10,horizon:7,target:20,replace:true,succ:95,grant:0,lclass:'ride',ppk:6500,cur:'USD',fx:{...FX0},fxDate:''},
     eng:{planes:3,elev:10,power:150,txp:5,txg:6,gt:25,rate:50,st:{ankara:true,svalbard:true,kiruna:false,fairbanks:false,punta:false,hbk:false,singapore:false,awarua:false,troll:false},cst:[]},
     env:{sw:'auto',f107:140},
     plan:{launch:'2029-06',dev:24,notes:'',canvas:{seg:'',val:'',ch:'',rel:'',rev:'',res:'',act:'',par:'',cost:''}},
@@ -24,4 +24,11 @@ function merge(base,over){ if(!over||typeof over!=='object')return base;
   return base; }
 const KEY='leo-designer-v2';
 function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
-let saveT; function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{if(SHARED)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},400)}
+const MAXSC=20; // Karşılaştır adımında tutulan en fazla kayıt
+let saveT=0,saveBad=false;
+// Yazma 400 ms bekletilir; sekme kapanırken ya da arka plana geçerken bekleyen kayıt hemen yazılır.
+function persist(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+function saveNow(){if(!saveT)return;clearTimeout(saveT);saveT=0;if(SHARED)return;
+  try{localStorage.setItem(KEY,JSON.stringify(S));saveBad=false}
+  catch(e){if(!saveBad){saveBad=true;toast(L('Tarayıcı kaydı yapılamıyor. Çalışmanızı kaybetmemek için projeyi JSON olarak indirin.','The browser could not save. Download the project as JSON so you do not lose work.'))}}}
+if(typeof document!=='undefined'&&typeof addEventListener==='function'){addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()})}

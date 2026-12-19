@@ -26,10 +26,10 @@ const tleSt={busy:false,err:[],refused:[],fetched:null,oldest:null,timer:null};
 const TBACK='leo-tle-backoff-v1',backoff={get:g=>{try{return (JSON.parse(localStorage.getItem(TBACK)||'{}')[g])||0}catch(e){return 0}},set:g=>{try{const b=JSON.parse(localStorage.getItem(TBACK)||'{}');b[g]=Date.now()+CT_MIN_AGE;localStorage.setItem(TBACK,JSON.stringify(b))}catch(e){}}};
 
 /* ---------- IndexedDB (önbellek) ---------- */
-const idb=(()=>{let p=null;
+const idb=(()=>{let p=null;const mem=new Map(); // IndexedDB kapalı ya da doluysa veri bu oturum için bellekte tutulur
   const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('leo-designer',1);r.onupgradeneeded=()=>r.result.createObjectStore('tle');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('tle',mode),q=fn(t.objectStore('tle'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)}));
-  return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>null)}})();
+  return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>null).then(v=>mem.get(k)??v??null),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).then(()=>{mem.delete(k)},()=>{mem.set(k,v)}),del:k=>{mem.delete(k);return tx('readwrite',s=>s.delete(k)).catch(()=>null)}}})();
 
 /* ---------- ayrıştırma ---------- */
 // k: SGP4 için tam hassasiyetli ham elemanlar [mm, ecc, inc, raan, argp, ma, bstar, ndot, nddot]
@@ -53,7 +53,8 @@ function parseTLE(txt){ // 2 satırlı TLE ve isim satırlı 3LE
   return collect(rows);
 }
 const ommEpoch=s=>Date.parse(String(s).trim().replace(/(\.\d{3})\d+/,'$1')+(/[zZ]|[+-]\d\d:?\d\d$/.test(s)?'':'Z'));
-const ommObj=g=>mkObj(g('OBJECT_NAME'),g('NORAD_CAT_ID'),ommEpoch(g('EPOCH')),+g('MEAN_MOTION'),+g('ECCENTRICITY'),+g('INCLINATION'),+g('RA_OF_ASC_NODE'),+g('ARG_OF_PERICENTER'),+g('MEAN_ANOMALY'),+g('BSTAR'),+g('MEAN_MOTION_DOT'),+g('MEAN_MOTION_DDOT'));
+const ommNum=v=>v==null||String(v).trim()===''?NaN:+v; // boş alan 0 sayılmaz: yarım satır atlanır
+const ommObj=g=>mkObj(g('OBJECT_NAME'),g('NORAD_CAT_ID'),ommEpoch(g('EPOCH')),...['MEAN_MOTION','ECCENTRICITY','INCLINATION','RA_OF_ASC_NODE','ARG_OF_PERICENTER','MEAN_ANOMALY'].map(k=>ommNum(g(k))),+g('BSTAR'),+g('MEAN_MOTION_DOT'),+g('MEAN_MOTION_DDOT'));
 function csvRow(l){const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===','){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
 function parseOMMcsv(txt){
   const ls=txt.split(/\r?\n/).filter(l=>l.trim());if(!ls.length)return {objs:[],skipped:0};
@@ -64,7 +65,7 @@ function parseOMMcsv(txt){
 function parseOMMjson(txt){let j;try{j=JSON.parse(txt)}catch(e){return {objs:[],skipped:0}}
   if(!Array.isArray(j))j=[j];return collect(j.map(r=>r&&typeof r==='object'?ommObj(k=>r[k]??''):null))}
 function parseAny(txt){const t=txt.replace(/^\uFEFF/,'').trimStart();
-  return t[0]==='['||t[0]==='{'?parseOMMjson(t):/^"?OBJECT_NAME/i.test(t)?parseOMMcsv(t):parseTLE(t)}
+  return t[0]==='['||t[0]==='{'?parseOMMjson(t):(h=>/MEAN_MOTION/i.test(h)&&/EPOCH/i.test(h))(t.split(/\r?\n/,1)[0])?parseOMMcsv(t):parseTLE(t)}
 
 /* ---------- veri kümesi kurma ---------- */
 function tleSet(objs,meta){
@@ -84,6 +85,7 @@ async function tleAssemble(){ // seçili grupların önbelleğini birleştir (NO
   const map=new Map();let skipped=0,oldest=null,newest=null;const have=[];
   for(const g of tleCfg.groups){const rec=await idb.get('g2:'+g);if(!rec)continue;have.push(g);skipped+=rec.skipped||0;
     oldest=oldest==null?rec.t:Math.min(oldest,rec.t);newest=newest==null?rec.t:Math.max(newest,rec.t);rec.objs.forEach(o=>map.set(o.id||o.n,o))}
+  if(tleCfg.mode!=='auto')return; // okurken kaynak değiştirildi
   tleSt.oldest=oldest;tleSt.fetched=newest;
   tleSet([...map.values()],{skipped,src:'auto',groups:have,t:newest});
 }
@@ -110,22 +112,23 @@ async function tleRefresh(manual){
   if(tleCfg.mode!=='auto'||tleSt.busy)return;
   if(!tleCfg.groups.length){if(manual)toast(L('Önce en az bir grup seçin.','Pick at least one group first.'));return}
   tleSt.busy=true;tleSt.err=[];tleSt.refused=[];tleInfo();
-  let fetched=0,fresh=0;const man=manual?null:await remoteMan();
-  for(const g of tleCfg.groups){
+  const gk=tleCfg.groups.join();let fetched=0,fresh=0;const man=manual?null:await remoteMan();
+  for(const g of [...tleCfg.groups]){if(tleCfg.mode!=='auto')break;
     const rec=await idb.get('g2:'+g);
     if(rec&&Date.now()-rec.t<CT_MIN_AGE){fresh++;continue}
     const mt=man&&man.groups&&man.groups[g]&&+man.groups[g].t; // hazır kopya yeterince yeniyse CelesTrak'e gidilmez
     if(mt&&Date.now()-mt<COPY_MAX){if(rec&&rec.t>=mt){fresh++;continue}const d=await copyGroup(COPY_URL,man,g);if(d){await idb.set('g2:'+g,d);fetched++;continue}}
     if(backoff.get(g)>Date.now()){tleSt.refused.push(g);continue}
-    try{const r=await fetch(CT_URL(g),{cache:'no-store'});
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);try{const r=await fetch(CT_URL(g),{cache:'no-store',signal:ac.signal});
       if(r.status===403||r.status===429){backoff.set(g);tleSt.refused.push(g);continue}
       const txt=await r.text();if(!r.ok)throw new Error('HTTP '+r.status);
       if(!/^OBJECT_NAME/.test(txt.trimStart())){backoff.set(g);tleSt.refused.push(g);continue} // CelesTrak "zaten indirdiniz" metni
       const p=parseOMMcsv(txt);if(!p.objs.length&&!/^OBJECT_NAME[^\n]*\n\s*$/.test(txt))throw new Error('parse');
       const ft=+r.headers.get('X-Fetched-At')||Date.now();await idb.set('g2:'+g,{t:Math.min(ft,Date.now()),objs:p.objs,skipped:p.skipped});fetched++}
-    catch(e){tleSt.err.push(g)}}
-  await tleAssemble();tleSt.busy=false;
-  if(LAST)update();
+    catch(e){tleSt.err.push(g)}finally{clearTimeout(to)}}
+  if(tleCfg.mode!=='auto'){tleSt.busy=false;tleInfo();return} // indirme sürerken kaynak değiştirildi
+  if(fetched||!TLE){await tleAssemble();tleSt.busy=false;if(LAST)update()}else{tleSt.busy=false;tleInfo()} // yeni veri yoksa küre ve seçim bozulmaz
+  if(tleCfg.groups.join()!==gk&&!manual)return tleRefresh(false); // bu arada eklenen grup
   if(manual){
     if(fetched)toast(L(`CelesTrak'ten ${fetched} grup güncellendi: ${fmt(TLE?TLE.objs.length:0,0)} LEO nesnesi.`,`Updated ${fetched} group(s) from CelesTrak: ${fmt(TLE?TLE.objs.length:0,0)} LEO objects.`));
     else if(tleSt.err.length)toast(L('CelesTrak\'e ulaşılamadı. Önbellekteki veri kullanılıyor.','Could not reach CelesTrak. Using cached data.'));
@@ -192,7 +195,7 @@ document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset?.tm){tleCfg.mode=t.dataset.tm;tleSaveCfg();TLE=null;tleSet(null);
     if(tleCfg.mode==='auto'){await tleAssemble();tleRefresh(false)}
-    else if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f)tleSet(f.objs,{skipped:f.skipped,src:'file',name:f.name,t:f.t})}
+    else if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f&&tleCfg.mode==='file')tleSet(f.objs,{skipped:f.skipped,src:'file',name:f.name,t:f.t})}
     tleSchedule();update();return}
   if(t.dataset?.tg){const g=t.dataset.tg;tleCfg.groups=t.checked?[...new Set([...tleCfg.groups,g])]:tleCfg.groups.filter(x=>x!==g);tleSaveCfg();await tleAssemble();update();if(t.checked)tleRefresh(false);return}
   if(t.id==='tleIn'){const f=t.files[0];if(!f)return;const txt=await f.text();t.value='';const p=parseAny(txt);

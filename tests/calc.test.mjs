@@ -10,14 +10,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mem = {};
 const ctx = {
-  console, Date, Math, JSON, Map, Set, Array, Float32Array, Float64Array, Number, String, Object, Promise, isFinite, Uint8Array, Uint16Array, Int8Array, Int32Array, WeakMap, RegExp, TextEncoder, TextDecoder, Blob, Response, CompressionStream, DecompressionStream, atob, btoa, setTimeout, clearTimeout, URL, addEventListener() {}, navigator: {}, location: { protocol: 'file:', hostname: '' }, parseInt, Intl,
+  console, Date, Math, JSON, Map, Set, Array, Float32Array, Float64Array, Number, String, Object, Promise, isFinite, Uint8Array, Uint16Array, Int8Array, Int32Array, WeakMap, RegExp, TextEncoder, TextDecoder, Blob, Response, CompressionStream, DecompressionStream, atob, btoa, setTimeout, clearTimeout, setInterval() {}, URL, addEventListener() {}, navigator: {}, location: { protocol: 'file:', hostname: '' }, parseInt, Intl,
   window: { CompressionStream }, indexedDB: undefined,
   document: { addEventListener() {}, createElement: () => ({}), querySelector: () => null, querySelectorAll: () => [] },
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/ui/passes.js', 'js/ui/goal.js'];
-const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/ui/passes.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js'];
+const exportsList = 'orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -182,4 +182,53 @@ test('veri kopyası: yalnızca LEO nesneleri ve gereken sütunlar kalır', async
   const s = shrink(csv); assert.equal(s.n, 1); assert.equal(s.skipped, 1);
   const L = X.parseAny(s.csv); assert.equal((L.objs || L).length, 1);
   assert.throws(() => shrink('<html>'));
+});
+
+// Aşağıdakiler 2026-12 denetiminde bulunan hataların geri gelmesini önler.
+const full = mut => { const st = X.defaults(); mut(st); Object.assign(X.S, st); X.mktSync(X.S); const R = X.compute(X.S); R.eng = X.engCalc(X.S, R); R.plan = X.planCalc(X.S, R); R.x = X.extras(X.S, R); return R };
+test('ömür tam yıla yuvarlanır, uydu sayısı sınırlanır', () => {
+  const st = X.defaults(); st.m.life = 2.6; st.fin.replace = true; const R = X.compute(st); assert.equal(R.life, 3); assert.ok(R.fin.base.rows[3].cost > R.fin.base.rows[2].cost);
+  st.m.count = 1e9; assert.equal(X.compute(st).count, 100000); assert.equal(X.cleanProject({ m: { count: 1e9 } }).m.count, 100000);
+});
+test('finans: çok yüksek getiride IRR boş kalmaz', () => {
+  const b = X.cash({ launch: 1, primary: 50, horizon: 5, discount: 10, growth: 0, ramp: 100 }); assert.ok(b.irr > 10, String(b.irr));
+});
+test('yatırım: hibe yatırım ihtiyacını tam olarak azaltır', () => {
+  const out = g => { const R = full(st => Object.assign(st.fin, { dev: 5, ground: 4, launch: 20, grant: g, replace: false })); return X.fundFlows(X.S, R).out.reduce((a, b) => a + b, 0) };
+  const o = out(0); for (const g of [3, 7, 15, 29]) near(o - out(g), g, 1e-6, 'hibe ' + g);
+});
+test('sürdürülebilirlik: itkisiz yüksek yörüngede çıkış planı puan getirmez', () => {
+  const st = X.defaults(); st.m.alt = 900; st.sus.deorbit = true; st.sus.prop = 'none'; const R = X.compute(st); assert.equal(R.sus.act, false); assert.equal(R.sus.deKey, 'fail');
+  st.sus.prop = 'elec'; assert.equal(X.compute(st).sus.deKey, 'active');
+});
+test('kapsama: kesintisizlik yalnızca kutupsal dizilimde kesin söylenir', () => {
+  const c = inc => full(st => { Object.assign(st.m, { alt: 1200, inc, count: 200 }); st.eng.planes = 10; st.eng.elev = 5 }).eng.con;
+  assert.equal(c(90).cont, true); assert.equal(c(53).cont, false); assert.equal(c(53).est, true);
+});
+test('çarpışma istatistiği: zincir modelinin izlenen parça olasılığının altına düşmez', () => {
+  for (const h of [450, 600, 800, 1000, 1200]) { const st = X.defaults(); st.m.alt = h; const R = X.compute(st), c = X.conjStats(R); assert.ok(c.pLife >= R.cas.p10 * 0.95, h + ' km: ' + c.pLife + ' < ' + R.cas.p10) }
+});
+test('görüntüleme: büyük takımuyduda çekim aralığı uydu sayısıyla orantılı kısalır', () => {
+  const g = n => { const st = X.defaults(); Object.assign(st.img, { lat: 39.9, lon: 32.9, day: false }); st.m.inc = 97.5; st.m.count = n; st.eng.planes = 20; return X.imgCalc(st, X.compute(st)) };
+  const a = g(100), b = g(1000), c = g(6000); assert.ok(b.mean < a.mean / 7 && b.mean > a.mean / 14, a.mean + ' → ' + b.mean); assert.ok(c.mean < b.mean / 4 && c.days >= 2); assert.ok(a.max >= a.mean && c.max >= c.mean);
+});
+test('yer teması: aynı anda gören istasyonların süresi bir kez sayılır', () => {
+  const k = Object.keys(X.ST), one = X.passSim(550, 97.5, 10, [k[0]]), two = X.passSim(550, 97.5, 10, [k[0], k[1]]), sum = two[k[0]].min + two[k[1]].min;
+  assert.ok(two._any <= sum + 1e-9 && two._any >= Math.max(two[k[0]].min, two[k[1]].min) - 1e-9 && one._any <= two._any + 1e-9);
+  near(one._any, one[k[0]].min, 1e-9);
+});
+test('OMM: boş zorunlu alan 0 sayılmaz, satır atlanır', () => {
+  const H = 'CCSDS_OMM_VERS,OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,NORAD_CAT_ID,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n';
+  const r = X.parseAny(H + '2.0,TAM,1998-067A,2026-12-18T00:00:00,15.5,.0005,51.6,10,20,30,25544,0,0,0\n2.0,EKSIK,1998-067B,2026-12-18T00:00:00,15.5,.0005,,10,20,30,25545,0,0,0\n'), o = r.objs || r;
+  assert.equal(o.length, 1); assert.equal(o[0].n, 'TAM');
+});
+test('kayıt listeleri birleşince yinelenen düşer, 20 sınırı korunur', () => {
+  const x = i => ({ name: 'k' + i, ts: String(i), state: { i } }), a = Array.from({ length: 15 }, (_, i) => x(i)), b = Array.from({ length: 12 }, (_, i) => x(i + 10)), m = X.mergeScenarios(a, b);
+  assert.equal(m.list.length, 20); assert.equal(m.lost, 2); assert.equal(m.list.at(-1).name, 'k21');
+});
+test('risk listesi: skorlar 1–25, sıralı; metinlerde tanımsız değer yok', () => {
+  for (const mut of [() => {}, s => { s.m.count = 1; s.sus.prop = 'none'; s.sus.deorbit = true; s.m.alt = 900 }, s => { s.plan.launch = '' }]) {
+    const Q = X.riskReg(full(mut)); assert.ok(Q.length >= 12);
+    Q.forEach((r, i) => { assert.ok(r.s >= 1 && r.s <= 25 && (!i || r.s <= Q[i - 1].s)); assert.ok(!/undefined|NaN|null/.test(r.why + r.mit + r.trig), r.k + ': ' + r.why) });
+  }
 });

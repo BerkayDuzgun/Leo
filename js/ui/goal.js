@@ -11,7 +11,7 @@ function goalSolve(st,k,v){
   const R=compute(st),T=R.T,out=[],counts=[...new Set([.33,.5,.75,1,1.5,2,3].map(q=>Math.max(1,Math.round(R.count*q))))];
   // İrtifa nakit akışını değil skoru ve riski etkiler: her uydu sayısı için önerilen aralıkta en yüksek genel skoru veren irtifa seçilir.
   const alts=[...new Set([R.h,...Array.from({length:9},(_,i)=>Math.round((T.r[0]+(T.r[1]-T.r[0])*i/8)/10)*10)])];
-  for(const n of counts){const q=n/R.count,ok=p=>goalOk(cash(goalFin(st.fin,q,p),null,R.life),k,v);if(!ok(4))continue;
+  for(const n of counts){const q=n/R.count,ok=p=>goalOk(cash(goalFin(st.fin,q,p),null,R.life),k,v);if(!ok(4)&&!ok(1))continue;
     let p=1;if(!(q===1&&ok(1))){let lo=.25,hi=4;if(ok(lo))hi=lo;else for(let i=0;i<22;i++){const m=(lo+hi)/2;ok(m)?hi=m:lo=m}p=Math.ceil(hi*100)/100}
     let best=null;for(const h of alts){const c=clone(st);c.m.alt=h;c.m.count=n;c.fin=goalFin(c.fin,q,p);const X=compute(c);if(!best||X.overall>best.s+.01)best={s:X.overall,h,b:X.fin.base}}
     out.push({n,q,p,h:best.h,s:best.s,b:best.b})}
@@ -29,7 +29,7 @@ function outGoal(force){
 document.addEventListener('change',e=>{if(e.target.id==='goalK'){GOAL.k=e.target.value;GOAL.rows=null;outGoal()}else if(e.target.id==='goalV'){GOAL.v[GOAL.k]=Math.max(0,+e.target.value||0);GOAL.rows=null}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='goalRun'){GOAL.v[GOAL.k]=Math.max(0,+$('#goalV').value||0);GOAL.sig=goalSig();GOAL.rows=goalSolve(S,GOAL.k,GOAL.v[GOAL.k]);outGoal(true)}
-  else if(b.dataset.goal){const r=GOAL.rows[+b.dataset.goal],f=goalFin(S.fin,r.q,r.p);for(const k of ['launch','dev','opex','ins',...REVK])S.fin[k]=+f[k].toFixed(2);if(S.mkt.on)for(const k of REVK){const q=S.mkt[k];q.n=Math.round(nz(q.n)*r.q**.7);q.price=Math.round(nz(q.price)*r.p)}S.m.count=r.n;S.m.alt=r.h;S.example=false;GOAL.rows=null;renderForms();update();toast(L('Seçenek projeye uygulandı.','The option was applied to your project.'))}
+  else if(b.dataset.goal){const r=GOAL.rows[+b.dataset.goal],f=goalFin(S.fin,r.q,r.p);for(const k of ['launch','dev','opex','ins',...REVK])S.fin[k]=+f[k].toFixed(4);if(S.mkt.on)for(const k of REVK){const q=S.mkt[k],n=nz(q.n)*r.q**.7,m=n>0?Math.max(1,Math.round(n)):0;q.price=+(nz(q.price)*r.p*(m?n/m:1)).toPrecision(6);q.n=m}/* müşteri yuvarlaması fiyata yansır */S.m.count=r.n;S.m.alt=r.h;S.example=false;GOAL.rows=null;renderForms();update();toast(L('Seçenek projeye uygulandı.','The option was applied to your project.'))}
   else if(b.dataset.lv){const x=lvList(LAST)[+b.dataset.lv];S.fin.launch=+x.cost.toFixed(2);S.fin.ppk=Math.round(x.kg/10)*10;S.fin.lclass=x.v.share?'ride':x.v.sso<900?'small':'heavy';S.example=false;renderForms();update();toast(L(`Fırlatma maliyeti güncellendi: ${x.v.n}.`,`Launch cost updated: ${x.v.n}.`))}});
 
 /* ---------- fırlatma araçları ----------
@@ -47,7 +47,7 @@ const LV=[
 function lvList(R){
   const pol=R.inc>=80,m=R.mass*1.12; // %12: ayırma sistemi ve taşıyıcı payı
   return LV.map(v=>{const cap=(pol?v.sso:v.leo)*clamp(1-.00025*(R.h-500),.6,1.08);
-    if(v.share){if(m>cap)return {v,no:L('uydu, paylaşımlı fırlatma için ağır','too heavy for rideshare')};const one=Math.max(v.min,R.mass*v.ppk/1e6);return {v,cap,n:null,cost:one*R.count,kg:one*1e6/R.mass,fill:null}}
+    if(v.share){if(!(R.h>=450&&R.h<=650&&Math.abs(R.inc-orbitCalc(R.h,R.inc).sso)<=2))return {v,no:L('yalnızca 450–650 km güneş eşzamanlı yörüngeye gider','only flies to 450–650 km sun-synchronous orbits')};if(m>cap)return {v,no:L('uydu, paylaşımlı fırlatma için ağır','too heavy for rideshare')};const one=Math.max(v.min,R.mass*v.ppk/1e6);return {v,cap,n:null,cost:one*R.count,kg:one*1e6/R.mass,fill:null}}
     const per=Math.floor(cap/m);if(!per)return {v,no:L('tek uyduyu bile taşıyamaz','cannot carry even one satellite')};
     const n=Math.ceil(R.count/per),cost=n*v.p;return {v,cap,per,n,cost,kg:cost*1e6/(R.count*R.mass),fill:R.count*m/(n*cap)}})}
 function outLaunch(R){

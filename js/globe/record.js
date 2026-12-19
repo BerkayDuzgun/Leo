@@ -13,9 +13,11 @@ function recRun(P){
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-carpisma-${slug()}.${REC.ext}`,b,b.type)};
   mr.start(500);toast(L('Kayıt başladı; yaklaşık yarım dakika sürer ve kendiliğinden biter.','Recording started; it takes about half a minute and stops by itself.'));simHud(true)}
 function recStop(){if(!REC.on)return;REC.on=false;try{REC.mr.stop()}catch(e){}if(GL.sim)simHud(true)}
-window.recStop=recStop;
+// Simülasyon kapanır, yeniden başlar ya da sekme gizlenirse yarım video indirilmez
+function recAbort(){if(!REC.on)return;REC.cancel=true;recStop();toast(L('Video kaydı iptal edildi.','Video recording was cancelled.'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)recAbort()});
 function recFrame(){ // globe.js → loop: render'ın hemen ardından
-  const s=GL.sim,{g,c,P,v}=REC;if(!s){REC.cancel=true;return recStop()}const W=c.width,H=c.height,src=G.renderer.domElement,k=Math.max(W/src.width,H/src.height),w=W/k,h=H/k;
+  const s=GL.sim,{g,c,P,v}=REC;if(!s)return recAbort();const W=c.width,H=c.height,src=G.renderer.domElement,k=Math.max(W/src.width,H/src.height),w=W/k,h=H/k;
   const bg=g.createRadialGradient(W*.6,H*.4,0,W*.6,H*.4,Math.max(W,H)*.8);bg.addColorStop(0,'#0c1630');bg.addColorStop(1,'#03050b');g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,W,H);
   const dt=CLK.t-s.TCA,x=v?40:48,z=v?1.12:1,F=(px,b,m)=>g.font=`${b} ${px*z}px ${m?'"IBM Plex Mono",monospace':'"Saira Semi Condensed","IBM Plex Sans",sans-serif'}`;

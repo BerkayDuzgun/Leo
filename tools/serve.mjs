@@ -19,10 +19,10 @@ http.createServer((req, res) => {
     res.write(': ok\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
   }
   if (url.pathname === '/__celestrak') { celestrak(url.searchParams.get('GROUP') || '', res); return; }
-  let rel = decodeURIComponent(url.pathname);
+  let rel; try { rel = decodeURIComponent(url.pathname); } catch { res.writeHead(400).end('bad path'); return; }
   if (rel === '/') rel = fs.existsSync(path.join(ROOT, 'index.html')) ? '/index.html' : '/LEO İş Modeli Tasarımcısı.html';
   const file = path.join(ROOT, rel);
-  if (!file.startsWith(ROOT) || rel.includes('/node_modules/')) { res.writeHead(403).end(); return; }
+  if (!file.startsWith(ROOT + path.sep) || rel.includes('/node_modules/')) { res.writeHead(403).end(); return; }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('404: ' + rel); return; }
     const ext = path.extname(file).toLowerCase();
@@ -30,7 +30,7 @@ http.createServer((req, res) => {
     if (ext === '.html') { res.writeHead(200, head).end(buf.toString('utf8').replace(/<\/body>/i, LIVE + '</body>')); return; }
     res.writeHead(200, head).end(buf);
   });
-}).listen(PORT, () => console.log(`LEO dev server → http://localhost:${PORT}  (otomatik yenileme açık)`));
+}).listen(PORT, 'localhost', () => console.log(`LEO dev server → http://localhost:${PORT}  (otomatik yenileme açık)`));
 
 let t; const ignore = /(^|[\\/])(\.git|\.cache|node_modules|dist)([\\/]|$)/;
 fs.watch(ROOT, { recursive: true }, (_, name) => {
@@ -41,18 +41,19 @@ fs.watch(ROOT, { recursive: true }, (_, name) => {
 
 // CelesTrak önbellekli vekil: her grup en çok 2 saatte bir indirilir (CelesTrak'in kuralı). Geliştirirken sayfa
 // sık yenilense ya da tarayıcı önbelleği silinse bile CelesTrak'e tekrar istek gitmez; IP engeli riski kalmaz.
-const CACHE = path.join(ROOT, '.cache', 'celestrak'), TWO_H = 2 * 3600e3;
+const CACHE = path.join(ROOT, '.cache', 'celestrak'), TWO_H = 2 * 3600e3, retry = new Map(); // retry: reddedilen grup için yeniden deneme zamanı
 async function celestrak(group, res) {
   if (!/^[a-z0-9-]{1,40}$/i.test(group)) { res.writeHead(400).end('bad group'); return; }
   fs.mkdirSync(CACHE, { recursive: true });
   const file = path.join(CACHE, group + '.csv'), st = fs.existsSync(file) ? fs.statSync(file) : null;
   const send = (body, t, src) => { res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'X-Fetched-At': String(t), 'X-Source': src }).end(body); console.log('celestrak', group, src); };
-  if (st && Date.now() - st.mtimeMs < TWO_H) return send(fs.readFileSync(file), st.mtimeMs, 'cache');
+  if (st && (Date.now() - st.mtimeMs < TWO_H || Date.now() < (retry.get(group) || 0))) return send(fs.readFileSync(file), st.mtimeMs, 'cache');
   try {
     const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP=' + group + '&FORMAT=csv');
     const txt = await r.text();
     if (r.ok && txt.trimStart().startsWith('OBJECT_NAME')) { fs.writeFileSync(file, txt); return send(txt, Date.now(), 'celestrak'); }
-    if (st) { const now = new Date(); fs.utimesSync(file, now, new Date(Date.now() - TWO_H + 30 * 60e3)); return send(fs.readFileSync(file), st.mtimeMs, 'cache-stale'); }
+    retry.set(group, Date.now() + 30 * 60e3); // dosyanın gerçek yaşı değiştirilmez
+    if (st) return send(fs.readFileSync(file), st.mtimeMs, 'cache-stale');
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(txt);
   } catch (e) {
     if (st) return send(fs.readFileSync(file), st.mtimeMs, 'cache-offline');

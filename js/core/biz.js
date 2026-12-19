@@ -24,7 +24,8 @@ const FR=['seed','a','b'];
 function fundFlows(st,R){
   const f=st.fin,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),toL=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,toL-dev);
   const spread=(a,i0,i1)=>{const n=Math.max(1,i1-i0);for(let i=i0;i<i0+n;i++)out[i]+=a/n};
-  spread(Math.max(0,nz(f.dev)-nz(f.grant)),d0,toL);const l0=Math.max(0,toL-12);out[l0]+=.4*nz(f.launch);out[toL]+=.6*nz(f.launch);spread(nz(f.ground),l0,toL);
+  let gr=Math.max(0,nz(f.grant));const net=x=>{const u=Math.min(gr,Math.max(0,x));gr-=u;return x-u},dv=net(nz(f.dev)),gd=net(nz(f.ground)),lc=net(nz(f.launch)); // hibe önce geliştirmeyi, artanı yer segmentini ve fırlatmayı karşılar
+  spread(dv,d0,toL);const l0=Math.max(0,toL-12);out[l0]+=.4*lc;out[toL]+=.6*lc;spread(gd,l0,toL);
   for(let t=toL;t<=N;t++)out[t]+=b.cost/12;
   for(let y=1;y<=b.H;y++)for(let m=0;m<12;m++)inn[toL+3+(y-1)*12+m]+=b.rows[y].rev/12;
   if(b.repl)for(let y=R.life;y<b.H;y+=R.life)spread(b.repl,toL+(y-1)*12,toL+y*12); // yenileme, ömür bitmeden önceki yıla yayılır
@@ -64,13 +65,20 @@ function imgSim(st,R,{lat,lon,size,sw,ang,planes}){
   const q=st.img;
   const a=RE+R.h,n=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,reach=lookArc(R.h,ang)+sw/2/RE,spp=Math.ceil(R.count/planes),half=R.inc>80&&R.inc<100?2:1,sats=[];
   for(let p=0;p<planes;p++)for(let s=0;s<spp&&sats.length<R.count;s++)sats.push([(20+p*360/planes/half)*D2R,s/spp*2*Math.PI+p*.37]);
-  const used=sats.length>400?sats.filter((_,i)=>i%Math.ceil(sats.length/400)===0):sats,scale=sats.length/used.length,dt=20,days=clamp(Math.floor(2.4e6/(86400/dt*used.length)),1,14),T=days*86400,cf=Math.cos(lat*D2R),sf=Math.sin(lat*D2R),t00=Date.UTC(2026,2,20),g0=gmstAt(t00); // ilkbahar ekinoksu: gündüz ve gece eşit
+  // Kaba tarama açı toplamıyla yürür (trigonometri yok); 2750 uyduya kadar takımuydunun tamamı en az 2 gün izlenir
+  const dt=20,CAP=2750,used=sats.length>CAP?Array.from({length:CAP},(_,i)=>sats[Math.floor(i*sats.length/CAP)]):sats,scale=sats.length/used.length,days=clamp(Math.floor(2.4e7/(86400/dt*used.length)),2,14),T=days*86400,cf=Math.cos(lat*D2R),sf=Math.sin(lat*D2R),t00=Date.UTC(2026,2,20),g0=gmstAt(t00); // ilkbahar ekinoksu: gündüz ve gece eşit
   const ang1=(O0,u0,t)=>{const u=u0+n*t,O=O0+od*t,cu=Math.cos(u),su=Math.sin(u),x=cu*Math.cos(O)-su*ci*Math.sin(O),y=cu*Math.sin(O)+su*ci*Math.cos(O),th=lon*D2R+g0+we*t;return Math.acos(clamp(cf*(x*Math.cos(th)+y*Math.sin(th))+sf*su*si,-1,1))};
-  const ev=[];const near=reach+n*dt*.75;
-  if(Math.abs(lat)*D2R<=Math.asin(Math.min(1,Math.abs(si)))+reach+1e-9)used.forEach(([O,u],i)=>{let d0=9,d1=ang1(O,u,0);for(let t=dt;t<=T+dt;t+=dt){const d=ang1(O,u,t);if(d1<near&&d1<=d0&&d1<d){let lo=t-2*dt,hi=t;for(let k=0;k<18;k++){const m=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;ang1(O,u,m)<ang1(O,u,m2)?hi=m2:lo=m}const tm=(lo+hi)/2,c=ang1(O,u,tm);if(c<=reach&&tm>=0&&tm<=T)ev.push({t:tm,d:c,i})}d0=d1;d1=d}});
+  const ev=[],cn=Math.cos(reach+n*dt*.75),M=T/dt+2,cT=new Float64Array(M),sT=new Float64Array(M);for(let k=0;k<M;k++){const th=lon*D2R+g0+we*k*dt;cT[k]=cf*Math.cos(th);sT[k]=cf*Math.sin(th)}
+  const cu1=Math.cos(n*dt),su1=Math.sin(n*dt),cO1=Math.cos(od*dt),sO1=Math.sin(od*dt);
+  if(Math.abs(lat)*D2R<=Math.asin(Math.min(1,Math.abs(si)))+reach+1e-9)used.forEach(([O,u],i)=>{let cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O),d0=-9,d1=-9;
+    for(let k=0;k<M;k++){const w=su*ci,d=(cu*cO-w*sO)*cT[k]+(cu*sO+w*cO)*sT[k]+sf*su*si;
+      if(d1>cn&&d1>=d0&&d1>d){let lo=(k-2)*dt,hi=k*dt;for(let j=0;j<18;j++){const m=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;ang1(O,u,m)<ang1(O,u,m2)?hi=m2:lo=m}const tm=(lo+hi)/2,c=ang1(O,u,tm);if(c<=reach&&tm>=0&&tm<=T)ev.push({t:tm,d:c,i})}
+      d0=d1;d1=d;let q=cu*cu1-su*su1;su=su*cu1+cu*su1;cu=q;q=cO*cO1-sO*sO1;sO=sO*cO1+cO*sO1;cO=q}});
   ev.sort((x,y)=>x.t-y.t);
-  ev.forEach(e=>{const s=sunEci(t00+e.t*1e3),th=lon*D2R+g0+we*e.t;e.sun=Math.asin(clamp(cf*(s[0]*Math.cos(th)+s[1]*Math.sin(th))+sf*s[2],-1,1))/D2R;e.off=Math.atan2(Math.sin(e.d),a/RE-Math.cos(e.d))/D2R;e.ok=!q.day||e.sun>=10});
-  const use=ev.filter(e=>e.ok),gaps=[];let p=0;for(const e of use){gaps.push(e.t-p);p=e.t}gaps.push(T-p);
-  const mid=gaps.slice(1,-1),mean=use.length?T/use.length/scale/3600:null,max=use.length>1?Math.max(...mid)/3600/scale:null,wait=use.length?gaps.reduce((s,g)=>s+g*g,0)/2/T/3600/scale:null;
+  const sunEl=t=>{const s=sunEci(t00+t*1e3),th=lon*D2R+g0+we*t;return Math.asin(clamp(cf*(s[0]*Math.cos(th)+s[1]*Math.sin(th))+sf*s[2],-1,1))/D2R};
+  ev.forEach(e=>{e.sun=sunEl(e.t);e.off=Math.atan2(Math.sin(e.d),a/RE-Math.cos(e.d))/D2R;e.ok=!q.day||e.sun>=10});
+  const use=ev.filter(e=>e.ok),gaps=[],adj=(a,b)=>q.day&&sunEl((a+b)/2)<10?b-a:(b-a)/scale; // gece boşluğu uydu sayısıyla kısalmaz
+  let p=0;for(const e of use){gaps.push(adj(p,e.t));p=e.t}gaps.push(adj(p,T));
+  const mid=gaps.slice(1,-1),mean=use.length?T/use.length/scale/3600:null,max=use.length>1?mid.reduce((m,g)=>Math.max(m,g),0)/3600:null,wait=use.length?gaps.reduce((s,g)=>s+g*g,0)/2/gaps.reduce((s,g)=>s+g,0)/3600:null;
   const strips=Math.ceil(size/(sw*.9)),cover=mean==null?null:strips*mean;
   return {lat,lon,size,sw,ang,reach:reach*RE,days,ev,use,perDay:use.length*scale/days,allDay:ev.length*scale/days,mean,max,wait,strips,cover,byDay:Array.from({length:days},(_,d)=>use.filter(e=>Math.floor(e.t/86400)===d).length*scale),n:sats.length,used:used.length}}

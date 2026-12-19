@@ -7,6 +7,8 @@
 <title>LEO İş Modeli Tasarımcısı</title>
 <meta name="claude:search" content="Alçak Dünya yörüngesi (LEO) iş modeli fizibilite aracı. Yörünge, mühendislik bütçeleri, sürdürülebilirlik, finans, mevzuat, risk ve takvim girdileri girilir; puanlar, NPV/IRR, Monte Carlo, bağlantı ve güç bütçesi, kıtaları gösteren 3B küre, yer izi haritası ve PDF rapor anında hesaplanır; gerçek TLE dosyası yüklenebilir. Türkçe ve İngilizce çalışan, açık ve koyu temalı tek sayfalık bir uzay görevi planlama hesaplayıcısı.">
 <meta name="description" content="Uydu girişiminiz tutar mı? Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını, çarpışma riskini ve raporu anında görün. Ücretsiz, hesap gerekmez.">
+<link rel="canonical" href="https://leo-pied-delta.vercel.app/">
+<meta name="theme-color" content="#15223b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LEO İş Modeli Tasarımcısı">
 <meta property="og:title" content="Uydu girişiminiz tutar mı?">
@@ -23,6 +25,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<noscript><p style="max-width:640px;margin:40px auto;padding:0 20px;font:16px/1.5 sans-serif">Bu araç tüm hesapları tarayıcıda yapar; çalışması için JavaScript açık olmalı. / This tool runs entirely in your browser and needs JavaScript.</p></noscript>
 
 <div class="wrap">
 <header class="top">
@@ -37,16 +40,16 @@
     <button class="btn" id="btnNew" data-en="New project">Yeni proje</button>
     <button class="btn" id="btnHelp" aria-label="Yardım / Help" title="Yardım / Help">?</button>
     <button class="btn" id="btnTheme" aria-label="Tema / Theme">◐</button>
-    <button class="btn" id="btnLang" aria-label="Dil / Language">English</button>
+    <button class="btn" id="btnLang" lang="en">English</button>
   </div>
 </header>
 </div>
 
-<div class="scorebar" aria-live="polite">
+<div class="scorebar">
   <div class="wrap">
     <div class="overall">
       <div class="ring" id="ring"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="var(--sunk)" stroke-width="6"/><circle id="ringArc" cx="29" cy="29" r="25" fill="none" stroke="var(--tone,var(--muted))" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/></svg><b id="ringVal"></b></div>
-      <div><small data-en="Overall score">Genel skor</small><strong id="verdict"></strong></div>
+      <div><small data-en="Overall score">Genel skor</small><strong id="verdict" aria-live="polite"></strong></div>
     </div>
     <div class="subs" id="subs"></div>
   </div>
@@ -131,7 +134,7 @@
     </div>
     <div class="card" id="shareCard">
       <h3 data-en="Share with a link">Bağlantıyla paylaş</h3>
-      <p class="lead" data-en="The whole project is stored inside the link and nothing is uploaded. Anyone who has the link can see every input, including your financials.">Projenin tamamı bağlantının içinde saklanır, hiçbir yere yüklenmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.</p>
+      <p class="lead" data-en="The open project is stored inside the link and nothing is uploaded; designs saved in the Compare step are not included. Anyone who has the link can see every input, including your financials.">Açık proje bağlantının içinde saklanır, hiçbir yere yüklenmez; Karşılaştır adımındaki kayıtlar bağlantıya girmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.</p>
       <div class="row"><button class="btn pri" id="btnShare" data-en="Copy link">Bağlantıyı kopyala</button><button class="btn" id="btnShareSys" hidden data-en="Send…">Gönder…</button></div>
       <div id="shareOut" hidden><div class="inp" style="margin-top:10px"><input id="shareUrl" readonly aria-label="Paylaşım bağlantısı / Share link"></div></div>
     </div>
@@ -151,7 +154,7 @@
   </section>
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
     <header><h2 data-en="Compare scenarios">Senaryoları karşılaştır</h2><p data-en="Save the current design as a snapshot, change the inputs, save again, and compare them side by side.">Mevcut tasarımı anlık görüntü olarak kaydedin, girdileri değiştirin, yeniden kaydedin ve yan yana karşılaştırın.</p></header>
-    <div class="card"><div class="row"><button class="btn pri" id="btnSnap" data-en="Save current design">Mevcut tasarımı kaydet</button><span class="muted small" id="snapHint"></span></div></div>
+    <div class="card"><div class="row"><button class="btn pri" id="btnSnap" data-en="Save current design">Mevcut tasarımı kaydet</button><label class="btn" for="cmpIn" data-en="Add from JSON">JSON’dan ekle</label><input type="file" id="cmpIn" accept=".json,application/json" hidden><span class="muted small" id="snapHint"></span></div></div>
     <div id="out-compare"></div>
   </section>
 </main>
