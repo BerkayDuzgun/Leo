@@ -25,8 +25,9 @@ async function swFetch(force){
   if(!force&&Date.now()-SW.fetched<SW_TTL&&SW.pred.length)return;
   try{
     const [o,p]=await Promise.all([fetch(SW_URL_OBS,{cache:'no-store'}).then(r=>r.ok?r.json():null),fetch(SW_URL_PRED,{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
-    if(Array.isArray(o)&&o.length){const last=o.filter(x=>isFinite(x.flux)).sort((a,b)=>a.time_tag<b.time_tag?1:-1)[0];if(last){SW.cur=+last.flux;SW.curT=last.time_tag}}
-    if(Array.isArray(p))SW.pred=p.map(x=>({t:x['time-tag'],f:+x['predicted_f10.7']})).filter(x=>/^\d{4}-\d{2}$/.test(x.t)&&isFinite(x.f));
+    if(Array.isArray(o)&&o.length){const last=o.filter(x=>x.flux>0).sort((a,b)=>a.time_tag<b.time_tag?1:-1)[0];if(last){SW.cur=+last.flux;SW.curT=last.time_tag}}
+    if(!Array.isArray(p))throw new Error('NOAA yanıt vermedi');
+    SW.pred=p.map(x=>({t:x['time-tag'],f:+x['predicted_f10.7']})).filter(x=>/^\d{4}-\d{2}$/.test(x.t)&&isFinite(x.f));
     SW.fetched=Date.now();SW.err=false;try{localStorage.setItem(SWKEY,JSON.stringify(SW))}catch(e){}
   }catch(e){SW.err=true}
   swV++;if(typeof LAST!=='undefined'&&LAST)update();

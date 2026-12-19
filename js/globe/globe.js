@@ -205,19 +205,22 @@ function popPos(i){const w=POP.W[i];if(!(w===w))return null;const a=w*(CLK.t-POP
 function disposeTree(g){g.traverse(o=>{o.geometry?.dispose?.();if(o.isInstancedMesh)o.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData?.shared){m.map?.dispose?.();m.dispose?.()}})})}
 
 /* ---------------- kendi takımuydumuz ---------------- */
+// Tasarlanan uyduların başlangıç anı sabittir (ekinoks, Görüntüleme hesabıyla aynı): aynı proje her açılışta aynı yerde ve aynı sonuçla çalışır
+const MINE_T0=Date.UTC(2026,2,20),MINE_N=600;
 function mineSats(R){ // takımuydunun dizilişi; afet senaryosu da aynı tanımı kullanır
-  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),n=Math.min(R.count,600),half=R.inc>80&&R.inc<100?2:1,out=[];
-  for(let p=0;p<planes;p++)for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
+  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,big=R.count>MINE_N,nP=big?Math.min(planes,MINE_N):planes,spp=big?Math.min(Math.ceil(R.count/planes),Math.floor(MINE_N/nP)):Math.ceil(R.count/planes),n=Math.min(R.count,MINE_N),half=R.inc>80&&R.inc<100?2:1,out=[]; // büyük filoda her düzlemden eşit örnek alınır
+  for(let j=0,p=0;j<nP;j++,p=Math.floor(j*planes/nP))for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
 function mineBuild(R){
   disposeTree(G.mine);G.mine.clear();const {planes,half,sats}=mineSats(R),a=RE+R.h;
-  G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
+  G.mineDef={a,inc:R.inc,t0:GL.t0??=MINE_T0,sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
   for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
     for(let k=0;k<=180;k++){const q=circPV(a,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
     if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})))}
   G.minePts.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G.mineDef.sats.length*3),3));
 }
 function minePos(s,t){const d=G.mineDef;return circPV(d.a,d.inc,s.raan,s.u0,t,d.t0)}
-function mineFrame(){if(!G.mineDef)return;const arr=G.minePts.geometry.attributes.position.array;G.mineDef.sats.forEach((s,i)=>{const q=minePos(s,CLK.t);arr[3*i]=q[0]*KM;arr[3*i+1]=q[2]*KM;arr[3*i+2]=-q[1]*KM});G.minePts.geometry.attributes.position.needsUpdate=true}
+function mineFrame(){if(!G.mineDef)return;const d=G.mineDef;G.mine.rotation.y=-1.5*J2*(RE/d.a)**2*Math.sqrt(MU/d.a**3)*Math.cos(d.inc*D2R)*(CLK.t-d.t0)/1000%(2*Math.PI); // çizgiler uydularla birlikte kayar (J2)
+  const arr=G.minePts.geometry.attributes.position.array;G.mineDef.sats.forEach((s,i)=>{const q=minePos(s,CLK.t);arr[3*i]=q[0]*KM;arr[3*i+1]=q[2]*KM;arr[3*i+2]=-q[1]*KM});G.minePts.geometry.attributes.position.needsUpdate=true}
 function stationsBuild(){disposeTree(G.stations);G.stations.clear();const r=RE*1.002,m=new THREE.PointsMaterial({color:0xffffff,size:6,sizeAttenuation:false}),p=[];
   Object.keys(ST).filter(k=>S.eng.st[k]).forEach(k=>{const la=ST[k][1]*D2R,lo=ST[k][2]*D2R;p.push(r*Math.cos(la)*Math.cos(lo)*KM,r*Math.sin(la)*KM,-r*Math.cos(la)*Math.sin(lo)*KM)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.stations.add(new THREE.Points(g,m))}

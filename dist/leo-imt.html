@@ -694,8 +694,9 @@ async function swFetch(force){
   if(!force&&Date.now()-SW.fetched<SW_TTL&&SW.pred.length)return;
   try{
     const [o,p]=await Promise.all([fetch(SW_URL_OBS,{cache:'no-store'}).then(r=>r.ok?r.json():null),fetch(SW_URL_PRED,{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
-    if(Array.isArray(o)&&o.length){const last=o.filter(x=>isFinite(x.flux)).sort((a,b)=>a.time_tag<b.time_tag?1:-1)[0];if(last){SW.cur=+last.flux;SW.curT=last.time_tag}}
-    if(Array.isArray(p))SW.pred=p.map(x=>({t:x['time-tag'],f:+x['predicted_f10.7']})).filter(x=>/^\d{4}-\d{2}$/.test(x.t)&&isFinite(x.f));
+    if(Array.isArray(o)&&o.length){const last=o.filter(x=>x.flux>0).sort((a,b)=>a.time_tag<b.time_tag?1:-1)[0];if(last){SW.cur=+last.flux;SW.curT=last.time_tag}}
+    if(!Array.isArray(p))throw new Error('NOAA yanıt vermedi');
+    SW.pred=p.map(x=>({t:x['time-tag'],f:+x['predicted_f10.7']})).filter(x=>/^\d{4}-\d{2}$/.test(x.t)&&isFinite(x.f));
     SW.fetched=Date.now();SW.err=false;try{localStorage.setItem(SWKEY,JSON.stringify(SW))}catch(e){}
   }catch(e){SW.err=true}
   swV++;if(typeof LAST!=='undefined'&&LAST)update();
@@ -2074,19 +2075,22 @@ function popPos(i){const w=POP.W[i];if(!(w===w))return null;const a=w*(CLK.t-POP
 function disposeTree(g){g.traverse(o=>{o.geometry?.dispose?.();if(o.isInstancedMesh)o.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!m.userData?.shared){m.map?.dispose?.();m.dispose?.()}})})}
 
 /* ---------------- kendi takımuydumuz ---------------- */
+// Tasarlanan uyduların başlangıç anı sabittir (ekinoks, Görüntüleme hesabıyla aynı): aynı proje her açılışta aynı yerde ve aynı sonuçla çalışır
+const MINE_T0=Date.UTC(2026,2,20),MINE_N=600;
 function mineSats(R){ // takımuydunun dizilişi; afet senaryosu da aynı tanımı kullanır
-  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,spp=Math.ceil(R.count/planes),n=Math.min(R.count,600),half=R.inc>80&&R.inc<100?2:1,out=[];
-  for(let p=0;p<planes;p++)for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
+  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,big=R.count>MINE_N,nP=big?Math.min(planes,MINE_N):planes,spp=big?Math.min(Math.ceil(R.count/planes),Math.floor(MINE_N/nP)):Math.ceil(R.count/planes),n=Math.min(R.count,MINE_N),half=R.inc>80&&R.inc<100?2:1,out=[]; // büyük filoda her düzlemden eşit örnek alınır
+  for(let j=0,p=0;j<nP;j++,p=Math.floor(j*planes/nP))for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
 function mineBuild(R){
   disposeTree(G.mine);G.mine.clear();const {planes,half,sats}=mineSats(R),a=RE+R.h;
-  G.mineDef={a,inc:R.inc,t0:GL.t0||(GL.t0=Date.now()),sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
+  G.mineDef={a,inc:R.inc,t0:GL.t0??=MINE_T0,sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
   for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
     for(let k=0;k<=180;k++){const q=circPV(a,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
     if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})))}
   G.minePts.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G.mineDef.sats.length*3),3));
 }
 function minePos(s,t){const d=G.mineDef;return circPV(d.a,d.inc,s.raan,s.u0,t,d.t0)}
-function mineFrame(){if(!G.mineDef)return;const arr=G.minePts.geometry.attributes.position.array;G.mineDef.sats.forEach((s,i)=>{const q=minePos(s,CLK.t);arr[3*i]=q[0]*KM;arr[3*i+1]=q[2]*KM;arr[3*i+2]=-q[1]*KM});G.minePts.geometry.attributes.position.needsUpdate=true}
+function mineFrame(){if(!G.mineDef)return;const d=G.mineDef;G.mine.rotation.y=-1.5*J2*(RE/d.a)**2*Math.sqrt(MU/d.a**3)*Math.cos(d.inc*D2R)*(CLK.t-d.t0)/1000%(2*Math.PI); // çizgiler uydularla birlikte kayar (J2)
+  const arr=G.minePts.geometry.attributes.position.array;G.mineDef.sats.forEach((s,i)=>{const q=minePos(s,CLK.t);arr[3*i]=q[0]*KM;arr[3*i+1]=q[2]*KM;arr[3*i+2]=-q[1]*KM});G.minePts.geometry.attributes.position.needsUpdate=true}
 function stationsBuild(){disposeTree(G.stations);G.stations.clear();const r=RE*1.002,m=new THREE.PointsMaterial({color:0xffffff,size:6,sizeAttenuation:false}),p=[];
   Object.keys(ST).filter(k=>S.eng.st[k]).forEach(k=>{const la=ST[k][1]*D2R,lo=ST[k][2]*D2R;p.push(r*Math.cos(la)*Math.cos(lo)*KM,r*Math.sin(la)*KM,-r*Math.cos(la)*Math.sin(lo)*KM)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.stations.add(new THREE.Points(g,m))}
@@ -3273,7 +3277,7 @@ function sideFrame(){ // ölçek belirlendikten sonra, çizimden hemen önce
 
 function sideUI(){const n=G.insp,K=KIND_N(),s=n.side,opt=k=>`<option value="${k}" ${s?.k===k?'selected':''}>${K[k]}</option>`;let t='';
   if(s){const a=sideMax(n.m),b=sideMax(s.m),m1=n.force?KIND_M[n.kind]||500:n.h.kind==='mine'?LAST.mass:massOf(POP.objs[n.h.i]),m2=KIND_M[s.k]||500,r=(x,y)=>x>=y?x/y:y/x,big=b>=a;
-    t=`<small>${L(`${esc(big?K[s.k]:nameOf(n))} diğerinin ${fmt(r(a,b),1)} katı uzunlukta. Kütleler: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`,`${esc(big?K[s.k]:nameOf(n))} is ${fmt(r(a,b),1)} times as long as the other. Masses: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`)}</small>`}
+    const eq=r(a,b)<1.05;t=`<small>${L(`${eq?'İkisi hemen hemen aynı uzunlukta.':`${esc(big?K[s.k]:nameOf(n))} diğerinin ${fmt(r(a,b),1)} katı uzunlukta.`} Kütleler: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`,`${eq?'They are about the same length.':`${esc(big?K[s.k]:nameOf(n))} is ${fmt(r(a,b),1)} times as long as the other.`} Masses: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`)}</small>`}
   return `<label>${L('Yanına koy','Put beside')} <select class="gl-b" id="glSide"><option value="">${L('Yok','None')}</option><optgroup label="${L('Öne çıkanlar','Highlights')}">${SIDE_TOP.map(opt).join('')}</optgroup>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.filter(k=>!SIDE_TOP.includes(k)).map(opt).join('')}</optgroup>`).join('')}</select></label>${t}`}
 function sideShow(){whenGlobe(()=>{if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();select(litSat());inspStart();inspSwap('sput');sideSet('slk2')})} // hazır örnek: ilk uydu ile bugünün uydusu
 </script>
@@ -3293,7 +3297,7 @@ function eyeStart(h){if(!h||GL.sim||G.kess||!objPos(h))return;
 function eyeEnd(back){const y=G?.eye;if(!y)return;G.eye=null;y.el.remove();G.wrap.classList.remove('eye');G.controls.enabled=true;G.camera.fov=45;G.camera.updateProjectionMatrix();camUp(new THREE.Vector3(0,1,0));applyLayers();
   const p=toS(...(objPos(y.h)||[RE+500,0,0]));G.controls.target.set(0,0,0);G.camera.position.copy(p).setLength(Math.max(p.length()*1.6,16));G.controls.minDistance=RE*KM*1.012;
   if(back)select(y.h);else{G.sel=null;G.selLine.visible=G.selPt.visible=false}}
-function eyeAct(a){const y=G.eye;if(!y)return;if(a==='x')eyeEnd(true);else if(a==='down'){y.to=[0,0]}else if(a==='hor'){const r=toS(...objPos(y.h)).length();y.to=[Math.asin(RE*KM/r)/D2R-Math.min(6,y.fov*.12),0]}else eyeZoom(a==='in'?.75:1/.75)}
+function eyeAct(a){const y=G.eye;if(!y)return;y.yaw=((y.yaw+180)%360+360)%360-180;if(a==='x')eyeEnd(true);else if(a==='down'){y.to=[0,0]}else if(a==='hor'){const r=toS(...objPos(y.h)).length();y.to=[Math.asin(RE*KM/r)/D2R-Math.min(6,y.fov*.12),0]}else eyeZoom(a==='in'?.75:1/.75)}
 const eyeZoom=k=>{const y=G.eye;y.fov=clamp(y.fov*k,...EYE_Z)};
 
 function eyeInput(){ // OrbitControls'tan önce (yakalama aşamasında) çalışır; yalnız bu kipte olayları tutar
@@ -5058,7 +5062,7 @@ const passSats=()=>{
   const pk=PASS.pick&&TLE&&(tleAll().find(x=>x.id&&x.id===PASS.pick.id)||tleAll().find(x=>x===PASS.pick)); // her zaman güncel elemanlar
   if(pk&&!o.some(x=>x[0]===pk.id))o.push([pk.id,pk.n,pk]);return o};
 function passPV(q){ // zaman (ms) → ECI konumu (km)
-  if(!q)return t=>circPV(RE+LAST.h,LAST.inc,20*D2R,0,t,GL.t0||(GL.t0=Date.now()));
+  if(!q)return t=>circPV(RE+LAST.h,LAST.inc,20*D2R,0,t,GL.t0??=MINE_T0);
   let rec=null;try{if(window.satellite)rec=satellite.json2satrec(omm({...q,k:oK(q)}))}catch(e){}
   return t=>{if(rec){try{const p=satellite.propagate(rec,new Date(t));if(p&&p.position&&typeof p.position==='object')return [p.position.x,p.position.y,p.position.z]}catch(e){}}return anaPV(q,t).slice(0,3)}}
 function obsFrame(lat,lon){ // gözlemci: WGS84 elipsoidinde konum ve yerel eksenler (yukarı, doğu, kuzey)
@@ -5231,12 +5235,12 @@ document.addEventListener('change',e=>{if(e.target.name==='decf'){DEC.f=e.target
 /* Afet senaryosu: seçilen yerde deprem olur; takımuydu ilk görüntüyü kaç dakikada yere ulaştırır?
    Zincir: 1) çekim komutu, uydunun gördüğü ilk yer istasyonundan yüklenir, 2) aynı uydu bölgenin üstünden geçerken çeker, 3) ilk istasyona indirir, 4) görüntü işlenir.
    Uydular mineSats() dizilişiyle, dairesel yörünge + J2 ile yayılır. İlk görüntüyü en erken ulaştıran uydu seçilir.
-   Tek bir an şansa bağlıdır; bu yüzden aynı hesap ilk 24 saatin (büyük filolarda daha kısa bir sürenin) her anı için yinelenir ve dağılımı verilir. */
-const QK={city:2,sar:false,proc:15,key:'',dt:20};
+   Tek bir an şansa bağlıdır; bu yüzden aynı hesap önümüzdeki günlerin her anı için yinelenir: küçük filolarda 7 gün, büyüklerde en az 1 tam gün (yer izi günden güne kayar) ve dağılımı verilir. */
+const QK={city:2,sar:false,proc:15,key:''};
 const QK_PLACES=()=>[...CITIES.slice(0,12),['Kahramanmaraş',37.58,36.93],['Hatay',36.2,36.16],['Malatya',38.35,38.31],['Elazığ',38.68,39.22],['Çanakkale',40.15,26.41],['Muğla',37.22,28.36],...CITIES.slice(12)];
 function quakeRun(st,R,lat,lon,o={}){ // → {found, med, p90, best, worst, ev}; süreler dakika (görüntü işleme dahil)
-  const D=mineSats(R),dt=QK.dt,n=D.sats.length,hrs=clamp(Math.floor(2.6e6*dt/3600/n),8,96),N=Math.round(hrs*3600/dt),M=Math.round(N*(hrs>=72?.25:.34)),a=RE+R.h,w=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*w*ci;
-  const t0=o.t0??Date.now(),base=GL.t0||(GL.t0=Date.now()),we=7.2921159e-5,g0=gmstAt(t0),ang=clamp(nz(st.img.ang)||30,5,60),cT=Math.cos(lookArc(R.h,ang)),el=clamp(nz(st.eng.elev)||10,0,60)*D2R,cS=Math.cos(Math.acos(RE*Math.cos(el)/a)-el);
+  const D=mineSats(R),n=D.sats.length,dt=n>300?40:20,hrs=clamp(Math.floor(7.3e5*dt/3600/n),48,336),N=Math.round(hrs*3600/dt),M=Math.floor(hrs/48)*86400/dt,win=hrs-M*dt/3600,a=RE+R.h,w=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*w*ci;
+  const t0=o.t0??Date.now(),base=GL.t0??=MINE_T0,we=7.2921159e-5,g0=gmstAt(t0),ang=clamp(nz(st.img.ang)||30,5,60),cT=Math.cos(lookArc(R.h,ang)),el=clamp(nz(st.eng.elev)||10,0,60)*D2R,cS=Math.cos(Math.acos(RE*Math.cos(el)/a)-el);
   const ks=Object.keys(ST).filter(k=>st.eng.st[k]),G0=[[lat,lon],...ks.map(k=>[ST[k][1],ST[k][2]])].map(([f,l])=>[Math.cos(f*D2R),Math.sin(f*D2R),l*D2R]),nS=ks.length;if(!nS)return {none:'st'};
   const gx=G0.map(()=>new Float64Array(N)),gy=G0.map(()=>new Float64Array(N)),day=new Uint8Array(N);
   for(let i=0;i<N;i++){const th=g0+we*i*dt;G0.forEach(([c,,l],j)=>{gx[j][i]=c*Math.cos(l+th);gy[j][i]=c*Math.sin(l+th)});if(i%15===0){const s=sunEci(t0+i*dt*1e3),q=o.sar||s[0]*gx[0][i]+s[1]*gy[0][i]+s[2]*G0[0][1]>Math.sin(10*D2R)?1:0;for(let k=i;k<Math.min(N,i+15);k++)day[k]=q}}
@@ -5245,10 +5249,11 @@ function quakeRun(st,R,lat,lon,o={}){ // → {found, med, p90, best, worst, ev};
     for(let i=N-1;i>=0;i--){const t=d0+i*dt,u=s.u0+w*t,O=s.raan+od*t,cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O),x=cu*cO-su*ci*sO,y=cu*sO+su*ci*cO,z=su*si;
       nT[i]=day[i]&&x*gx[0][i]+y*gy[0][i]+z*G0[0][1]>=cT?i:nT[i+1];let c=false;for(let j=1;j<=nS&&!c;j++)c=x*gx[j][i]+y*gy[j][i]+z*G0[j][1]>=cS;nC[i]=c?i:nC[i+1]}
     for(let i=0;i<M;i++){const a1=nC[i];if(a1>=N)break;const b=nT[a1];if(b>=N)continue;const d=nC[b];if(d<best[i]){best[i]=d;who[i]=q;c1[i]=a1;c2[i]=b}}});
-  const V=[];for(let i=0;i<M;i++)if(best[i]<N)V.push((best[i]-i)*dt/60+QK.proc);const ok=V.length/M;if(!V.length)return {none:'pass',hrs,n};V.sort((x,y)=>x-y);const at=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];
+  const V=[];for(let i=0;i<M;i++)if(best[i]<N)V.push((best[i]-i)*dt/60+QK.proc);const ok=V.length/M;if(!V.length)return {none:'pass',hrs,n};V.sort((x,y)=>x-y);const at=p=>V[Math.min(M-1,Math.floor(p*M))]??Infinity; // görüntü gelmeyen anlar en uzun bekleme sayılır
   const i0=best.findIndex(x=>x<N),ev=i0===0||best[0]<N?{q:who[0],cmd:c1[0]*dt,shot:c2[0]*dt,down:best[0]*dt}:null; // şu an olsa
   if(ev){const s=D.sats[ev.q],p=(t,j)=>{const b=circPV(a,R.inc,s.raan,s.u0,t0+t*1e3,base),g=gmstAt(t0+t*1e3),[c,f,l]=G0[j];return (b[0]*c*Math.cos(l+g)+b[1]*c*Math.sin(l+g)+b[2]*f)/a};const near=t=>{let m=1,v=-2;for(let j=1;j<=nS;j++){const x=p(t,j);if(x>v){v=x;m=j}}return ks[m-1]};ev.k1=near(ev.cmd);ev.k2=near(ev.down);ev.t0=t0;ev.total=ev.down/60+QK.proc}
-  return {ok,med:at(.5),p10:at(.1),p90:at(.9),best:V[0],worst:V.at(-1),ev,hrs,n,all:R.count}}
+  return {ok,med:at(.5),p10:at(.1),p90:at(.9),best:V[0],worst:at(1),ev,hrs,win,n,all:R.count}}
+const qkT2=(m,h)=>isFinite(m)?durT(m):L(`${fmt(h,0)} saatten uzun`,`over ${fmt(h,0)} h`);
 const durT=m=>m==null||!isFinite(m)?'–':m<.5?L('hemen','at once'):m<90?fmt(m,0)+L(' dk',' min'):m<2880?fmt(m/60,1)+L(' saat',' h'):fmt(m/1440,1)+L(' gün',' days');
 let qkRows=null,qkT=0;
 function quakeWhat(R,P){ // tek tek denenen iyileştirmeler
@@ -5267,12 +5272,12 @@ function outQuake(){
    <div class="grid"><div class="fld"><label for="qkCity">${L('Depremin yeri','Earthquake location')}</label><div class="inp"><select id="qkCity">${PL.map((c,i)=>`<option value="${i}" ${i===QK.city?'selected':''}>${c[0]}</option>`).join('')}</select></div></div>
     <div class="fld"><label for="qkSar">${L('Kamera türü','Sensor')}</label><div class="inp"><select id="qkSar"><option value="0" ${QK.sar?'':'selected'}>${L('Optik (gündüz ve açık havada)','Optical (daylight, clear sky)')}</option><option value="1" ${QK.sar?'selected':''}>${L('Radar (gece ve bulutta da)','Radar (night and cloud too)')}</option></select></div></div>
     <div class="fld"><label for="qkProc">${L('Görüntüyü işleme','Processing time')}</label><div class="inp"><select id="qkProc">${[5,15,30,60].map(v=>`<option value="${v}" ${v===QK.proc?'selected':''}>${v} ${L('dakika','minutes')}</option>`).join('')}</select></div></div></div>
-   ${r.none?`<ul class="notes">${li('t-bad',...no)}</ul>`:`<p class="nextp"><small>${L('Depremin saati rastgeleyse beklenen süre (ortanca)','Expected time for a random moment (median)')}</small><b>${durT(r.med)}</b><span>${L(`On olaydan dokuzunda en geç ${durT(r.p90)}; en iyi durumda ${durT(r.best)}.`,`Within ${durT(r.p90)} in nine cases out of ten; ${durT(r.best)} at best.`)}${r.ok<.995?' '+L(`Anların ${pctS(1-r.ok)} kadarında ${fmt(r.hrs,0)} saatlik pencerede görüntü gelmiyor.`,`For ${pctS(1-r.ok)} of moments no image arrives within the ${fmt(r.hrs,0)}-hour window.`):''}</span></p>
+   ${r.none?`<ul class="notes">${li('t-bad',...no)}</ul>`:`<p class="nextp"><small>${L('Depremin saati rastgeleyse beklenen süre (ortanca)','Expected time for a random moment (median)')}</small><b>${qkT2(r.med,r.win)}</b><span>${isFinite(r.p90)?L(`On olaydan dokuzunda en geç ${durT(r.p90)}; en iyi durumda ${durT(r.best)}.`,`Within ${durT(r.p90)} in nine cases out of ten; ${durT(r.best)} at best.`):L(`En iyi durumda ${durT(r.best)}.`,`${durT(r.best)} at best.`)}${r.ok<.995?' '+L(`Anların ${pctS(1-r.ok)} kadarında görüntü ${fmt(r.win,0)} saat içinde gelmiyor.`,`For ${pctS(1-r.ok)} of moments no image arrives within ${fmt(r.win,0)} hours.`):''}</span></p>
     ${E?`<h4>${L(`Deprem şu an olsaydı: ${durT(E.total)}`,`If it happened right now: ${durT(E.total)}`)}</h4>${quakeBar(E)}<p class="muted small">${L(`Komut ${esc(ST[E.k1][0])} istasyonundan gider, görüntü ${esc(ST[E.k2][0])} istasyonuna iner. Çeken uydu: ${E.q+1} numara.`,`The command goes up from ${esc(ST[E.k1][0])}, the image comes down at ${esc(ST[E.k2][0])}. Imaging satellite: number ${E.q+1}.`)}</p>`:''}
     <div class="row" style="margin:10px 0">${E?`<button class="btn pri" id="btnQkGo">${L('Kürede izle','Watch on the globe')}</button>`:''}<button class="btn" id="btnQkWhat">${L('Nasıl hızlanır?','How to make it faster?')}</button></div><div id="qkWhat" aria-live="polite"></div>`}
-   <p class="muted small">${L(`Uydular en çok ${fmt(clamp(nz(S.img.ang)||30,5,60),0)}° yana yatarak çekim yapar (Görüntüleme bölümündeki değer).${QK.sar?'':' Bulut hesaba katılmaz; bulutluysa optik uydu bekler.'} Tasarımınız henüz yörüngede olmadığı için “şu an” sonucu temsilidir.`,`Satellites can look up to ${fmt(clamp(nz(S.img.ang)||30,5,60),0)}° off to the side (set in the Imaging section).${QK.sar?'':' Cloud is not included; optical satellites have to wait it out.'} Your design is not in orbit yet, so the “right now” result is illustrative.`)}</p></div>`}
+   <p class="muted small">${L(`Uydular en çok ${fmt(clamp(nz(S.img.ang)||30,5,60),0)}° yana yatarak çekim yapar (Görüntüleme bölümündeki değer).${QK.sar?'':' Bulut hesaba katılmaz; bulutluysa optik uydu bekler.'} ${LAST.count>r.n&&r.n?` Hesap, filodan eşit aralıkla seçilen ${fmt(r.n,0)} uyduyla yapıldı; tamamıyla süre daha kısadır.`:''} Tasarımınız henüz yörüngede olmadığı için “şu an” sonucu temsilidir.`,`Satellites can look up to ${fmt(clamp(nz(S.img.ang)||30,5,60),0)}° off to the side (set in the Imaging section).${QK.sar?'':' Cloud is not included; optical satellites have to wait it out.'} ${LAST.count>r.n&&r.n?` Computed with ${fmt(r.n,0)} satellites sampled evenly from the fleet; the full fleet is faster.`:''} Your design is not in orbit yet, so the “right now” result is illustrative.`)}</p></div>`}
 function quakeWhatUI(){const b=$('#btnQkWhat'),w=$('#qkWhat');if(!w||!QK.r)return;b.disabled=true;w.innerHTML=`<p class="muted">${L('Seçenekler deneniyor…','Trying the options…')}</p>`;
-  setTimeout(()=>{const P=QK_PLACES()[QK.city],rows=qkRows=quakeWhat(LAST,P),r0=QK.r;if(!$('#qkWhat'))return;$('#qkWhat').innerHTML=`<div class="tbl"><table class="qkt"><thead><tr><th>${L('Değişiklik','Change')}</th><th>${L('Beklenen süre','Expected time')}</th><th>${L('Fark','Difference')}</th></tr></thead><tbody><tr><td><b>${L('Şimdiki tasarım','Current design')}</b></td><td class="n">${durT(r0.med)}</td><td></td></tr>${rows.map(([n,r])=>r.none?`<tr><td>${n}</td><td class="n">${L('görüntü yok','no image')}</td><td></td></tr>`:`<tr><td>${n}</td><td class="n">${durT(r.med)}</td><td class="n"><b class="${r.med<r0.med*.97?'t-good':r.med>r0.med*1.03?'t-bad':''}" style="color:var(--tone,inherit)">${Math.abs(r.med/r0.med-1)<.03?L('aynı','same'):(r.med<r0.med?'−':'+')+durT(Math.abs(r.med-r0.med))}</b></td></tr>`).join('')}</tbody></table></div>`;b.disabled=false},40)}
+  setTimeout(()=>{const P=QK_PLACES()[QK.city],rows=qkRows=quakeWhat(LAST,P),r0=QK.r;if(!$('#qkWhat'))return;$('#qkWhat').innerHTML=`<div class="tbl"><table class="qkt"><thead><tr><th>${L('Değişiklik','Change')}</th><th>${L('Beklenen süre','Expected time')}</th><th>${L('Fark','Difference')}</th></tr></thead><tbody><tr><td><b>${L('Şimdiki tasarım','Current design')}</b></td><td class="n">${qkT2(r0.med,r0.win)}</td><td></td></tr>${rows.map(([n,r])=>r.none?`<tr><td>${n}</td><td class="n">${L('görüntü yok','no image')}</td><td></td></tr>`:!isFinite(r.med)||!isFinite(r0.med)?`<tr><td>${n}</td><td class="n">${qkT2(r.med,r.win)}</td><td></td></tr>`:`<tr><td>${n}</td><td class="n">${durT(r.med)}</td><td class="n"><b class="${r.med<r0.med*.97?'t-good':r.med>r0.med*1.03?'t-bad':''}" style="color:var(--tone,inherit)">${Math.abs(r.med/r0.med-1)<.03?L('aynı','same'):(r.med<r0.med?'−':'+')+durT(Math.abs(r.med-r0.med))}</b></td></tr>`).join('')}</tbody></table></div>`;b.disabled=false},40)}
 
 /* ---- kürede canlandırma: zaman, olayların arasında hızlı, olay anında durur ---- */
 function quakeStart(){whenGlobe(()=>{const E=QK.r?.ev;if(!E)return;if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();if(G.insp)inspEnd();select(null);G.follow=null;

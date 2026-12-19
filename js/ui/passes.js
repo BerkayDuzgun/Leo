@@ -11,7 +11,7 @@ const passSats=()=>{
   const pk=PASS.pick&&TLE&&(tleAll().find(x=>x.id&&x.id===PASS.pick.id)||tleAll().find(x=>x===PASS.pick)); // her zaman güncel elemanlar
   if(pk&&!o.some(x=>x[0]===pk.id))o.push([pk.id,pk.n,pk]);return o};
 function passPV(q){ // zaman (ms) → ECI konumu (km)
-  if(!q)return t=>circPV(RE+LAST.h,LAST.inc,20*D2R,0,t,GL.t0||(GL.t0=Date.now()));
+  if(!q)return t=>circPV(RE+LAST.h,LAST.inc,20*D2R,0,t,GL.t0??=MINE_T0);
   let rec=null;try{if(window.satellite)rec=satellite.json2satrec(omm({...q,k:oK(q)}))}catch(e){}
   return t=>{if(rec){try{const p=satellite.propagate(rec,new Date(t));if(p&&p.position&&typeof p.position==='object')return [p.position.x,p.position.y,p.position.z]}catch(e){}}return anaPV(q,t).slice(0,3)}}
 function obsFrame(lat,lon){ // gözlemci: WGS84 elipsoidinde konum ve yerel eksenler (yukarı, doğu, kuzey)

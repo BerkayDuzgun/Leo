@@ -13,7 +13,7 @@ function eyeStart(h){if(!h||GL.sim||G.kess||!objPos(h))return;
 function eyeEnd(back){const y=G?.eye;if(!y)return;G.eye=null;y.el.remove();G.wrap.classList.remove('eye');G.controls.enabled=true;G.camera.fov=45;G.camera.updateProjectionMatrix();camUp(new THREE.Vector3(0,1,0));applyLayers();
   const p=toS(...(objPos(y.h)||[RE+500,0,0]));G.controls.target.set(0,0,0);G.camera.position.copy(p).setLength(Math.max(p.length()*1.6,16));G.controls.minDistance=RE*KM*1.012;
   if(back)select(y.h);else{G.sel=null;G.selLine.visible=G.selPt.visible=false}}
-function eyeAct(a){const y=G.eye;if(!y)return;if(a==='x')eyeEnd(true);else if(a==='down'){y.to=[0,0]}else if(a==='hor'){const r=toS(...objPos(y.h)).length();y.to=[Math.asin(RE*KM/r)/D2R-Math.min(6,y.fov*.12),0]}else eyeZoom(a==='in'?.75:1/.75)}
+function eyeAct(a){const y=G.eye;if(!y)return;y.yaw=((y.yaw+180)%360+360)%360-180;if(a==='x')eyeEnd(true);else if(a==='down'){y.to=[0,0]}else if(a==='hor'){const r=toS(...objPos(y.h)).length();y.to=[Math.asin(RE*KM/r)/D2R-Math.min(6,y.fov*.12),0]}else eyeZoom(a==='in'?.75:1/.75)}
 const eyeZoom=k=>{const y=G.eye;y.fov=clamp(y.fov*k,...EYE_Z)};
 
 function eyeInput(){ // OrbitControls'tan önce (yakalama aşamasında) çalışır; yalnız bu kipte olayları tutar
