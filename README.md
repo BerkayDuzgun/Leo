@@ -384,6 +384,20 @@ Launch prices and capacities are approximate and come from public sources as of 
 > [!WARNING]
 > The results come from approximate models and are meant for education and early feasibility work. Don't use them for operational collision analysis, engineering decisions or investment advice.
 
+## Citing this project
+
+If you use Low Earth Orbit İ.M.T. in a paper, a thesis or a report, please cite it. **Cite this repository** on the GitHub page gives the reference in APA and BibTeX, taken from [CITATION.cff](CITATION.cff).
+
+```bibtex
+@software{duzgun_leo_imt_2026,
+  author  = {Düzgün, Berkay},
+  title   = {{Low Earth Orbit İ.M.T.: an open-source feasibility tool for satellite ventures}},
+  year    = {2026},
+  version = {3.0.0},
+  url     = {https://github.com/BerkayDuzgun/Leo}
+}
+```
+
 ## Licence
 
 Low Earth Orbit İ.M.T. is released under the [Apache License 2.0](LICENSE). This summary is for information only; the licence text is what applies.

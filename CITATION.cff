@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Low Earth Orbit İ.M.T.: an open-source feasibility tool for satellite ventures"
+abstract: >-
+  Low Earth Orbit İ.M.T. is a browser-based tool for the early feasibility study of
+  satellite ventures in low Earth orbit. It combines orbital mechanics, cash flow
+  analysis with Monte Carlo simulation, link, power and propellant budgets, regulatory
+  compliance, sustainability and space risks in one score. A 3D globe shows about 22,000
+  tracked objects propagated with SGP4. Collisions follow the NASA Standard Breakup
+  Model, and a shell-based cascade model estimates long-term debris growth. The results
+  are approximate and intended for education and early feasibility work, not for
+  operational use.
+authors:
+  - family-names: "Düzgün"
+    given-names: "Berkay"
+version: 3.0.0
+date-released: 2026-12-20
+license: Apache-2.0
+repository-code: "https://github.com/BerkayDuzgun/Leo"
+url: "https://leo-pied-delta.vercel.app"
+keywords:
+  - low Earth orbit
+  - space debris
+  - satellite constellation
+  - feasibility study
+  - orbital mechanics
+  - Kessler syndrome
+  - collision risk
+  - space economics
+  - SGP4
