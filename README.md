@@ -403,6 +403,19 @@ The DOI [10.5281/zenodo.25447274](https://doi.org/10.5281/zenodo.25447274) alway
 }
 ```
 
+A 50-page paper explains every function, formula and test of the tool: [Low Earth Orbit İ.M.T.: an open-source tool that links business feasibility with orbital debris risk](https://doi.org/10.5281/zenodo.25448375) (preprint, not peer reviewed). Cite it when you refer to the methods or the validation results.
+
+```bibtex
+@misc{duzgun_leo_imt_paper_2026,
+  author    = {Düzgün, Berkay},
+  title     = {{Low Earth Orbit İ.M.T.: an open-source tool that links business feasibility with orbital debris risk}},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25448375},
+  note      = {Preprint}
+}
+```
+
 ## Licence
 
 Low Earth Orbit İ.M.T. is released under the [Apache License 2.0](LICENSE). This summary is for information only; the licence text is what applies.

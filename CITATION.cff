@@ -30,3 +30,14 @@ keywords:
   - collision risk
   - space economics
   - SGP4
+references:
+  - type: generic
+    title: "Low Earth Orbit İ.M.T.: an open-source tool that links business feasibility with orbital debris risk"
+    authors:
+      - family-names: "Düzgün"
+        given-names: "Berkay"
+    year: 2026
+    doi: 10.5281/zenodo.25448375
+    publisher:
+      name: "Zenodo"
+    notes: "Preprint"
