@@ -105,7 +105,7 @@ varying vec3 vN;varying vec3 vE;void main(){vN=normalize(normalMatrix*normal);ve
 }`,fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform float o;varying vec3 vN;varying vec3 vE;void main(){
 #include <logdepthbuf_fragment>
-float f=pow(1.-abs(dot(normalize(vN),normalize(vE))),3.);gl_FragColor=vec4(mix(vec3(1.,.5,.2),vec3(.9,.95,1.),f)*f*o,f*o);}`}));
+float f=pow(max(1.-abs(dot(normalize(vN),normalize(vE))),0.),3.);gl_FragColor=vec4(mix(vec3(1.,.5,.2),vec3(.9,.95,1.),f)*f*o,f*o);}`}));
   fx.group.add(fx.shock);
   const wr=G.wrap,ov=c=>{let e=wr.querySelector('.'+c);if(!e){e=document.createElement('div');e.className=c;wr.appendChild(e)}e.classList.remove('go');void e.offsetWidth;e.classList.add('go');return e};
   ov('gl-flash');

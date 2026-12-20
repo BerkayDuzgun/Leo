@@ -26,13 +26,13 @@ Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdür�
 | | |
 |---|---|
 | 🌍 **Canlı küre** | Yaklaşık 22 bin uydu, roket gövdesi ve enkaz parçası gerçek konumunda |
-| 🛰️ **172 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, göreve göre değişen içini açın |
+| 🛰️ **223 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, göreve göre değişen içini açın |
 | ☁️ **Gerçek bulutlar ve gökyüzü** | NASA’nın son günlük bulut görüntüsü, 5044 gerçek yıldız, Ay ve Güneş yerinde |
 | 💥 **Çarpışma simülatörü** | Uydunuz gerçek bir nesneye çarparsa ne olur, kaç parça çıkar? |
 | ⚠️ **Gerçek yakın geçişler** | Bu hafta hangi uydular birbirine yaklaşıyor? Kürede izleyin |
 | 🚀 **Kaçınma manevrası** | Ne kadar önce, ne kadar itki ve yakıtla kurtulursunuz? |
 | ⛓️ **Zincirleme etki** | Kopan parçalar 50, 100 ve 200 yılda başka uyduları nasıl etkiler? |
-| 👁️ **Uydunun gözünden** | Kamera uydunun yerine geçer; gördüğü alan haritada işaretlenir |
+| 👁️ **Uydunun gözünden** | Kamera uydunun yerine geçer; yakınlaştırınca noktaya kilitlenip binaları ve yolları gösterir, gördüğü alan haritada işaretlenir |
 | 📏 **Boy karşılaştırma** | İki aracı ve bir insanı aynı ölçekte yan yana koyun: Sputnik ile Starlink gibi |
 | 🪐 **Derin uzay turu** | Voyager, Juno ve Cassini gibi sekiz araç, gittikleri yerde |
 | 🆘 **Afet senaryosu** | İzmir’de deprem olsa uydunuz ilk görüntüyü kaç dakikada indirir? |
@@ -184,13 +184,13 @@ Arama kutusuna tıklayın, **Öne çıkanlar** listesinden birini seçin: TÜRKS
 
 | Grup | Modellerden bazıları |
 |---|---|
-| Haberleşme ve konumlama | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT tipi, Inmarsat, GPS, GLONASS, NavIC, Molniya |
-| Gözlem ve bilim | Landsat, GÖKTÜRK-1 tipi, ICEYE, NISAR, GOES, Meteosat, SWOT, GRACE-FO, Hubble, Fermi, XMM-Newton, LAGEOS, Sentinel-1, MetOp, Envisat, Gaia, Euclid |
-| Küçük uydular ve servis | Dove, Lemur-2, HawkEye 360, mikro uydu, servis aracı, MEV, GHGSat, cep uydusu, güneş yelkenlisi |
-| İstasyonlar ve araçlar | ISS, Tiangong, Soyuz, Cygnus, Tianzhou, Crew Dragon, Starliner, Orion, HTV, ATV |
-| Derin uzay | Voyager, Cassini, New Horizons, Juno, Parker, Rosetta, Lucy |
-| Uzay tarihi | Sputnik 1, Explorer 1, Vostok 1, Gemini, Apollo, Salyut, Skylab, Corona |
-| Roketler | Falcon 9, Centaur, Zenit-2, Uzun Yürüyüş, Delta II, Fregat, Block DM, Electron, Ariane 5 ve 6, H-IIA, Saturn V |
+| Haberleşme ve konumlama | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT 3A, 4A ve 6A, Inmarsat, GPS, GLONASS, NavIC, Molniya |
+| Gözlem ve bilim | Landsat, GÖKTÜRK-1 tipi, ICEYE, NISAR, GOES, Meteosat, SWOT, GRACE-FO, Hubble, Fermi, XMM-Newton, LAGEOS, Sentinel-1, MetOp, Envisat, Gaia, Euclid, ICESat-2, TESS, Kepler, SDO, SOHO, Planck |
+| Küçük uydular ve servis | Dove, Lemur-2, HawkEye 360, mikro uydu, servis aracı, MEV, GHGSat, cep uydusu, güneş yelkenlisi, BİLSAT-1, İTÜpSAT1, Fergani |
+| İstasyonlar ve araçlar | ISS, Tiangong, Soyuz, Cygnus, Tianzhou, Crew Dragon, Starliner, Orion, HTV, ATV, Shenzhou, Starship |
+| Derin uzay | Voyager, Cassini, New Horizons, Juno, Parker, Rosetta, Lucy, Europa Clipper, JUICE, DART, Psyche, BepiColombo, Venera |
+| Uzay tarihi | Sputnik 1, Explorer 1, Vostok 1, Gemini, Apollo, Salyut, Skylab, Corona, TIROS-1, Mercury, Buran |
+| Roketler | Falcon 9, Centaur, Zenit-2, Uzun Yürüyüş, Delta II, Fregat, Block DM, Electron, Ariane 5 ve 6, H-IIA, Saturn V, Vulcan, New Glenn, Vega |
 
 Modeller gerçek ölçektedir. Biçimleri yayımlanmış ölçülere yakındır, yüzey ayrıntıları temsilidir.
 
@@ -292,7 +292,9 @@ Dosya dosya açıklama, çarpışma ve zincirleme etki yöntemi, modelin gerçek
 |---|---|
 | [CelesTrak](https://celestrak.org) | Uydu, roket gövdesi ve enkaz yörüngeleri |
 | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) | Önümüzdeki 7 günün yakın geçişleri |
-| [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Yakından Dünya görüntüsü |
+| [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Yakından Dünya görüntüsü ve bulutlar |
+| [Sentinel-2 cloudless](https://s2maps.eu), EOX IT Services GmbH (2016–2017 değiştirilmiş Copernicus Sentinel verisi içerir) | Yakından Dünya görüntüsü (10 m ayrıntı) |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics, GIS User Community) | Çok yakından Dünya görüntüsü (bina düzeyi); yayındaki sitede ArcGIS anahtarı ister |
 | [NOAA SWPC](https://www.swpc.noaa.gov) | Güneş aktivitesi |
 | [J. McDowell, GCAT](https://www.planet4589.org/space/stats/acdec.html) | Terk edilmiş gövde ve parça sayıları |
 | [Frankfurter](https://frankfurter.dev), [ExchangeRate-API](https://www.exchangerate-api.com) | Döviz kurları |

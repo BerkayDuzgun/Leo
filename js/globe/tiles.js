@@ -1,36 +1,55 @@
 'use strict';
 /* Yakından Dünya: tek parça doku ~10 km/piksel olduğu için yaklaşınca bulanıklaşır. Bu katman, harita uygulamaları gibi
-   görünen bölgeyi karolara böler ve NASA GIBS'ten (Blue Marble gündüz, Black Marble gece, 500 m/piksel) yükler.
+   görünen bölgeyi karolara böler. Düzey 7'ye kadar NASA GIBS (Blue Marble gündüz, Black Marble gece, 500 m/piksel), daha
+   yakında Esri World Imagery (1 m/piksel ve altı) ya da EOX'un Sentinel-2 bulutsuz birleştirmesi (10 m/piksel, 2016, CC BY 4.0) yüklenir.
    Karo gelene kadar yüklü en yakın üst karo, o da yoksa tek parça doku gösterilir; ağ yoksa eski görünüm sürer. */
 const GIBS='https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/';
-const TILE_SRC={d:(z,x,y)=>`${GIBS}BlueMarble_ShadedRelief_Bathymetry/default/500m/${z}/${y}/${x}.jpeg`,n:(z,x,y)=>`${GIBS}VIIRS_Black_Marble/default/2016-01-01/500m/${z}/${y}/${x}.png`};
-const TL={node:new Map(),ready:[],want:[],busy:0,frame:0,err:0,pause:0,on:false,grp:null,max:110},TILE_Z=7,TILE_ALT=9,TILE_PX=1.25; // TILE_ALT: bu yüksekliğin (bin km) üstünde tek parça doku yeter
+/* Esri görüntüsü: yayındaki site için ücretsiz bir ArcGIS anahtarı gerekir (developers.arcgis.com; anahtarı site adresiyle sınırlayın).
+   Anahtar yoksa yalnız kendi bilgisayarınızda açıktır, yayındaki site Sentinel-2 ile sürer. */
+const ESRI_KEY='',ESRI_ON=!!ESRI_KEY||/^(localhost|127\.|\[::1\]|$)/.test(location.hostname);
+// Sunucu HTTP/1.1 ile çalışır, tarayıcı adres başına 6 bağlantı açar: karolar Esri'nin iki adresine bölünür
+const esriAt=(h,q)=>ESRI_KEY?`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/${q}&token=${ESRI_KEY}`:`https://${h%2?'server':'services'}.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/${q}`;
+const esriURL=(m,x,y,h=0)=>esriAt(x+y+h,`tile/${m}/${y}/${x}?blankTile=false`);
+const EOX='https://tiles.maps.eox.at/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=s2cloudless&STYLES=&SRS=EPSG:4326&FORMAT=image/jpeg&WIDTH=512&HEIGHT=512&BBOX=';
+const TILE_SRC={d:(z,x,y)=>z>7?EOX+[-180+x*288/2**z,90-(y+1)*288/2**z,-180+(x+1)*288/2**z,90-y*288/2**z].join():`${GIBS}BlueMarble_ShadedRelief_Bathymetry/default/500m/${z}/${y}/${x}.jpeg`,n:(z,x,y)=>`${GIBS}VIIRS_Black_Marble/default/2016-01-01/500m/${z}/${y}/${x}.png`};
+// Ayrıntılı görüntünün bulunduğu yerler: 180° kenarı ve kutuplar dışında kalan karolar
+const tileFine=n=>TL.esri?n.N-n.D>=-84&&n.N<=84:n.W>=-179.5&&n.W+n.D<=179.7&&n.N-n.D>=-60&&n.N<=82,tileHas=(n,k)=>n.z<=7||(k==='d'&&tileFine(n));
+const TL={node:new Map(),ready:[],want:[],busy:[0,0],frame:0,err:[0,0],pause:[0,0],esri:ESRI_ON,on:false,grp:null,max:170,nx:{value:0},load:new Map(),mc:new Map(),map:new Map(),okAt:-1e9},TILE_Z=()=>TL.esri?17:13,TILE_ALT=9,TILE_PX=1.25; // TILE_ALT: bu yüksekliğin (bin km) üstünde tek parça doku yeter
 
-// Işıklandırma tek parça doku ile karolarda aynıdır, geçiş belli olmasın
-const EARTH_LIT=`vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s){
-float d=dot(n,s),k=smoothstep(-.12,.18,d),nv=max(dot(n,v),0.);
-night=vec3(1.,.76,.44)*(1.-exp(-1.9*max(night.r-night.b*.5-.004,0.)))+day*vec3(.016,.024,.046); // yalnız şehir ışıkları; kara ay ışığında belli belirsiz
-vec3 lit=day*(.3+.85*max(d,0.));lit=mix(lit,lit*vec3(1.12,.84,.66),(1.-smoothstep(.02,.32,d))*.55); // gün doğumu ve batımı kuşağı
-vec3 col=mix(mix(day*.07,night,hasN),lit,k),r=reflect(-s,n);float rv=max(dot(r,v),0.);
+/* Işıklandırma tek parça doku ile karolarda aynıdır, geçiş belli olmasın.
+   x: yakından bakışta gece aydınlatması (0–1). Uzayda gece yüzey görünmez; yaklaşınca yer seçilsin diye arşiv görüntüsü ay ışığı tonunda açılır. */
+const EARTH_LIT=`vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s,float x){
+float d=dot(n,s),k=smoothstep(-.12,.18,d),nv=clamp(dot(n,v),0.,1.);
+night=vec3(1.,.76,.44)*(1.-exp(-1.9*max(night.r-night.b*.5-.004,0.)))*mix(1.,min(.3,.02+.4*dot(day,vec3(.3,.59,.11))),x)+day*mix(vec3(.016,.024,.046),vec3(.5,.58,.72),x); // yalnız şehir ışıkları; kara ay ışığında belli belirsiz
+vec3 lit=day*max(.3+.85*max(d,0.),.72*x);lit=mix(lit,lit*vec3(1.12,.84,.66),(1.-smoothstep(.02,.32,d))*.55); // gün doğumu ve batımı kuşağı
+vec3 col=mix(mix(day*mix(.07,.66,x),night,hasN),lit,k),r=reflect(-s,n);float rv=max(dot(r,v),0.);
 col+=vec3(1.,.95,.85)*(pow(rv,140.)*.45+pow(rv,18.)*.07)*w*k; // denizde güneş parıltısı
 float hz=pow(1.-nv,4.5);col=mix(col,vec3(.42,.66,1.)*(.08+.92*k),hz*.8); // ufka doğru hava pusu
 return col;}`;
 const EARTH_VERT=`#include <common>
 #include <logdepthbuf_pars_vertex>
 varying vec2 vUv;varying vec3 vN;varying vec3 vW;
-void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 #include <logdepthbuf_vertex>
 }`;
 const TILE_FRAG=`#include <logdepthbuf_pars_fragment>
-uniform sampler2D tA,tB,tN,waterT;uniform vec4 xA,xB,xN,xG;uniform float mixK,hasNight;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
+uniform sampler2D tA,tB,tN,waterT;uniform vec4 xA,xB,xN,xG;uniform float mixK,hasNight,fA,fB,nx;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
 ${EARTH_LIT}
+// f: 1 Sentinel-2, 2 Esri, −1 bekleyen karo. Sentinel-2 görüntüsü Blue Marble'dan koyu ve soluktur; parlaklığı ve doygunluğu ona yaklaştırılır
+vec3 fine(vec3 c,float f){if(f<0.)return pow(c,vec3(.88))*1.3; // ayrıntılı karo beklenirken NASA görüntüsü de aynı parlaklığa çekilir
+vec3 q=pow(c,vec3(.88))*vec3(1.85,1.72,1.6);if(f>1.5)return pow(c,vec3(.9))*1.3;return mix(c,max(mix(vec3(dot(q,vec3(.3,.59,.11))),q,1.18),0.),f);}
+// Gece ışıkları 500 m/pikseldir: büyütülünce kare kare görünmesin diye kübik yumuşatılır
+vec3 soft(sampler2D t,vec2 u){vec2 z=vec2(textureSize(t,0)),p=u*z-.5,f=fract(p),o=1.-f;float m=1.-smoothstep(.4,.9,max(fwidth(p.x),fwidth(p.y)));vec3 c=texture2D(t,u).rgb;if(m<=0.)return c;p-=f;
+vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z,r=(p+1.5+e/h)/z;
+return mix(c,(textureLod(t,q,0.).rgb*g.x+textureLod(t,vec2(r.x,q.y),0.).rgb*h.x)*g.y+(textureLod(t,vec2(q.x,r.y),0.).rgb*g.x+textureLod(t,r,0.).rgb*h.x)*h.y,m);}
 void main(){
 #include <logdepthbuf_fragment>
-vec3 day=mix(texture2D(tA,xA.xy+vUv*xA.zw).rgb,texture2D(tB,xB.xy+vUv*xB.zw).rgb,mixK);
-gl_FragColor=vec4(earthLit(day,texture2D(tN,xN.xy+vUv*xN.zw).rgb,hasNight,texture2D(waterT,xG.xy+vUv*xG.zw).r,normalize(vN),normalize(cameraPosition-vW),normalize(sun)),1.);
+vec3 day=mix(fine(texture2D(tA,xA.xy+vUv*xA.zw).rgb,fA),fine(texture2D(tB,xB.xy+vUv*xB.zw).rgb,fB),mixK);
+gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,texture2D(waterT,xG.xy+vUv*xG.zw).r,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
 
+const smooth01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const tileKey=(z,x,y)=>z+'/'+x+'/'+y;
 function tileNode(z,x,y){const k=tileKey(z,x,y);let n=TL.node.get(k);if(n)return n;
   const D=288/2**z,W=-180+x*D,N=90-y*D,E=Math.min(180,W+D),Sg=Math.max(-90,N-D); // GIBS ızgarası 180°'yi tam bölmez, kenar karolar kırpılır
@@ -40,50 +59,92 @@ function tileNode(z,x,y){const k=tileKey(z,x,y);let n=TL.node.get(k);if(n)return
 const tileUp=n=>n.up?tileNode(n.z-1,n.x>>1,n.y>>1):null;
 
 function tileMesh(n){if(n.mesh)return n.mesh;const w=n.E-n.W,h=n.N-n.S,a=Math.max(8,Math.ceil(w/1.1)),b=Math.max(8,Math.ceil(h/1.1)),P=[],U=[],Nn=[],I=[];
-  for(let j=0;j<=b;j++)for(let i=0;i<=a;i++){const lo=n.W+w*i/a,la=n.N-h*j/b,q=n.dir(lo,la);P.push(q.x*RE*KM,q.y*RE*KM,q.z*RE*KM);Nn.push(q.x,q.y,q.z);U.push((lo-n.W)/n.D,1-(n.N-la)/n.D)}
+  for(let j=0;j<=b;j++)for(let i=0;i<=a;i++){const lo=n.W+w*i/a,la=n.N-h*j/b,q=n.dir(lo,la);P.push((q.x-n.c.x)*RE*KM,(q.y-n.c.y)*RE*KM,(q.z-n.c.z)*RE*KM);Nn.push(q.x,q.y,q.z);U.push((lo-n.W)/n.D,1-(n.N-la)/n.D)}
   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;I.push(k,k+a+1,k+1,k+1,k+a+1,k+a+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
   const e=G.earthMat.uniforms,v=()=>({value:new THREE.Vector4(0,0,1,1)}),gx=tileGlobal(n);
-  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,sun:e.sun,hasNight:{value:0},mixK:{value:1},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
-  n.mesh=new THREE.Mesh(g,m);n.mesh.frustumCulled=false;n.mesh.matrixAutoUpdate=false;TL.grp.add(n.mesh);return n.mesh}
+  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
+  n.mesh=new THREE.Mesh(g,m);n.mesh.frustumCulled=false;n.mesh.matrixAutoUpdate=false;n.mesh.matrix.makeTranslation(n.c.x*RE*KM,n.c.y*RE*KM,n.c.z*RE*KM);n.mesh.matrixWorldNeedsUpdate=true; // köşeler karo merkezine göredir: metre ölçeğinde titreme olmasın
+  TL.grp.add(n.mesh);return n.mesh}
 // Karo uv'sinin tek parça dokudaki ve üst karodaki yeri: [x, y, genişlik, yükseklik]
 const tileGlobal=n=>[(n.W+180)/360,(n.N-n.D+90)/180,n.D/360,n.D/180];
 const tileIn=(n,a)=>[(n.W-a.W)/a.D,1-(a.N-n.N+n.D)/a.D,n.D/a.D,n.D/a.D];
 
-function tileLoad(n,k){const o=n[k]={st:1,t:null};TL.busy++;
-  if(!TL.ld){TL.ld=new THREE.ImageBitmapLoader();TL.ld.setOptions({imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});TL.ld.setCrossOrigin('anonymous')}
-  TL.ld.load(TILE_SRC[k](n.z,n.x,n.y),b=>{TL.busy--;TL.err=0;TL.ready.push([o,b])},undefined,()=>{TL.busy--;o.st=3;o.at=performance.now();if(++TL.err>=4){TL.pause=performance.now()+60e3;TL.err=0}})}
+function tileLoad(n,k){const o=n[k]={st:1,t:null},h=n.z>7?1:0;TL.busy[h]++; // h: kaynak; biri yanıt vermezse öteki sürer
+  if(h&&TL.esri){o.f=2;TL.load.set(n,o);esriTile(n,o).then(b=>{TL.busy[1]--;TL.load.delete(n);TL.err[1]=0;if(b)TL.ready.push([o,b]);else o.st=4},()=>{TL.busy[1]--;TL.load.delete(n);if(o.dead){if(n.d===o)n.d=null;return}o.st=3;o.at=performance.now();if(++TL.err[1]>=4){TL.err[1]=0;TL.esri=false;setTimeout(()=>{TL.esri=ESRI_ON},9e4);for(const q of TL.node.values())if(q.z>7&&q.d?.st>2)q.d=null}});return}
+  o.f=1;if(!TL.ld){TL.ld=new THREE.ImageBitmapLoader();TL.ld.setOptions({imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});TL.ld.setCrossOrigin('anonymous')}
+  TL.ld.load(TILE_SRC[k](n.z,n.x,n.y),b=>{TL.busy[h]--;TL.err[h]=0;TL.ready.push([o,b])},undefined,()=>{TL.busy[h]--;o.st=3;o.at=performance.now();if(++TL.err[h]>=4){TL.pause[h]=performance.now()+60e3;TL.err[h]=0}})}
+/* Esri her yerde aynı derinliğe inmez. Olmayan karonun 404 yanıtında CORS izni bulunmadığından tarayıcı bunu ağ hatası gibi bildirir;
+   gerçek kesintiden ayırmak için karo haritası (tilemap) sorulur. Öbekler 16×16'dır ve saklanır. */
+const esriBlk=(m,x,y)=>m+'/'+(y>>4)*16+'/'+(x>>4)*16,esriNo=(m,x,y)=>{const d=TL.map.get(esriBlk(m,x,y))?.d;return !!d&&!d[(y&15)*16+(x&15)]};
+function esriMap(m,x,y){const k=esriBlk(m,x,y);let e=TL.map.get(k);if(!e){if(TL.map.size>400)TL.map.clear();e={d:null};e.p=fetch(esriAt(0,`tilemap/${k}/16/16?f=json`),{credentials:'omit'}).then(r=>r.json()).then(j=>{const D=j.data||[];e.d=D.length===256?D:D.length===1?Array(256).fill(D[0]):null;if(!e.d)throw Error('tilemap')}).catch(q=>{TL.map.delete(k);throw q});TL.map.set(k,e)}return e.p}
+async function esriGet(m,x,y,signal){
+  for(let h=0;;h++){if(esriNo(m,x,y))return null;
+    try{const r=await fetch(esriURL(m,x,y,h),{credentials:'omit',signal});if(r.status===404)return null;if(!r.ok)throw Error(r.status);const b=await createImageBitmap(await r.blob());TL.okAt=performance.now();return b}
+    catch(q){if(signal.aborted)throw q;try{await esriMap(m,x,y)}catch(_){if(performance.now()-TL.okAt<2e4)return null;throw q}if(!esriNo(m,x,y)&&h)throw q}}}
+/* Mercator karoları komşu düğümlerce paylaşılır: aynı karo bir kez indirilir, son kullanılanlar bellekte tutulur.
+   Bakış değişip kimsenin beklemediği indirmeler kesilir, sıra ekrandakilere kalır. */
+function mercGet(m,x,y){const k=m+'/'+x+'/'+y;let e=TL.mc.get(k);if(e){TL.mc.delete(k);TL.mc.set(k,e);e.ref++;return e}
+  const ac=new AbortController();e={k,ref:1,ac,b:undefined};e.p=esriGet(m,x,y,ac.signal).then(b=>e.b=b).catch(q=>{if(TL.mc.get(k)===e)TL.mc.delete(k);throw q});TL.mc.set(k,e);
+  if(TL.mc.size>300)for(const [q,o] of TL.mc){if(TL.mc.size<=240)break;if(!o.ref&&o.b!==undefined){o.b?.close();TL.mc.delete(q)}}return e}
+function mercFree(e){if(--e.ref<=0&&e.b===undefined){if(TL.mc.get(e.k)===e)TL.mc.delete(e.k);e.ac.abort()}}
+// Esri karoları Mercator'dadır: düğümü kaplayanlar birleştirilip enlem-boylam karosuna çevrilir. O yerde bu ayrıntı yoksa null döner
+async function esriTile(n,own){const la=n.N-n.D/2,m=Math.min(19,Math.max(3,n.z+Math.round(Math.log2(2.5*Math.cos(la*D2R))))),K=2**m,mx=lo=>(lo+180)/360*K,my=l=>(1-Math.asinh(Math.tan(l*D2R))/Math.PI)/2*K;
+  const x0=Math.floor(mx(n.W)+1e-9),x1=Math.ceil(mx(n.W+n.D)-1e-9),y0=Math.floor(my(n.N)+1e-9),y1=Math.ceil(my(n.N-n.D)-1e-9),J=[];
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)J.push([x,y,mercGet(m,(x%K+K)%K,y)]);
+  try{const L=await Promise.race([Promise.all(J.map(q=>q[2].p)),new Promise((_,no)=>{own.stop=()=>{own.dead=true;no(Error('iptal'))}})]);if(L.includes(null))return null;
+  const c=document.createElement('canvas');c.width=(x1-x0)*256;c.height=(y1-y0)*256;const g=c.getContext('2d');J.forEach(([x,y],i)=>g.drawImage(L[i],(x-x0)*256,(y-y0)*256,256,256));
+  const o=document.createElement('canvas');o.width=o.height=512;const q=o.getContext('2d');q.imageSmoothingQuality='high';const B=n.z>10?1:16,h=512/B,sx=(mx(n.W)-x0)*256,sw=(mx(n.W+n.D)-mx(n.W))*256;
+  for(let i=0;i<B;i++){const a=(my(n.N-n.D*i/B)-y0)*256,b=(my(n.N-n.D*(i+1)/B)-y0)*256;q.drawImage(c,sx,a,sw,b-a,0,i*h,512,h)}
+  return await createImageBitmap(o,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})}finally{for(const q of J)mercFree(q[2])}}
 function tileWant(n,k,pri){const o=n[k];if(!o||(o.st===3&&performance.now()-o.at>60e3))TL.want.push([pri,n,k])}
 function tileBest(n,k){for(let a=n;a;a=tileUp(a)){if(a[k]?.st===2){a.used=TL.frame;return a}}return null}
+
+// Köşeleri ekrana düşürülür: küre sınaması gevşektir, kenardaki karoları boşuna indirtir
+function tileOff(n,pm,R){const C=n.cor||(n.cor=[[n.W,n.N],[n.E,n.N],[n.W,n.S],[n.E,n.S]].map(q=>n.dir(...q).multiplyScalar(R))),e=pm.elements;let a=9,b=-9,c=9,d=-9;
+  for(const p of C){const w=e[3]*p.x+e[7]*p.y+e[11]*p.z+e[15];if(w<=1e-6)return false;const x=(e[0]*p.x+e[4]*p.y+e[8]*p.z+e[12])/w,y=(e[1]*p.x+e[5]*p.y+e[9]*p.z+e[13])/w;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}
+  const m=1+.04*Math.max(b-a,d-c);return a>m||b<-m||c>m||d<-m}
 
 function tilesFrame(now){
   const C=G.camera.position,alt=C.length()-RE*KM,on=alt<TILE_ALT;
   G.coast.material.opacity=.22*clamp((alt-1.2)/4,0,1);G.coast.visible=LAY.coast&&alt>1.2; // kaba kıyı çizgisi yakında gerçek kıyıyla örtüşmez
   if(!TL.grp){if(!on)return;TL.grp=new THREE.Group();G.earth.add(TL.grp);if(Math.min(innerWidth,innerHeight)<700)TL.max=60}
-  if(on!==TL.on){TL.on=on;TL.grp.visible=on;G.earthMesh.visible=!on}
+  if(!on)tileCredit(0);if(on!==TL.on){TL.on=on;TL.grp.visible=on;G.earthMesh.visible=!on}
   if(!on)return;TL.frame++;
-  for(let i=0;i<2&&TL.ready.length;i++){const [o,b]=TL.ready.shift(),t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;G.renderer.initTexture(t);o.t=t;o.st=2}
+  const t0=performance.now();for(let i=0;i<4&&TL.ready.length&&performance.now()-t0<5;i++){const [o,b]=TL.ready.shift(),t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;G.renderer.initTexture(t);o.t=t;o.st=2}
   G.earth.updateMatrixWorld();G.camera.updateMatrixWorld();
   const inv=TL.inv||(TL.inv=new THREE.Matrix4()),pm=TL.pm||(TL.pm=new THREE.Matrix4()),fr=TL.fr||(TL.fr=new THREE.Frustum()),c=TL.c||(TL.c=new THREE.Vector3()),sun=TL.sun||(TL.sun=new THREE.Vector3()),sp=TL.sp||(TL.sp=new THREE.Sphere());
   inv.copy(G.earth.matrixWorld).invert();c.copy(C).applyMatrix4(inv);sun.copy(G.earthMat.uniforms.sun.value).transformDirection(inv);
   pm.multiplyMatrices(G.camera.projectionMatrix,G.camera.matrixWorldInverse).multiply(G.earth.matrixWorld);fr.setFromProjectionMatrix(pm);
+  const zoom=.41421/Math.tan(G.camera.fov*D2R/2); // pxPer 45° görüşe göredir; uydunun gözünden bakışta açı değişir
+  TL.nx.value=1-smooth01((2*alt*Math.tan(G.camera.fov*D2R/2)-.15)/.55); // görüntü yüksekliği 700 km'den 150 km'ye inerken gece aydınlanır
   const R=RE*KM,Dc=c.length(),hor=Math.acos(Math.min(1,R/Dc)),cu=c.clone().divideScalar(Dc),leaf=[];
-  const walk=n=>{const g=cu.angleTo(n.c);if(g-n.rho>hor+.01)return;sp.center.copy(n.c).multiplyScalar(R);sp.radius=2*R*Math.sin(Math.min(Math.PI/2,n.rho)/2)*1.02+.01;if(!fr.intersectsSphere(sp))return;
+  const walk=n=>{const g=cu.angleTo(n.c);if(g-n.rho>hor+.01)return;sp.center.copy(n.c).multiplyScalar(R);sp.radius=2*R*Math.sin(Math.min(Math.PI/2,n.rho)/2)*1.04+.00005;if(!fr.intersectsSphere(sp)||n.z>7&&tileOff(n,pm,R))return;
     const a=Math.max(0,g-n.rho),d=Math.sqrt(Math.max(1e-6,Dc*Dc+R*R-2*Dc*R*Math.cos(a)));
-    if(n.z<2||(n.z<TILE_Z&&n.D/512*111.2e-3*pxPer(d)>TILE_PX)){for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=n.x*2+i,y=n.y*2+j,D=n.D/2;if(-180+x*D<180&&90-y*D>-90)walk(tileNode(n.z+1,x,y))}return}
+    if(n.z<2||(n.z<TILE_Z()&&(n.D>.6||tileFine(n))&&n.D/512*111.2e-3*pxPer(d)*zoom*G.renderer.getPixelRatio()*Math.sqrt(Math.max(.1,Math.cos((n.N-n.D/2)*D2R)))>TILE_PX)){for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=n.x*2+i,y=n.y*2+j,D=n.D/2;if(-180+x*D<180&&90-y*D>-90)walk(tileNode(n.z+1,x,y))}return}
     leaf.push([n,d])};
   walk(tileNode(0,0,0));walk(tileNode(0,1,0));
-  TL.want=[];for(const n of TL.vis||[])n.mesh.visible=false;TL.vis=[];const U=G.earthMat.uniforms;
+  for(const [n,o] of TL.load)if(n.used<TL.frame-12)o.stop?.();
+  TL.want=[];let idle=true;for(const n of TL.vis||[])n.mesh.visible=false;TL.vis=[];let fineN=0;const U=G.earthMat.uniforms;
   for(const [n,d] of leaf){n.used=TL.frame;const m=tileMesh(n),u=m.material.uniforms,sd=n.c.dot(sun),hi=Math.sin(Math.min(1.57,Math.asin(clamp(sd,-1,1))+n.rho)),lo=Math.sin(Math.max(-1.57,Math.asin(clamp(sd,-1,1))-n.rho));
-    m.visible=true;TL.vis.push(n);
-    for(const [k,ok] of [['d',hi>-.13],['n',lo<.19]])if(ok)for(let a=n;a&&a.z>=2;a=tileUp(a))if(a===n||a.z===2||a.z===4){a.used=TL.frame;tileWant(a,k,(a===n?10+d:a.z)+(k==='n'&&hi>.19?5:0))}
+    m.visible=true;TL.vis.push(n);const pc=TL.pc||(TL.pc=new THREE.Vector3());pc.copy(n.c).multiplyScalar(R).applyMatrix4(pm);const mid=Math.min(5,Math.hypot(pc.x,pc.y)); // ekranın ortası önce netleşir
+    // önce kaba, sonra ince karolar istenir; bir yerde o ayrıntı yoksa (4) hemen üstündeki denenir
+    for(const [k,ok] of [['d',hi>-.13||TL.nx.value>0],['n',lo<.19]])if(ok){let gap=false,near=false;for(let a=n;a&&a.z>=2;a=tileUp(a)){const h=tileHas(a,k);if(h&&!near&&(a===n||gap||a.z===2||a.z===4||a.z>=7&&a.z%2)){a.used=TL.frame;tileWant(a,k,(a===n||gap?20+mid:a.z)+(k==='n'&&hi>.19?25:0))}else if(a[k])a.used=TL.frame;gap=!h||a[k]?.st===4;if(a[k]?.st===2&&a.z>=n.z-3)near=true;if(a===n&&k==='d'&&a.d?.st!==2&&a.d?.st!==4)idle=false}}
     // gündüz: yeni karo, o an görünen dokunun üstüne yumuşakça biner
     const b=tileBest(n,'d'),bt=b?b.d.t:U.dayT.value,back=n.seen!==TL.frame-1;n.seen=TL.frame; // görünmezken eski dokusu bellekten atılmış olabilir: yeniden görünen karo geçişsiz başlar
-    if(u.tB.value!==bt||back){const first=back||!u.tB.value;u.tA.value=first?bt:u.tB.value;u.xA.value.copy(u.xB.value);u.tB.value=bt;u.xB.value.set(...(b?tileIn(n,b):tileGlobal(n)));if(first)u.xA.value.copy(u.xB.value);n.from=n.src;n.src=b;n.t0=first?0:now}
-    if(n.from)n.from.used=TL.frame;u.mixK.value=n.t0?clamp((now-n.t0)/400,0,1):1;if(u.mixK.value>=1&&n.from!==n.src){n.from=n.src;u.tA.value=bt;u.xA.value.copy(u.xB.value)}
+    if(n.src)n.src.used=TL.frame;const up=tileUp(n),pa=back&&b===n&&up&&up.seen>=TL.frame-1?tileBest(up,'d'):null; // bölünen karo hazırsa, az önce görünen üst karodan yumuşakça ona geçilir
+    if(pa){u.tA.value=pa.d.t;u.xA.value.set(...tileIn(n,pa));u.fA.value=pa.z>7?pa.d.f:-1;u.tB.value=bt;u.xB.value.set(...tileIn(n,n));u.fB.value=n.z>7?n.d.f:0;n.from=pa;n.src=n;n.t0=now;u.mixK.value=0}
+    else if(back||u.tB.value!==bt&&u.mixK.value>=1){const first=back||!u.tB.value,fine=b&&b.z>7?b.d.f:n.z>7?-1:0;u.fA.value=first?fine:u.fB.value;u.fB.value=fine;u.tA.value=first?bt:u.tB.value;u.xA.value.copy(u.xB.value);u.tB.value=bt;u.xB.value.set(...(b?tileIn(n,b):tileGlobal(n)));if(first)u.xA.value.copy(u.xB.value);n.from=n.src;n.src=b;n.t0=first?0:now}
+    if(n.from)n.from.used=TL.frame;u.mixK.value=n.t0?smooth01((now-n.t0)/650):1;if(u.mixK.value>=1&&n.from!==n.src){n.from=n.src;u.tA.value=u.tB.value;u.fA.value=u.fB.value;u.xA.value.copy(u.xB.value)}
+    if(b&&b.z>7)fineN|=b.d.f;
     const q=tileBest(n,'n');u.tN.value=q?q.n.t:U.nightT.value;u.xN.value.set(...(q?tileIn(n,q):tileGlobal(n)));u.hasNight.value=q?1:U.hasNight.value}
-  if(now>TL.pause&&TL.want.length){TL.want.sort((a,b)=>a[0]-b[0]);for(const [,n,k] of TL.want){if(TL.busy+TL.ready.length>=8)break;if(!n[k]||n[k].st===3)tileLoad(n,k)}}
+  tileCredit(fineN);
+  // görünen her yer netleşince, ekranın ortasındaki bir sonraki ayrıntı düzeyi önceden alınır: yaklaşınca beklenmez
+  if(idle&&!COARSE&&TL.esri)for(const [n] of leaf)if(n.z>=7&&n.z<TILE_Z()&&n.d?.st===2){TL.pc.copy(n.c).multiplyScalar(R).applyMatrix4(pm);if(Math.hypot(TL.pc.x,TL.pc.y)<.45)for(let q=0;q<4;q++){const x=n.x*2+(q&1),y=n.y*2+(q>>1);if(-180+x*n.D/2>=180||90-y*n.D/2<=-90)continue;const a=tileNode(n.z+1,x,y);if(tileFine(a)){a.used=TL.frame;tileWant(a,'d',40)}}}
+  if(TL.want.length){TL.want.sort((a,b)=>a[0]-b[0]);for(const [,n,k] of TL.want){if(TL.ready.length>=14)break;const h=n.z>7?1:0;if(TL.busy[h]<(h&&TL.esri?14:8)&&now>TL.pause[h]&&(!n[k]||n[k].st===3))tileLoad(n,k)}}
   if(TL.frame%30===0)tilesTrim()}
+// Ayrıntılı görüntü ekrandayken kaynağı yazılır (lisans koşulu)
+function tileCredit(on){if(!on&&!TL.cr)return;if(!TL.cr){TL.cr=document.createElement('a');TL.cr.className='gl-src';TL.cr.target='_blank';TL.cr.rel='noopener';G.wrap.appendChild(TL.cr)}if(on&&TL.cr.on!==on){const E=on>1;TL.cr.href=E?'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9':'https://s2maps.eu';TL.cr.textContent=E?'Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Sentinel-2 cloudless © EOX';TL.cr.title=E?'World Imagery':'Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)'}TL.cr.on=on;TL.cr.hidden=!on}
 // En uzun süredir kullanılmayan karolar bellekten atılır
 function tilesTrim(){const has=n=>(n.d?.st===2)+(n.n?.st===2);let c=0;const L=[];for(const n of TL.node.values()){c+=has(n);if(n.used<TL.frame-60)L.push(n)}
   L.sort((a,b)=>a.used-b.used);for(const n of L){if(c<=TL.max&&TL.node.size<900)break;if(n.d?.st===1||n.n?.st===1)continue;c-=has(n);for(const k of ['d','n'])n[k]?.t?.dispose();if(n.mesh){TL.grp.remove(n.mesh);n.mesh.geometry.dispose();n.mesh.material.dispose()}TL.node.delete(tileKey(n.z,n.x,n.y))}}

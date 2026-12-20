@@ -50,6 +50,14 @@ Loaded from the internet when the site runs
   We acknowledge the use of imagery provided by services from NASA's Global
   Imagery Browse Services (GIBS), part of NASA's Earth Science Data and
   Information System (ESDIS).
+- Sentinel-2 cloudless 2016 - https://s2maps.eu by EOX IT Services GmbH
+  (Contains modified Copernicus Sentinel data 2016 & 2017).
+  Creative Commons Attribution 4.0 International License. Shown close up with
+  brightness and colour adjusted. https://creativecommons.org/licenses/by/4.0/
+- World Imagery (close-up imagery on local copies, and on a published site only
+  with your own ArcGIS API key). Powered by Esri. Sources: Esri, Vantor,
+  Earthstar Geographics, and the GIS User Community. Subject to the Esri Terms
+  of Use. https://www.esri.com/en-us/legal/terms/full-master-agreement
 - NOAA Space Weather Prediction Center, solar activity data.
 - Frankfurter and ExchangeRate-API, exchange rates.
 

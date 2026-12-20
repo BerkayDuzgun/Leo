@@ -81,7 +81,7 @@ vec3 n=normalize(vN),v=normalize(cameraPosition-vW),s=normalize(sun),e=normalize
 vec2 g=vec2(texture2D(topoT,vUv+vec2(p.x,0.)).r-texture2D(topoT,vUv-vec2(p.x,0.)).r,texture2D(topoT,vUv+vec2(0.,p.y)).r-texture2D(topoT,vUv-vec2(0.,p.y)).r); // dağların gölgeli yüzü
 float rl=dot(normalize(n-(e*g.x+q*g.y)*2.6*relief),s)-dot(n,s);
 vec3 day=texture2D(dayT,vUv).rgb*(1.+clamp(rl*1.3,-.5,.6));
-gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,texture2D(waterT,vUv).r,n,v,s),1.);
+gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,texture2D(waterT,vUv).r,n,v,s,0.),1.);
 #include <colorspace_fragment>
 }`});
   G.earthMesh=new THREE.Mesh(new THREE.SphereGeometry(RE*KM,160,80),G.earthMat);G.earth.add(G.earthMesh);

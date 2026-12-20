@@ -130,6 +130,6 @@ function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   SPC.sun.position.copy(sv).multiplyScalar(1500);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
   {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
   _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
-  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*clamp(.12+(alt-.15)/1.1,.12,1)} // alçaktan bakınca yeryüzü görünsün
+  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*clamp(.12+(alt-.15)/1.1,.12,1)*(G.eye?clamp((G.eye.fov-10)/40,0,1):1)} // alçaktan bakınca yeryüzü görünsün
   SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.material.uniforms;a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((STM.show?STM_KP[STM.lv]*2.35-7.5:0)-a.sh.value)*.04}
   SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}

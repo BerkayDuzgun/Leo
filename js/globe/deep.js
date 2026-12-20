@@ -50,7 +50,7 @@ if(bump>0.){float b=hgt(p);vec3 X=dFdx(vW),Y=dFdy(vW),A=cross(Y,n),B=cross(n,X);
 {${col}}
 float d=dot(n,s),k=smoothstep(-.08,.35,d)*.25+max(d,0.)*.95;
 if(ring>0.){vec3 sl=normalize(transpose(mat3(modelMatrix))*s);float tt=-p.y/(abs(sl.y)<1e-4?1e-4:sl.y);vec3 hit=p+sl*tt;float r=length(hit.xz);if(tt>0.&&r>1.2&&r<2.3)k*=.45+.4*step(1.93,r)*step(r,2.03);}
-vec3 o=mix(c*(k+.015),c,e)+atm*pow(1.-max(dot(normalize(vN),v),0.),2.6)*smoothstep(-.25,.5,dot(normalize(vN),s));
+vec3 o=mix(c*(k+.015),c,e)+atm*pow(1.-clamp(dot(normalize(vN),v),0.,1.),2.6)*smoothstep(-.25,.5,dot(normalize(vN),s));
 gl_FragColor=vec4(o,1.);
 #include <colorspace_fragment>
 }`}))}

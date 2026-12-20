@@ -19,7 +19,7 @@ test('index.html içindeki her satır içi betiğin özeti güvenlik başlığı
   }
 });
 test('kodun istek attığı her adres güvenlik başlığında izinli', () => {
-  for (const u of ['celestrak.org', 'raw.githubusercontent.com', 'services.swpc.noaa.gov', 'api.frankfurter.dev', 'open.er-api.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) assert.ok(csp.includes('https://' + u), u);
+  for (const u of ['gibs.earthdata.nasa.gov', 'tiles.maps.eox.at', 'services.arcgisonline.com', 'server.arcgisonline.com', 'ibasemaps-api.arcgis.com', 'celestrak.org', 'raw.githubusercontent.com', 'services.swpc.noaa.gov', 'api.frankfurter.dev', 'open.er-api.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) assert.ok(csp.includes('https://' + u), u);
 });
 test('sayfanın çağırdığı yerel dosyaların hepsi var', () => {
   const f = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]); assert.ok(f.length > 25);
