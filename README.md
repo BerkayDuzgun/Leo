@@ -1,228 +1,282 @@
 <div align="center">
 
-# 🛰️ Low Earth Orbit İ.M.T.
+<a href="https://leo-pied-delta.vercel.app"><img src="docs/img/banner.jpg" alt="Low Earth Orbit İ.M.T.: Will your satellite business fly? Earth surrounded by tracked satellites and debris" width="100%"></a>
 
-**LEO İş Modeli Tasarımcısı:** uydu girişiminizi yörüngeye çıkmadan önce tarayıcınızda deneyin.
+<br>
 
-Yörüngeyi, uyduyu ve iş modelini girin. Araç finans, mühendislik, sürdürülebilirlik,<br>mevzuat ve çarpışma riskini birlikte hesaplayıp 100 üzerinden puanlasın.
+[![Open the site](https://img.shields.io/badge/Open_the_site-e4572e?style=for-the-badge)](https://leo-pied-delta.vercel.app)
 
-[**Siteyi aç**](https://leo-pied-delta.vercel.app) · [Ne kadar doğru?](#ne-kadar-doğru) · [Kullanım](#kullanım) · [Kurulum](#kurulum) · [Teknik belge](docs/TEKNIK.md)
+[![Tests](https://img.shields.io/github/actions/workflow/status/BerkayDuzgun/Leo/test.yml?label=tests)](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml)
+[![Satellite data](https://img.shields.io/github/actions/workflow/status/BerkayDuzgun/Leo/veri.yml?label=satellite%20data)](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml)
+![JavaScript, no framework](https://img.shields.io/badge/JavaScript-no_framework-f7df1e?logo=javascript&logoColor=black)
+![Three.js r170](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs)
+![7 languages](https://img.shields.io/badge/languages-7-0e7483)
+[![Apache 2.0 licence](https://img.shields.io/badge/licence-Apache_2.0-15223b)](LICENSE)
 
-![JavaScript](https://img.shields.io/badge/JavaScript-çerçevesiz-f7df1e?logo=javascript&logoColor=black)
-![Three.js](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs)
-![Dil](https://img.shields.io/badge/dil-7%20dil-2f6f8f)
-[![Lisans](https://img.shields.io/badge/lisans-Apache%202.0-15223b)](LICENSE)
-[![Testler](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/test.yml)
-[![Uydu verisi](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml/badge.svg)](https://github.com/BerkayDuzgun/Leo/actions/workflows/veri.yml)
-
-<img src="docs/img/arayuz.jpg" alt="Görev adımı, skorlar ve canlı 3B küre" width="900">
+[Features](#features) · [Tour](#tour) · [Accuracy](#how-accurate-is-it) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Data sources](#data-sources)
 
 </div>
 
-> **In English:** Low Earth Orbit İ.M.T. (*İş Modeli Tasarımcısı*, Turkish for "business model designer") is a browser-based early feasibility tool for low Earth orbit ventures. It scores orbit, finance, engineering, compliance and collision risk together, and shows about 22,000 tracked objects on a live 3D globe. Tested against the real results of two companies, its five-year revenue forecasts were 96.5% (Iridium NEXT) and 95.4% (Globalstar) accurate; profit was harder to predict ([details below](#ne-kadar-doğru)). The interface and reports are available in Turkish and English.
+**Low Earth Orbit İ.M.T.** is an early feasibility tool for satellite ventures. You describe the orbit, the satellite and the business model. It works out the finances, the engineering budgets, sustainability, compliance and collision risk together, and gives the project a score out of 100.
 
-## Neler yapar?
+It runs entirely in the browser, with nothing to install and no account. Your project stays on your device unless you choose to share a link. *İ.M.T.* stands for *İş Modeli Tasarımcısı*, Turkish for "business model designer".
 
-| | |
-|---|---|
-| 🌍 **Canlı küre** | Yaklaşık 22 bin uydu, roket gövdesi ve enkaz parçası gerçek konumunda |
-| 🛰️ **223 uydu ve roket modeli** | Gerçek ölçekte; yaklaşın, parçalarını tanıyın, göreve göre değişen içini açın |
-| ☁️ **Gerçek bulutlar ve gökyüzü** | NASA’nın son günlük bulut görüntüsü, 5044 gerçek yıldız, Ay ve Güneş yerinde |
-| 💥 **Çarpışma simülatörü** | Uydunuz gerçek bir nesneye çarparsa ne olur, kaç parça çıkar? |
-| ⚠️ **Gerçek yakın geçişler** | Bu hafta hangi uydular birbirine yaklaşıyor? Kürede izleyin |
-| 🚀 **Kaçınma manevrası** | Ne kadar önce, ne kadar itki ve yakıtla kurtulursunuz? |
-| ⛓️ **Zincirleme etki** | Kopan parçalar 50, 100 ve 200 yılda başka uyduları nasıl etkiler? |
-| 👁️ **Uydunun gözünden** | Kamera uydunun yerine geçer; yakınlaştırınca noktaya kilitlenip binaları ve yolları gösterir, gördüğü alan haritada işaretlenir |
-| 📏 **Boy karşılaştırma** | İki aracı ve bir insanı aynı ölçekte yan yana koyun: Sputnik ile Starlink gibi |
-| 🪐 **Derin uzay turu** | Voyager, Juno ve Cassini gibi sekiz araç, gittikleri yerde |
-| 🆘 **Afet senaryosu** | İzmir’de deprem olsa uydunuz ilk görüntüyü kaç dakikada indirir? |
-| 🌩️ **Güneş fırtınası** | G1’den G5’e: alçalma, konum kayması, fazladan yakıt ve artan çarpışma riski |
-| 🕰️ **1957’den bugüne** | Yörüngenin yıl yıl nasıl dolduğunu gösteren zaman çizgisi |
-| 🔭 **Gökyüzü** | Şu anda tepenizden hangi uydular geçiyor, hangileri düşmek üzere? |
-| ▶️ **Sunum modu** | Tek düğmeyle kendi kendine ilerleyen tam ekran tur |
-| 💰 **Finans** | NPV, IRR, geri dönüş süresi, üç senaryo, Monte Carlo, yatırım turları |
-| 📡 **Mühendislik** | Bağlantı, güç ve yakıt bütçesi, kapsama, yer istasyonu teması |
-| 🚦 **Risk ve uyum** | 18 risklik matris, mevzuat ve sürdürülebilirlik kontrol listeleri |
-| 📄 **Raporlar** | Detaylı PDF, risk raporu, yatırımcı özeti ve PowerPoint sunumu |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/interface-dark.jpg">
+  <img src="docs/img/interface-light.jpg" alt="The Mission step: nine business models, four scores at the top and the 3D globe on the right" width="100%">
+</picture>
 
-Site İngilizce açılır. Sağ üstten Türkçe, Almanca, Fransızca, İspanyolca, Portekizce ya da Fince seçebilirsiniz; seçiminiz siz değiştirene kadar hatırlanır.
+## Features
 
-Hesap açmak gerekmez. Projeniz tarayıcınızda kalır; isterseniz bağlantıyla paylaşırsınız.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## Ne kadar doğru?
+### 🌍 Orbit, as it is now
+- About 22,000 satellites, rocket bodies and pieces of debris at their computed positions
+- NASA cloud imagery from the last full day, 5,044 real stars, and the Moon and Sun in place
+- Close approaches expected this week, playable in 3D
+- What is passing overhead, and what is about to re-enter
 
-Siteyi iki gerçek şirketle sınadık. Her seferinde yalnızca başlangıç yılında bilinen değerleri girdik ve 5 yıllık tahmini, şirketin sonradan açıkladığı sonuçlarla karşılaştırdık.
+</td>
+<td width="50%" valign="top">
 
-| Doğruluk | Iridium NEXT, 2019–2023 | Globalstar, 2014–2018 |
-|---|---:|---:|
-| Yıllık gelir | %96,5 | %95,4 |
-| İşletme gideri (OpEx) | %88,7 | %90,5 |
-| Faaliyet kârı (EBITDA) | %92,6 | %58,9 |
-| **Üçünün ortalaması** | **%92,6** | **%81,6** |
-| Her yılı ilk yılın aynısı saysaydık | %87,2 | %74,9 |
-| Yörünge periyodu | %99,95 | %99,99 |
+### 🛰️ Spacecraft up close
+- 223 satellite, station and rocket models in real size
+- Part names, and a look inside that changes with the mission
+- Side-by-side size comparison with a person for scale
+- The view from any satellite, and an eight-stop deep space tour
 
-Globalstar'da kâr tahmini zayıf kaldı. Şirketin kâr payı ince olduğu için gelir ve giderdeki %5–10'luk hatalar, ikisinin farkı olan EBITDA'da katlandı. Kâr payı düşük projelerde tek sayıya değil, sitenin verdiği olasılık aralığına bakın.
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-### İlk sınama: Iridium NEXT
+### 💥 Risk and collisions
+- Slow-motion collisions with the NASA Standard Breakup Model
+- Avoidance manoeuvres: how early, how much push, how much propellant
+- Cascade effects over 50, 100 and 200 years
+- Solar storms from G1 to G5
+- A register and matrix of 18 risks
 
-Iridium NEXT, 780 km yükseklikte 66 uydulu bir haberleşme takımuydusu. Siteye yalnızca 2019 başında bilinen değerleri girdik ve 5 yıllık tahmini, şirketin açıkladığı 2019–2023 sonuçlarıyla karşılaştırdık.
+</td>
+<td valign="top">
 
-| Ne tahmin edildi? | Ortalama sapma | Doğruluk |
-|---|---:|---:|
-| Yıllık gelir | %3,5 | %96,5 |
-| Faaliyet kârı (EBITDA) | %7,4 | %92,6 |
-| İşletme gideri (OpEx) | %11,3 | %88,7 |
-| **Finansal tahmin, üçünün ortalaması** | **%7,4** | **%92,6** |
-| Yörünge periyodu (100,45 dk; gerçekte ~100,4 dk) | %0,05 | %99,95 |
+### 💰 Business and engineering
+- NPV, IRR, payback, three scenarios and a 1,500-trial Monte Carlo run
+- Funding rounds, market size and launch vehicle comparison
+- Link, power and propellant budgets, coverage and ground contact
+- Compliance and sustainability checklists
+- PDF, PowerPoint and web reports
 
-Doğruluk, 100'den ortalama mutlak yüzde hatanın (MAPE) çıkarılmasıyla bulundu.
+</td>
+</tr>
+</table>
 
-### Yıl yıl sonuçlar (milyon $)
+## Tour
 
-| Yıl | Gelir: gerçek | Gelir: site | Sapma | EBITDA: gerçek | EBITDA: site | Sapma |
-|---|---:|---:|---:|---:|---:|---:|
-| 2019 | 560,4 | 560,0 | −%0,1 | 331,7 | 330,0 | −%0,5 |
-| 2020 | 583,4 | 602,0 | +%3,2 | 355,6 | 372,0 | +%4,6 |
-| 2021 | 614,5 | 647,2 | +%5,3 | 378,2 | 417,2 | +%10,3 |
-| 2022 | 721,0 | 695,7 | −%3,5 | 424,0 | 465,7 | +%9,8 |
-| 2023 | 790,7 | 747,9 | −%5,4 | 463,1 | 517,9 | +%11,8 |
-| **Toplam** | **3.270,0** | **3.252,7** | **−%0,5** | **1.952,6** | **2.102,7** | **+%7,7** |
+### See what is already up there
 
-**Bu sonuç nasıl okunmalı?**
+Positions come from [CelesTrak](https://celestrak.org) tracking data and are computed with the SGP4 model. Drag to turn the globe, scroll to zoom towards the pointer, and click any dot to see what it is.
 
-- İlk yılın geliri ve gideri zaten girdiydi. Yalnız 2.–5. yıllara bakılırsa finansal doğruluk **%90,8** olur.
-- Her yıl ilk yılın aynısı varsayılsaydı ortalama sapma %12,8 olurdu; sitede %7,4.
-- En zayıf nokta giderdir. Site yıllık gideri sabit tutar; gerçek gider 2023'te 327,6 milyon dolara çıktı ve o yılki sapma %29,8 oldu.
-- Gelir tahmini, girdiğiniz büyüme oranına bağlıdır. Burada %7,5 girildi; gerçekte ortalama %9,0 oldu.
+<img src="docs/img/orbits.jpg" alt="Low Earth orbit up close, and the wider view out to the geostationary ring" width="100%">
 
-Site ayrıca yatırımın 5 yılda geri dönmeyeceğini ve 780 km'deki Iridium 33 ile Kosmos 2251 enkazını doğru gösterdi.
+### Take a satellite apart
+
+Click the search box and pick one of the **Highlights**, such as the ISS, Hubble or TÜRKSAT 6A. Part names explain what each piece does. **Show inside** opens the body and reveals the hardware that suits its mission.
+
+<img src="docs/img/inspect.jpg" alt="TÜRKSAT 6A with labelled parts, and the same satellite with its interior visible" width="100%">
 
 <details>
-<summary><b>Sınamayı tekrarlamak için girdiler ve kaynaklar</b></summary>
+<summary><b>Model gallery: 30 of the 223 models</b></summary>
 <br>
 
-| Girdi | Değer |
+<img src="docs/img/models.jpg" alt="Thirty spacecraft models, from Sputnik 1 and Apollo to the James Webb telescope and Starship" width="100%">
+
+| Group | Some of the models |
 |---|---|
-| Yörünge | 780 km, 86,4° eğim, 6 düzlemde 66 uydu |
-| Uydu kütlesi | 860 kg |
-| Yatırım | 3.000 milyon $ (fırlatma 510, geliştirme ve üretim 2.300, yer segmenti 190) |
-| İlk yıl geliri / gideri | 560 / 230 milyon $ |
-| Gelir büyümesi / iskonto | %7,5 / %10 |
-| Ufuk | 5 yıl |
+| Communications and navigation | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT 3A, 4A and 6A, Inmarsat, GPS, GLONASS, Galileo, BeiDou, NavIC |
+| Earth observation | Landsat, GÖKTÜRK-2, İMECE, ICEYE, NISAR, Sentinel-1, GOES, Meteosat, SWOT, ICESat-2, GRACE-FO, MetOp, Envisat |
+| Astronomy and science | Hubble class, James Webb, Chandra, Gaia, Euclid, Kepler, TESS, Planck, SDO, SOHO, Fermi |
+| Small satellites and servicing | Dove, Lemur-2, HawkEye 360, GHGSat, LightSail, BİLSAT-1, İTÜpSAT1, MEV, ADRAS-J |
+| Stations and crew vehicles | ISS, Tiangong, Mir, Skylab, Salyut, Soyuz, Shenzhou, Crew Dragon, Starliner, Orion, Space Shuttle, Buran, Starship |
+| Deep space | Voyager, Cassini, Juno, Parker, New Horizons, Rosetta, Lucy, Europa Clipper, JUICE, DART, Psyche, BepiColombo, Venera |
+| Early spaceflight | Sputnik 1, Explorer 1, Vanguard 1, Vostok 1, Mercury, Gemini, Apollo, Corona, TIROS-1, Telstar 1 |
+| Rocket stages | Falcon 9, Centaur, Zenit-2, Long March, Delta II and IV, Fregat, Electron, Ariane 4, 5 and 6, H-IIA, Saturn V, Vulcan, New Glenn, Vega |
 
-Canlı uydu takibi ve uzay havası verisi kapalı tutuldu; böylece bugünün bilgisi 2019 hesabına karışmadı. Gerçek OpEx, gelirden operasyonel EBITDA çıkarılarak bulundu.
-
-Iridium'un açıklamaları (sec.gov): [2018 sonuçları ve 2019 beklentisi](https://www.sec.gov/Archives/edgar/data/1418819/000119312519055501/d715493dex991.htm), [2018 yıllık raporu](https://www.sec.gov/Archives/edgar/data/1418819/000141881919000005/irdm_12312018x10k.htm), [2020 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000119312521037283/d130609dex991.htm), [2022 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000141881923000008/pressreleaseq42022.htm), [2023 sonuçları](https://www.sec.gov/Archives/edgar/data/1418819/000141881924000006/pressreleaseq42023.htm).
+Sizes are close to the published figures. Surface detail is illustrative.
 
 </details>
 
-### İkinci sınama: Globalstar
+### Look through a satellite's eyes
 
-Globalstar, 1.414 km yükseklikte 24 yeni uydusunu 2013'te tamamladı. Tek bir kural kullandık: 2013'ün gelir artışı (%8,4) sürer, gider 2013 düzeyinde kalır. İlk yılın geliri de tahmindir.
+The camera takes the satellite's place. Look to the horizon, or zoom in and lock on to a spot on the ground while the satellite moves on at about 7 km a second. The ground image is an archive picture, not a live one.
 
-| Yıl | Gelir: gerçek | Gelir: site | Sapma | EBITDA: gerçek | EBITDA: site | Sapma |
-|---|---:|---:|---:|---:|---:|---:|
-| 2014 | 90,1 | 89,7 | −%0,4 | 17,4 | 18,8 | +%8,0 |
-| 2015 | 90,5 | 97,2 | +%7,4 | 16,0 | 26,3 | +%64,6 |
-| 2016 | 96,9 | 105,4 | +%8,8 | 20,5 | 34,5 | +%68,1 |
-| 2017 | 112,7 | 114,2 | +%1,4 | 32,2 | 43,3 | +%34,7 |
-| 2018 | 130,1 | 123,8 | −%4,9 | 40,6 | 52,9 | +%30,4 |
-| **Toplam** | **520,2** | **530,2** | **+%1,9** | **126,7** | **175,9** | **+%38,8** |
+<img src="docs/img/satellite-view.jpg" alt="The horizon seen from orbit, and İstanbul seen from a satellite" width="100%">
 
-İki sınamada da en zayıf nokta giderdi: site yıllık gideri sabit tutar, gerçekte gider artar. İki şirket küçük bir örnektir ve ikisi de haberleşme uydusu işletir; başka projelerde oran farklı çıkabilir.
+### Watch a collision, one millisecond at a time
+
+This is Iridium 33 hitting Cosmos 2251 on 10 February 2009 at 11.55 km a second. Run the same simulation with your own satellite and any object on the globe, then follow the fragments for an hour, a day, a month or a year.
+
+<div align="center">
+<img src="docs/img/collision.webp" alt="Animation: two satellites meet in slow motion and break into hundreds of fragments" width="800">
+</div>
+
+### Look back to 1957, and 200 years ahead
+
+The timeline shows how orbit filled up, year by year. The cascade model asks what happens next if launches carry on as today, if everyone follows good practice, or if launches stop.
+
+<img src="docs/img/timeline.jpg" alt="Every tracked object in orbit in 2026, and a simulated future with more debris" width="100%">
+
+### Put the risks in order
+
+The register combines space and business risks, ranks them and places them on a matrix. Next to it are this week's closest approaches from CelesTrak SOCRATES; **Watch in 3D** takes both objects to the moment they pass.
+
+<img src="docs/img/risk.jpg" alt="Risk register with a likelihood and impact matrix, and a table of close approaches" width="100%">
+
+### Test the money
+
+Scores and charts update as you type. Three scenarios, a sensitivity chart and a Monte Carlo run show how much the result depends on your assumptions.
+
+<img src="docs/img/finance.jpg" alt="Cash flow for three scenarios, sensitivity bars, Monte Carlo distribution and scenario table" width="100%">
+
+### Check that the design works
+
+See where the satellite passes, when it can talk to a ground station, and whether the power, link and propellant budgets close. The disaster scenario estimates how soon your constellation could deliver a first image after an earthquake.
+
+<img src="docs/img/engineering.jpg" alt="Ground track map, disaster response estimate and power budget" width="100%">
+
+### Travel further out
+
+Put two spacecraft and a person next to each other, or visit eight probes at the places they explored.
+
+<img src="docs/img/deep-space.jpg" alt="The ISS beside Sputnik 1, Parker at the Sun, Juno at Jupiter and Cassini at Saturn" width="100%">
+
+### Take the report with you
+
+| Output | Format | Contents |
+|---|---|---|
+| **Detailed report** | PDF, about 30 pages | Every result with charts, method, glossary and all inputs |
+| **Risk report** | PDF or web page, about 25 pages | All 18 risks, collision odds, cascade effects and how much each measure helps |
+| **Investor brief** | PDF, 1 page | Score, key figures, strengths, weaknesses and next steps |
+| **Slides** | PDF or PowerPoint, 17 to 19 slides | The whole project, ready to present and edit |
+
+<img src="docs/img/reports.jpg" alt="Pages from the detailed report, the investor brief and the slide deck" width="100%">
+
+### Use it on your phone
+
+<img src="docs/img/phone.jpg" alt="The site, the full-screen globe and TÜRKSAT 6A on a phone" width="100%">
+
+## How accurate is it?
+
+We tested the forecasts against two real companies. Each time we entered only what was known at the start, let the tool forecast five years, and compared the result with what the company later reported.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/accuracy-dark.svg">
+  <img src="docs/img/accuracy-light.svg" alt="Forecast and actual revenue for Iridium NEXT, 2019 to 2023, and Globalstar, 2014 to 2018" width="100%">
+</picture>
+
+| Accuracy | Iridium NEXT, 2019–2023 | Globalstar, 2014–2018 |
+|---|---:|---:|
+| Annual revenue | 96.5% | 95.4% |
+| Operating cost (OpEx) | 88.7% | 90.5% |
+| Operating profit (EBITDA) | 92.6% | 58.9% |
+| **Average of the three** | **92.6%** | **81.6%** |
+| If every year had simply repeated the first | 87.2% | 74.9% |
+| Orbital period | 99.95% | 99.99% |
+
+Accuracy is 100 minus the mean absolute percentage error.
+
+> [!IMPORTANT]
+> Profit is the hardest number to forecast. Globalstar had a thin margin, so errors of 5–10% in revenue and cost grew much larger in EBITDA, which is the difference between them. For low-margin projects, look at the probability range and not at a single figure.
+
+Two companies are a small sample, and both run communications satellites. Other kinds of project may turn out differently.
 
 <details>
-<summary><b>Girdiler ve kaynaklar</b></summary>
+<summary><b>Iridium NEXT: yearly results, inputs and sources</b></summary>
 <br>
 
-| Girdi | Değer |
+A communications constellation of 66 satellites at 780 km. Figures are in million US dollars.
+
+| Year | Revenue: actual | Revenue: forecast | Error | EBITDA: actual | EBITDA: forecast | Error |
+|---|---:|---:|---:|---:|---:|---:|
+| 2019 | 560.4 | 560.0 | −0.1% | 331.7 | 330.0 | −0.5% |
+| 2020 | 583.4 | 602.0 | +3.2% | 355.6 | 372.0 | +4.6% |
+| 2021 | 614.5 | 647.2 | +5.3% | 378.2 | 417.2 | +10.3% |
+| 2022 | 721.0 | 695.7 | −3.5% | 424.0 | 465.7 | +9.8% |
+| 2023 | 790.7 | 747.9 | −5.4% | 463.1 | 517.9 | +11.8% |
+| **Total** | **3,270.0** | **3,252.7** | **−0.5%** | **1,952.6** | **2,102.7** | **+7.7%** |
+
+**Reading the result**
+
+- First-year revenue and cost were inputs. Counting only years 2 to 5, financial accuracy is **90.8%**.
+- Cost is the weakest point. The tool keeps annual cost flat; the real figure rose to $327.6 million in 2023, an error of 29.8% for that year.
+- Revenue depends on the growth rate you enter. We entered 7.5%; the real average was 9.0%.
+- The tool also correctly showed that the investment would not pay back within five years, and it flagged the Iridium 33 and Cosmos 2251 debris near 780 km.
+
+| Input | Value |
 |---|---|
-| Yörünge | 1.414 km, 52° eğim, 8 düzlemde 24 uydu, her biri 700 kg |
-| Yatırım | 1.070,7 milyon $ (uydu ve diğer 683,2, fırlatma 255,9, yer ağı 131,6) |
-| İlk yıl geliri / gideri | 89,66 / 70,86 milyon $ |
-| Gelir büyümesi / iskonto | %8,4 / %10 |
-| Ufuk | 5 yıl |
+| Orbit | 780 km, 86.4° inclination, 66 satellites in 6 planes |
+| Satellite mass | 860 kg |
+| Investment | $3,000 million (launch 510, development and build 2,300, ground segment 190) |
+| First-year revenue / cost | $560 million / $230 million |
+| Revenue growth / discount rate | 7.5% / 10% |
+| Horizon | 5 years |
 
-Yörünge periyodunun gerçek değeri, CelesTrak kayıtlarındaki 23 uydunun ortak periyodudur (114,081 dk; site 114,089 dk).
+Satellite tracking and space weather were switched off, so that today's data could not leak into a 2019 forecast. Actual OpEx is revenue minus operational EBITDA. The real orbital period is about 100.4 minutes; the tool gives 100.45.
 
-Globalstar'ın açıklamaları: [2013 yıllık raporu](https://www.sec.gov/Archives/edgar/data/0001366868/000114420414014640/v369443_10k.htm), [2014 sonuçları](https://www.sec.gov/Archives/edgar/data/0001366868/000136686815000010/gsat20141231-ex991.htm), [2015 yıllık raporu](https://www.sec.gov/Archives/edgar/data/0001366868/000136686816000113/gsat-20151231x10k.htm), [2017 sonuçları](https://www.sec.gov/Archives/edgar/data/0001366868/000136686818000005/gsat20171231-ex991.htm), [2018 yıllık raporu](https://www.sec.gov/Archives/edgar/data/1366868/000136686819000020/gsat-20181231x10k.htm).
+Iridium filings on sec.gov: [2018 results and 2019 outlook](https://www.sec.gov/Archives/edgar/data/1418819/000119312519055501/d715493dex991.htm), [2018 annual report](https://www.sec.gov/Archives/edgar/data/1418819/000141881919000005/irdm_12312018x10k.htm), [2020 results](https://www.sec.gov/Archives/edgar/data/1418819/000119312521037283/d130609dex991.htm), [2022 results](https://www.sec.gov/Archives/edgar/data/1418819/000141881923000008/pressreleaseq42022.htm), [2023 results](https://www.sec.gov/Archives/edgar/data/1418819/000141881924000006/pressreleaseq42023.htm).
 
 </details>
 
-### Çarpışma ve enkaz modeli
+<details>
+<summary><b>Globalstar: yearly results, inputs and sources</b></summary>
+<br>
 
-Parçalanma modelinin sonucu, yaşanmış üç olayda yörüngede kalan enkaz oranıyla karşılaştırıldı:
+Globalstar completed its 24 new satellites at 1,414 km in 2013. We used one rule: revenue keeps growing at the 2013 rate (8.4%) and cost stays at its 2013 level. First-year revenue is therefore a forecast too. Figures are in million US dollars.
 
-| Olay | Geçen süre | Model | Gözlem | Uyum |
+| Year | Revenue: actual | Revenue: forecast | Error | EBITDA: actual | EBITDA: forecast | Error |
+|---|---:|---:|---:|---:|---:|---:|
+| 2014 | 90.1 | 89.7 | −0.4% | 17.4 | 18.8 | +8.0% |
+| 2015 | 90.5 | 97.2 | +7.4% | 16.0 | 26.3 | +64.6% |
+| 2016 | 96.9 | 105.4 | +8.8% | 20.5 | 34.5 | +68.1% |
+| 2017 | 112.7 | 114.2 | +1.4% | 32.2 | 43.3 | +34.7% |
+| 2018 | 130.1 | 123.8 | −4.9% | 40.6 | 52.9 | +30.4% |
+| **Total** | **520.2** | **530.2** | **+1.9%** | **126.7** | **175.9** | **+38.8%** |
+
+| Input | Value |
+|---|---|
+| Orbit | 1,414 km, 52° inclination, 24 satellites in 8 planes, 700 kg each |
+| Investment | $1,070.7 million (satellites and other 683.2, launch 255.9, ground network 131.6) |
+| First-year revenue / cost | $89.66 million / $70.86 million |
+| Revenue growth / discount rate | 8.4% / 10% |
+| Horizon | 5 years |
+
+The real orbital period is the one shared by 23 satellites in the CelesTrak records (114.081 minutes; the tool gives 114.089).
+
+Globalstar filings on sec.gov: [2013 annual report](https://www.sec.gov/Archives/edgar/data/0001366868/000114420414014640/v369443_10k.htm), [2014 results](https://www.sec.gov/Archives/edgar/data/0001366868/000136686815000010/gsat20141231-ex991.htm), [2015 annual report](https://www.sec.gov/Archives/edgar/data/0001366868/000136686816000113/gsat-20151231x10k.htm), [2017 results](https://www.sec.gov/Archives/edgar/data/0001366868/000136686818000005/gsat20171231-ex991.htm), [2018 annual report](https://www.sec.gov/Archives/edgar/data/1366868/000136686819000020/gsat-20181231x10k.htm).
+
+</details>
+
+<details>
+<summary><b>Collision model: compared with three real events</b></summary>
+<br>
+
+The table shows the share of fragments still in orbit after the time given.
+
+| Event | Time since | Model | Observed | Match |
 |---|---|---:|---:|---|
-| Fengyun-1C (2007) | 9,8 yıl | %79–83 | %83 | iyi |
-| Iridium–Cosmos (2009) | ~7 yıl | %76–77 | %58–68 | biraz yüksek |
-| Cosmos 1408 (2021) | 2,75 yıl | %12–17 | %37 | zayıf |
+| Fengyun-1C (2007) | 9.8 years | 79–83% | 83% | good |
+| Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
+| Cosmos 1408 (2021) | 2.75 years | 12–17% | 37% | poor |
 
-Yöntem ve varsayımlar [teknik belgede](docs/TEKNIK.md#model-ne-kadar-tutuyor) anlatılır.
-
-## Yakından bakın
-
-### Dünya'nın çevresinde ne var?
-
-Alçak yörüngedeki uydular, sabit yörünge halkası (sarı), roket gövdeleri (gri) ve enkaz (kırmızı) aynı kürede. Konumlar [CelesTrak](https://celestrak.org) verisinden SGP4 ile hesaplanır.
-
-![Alçak yörünge kabuğu ve sabit yörünge halkası](docs/img/yorungeler.jpg)
-
-### Bir uyduyu inceleyin
-
-Arama kutusuna tıklayın, **Öne çıkanlar** listesinden birini seçin: TÜRKSAT 6A, GÖKTÜRK-1, İMECE, ISS, Hubble… Parça adlarına tıklayınca her birinin ne işe yaradığı yazar.
-
-![TÜRKSAT 6A'nın parça adlarıyla incelenmesi](docs/img/inceleme.jpg)
-
-<details>
-<summary><b>Model galerisi</b></summary>
-<br>
-
-![On altı örnek model](docs/img/modeller.jpg)
-
-| Grup | Modellerden bazıları |
-|---|---|
-| Haberleşme ve konumlama | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT 3A, 4A ve 6A, Inmarsat, GPS, GLONASS, NavIC, Molniya |
-| Gözlem ve bilim | Landsat, GÖKTÜRK-1 tipi, ICEYE, NISAR, GOES, Meteosat, SWOT, GRACE-FO, Hubble, Fermi, XMM-Newton, LAGEOS, Sentinel-1, MetOp, Envisat, Gaia, Euclid, ICESat-2, TESS, Kepler, SDO, SOHO, Planck |
-| Küçük uydular ve servis | Dove, Lemur-2, HawkEye 360, mikro uydu, servis aracı, MEV, GHGSat, cep uydusu, güneş yelkenlisi, BİLSAT-1, İTÜpSAT1, Fergani |
-| İstasyonlar ve araçlar | ISS, Tiangong, Soyuz, Cygnus, Tianzhou, Crew Dragon, Starliner, Orion, HTV, ATV, Shenzhou, Starship |
-| Derin uzay | Voyager, Cassini, New Horizons, Juno, Parker, Rosetta, Lucy, Europa Clipper, JUICE, DART, Psyche, BepiColombo, Venera |
-| Uzay tarihi | Sputnik 1, Explorer 1, Vostok 1, Gemini, Apollo, Salyut, Skylab, Corona, TIROS-1, Mercury, Buran |
-| Roketler | Falcon 9, Centaur, Zenit-2, Uzun Yürüyüş, Delta II, Fregat, Block DM, Electron, Ariane 5 ve 6, H-IIA, Saturn V, Vulcan, New Glenn, Vega |
-
-Modeller gerçek ölçektedir. Biçimleri yayımlanmış ölçülere yakındır, yüzey ayrıntıları temsilidir.
+The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TEKNIK.md#model-ne-kadar-tutuyor) (in Turkish).
 
 </details>
 
-### Boylarını karşılaştırın, derin uzaya gidin
+## Quick start
 
-Kürenin altındaki **Boy karşılaştır** düğmesi iki aracı ve 1,75 m boyunda bir insanı yan yana koyar. **Derin uzay turu** sekiz aracı gittikleri gök cisminin önünde kısa anlatımla gösterir.
-
-![Sputnik ile ISS yan yana, Juno ve Jüpiter, Cassini ve Satürn, uydunun gözünden ufuk](docs/img/derin-uzay.jpg)
-
-### Çarpışmayı izleyin
-
-Ağır çekimde temas anı ve ardından parçaların yörüngeye yayılması. Parçalanma, NASA Standart Parçalanma Modeli'ne göre hesaplanır. Iridium–Cosmos (2009) gibi yaşanmış olaylar tek tıkla açılır.
-
-![İki uydunun temas anı](docs/img/carpisma.png)
-
-### Raporu indirin
-
-Aynı verilerden PDF raporu, risk raporu, tek sayfalık yatırımcı özeti ve düzenlenebilir sunum çıkar.
-
-![Otomatik üretilen sunumdan altı slayt](docs/img/sunum.png)
-
-### Telefondan gezin
-
-Küreyi tam ekran açın: tek parmakla döndürün, iki parmakla ya da **+** ve **−** düğmeleriyle yaklaşın, bir uyduya dokunup inceleyin.
-
-![Telefonda ana sayfa, tam ekran küre ve TÜRKSAT 6A](docs/img/telefon.jpg)
-
-## Kurulum
-
-Denemek için kurulum gerekmez: [siteyi açın](https://leo-pied-delta.vercel.app). Kendi bilgisayarınızda çalıştırmak için [Node.js](https://nodejs.org) 18 veya üstü yeterlidir; `npm install` yoktur.
+To try it, just [open the site](https://leo-pied-delta.vercel.app). To run it on your own computer you need [Node.js](https://nodejs.org) 18 or later. There are no packages to install.
 
 ```bash
 git clone https://github.com/BerkayDuzgun/Leo.git
@@ -230,89 +284,121 @@ cd Leo
 npm run dev
 ```
 
-Ardından tarayıcıda `http://localhost:5173` adresini açın.
+Then open `http://localhost:5173`. The globe and satellite data need an internet connection the first time.
 
-| Komut | Ne yapar? |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Yerel sunucuyu başlatır, dosya değişince sayfayı yeniler |
-| `npm test` | Hesap, veri okuma ve çarpışma testlerini çalıştırır |
-| `npm run build` | Her şeyi tek HTML dosyasında toplar (`dist/`) |
-| `npm run veri` | Siteyle gelen uydu verisini yeniler |
+| `npm run dev` | Starts a local server and reloads the page when a file changes |
+| `npm test` | Runs the calculation, data and collision tests |
+| `npm run build` | Packs everything into a single HTML file in `dist/` |
+| `npm run veri` | Refreshes the satellite data that ships with the site |
 
-İlk açılışta 3B küre ve uydu verisi için internet gerekir.
+**Install it as an app:** press **Install app** on the site. If you don't see the button, choose *Add to Home Screen* in the browser menu (on iPhone: Safari → Share). The installed app also opens offline, using the last saved data.
 
-### Telefona veya bilgisayara yükleme
+## Using it
 
-Siteyi açıp **Uygulamayı yükle** düğmesine basın. Düğme görünmüyorsa tarayıcı menüsünden **Ana ekrana ekle**'yi seçin (iPhone'da Safari → Paylaş). Yüklenen uygulama internet yokken de son kaydedilen verilerle açılır.
+1. **Mission:** choose a business model, altitude, inclination and number of satellites.
+2. **Engineering, Sustainability, Finance, Compliance:** fill in what you know. The scores change as you type.
+3. **Risk:** look at the neighbours in your orbit and run a collision.
+4. **Plan:** set the schedule and milestones.
+5. **Results:** see what to fix first and download the report.
+6. **Compare:** put saved designs side by side.
 
-## Kullanım
+> [!TIP]
+> Not sure where to start? On the first step, press **Fill typical values for this model**. To show your project to someone, press **▶ Presentation** for a full-screen tour that runs by itself.
 
-1. **Görev:** İş modelini, irtifayı, eğimi ve uydu sayısını seçin.
-2. **Mühendislik, Sürdürülebilirlik, Finans, Mevzuat:** Alanları doldurun. Skorlar siz yazdıkça değişir.
-3. **Risk:** Komşu nesneleri inceleyin, çarpışma simülasyonunu başlatın.
-4. **Plan:** Takvimi ve kilometre taşlarını belirleyin.
-5. **Sonuç:** Raporunuzu indirin.
-6. **Karşılaştır:** Kayıtlı tasarımları yan yana görün.
+<details>
+<summary><b>Globe and presentation controls</b></summary>
+<br>
 
-Projenizi birine göstermek için sağ üstteki **▶ Sunum** düğmesine basın. Boşluk duraklatır, ok tuşları sahne değiştirir, `Esc` çıkar.
+| Action | Mouse or keyboard | Touch |
+|---|---|---|
+| Turn the Earth | Drag | One finger |
+| Zoom | Scroll wheel | Two fingers, or **+** and **−** |
+| Select an object | Click | Tap |
+| Follow an object | Double-click | Double-tap |
+| Pause time (full screen) | Space | Pause button |
+| Leave the current view | `Esc` | ✕ button |
+| Change presentation scene | ← and → | Arrow buttons |
 
-Nereden başlayacağınızı bilmiyorsanız ilk adımdaki **Bu model için tipik değerleri doldur** düğmesini kullanın.
+</details>
 
-## Nasıl çalışır?
+The site opens in English. You can switch to Turkish, German, French, Spanish, Portuguese or Finnish at the top right, and your choice is remembered.
+
+### How the score is built
+
+| Part | Weight | What it looks at |
+|---|---:|---|
+| Finance | 40% | Payback, present value, return, the pessimistic scenario and how varied the revenue is |
+| Compliance | 25% | Mandatory and recommended items on the regulatory checklist |
+| Sustainability | 20% | Debris and disposal, energy use and environmental impact |
+| Risk resilience | 15% | Seven space risks, such as debris, drag, radiation and communications |
+
+## How it works
 
 ```mermaid
 flowchart LR
-  A[CelesTrak<br>uydu verisi] --> B[SGP4<br>konum hesabı]
-  B --> C[3B küre]
-  B --> D[Risk ve<br>çarpışma]
-  E[Sizin<br>girdileriniz] --> F[Hesaplar ve<br>skorlar]
+  A[CelesTrak<br>orbit data] --> B[SGP4<br>positions]
+  B --> C[3D globe]
+  B --> D[Risk and<br>collisions]
+  E[Your inputs] --> F[Calculations<br>and scores]
   D --> F
-  F --> G[PDF, sunum,<br>HTML rapor]
+  F --> G[PDF, slides,<br>web report]
 ```
 
-Çerçeve ve derleme adımı yoktur; düz JavaScript, HTML ve CSS'tir. Küre için Three.js, yörünge için satellite.js, PDF için jsPDF kullanılır. Bütün hesaplar tarayıcıda yapılır.
+The site is plain JavaScript, HTML and CSS, with no framework and no build step. [Three.js](https://threejs.org) draws the globe, [satellite.js](https://github.com/shashwatak/satellite-js) propagates the orbits and [jsPDF](https://github.com/parallax/jsPDF) writes the PDFs. All calculations run in the browser.
 
 ```
-index.html    sayfa
-css/          stiller
-js/core/      hesaplar (yörünge, finans, skorlar)
-js/ui/        formlar, paneller, grafikler
-js/globe/     3B küre, modeller, çarpışma
-js/tle/       uydu verisi
-js/report/    PDF, sunum ve HTML raporlar
-tools/        geliştirme sunucusu, derleyici, veri indirici
-tests/        testler
+index.html    the page
+css/          styles
+js/core/      calculations: orbit, finance, scores
+js/ui/        forms, panels and charts
+js/globe/     3D globe, spacecraft models, collisions
+js/tle/       satellite tracking data
+js/report/    PDF, slides and web reports
+js/i18n/      translations
+tools/        development server, bundler, data fetcher
+tests/        automated tests
+docs/         technical notes and images
 ```
 
-Dosya dosya açıklama, çarpışma ve zincirleme etki yöntemi, modelin gerçek olaylarla karşılaştırması ve veri önbelleği [teknik belgede](docs/TEKNIK.md) anlatılır.
+A file-by-file guide, the collision and cascade methods, and the caching rules are in the [technical notes](docs/TEKNIK.md) (in Turkish).
 
-## Veri kaynakları
+## Data sources
 
-| Kaynak | Ne için? |
+| Source | Used for |
 |---|---|
-| [CelesTrak](https://celestrak.org) | Uydu, roket gövdesi ve enkaz yörüngeleri |
-| [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) | Önümüzdeki 7 günün yakın geçişleri |
-| [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Yakından Dünya görüntüsü ve bulutlar |
-| [Sentinel-2 cloudless](https://s2maps.eu), EOX IT Services GmbH (2016–2017 değiştirilmiş Copernicus Sentinel verisi içerir) | Yakından Dünya görüntüsü (10 m ayrıntı) |
-| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics, GIS User Community) | Çok yakından Dünya görüntüsü (bina düzeyi); yayındaki sitede ArcGIS anahtarı ister |
-| [NOAA SWPC](https://www.swpc.noaa.gov) | Güneş aktivitesi |
-| [J. McDowell, GCAT](https://www.planet4589.org/space/stats/acdec.html) | Terk edilmiş gövde ve parça sayıları |
-| [Frankfurter](https://frankfurter.dev), [ExchangeRate-API](https://www.exchangerate-api.com) | Döviz kurları |
+| [CelesTrak](https://celestrak.org) | Orbits of satellites, rocket bodies and debris |
+| [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) | Close approaches in the next seven days |
+| [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Earth imagery and clouds |
+| [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017) | Closer ground imagery, 10 m per pixel |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics, GIS User Community) | Building-level imagery. On by default only on localhost; a published site needs an ArcGIS key in `js/globe/tiles.js` |
+| [NOAA SWPC](https://www.swpc.noaa.gov) | Solar activity |
+| [J. McDowell, GCAT](https://www.planet4589.org/space/stats/acdec.html) | Counts of abandoned bodies and parts |
+| [Frankfurter](https://frankfurter.dev), [ExchangeRate-API](https://www.exchangerate-api.com) | Exchange rates |
 
-Fırlatma fiyatları ve kapasiteleri Aralık 2026'daki kamuya açık kaynaklardan alınmış yaklaşık değerlerdir.
+Launch prices and capacities are approximate and come from public sources as of December 2026.
 
-## Sınırlar
+## Limits
 
-Sonuçlar yaklaşık modellere dayanır; eğitim ve ön fizibilite içindir. Operasyonel çarpışma analizi, mühendislik kararı ya da yatırım tavsiyesi olarak kullanmayın.
+> [!WARNING]
+> The results come from approximate models and are meant for education and early feasibility work. Don't use them for operational collision analysis, engineering decisions or investment advice.
 
-## Lisans
+## Licence
 
-Low Earth Orbit İ.M.T., [Apache Lisansı 2.0](LICENSE) ile yayımlanır. Aşağıdaki özet bilgi içindir; bağlayıcı olan lisans metnidir.
+Low Earth Orbit İ.M.T. is released under the [Apache License 2.0](LICENSE). This summary is for information only; the licence text is what applies.
 
-| Yapabilirsiniz | Yapmanız gereken | Kapsam dışı |
+| You may | You must | Not included |
 |---|---|---|
-| Ticari olanlar dahil kullanmak | Lisansın bir kopyasını ve [NOTICE](NOTICE) dosyasındaki bildirimleri eklemek | Garanti yoktur, yazılım olduğu gibi sunulur |
-| Değiştirmek ve dağıtmak | Değiştirdiğiniz dosyalarda bunu belirtmek | Geliştirici, doğan zarardan sorumlu tutulamaz |
-| Katkıların patentlerini bu yazılım içinde kullanmak | Telif ve atıf bildirimlerini korumak | Low Earth Orbit İ.M.T. adını marka olarak kullanma hakkı verilmez |
+| Use it, commercially too | Include the licence and the notices in [NOTICE](NOTICE) | Any warranty: the software is provided as is |
+| Change and distribute it | State which files you changed | Liability of the authors for damages |
+| Use contributors' patents within this software | Keep copyright and attribution notices | Rights to the Low Earth Orbit İ.M.T. name as a trademark |
 
-Uydu verileri, NASA görüntüleri, fontlar ve kütüphaneler kendi koşullarına tabidir; listesi [NOTICE](NOTICE) dosyasındadır. 19 Aralık 2026'dan önce yayımlanan sürümler MIT lisanslıdır.
+Satellite data, NASA imagery, fonts and libraries have their own terms, listed in [NOTICE](NOTICE). Versions published before 19 December 2026 are under the MIT licence.
+
+<div align="center">
+<br>
+
+**[Design your mission →](https://leo-pied-delta.vercel.app)**
+
+</div>
