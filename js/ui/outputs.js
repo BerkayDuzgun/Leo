@@ -30,7 +30,7 @@ function orbitNotes(R){ // [ton, başlık, açıklama]: hem panel hem rapor kull
   return n}
 function outMission(R){
   const o=R.o,n=orbitNotes(R).map(a=>li(...a));
-  $('#out-mission').innerHTML=`<div class="card"><h3>${L('İrtifa cetveli','Altitude ruler')}</h3><p class="lead">${L('Yörüngenizin LEO içindeki yeri: komşularınız ve kalabalık bölgeler.','Where your orbit sits in LEO: your neighbours and the crowded shells.')}</p><div class="rulerbox">${ruler(R)}</div></div>
+  $('#out-mission').innerHTML=`<div class="card"><h3>${L('İrtifa cetveli','Altitude ruler')}</h3><p class="lead">${L('Yörüngenizin LEO içindeki yeri: komşularınız ve kalabalık bölgeler.','Where your orbit sits in LEO: your neighbours and the crowded shells.')}</p><div class="rulerbox" tabindex="0">${ruler(R)}</div></div>
   <div class="card"><h3>${L('Yörünge değerlendirmesi','Orbit assessment')}</h3><ul class="notes">${n.join('')}</ul></div>`;
   const b=$('#btnSSO');if(b)b.textContent=L(`Güneş eşzamanlı eğimi kullan (${fmt(o.sso,2)}°)`,Tx`Use sun-synchronous inclination (${fmt(o.sso,2)}°)`);
   const e1=$('#f-m-alt-err'),e2=$('#f-m-inc-err');
@@ -51,7 +51,7 @@ function outSus(R){
 function outFin(R){
   const F=R.fin,b=F.base,P=FINP(),f=S.fin;
   const sc=[[L('Kötümser','Pessimistic'),F.pess,L('gelir −%25, yatırım +%20, büyüme −5 puan','revenue −25%, capex +20%, growth −5 pts')],[L('Baz','Base'),b,L('girdiğiniz değerler','the values you entered')],[L('İyimser','Optimistic'),F.opt,L('gelir +%20, yatırım −%5, büyüme +5 puan','revenue +20%, capex −5%, growth +5 pts')]];
-  const pbt=x=>x.payback==null?L('yok','none'):fmt(x.payback,1)+L(' yıl',' yr');
+  const pbt=x=>x.payback==null?L('yok','none'):fmt(x.payback,1)+L(' yıl',' yrs');
   const mx=Math.max(1,...F.sens.flatMap(s=>[Math.abs(s.lo),Math.abs(s.hi)]));
   const SN={rev:L('Gelir ±%20','Revenue ±20%'),capex:L('Yatırım ±%20','Capex ±20%'),opex:L('Gider ±%20','Costs ±20%'),growth:L('Büyüme ±5 puan','Growth ±5 pts')};
   const seg=v=>{const w=Math.abs(v)/mx*50;return `<i style="${v<0?`right:50%`:`left:50%`};width:${w}%;background:var(--${v<0?'bad':'good'})"></i>`};
@@ -59,7 +59,7 @@ function outFin(R){
    <div class="kpis" style="margin-top:10px">
     <div class="kpi"><small>${L('Net bugünkü değer','Net present value')}</small><b style="color:var(--${b.npv>0?'good':'bad'})">${cm(b.npv)}</b> <span>${cu()}</span></div>
     <div class="kpi"><small>${L('İç verim oranı','IRR')}</small><b>${b.irr==null?'–':pct(fmt(b.irr*100,1))}</b> <span>${L('hedef','target')} ${pct(f.target)}</span></div>
-    <div class="kpi"><small>${L('Geri dönüş','Payback')}</small><b>${b.payback==null?'–':fmt(b.payback,1)}</b> <span>${L('yıl','yr')}</span></div>
+    <div class="kpi"><small>${L('Geri dönüş','Payback')}</small><b>${b.payback==null?'–':fmt(b.payback,1)}</b> <span>${L('yıl','yrs')}</span></div>
     <div class="kpi"><small>${L(`${b.H} yıllık ROI`,Tx`${b.H}-year ROI`)}</small><b>${b.roi==null?'–':pct(fmt(b.roi,0))}</b></div>
     <div class="kpi"><small>${L('Toplam yatırım','Total investment')}</small><b>${cm(b.capex)}</b> <span>${cu()}</span></div>
    </div>
@@ -134,7 +134,7 @@ function reportText(R){
    `  ${L('Sürdürülebilirlik','Sustainability')} (${pct(20)}): ${fmt(R.sus.score,1)}`,`  ${L('Finans','Finance')} (${pct(40)}): ${fmt(R.fin.score,1)}`,`  ${L('Mevzuat','Compliance')} (${pct(25)}): ${fmt(R.reg.score,1)}`,`  ${L('Risk dayanıklılığı','Risk resilience')} (${pct(15)}): ${fmt(R.risk.res,1)}`,'',
    sb,L('1. GÖREV VE YÖRÜNGE','1. MISSION AND ORBIT'),sb,
    `${L('İrtifa','Altitude')}: ${Math.round(R.h)} km (${L('önerilen','recommended')} ${T.r[0]}-${T.r[1]} km)`,`${L('Eğim','Inclination')}: ${nf(R.inc)}°${o.isSSO?L(' (güneş eşzamanlı)',' (sun-synchronous)'):''}`,
-   `${L('Uydu','Satellites')}: ${R.count} x ${fmt(R.mass,0)} kg, ${L('tasarım ömrü','design life')} ${R.life} ${L('yıl','yr')}${S.m.crewed?L(', mürettebatlı',', crewed'):''}`,
+   `${L('Uydu','Satellites')}: ${R.count} x ${fmt(R.mass,0)} kg, ${L('tasarım ömrü','design life')} ${R.life} ${L('yıl','yrs')}${S.m.crewed?L(', mürettebatlı',', crewed'):''}`,
    `${L('Periyot','Period')}: ${fmt(o.period,1)} ${L('dk','min')} | ${L('Hız','Velocity')}: ${fmt(o.v,2)} km/s | ${L('Tur/gün','Revs/day')}: ${fmt(o.revs,2)}`,
    `${L('En uzun gölge','Max eclipse')}: ${fmt(o.eclMin,1)} ${L('dk','min')} | ${L('Kapsama yarıçapı','Coverage radius')}: ${fmt(o.cov,0)} km`,
    `${L('Doğal yörünge ömrü','Natural orbit lifetime')}: ~${fmtLife(o.decay)} | ${L('İrtifa koruma','Station-keeping')}: ~${fmt(o.dvKeep,0)} m/s/${L('yıl','yr')} | ${L('Yörüngeden çıkış','De-orbit')} dv: ~${fmt(o.dvDeorbit,0)} m/s`,'',
@@ -143,7 +143,7 @@ function reportText(R){
   R.sus.groups.forEach(([k,arr,max])=>{x.push(`${G[k]}: ${fmt(arr.reduce((a,c)=>a+c[1],0),1)}/${max}`);arr.forEach(([i,g,m])=>x.push(`   ${g>=m?'[x]':g>0?'[~]':'[ ]'} ${L(SL[i][0],SL[i][1])}: ${fmt(g,1)}/${m}`))});
   x.push('',sb,L('3. FİNANS (milyon USD)','3. FINANCE (million USD)'),sb,
    `${L('Toplam yatırım','Total investment')}: ${fmt(b.capex,1)} | ${L('Yıllık gelir (tam kapasite)','Annual revenue (full capacity)')}: ${fmt(b.rev0,1)} | ${L('Yıllık gider','Annual cost')}: ${fmt(b.cost,1)}`,
-   `NPV (${pct(S.fin.discount)}): ${fmt(b.npv,1)} | IRR: ${b.irr==null?'-':pct(fmt(b.irr*100,1))} | ${L('Geri dönüş','Payback')}: ${b.payback==null?L('ufuk içinde yok','none within horizon'):fmt(b.payback,1)+L(' yıl',' yr')} | ROI (${b.H} ${L('yıl','yr')}): ${b.roi==null?'-':pct(fmt(b.roi,0))}`,
+   `NPV (${pct(S.fin.discount)}): ${fmt(b.npv,1)} | IRR: ${b.irr==null?'-':pct(fmt(b.irr*100,1))} | ${L('Geri dönüş','Payback')}: ${b.payback==null?L('ufuk içinde yok','none within horizon'):fmt(b.payback,1)+L(' yıl',' yrs')} | ROI (${b.H} ${L('yıl','yr')}): ${b.roi==null?'-':pct(fmt(b.roi,0))}`,
    `${L('Kötümser NPV','Pessimistic NPV')}: ${fmt(R.fin.pess.npv,1)} | ${L('İyimser NPV','Optimistic NPV')}: ${fmt(R.fin.opt.npv,1)}`,'',
    `${L('Yıl','Year')}   ${L('Gelir','Revenue').padStart(9)} ${L('Gider','Cost').padStart(9)} ${L('Net','Net').padStart(9)} ${L('Kümülatif','Cumul.').padStart(10)}`);
   b.rows.forEach(r=>x.push(`${String(r.y).padStart(3)}   ${fmt(r.rev,1).padStart(9)} ${fmt(r.cost,1).padStart(9)} ${fmt(r.net,1).padStart(9)} ${fmt(r.cum,1).padStart(10)}`));
@@ -204,7 +204,7 @@ function outFinX(R){
   const bars=mc.hist.map((n,i)=>{const mid=mc.lo+(i+.5)*mc.w,hh=n/mx*78;return `<rect x="${(20+i*bw+1).toFixed(1)}" y="${(84-hh).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${hh.toFixed(1)}" fill="var(--${mid>=0?'good':'bad'})" opacity=".75"/>`}).join('');
   $('#out-finance').insertAdjacentHTML('beforeend',`<div class="card"><h3>${L('Monte Carlo benzetimi','Monte Carlo simulation')}</h3><p class="lead">${L(`${fmt(mc.N,0)} deneme: gelir, yatırım, gider ve büyüme rastgele oynatılır; yatırım ortalama %8 aşar varsayılır. Fırlatma başarısızlığı (denemelerdeki payı %${fmt(mc.fail*100,0)}) bir yıl gecikme ve yeniden üretim maliyeti getirir.`,Tx`${fmt(mc.N,0)} trials: revenue, capex, costs and growth vary at random; capex is assumed to overrun by 8% on average. A launch failure (${fmt(mc.fail*100,0)}% of trials) costs a one-year delay and a rebuild.`)}</p>
     <div class="kpis">${kpi(L('NPV > 0 olasılığı','Probability NPV > 0'),`<span style="color:var(--${mc.prob>=.7?'good':mc.prob>=.4?'warn':'bad'})">${fmt(mc.prob*100,0)}</span>`,'%')}${kpi(L('P10 (kötü durum)','P10 (downside)'),cm(mc.p10),cu())}${kpi(L('P50 (medyan)','P50 (median)'),cm(mc.p50),cu())}${kpi(L('P90 (iyi durum)','P90 (upside)'),cm(mc.p90),cu())}</div>
-    <div class="rulerbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('NPV dağılımı','NPV distribution')}">${bars}<line x1="20" x2="${W-20}" y1="84" y2="84" stroke="var(--muted)"/>${xz>20&&xz<W-20?`<line x1="${xz}" x2="${xz}" y1="4" y2="88" stroke="var(--ink)"/><text x="${xz}" y="102" text-anchor="middle">0</text>`:''}<text x="20" y="102">${cm(mc.lo,0)} ${cu()}</text><text x="${W-20}" y="102" text-anchor="end">${cm(mc.hi,0)} ${cu()}</text></svg></div></div>
+    <div class="rulerbox" tabindex="0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('NPV dağılımı','NPV distribution')}">${bars}<line x1="20" x2="${W-20}" y1="84" y2="84" stroke="var(--muted)"/>${xz>20&&xz<W-20?`<line x1="${xz}" x2="${xz}" y1="4" y2="88" stroke="var(--ink)"/><text x="${xz}" y="102" text-anchor="middle">0</text>`:''}<text x="20" y="102">${cm(mc.lo,0)} ${cu()}</text><text x="${W-20}" y="102" text-anchor="end">${cm(mc.hi,0)} ${cu()}</text></svg></div></div>
    <div class="card"><h3>${L('Birim ekonomisi','Unit economics')}</h3><div class="kpis" style="margin-top:10px">
     ${kpi(L('Başabaş yıllık gelir','Break-even annual revenue'),X.be==null?'–':cm(X.be),cu()+L('/yıl','/yr'))}${kpi(L('Mevcut gelir / başabaş','Current revenue / break-even'),X.be?fmt(b.rev0/X.be,2):'–','×')}${kpi(L('Uydu başına yatırım','Investment per satellite'),cm(b.capex/R.count,2),cu())}${kpi(L('Yörüngedeki kg başına','Per kg in orbit'),cm(b.capex*1e3/(R.count*R.mass),0),L('bin ','k')+CUR().s)}${kpi(L('Uydu başına yıllık gelir','Annual revenue per satellite'),cm(b.rev0/R.count,2),cu())}</div>
     <p class="muted small">${L('Başabaş gelir: seçilen iskonto oranında NPV’yi sıfırlayan tam kapasite yıllık gelir.','Break-even revenue: the full-capacity annual revenue that brings NPV to zero at the chosen discount rate.')}</p></div>`);
@@ -214,7 +214,7 @@ function outMissionX(R){
   let t='';for(let h=200;h<=1400;h+=200)t+=`<text x="${x(h)}" y="102" text-anchor="middle">${h}</text>`;
   const better=X.best[0]!==R.h;
   $('#out-mission').insertAdjacentHTML('beforeend',`<div class="card"><h3>${L('İrtifa taraması','Altitude scan')}</h3><p class="lead">${L('Diğer tüm girdiler sabitken genel skorun irtifayla değişimi. Finans irtifadan bağımsız olduğu için fark sürdürülebilirlik ve riskten gelir.','How the overall score moves with altitude, all else fixed. Finance does not depend on altitude, so the difference comes from sustainability and risk.')}</p>
-   <div class="rulerbox"><svg viewBox="0 0 ${W} 108" role="img" aria-label="${L('Skor–irtifa eğrisi','Score versus altitude')}"><rect x="${x(Math.max(200,T.r[0]))}" y="10" width="${x(Math.min(1500,T.r[1]))-x(Math.max(200,T.r[0]))}" height="78" fill="var(--teal)" opacity=".13"/>
+   <div class="rulerbox" tabindex="0"><svg viewBox="0 0 ${W} 108" role="img" aria-label="${L('Skor–irtifa eğrisi','Score versus altitude')}"><rect x="${x(Math.max(200,T.r[0]))}" y="10" width="${x(Math.min(1500,T.r[1]))-x(Math.max(200,T.r[0]))}" height="78" fill="var(--teal)" opacity=".13"/>
     <polyline points="${X.scan.map(s=>x(s[0]).toFixed(1)+','+y(s[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><line x1="20" x2="${W-20}" y1="88" y2="88" stroke="var(--muted)"/>${t}
     <text x="14" y="${y(hi-2)+4}" text-anchor="end" style="font-size:9px">${fmt(hi-2,0)}</text><text x="14" y="${y(lo+2)+4}" text-anchor="end" style="font-size:9px">${fmt(lo+2,0)}</text>
     ${better?`<circle cx="${x(X.best[0])}" cy="${y(X.best[1])}" r="5" fill="none" stroke="var(--good)" stroke-width="2"/>`:''}<circle cx="${x(cur)}" cy="${y(R.overall)}" r="4.5" fill="var(--accent)"/></svg></div>

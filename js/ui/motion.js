@@ -25,3 +25,5 @@ function swapView(kind,f,btn){if(!document.startViewTransition||calm()||document
 // Açılır bölümler yalnız kullanıcı tıklayınca canlanır (yeniden çizimde değil)
 let dT;document.addEventListener('click',e=>{if(!e.target.closest?.('summary'))return;document.body.classList.add('d-anim');clearTimeout(dT);dT=setTimeout(()=>document.body.classList.remove('d-anim'),450)},true);
 try{new ResizeObserver(()=>tabInk(true)).observe($('#tabs'));document.fonts?.ready.then(()=>tabInk(true))}catch(e){}
+// Sağ panelde aşağıda devamı varsa alt kenar yumuşakça solar (kaydırma çubuğu yerine)
+try{const a=$('#side'),f=()=>a.classList.toggle('more',a.scrollHeight-a.clientHeight-a.scrollTop>8);a.addEventListener('scroll',f,{passive:true});const o=new ResizeObserver(f);o.observe(a);[...a.children].forEach(c=>o.observe(c))}catch(e){}

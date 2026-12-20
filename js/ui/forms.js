@@ -24,7 +24,7 @@ function renderForms(){
     ${fNum('m.inc',L('Yörünge eğimi','Inclination'),'°',L('0° ekvator, 90° kutupsal, >90° geri yönlü','0° equatorial, 90° polar, >90° retrograde'),'min="0" max="180" step="0.1"')}
     ${fNum('m.mass',L('Uydu kütlesi','Satellite mass'),'kg','', 'min="1" step="10"')}
     ${fNum('m.count',L('Uydu sayısı','Number of satellites'),L('adet','units'),L('1’den büyükse takımuydu','More than 1 means a constellation'),'min="1" step="1"')}
-    ${fNum('m.life',L('Tasarım ömrü','Design life'),L('yıl','yr'),'','min="1" max="30" step="1"')}
+    ${fNum('m.life',L('Tasarım ömrü','Design life'),L('yıl','yrs'),'','min="1" max="30" step="1"')}
    </div>
    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnSSO"></button></div>
    <div class="chks" style="margin-top:12px">${fChk('m.crewed',L('Mürettebatlı görev','Crewed mission'),L('Su geri kazanımını ve mürettebat güvenliği sertifikasyonunu devreye alır.','Enables water recovery and crew safety certification.'))}</div></div>`;
@@ -70,7 +70,7 @@ function renderForms(){
     ${fRange('fin.ramp',L('İlk yıl kapasite kullanımı','First-year capacity use'),10,100,5,'%',L('Devreye alma ve müşteri kazanım süresi.','Commissioning and customer ramp-up.'))}
     ${fRange('fin.discount',L('İskonto oranı','Discount rate'),0,30,1,'%',L('Uzay girişimlerinde %10–15 yaygındır.','10–15% is common for space ventures.'))}
     ${fRange('fin.target',L('Hedef getiri (IRR)','Target return (IRR)'),5,60,1,'%')}
-    ${fRange('fin.horizon',L('Analiz ufku','Analysis horizon'),3,15,1,L(' yıl',' yr'),'<span id="horizonHint"></span>')}
+    ${fRange('fin.horizon',L('Analiz ufku','Analysis horizon'),3,15,1,L(' yıl',' yrs'),'<span id="horizonHint"></span>')}
     ${fRange('fin.succ',L('Fırlatma başarı olasılığı','Launch success probability'),80,100,1,'%',L('Monte Carlo benzetiminde kullanılır.','Used in the Monte Carlo simulation.'))}
   </div>
   <div class="chks" style="margin-top:12px">${fChk('fin.replace',L('Yenileme yatırımını dahil et','Include replacement investment'),L('Ufuk tasarım ömrünü aşarsa her ömür sonunda fırlatma + geliştirme maliyetinin yarısı yeniden harcanır.','If the horizon exceeds the design life, launch plus half the development cost is spent again at each end of life.'))}</div></div>`;

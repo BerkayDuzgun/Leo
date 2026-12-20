@@ -17,8 +17,8 @@ const CT_GROUPS=[
  ['fengyun-1c-debris','Fengyun-1C enkazı (2007 ASAT testi)','Fengyun-1C debris (2007 ASAT test)','~2 bin','~2k'],
  ['cosmos-2251-debris','Cosmos-2251 enkazı (2009 çarpışması)','Cosmos-2251 debris (2009 collision)','~600','~600'],
  ['iridium-33-debris','Iridium-33 enkazı (2009 çarpışması)','Iridium-33 debris (2009 collision)','~100','~100'],
- ['cosmos-1408-debris','Cosmos-1408 enkazı (2021 ASAT testi)','Cosmos-1408 debris (2021 ASAT test)','az','few'],
- [CT_RB,'Roket gövdeleri (yalnız kürede)','Rocket bodies (globe only)','~2.200','~2,200'],
+ ['cosmos-1408-debris','Cosmos-1408 enkazı (2021 ASAT testi)','Cosmos-1408 debris (2021 ASAT test)','&lt;10','&lt;10'],
+ [CT_RB,'Roket gövdeleri (yalnız kürede)','Rocket bodies (globe only)','~2,2 bin','~2.2k'],
  ['last-30-days','Son 30 günün fırlatmaları','Launched in the last 30 days','~150','~150'],
  ['stations','Uzay istasyonları','Space stations','~20','~20']
 ];
@@ -171,7 +171,7 @@ function renderTleCtl(){
     ${TLE?`<button class="btn" id="btnTleClear">${L('Önbelleği temizle','Clear cache')}</button>`:''}
     <a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener" class="small">celestrak.org</a></div>`;
 }
-const tleSrc=en=>TLE&&TLE.src==='auto'?(en?'from CelesTrak':'CelesTrak verisinden'):(en?'from your file':'dosyanızdan');
+const tleSrc=en=>TLE&&TLE.src==='auto'?(en?Tx('from CelesTrak'):'CelesTrak verisinden'):(en?Tx('from your file'):'dosyanızdan');
 const hm=t=>new Date(t).toLocaleString(dLoc(),{dateStyle:'short',timeStyle:'short'});
 function tleInfo(R){
   R=R||LAST;const el=$('#tleInfo');if(!el)return;renderTleCtl();
