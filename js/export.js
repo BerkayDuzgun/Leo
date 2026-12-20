@@ -25,4 +25,5 @@ async function saveFile(name,text,mime){
   if(window.claude){toast(L('Bu görünümde indirme kapalı. “Raporu kopyala” düğmesini kullanın.','Downloads are off in this view. Use “Copy report”.'));return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(L('İndirme başlatıldı.','Download started.'))}catch(e){toast(L('İndirme başlatılamadı.','Could not start the download.'))}
 }
+const fileW=(tr,en)=>S.lang==='tr'?tr:en; // dosya adındaki sözcük: Türkçe dışındaki dillerde İngilizce, yalnız ASCII
 const slug=()=>(S.m.name||'leo').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'leo';

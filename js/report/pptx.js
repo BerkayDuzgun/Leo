@@ -39,7 +39,7 @@ async function pptMake(){
   RP.busy=true;const st=$('#rpStat'),btns=$$('#repCard .btn');btns.forEach(b=>b.disabled=true);st.textContent=L('PowerPoint sunumu hazırlanıyor…','Preparing the PowerPoint deck…');
   try{await pptLoad();const P=new window.PptxGenJS();P.defineLayout({name:'LEO',width:960/72,height:540/72});P.layout='LEO';P.title=S.m.name||'Low Earth Orbit İ.M.T.';P.company='';P.author='Low Earth Orbit İ.M.T.';
     await pdfDeck(LAST,RP.img?{globe:globeShot(),map:mapShot()}:{},()=>pptDoc(P,new window.jspdf.jsPDF({unit:'pt',format:[960,540],orientation:'landscape'})));
-    await saveFile(`leo-imt-sunum-${slug()}.pptx`,await P.write({outputType:'blob'}),'application/vnd.openxmlformats-officedocument.presentationml.presentation')}
+    await saveFile(`leo-imt-${fileW('sunum','slides')}-${slug()}.pptx`,await P.write({outputType:'blob'}),'application/vnd.openxmlformats-officedocument.presentationml.presentation')}
   catch(e){console.error(e);toast(L('PowerPoint dosyası oluşturulamadı. Bağlantınızı kontrol edin.','Could not create the PowerPoint file. Check your connection.'))}
   finally{RP.busy=false;st.textContent='';btns.forEach(b=>b.disabled=false)}}
 document.addEventListener('click',e=>{if(e.target.closest('#btnPptx'))pptMake()});

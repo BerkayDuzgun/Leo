@@ -437,6 +437,7 @@ I18N.fr={"Active de-orbit from {0} km is not possible without propulsion. Pick a
 "Fragments by altitude (200–2000 km)":"Fragments par altitude (200–2000 km)",
 "One dot ≈ {0} fragments. Counts are from the model; positions are illustrative.":"Un point ≈ {0} fragments. Les nombres viennent du modèle ; les positions sont illustratives.",
 "year":"an",
+"Year {0}":"Année {0}",
 "optical Earth-observation satellite":"satellite optique d’observation de la Terre",
 "radar satellite":"satellite radar",
 "communications satellite":"satellite de télécommunications",

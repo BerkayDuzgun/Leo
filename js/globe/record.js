@@ -10,7 +10,7 @@ function recRun(P){
   const st=c.captureStream(30),mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:9e6}),ch=[];
   Object.assign(REC,{on:true,c,g:c.getContext('2d'),mr,v,t0:performance.now(),hit:0,ext:mime.includes('mp4')?'mp4':'webm',P,cancel:false});
   mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-imt-carpisma-${slug()}.${REC.ext}`,b,b.type)};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-imt-${fileW('carpisma','collision')}-${slug()}.${REC.ext}`,b,b.type)};
   mr.start(500);toast(L('Kayıt başladı; yaklaşık yarım dakika sürer ve kendiliğinden biter.','Recording started; it takes about half a minute and stops by itself.'));simHud(true)}
 function recStop(){if(!REC.on)return;REC.on=false;try{REC.mr.stop()}catch(e){}if(GL.sim)simHud(true)}
 // Simülasyon kapanır, yeniden başlar ya da sekme gizlenirse yarım video indirilmez

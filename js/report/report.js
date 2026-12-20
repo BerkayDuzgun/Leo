@@ -772,8 +772,8 @@ async function repMake(kind,preview,tpl=RP.tpl){
   RP.busy=true;const st=$('#rpStat'),btns=$$('#repCard .btn,#regBox .row .btn'),risk=tpl==='risk',rl=L('Risk raporu','Risk report');btns.forEach(b=>b.disabled=true);if(st)st.textContent=L('Rapor hazırlanıyor…','Preparing the report…');
   await new Promise(r=>setTimeout(r,30)); // durum yazısı görünsün
   try{const R=LAST,imgs=RP.img?{globe:globeShot(),map:mapShot()}:{};
-    if(kind==='html'){const html=risk?htmlReport(R,imgs,riskBlocks(R),rl):htmlReport(R,imgs);if(preview){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${risk?'risk-raporu':'rapor'}-${slug()}.html`,html,'text/html')}
-    else{const doc=await (risk?pdfFull(R,imgs,riskBlocks(R),rl):(tpl==='brief'?pdfBrief:tpl==='deck'?pdfDeck:pdfFull)(R,imgs)),name={full:'rapor',brief:'ozet',deck:'sunum',risk:'risk-raporu'}[tpl];
+    if(kind==='html'){const html=risk?htmlReport(R,imgs,riskBlocks(R),rl):htmlReport(R,imgs);if(preview){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${risk?fileW('risk-raporu','risk-report'):fileW('rapor','report')}-${slug()}.html`,html,'text/html')}
+    else{const doc=await (risk?pdfFull(R,imgs,riskBlocks(R),rl):(tpl==='brief'?pdfBrief:tpl==='deck'?pdfDeck:pdfFull)(R,imgs)),name=fileW(...{full:['rapor','report'],brief:['ozet','investor-brief'],deck:['sunum','slides'],risk:['risk-raporu','risk-report']}[tpl]);
       if(preview){const u=URL.createObjectURL(doc.output('blob'));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${name}-${slug()}.pdf`,doc.output('blob'),'application/pdf');
       if(RPF_MONO)toast(L('Yazı tipi indirilemedi; PDF yedek yazı tipiyle oluşturuldu.','The font could not be downloaded; the PDF used the fallback font.'))}
     if(st)st.textContent='';

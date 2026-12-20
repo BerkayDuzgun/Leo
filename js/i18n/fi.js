@@ -451,6 +451,7 @@ I18N.fi={"Active de-orbit from {0} km is not possible without propulsion. Pick a
 "Fragments by altitude (200–2000 km)":"Sirpaleet korkeuden mukaan (200–2000 km)",
 "One dot ≈ {0} fragments. Counts are from the model; positions are illustrative.":"Yksi piste ≈ {0} sirpaletta. Määrät ovat mallista; sijainnit havainnollistavia.",
 "year":"vuosi",
+"Year {0}":"Vuosi {0}",
 "optical Earth-observation satellite":"optinen maanhavaintosatelliitti",
 "radar satellite":"tutkasatelliitti",
 "communications satellite":"viestintäsatelliitti",

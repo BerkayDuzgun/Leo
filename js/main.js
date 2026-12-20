@@ -123,13 +123,13 @@ document.addEventListener('click',e=>{
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
    case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
    case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
-   case 'btnCsv':saveFile(`leo-imt-nakit-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
+   case 'btnCsv':saveFile(`leo-imt-${fileW('nakit','cash-flow')}-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
    case 'btnAi':askAi();break;
    case 'btnAiStop':aiCtl?.abort();break;
    case 'btnPdf':repMake('pdf');break;
    case 'btnFx':fetchFx();break;
-   case 'btnTxt':saveFile(`leo-imt-rapor-${slug()}.txt`,reportText(LAST),'text/plain');break;
-   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-imt-proje-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
+   case 'btnTxt':saveFile(`leo-imt-${fileW('rapor','report')}-${slug()}.txt`,reportText(LAST),'text/plain');break;
+   case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-imt-${fileW('proje','project')}-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
    case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
    case 'btnSnap':{if(S.scenarios.length>=MAXSC){toast(L(`En çok ${MAXSC} kayıt tutulur. Önce birini silin.`,Tx`Up to ${MAXSC} snapshots. Delete one first.`));break}
      S.scenarios.push(scenarioOf(S,LAST,S.m.name||L('Adsız','Untitled')));update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
