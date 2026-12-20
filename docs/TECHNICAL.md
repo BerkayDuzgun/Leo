@@ -1,0 +1,794 @@
+<div align="center">
+
+# Technical notes
+
+**How Low Earth Orbit İ.M.T. works inside: the data, the formulas and the code**
+
+[← Back to the README](../README.md) · [Open the site](https://leo-pied-delta.vercel.app)
+
+</div>
+
+These notes are for developers and technical reviewers. To install or use the site, the [README](../README.md) is enough.
+
+| If you want to… | Read |
+|---|---|
+| Find your way around the code | [Architecture](#architecture), [File guide](#file-guide) |
+| Check the numbers | [Calculation model](#calculation-model), [Scores](#scores), [Collisions](#collisions), [Cascade model](#cascade-model) |
+| Know where the data comes from | [Tracking data](#tracking-data), [Globe and imagery](#globe-and-imagery) |
+| Run, change or publish the site | [Development](#development), [Publishing and security](#publishing-and-security) |
+
+<details>
+<summary><b>Full contents</b></summary>
+
+- [Architecture](#architecture)
+  - [File guide](#file-guide)
+- [Tracking data](#tracking-data)
+- [Calculation model](#calculation-model)
+  - [Orbit](#orbit)
+  - [Cash flow](#cash-flow)
+  - [Monte Carlo](#monte-carlo)
+  - [Coverage and ground contact](#coverage-and-ground-contact)
+  - [Link, power and propellant](#link-power-and-propellant)
+- [Scores](#scores)
+- [Collisions](#collisions)
+  - [Statistics](#statistics)
+  - [Breakup](#breakup)
+  - [The animation](#the-animation)
+  - [How close is the model?](#how-close-is-the-model)
+- [Close approaches and avoidance](#close-approaches-and-avoidance)
+- [Cascade model](#cascade-model)
+- [Solar storms and space weather](#solar-storms-and-space-weather)
+- [Disaster scenario](#disaster-scenario)
+- [Timeline, re-entry and sky](#timeline-re-entry-and-sky)
+- [Globe and imagery](#globe-and-imagery)
+  - [Controls](#controls)
+  - [Ground imagery](#ground-imagery)
+  - [Clouds and stars](#clouds-and-stars)
+  - [Spacecraft models](#spacecraft-models)
+- [Report centre](#report-centre)
+- [Interface](#interface)
+  - [Languages](#languages)
+  - [Presentation mode](#presentation-mode)
+  - [Browser support](#browser-support)
+- [Saving and sharing](#saving-and-sharing)
+- [Offline use](#offline-use)
+- [Development](#development)
+- [Publishing and security](#publishing-and-security)
+
+</details>
+
+## Architecture
+
+The site is plain JavaScript, HTML and CSS. There is no framework and no server code: every calculation runs in the visitor's browser.
+
+```mermaid
+flowchart TB
+  subgraph Sources
+    CT[CelesTrak]
+    NOAA[NOAA SWPC]
+    MAPS[NASA GIBS, EOX, Esri]
+  end
+  GH[GitHub Actions<br>every 6 hours]
+  subgraph Browser
+    TLE[tle.js<br>tracking data]
+    W[Web Worker<br>SGP4]
+    S[State<br>your inputs]
+    C["compute()<br>pure calculations"]
+    UI[Panels and charts]
+    G[3D globe]
+    R[Reports]
+  end
+  CT --> GH --> TLE
+  CT -. fallback .-> TLE
+  TLE --> W --> G
+  TLE --> C
+  NOAA --> C
+  S --> C --> UI
+  C --> G
+  C --> R
+  MAPS --> G
+```
+
+**One update loop.** Every change to an input calls `update()` in `js/main.js`. It runs `compute(S)` on the whole project, adds the engineering budgets, the schedule and the Monte Carlo results, then redraws the panels, the globe and the saved state. The slow parts are cached and only run again when their own inputs change.
+
+**Calculations don't touch the page.** `calc.js`, `biz.js`, `storm.js`, `breakup.js` and `kessler.js` take numbers and return numbers. This is what lets the tests run in Node without a browser.
+
+**Classic scripts, shared scope.** The files load in order as ordinary `<script>` tags and share one global scope, so the page also works when opened straight from disk, where browsers block ES modules. The order in `index.html` matters, and two files must not declare the same global name; a test checks this.
+
+> [!NOTE]
+> Comments in the source code are in Turkish. Interface texts are kept in Turkish and English side by side.
+
+### File guide
+
+<details>
+<summary><b>Page, styles and data</b></summary>
+
+| File | Contents |
+|---|---|
+| `index.html` | Markup only |
+| `css/app.css` | All styles |
+| `js/main.js` | Update loop, events, start-up, exchange rates |
+| `js/export.js` | TXT, JSON and CSV export, file saving, Claude review |
+| `js/data/domain.js` | Constants, business models, frequency bands, sample catalogue, ground stations |
+| `js/data/land.js` | Coastlines for the globe and the ground track map |
+| `js/data/stars.js` | 5,044 stars, constellation lines and country borders (made by `tools/gokyuzu.mjs`) |
+| `js/data/history.js` | Timeline data, loaded on demand (made by `tools/gecmis.mjs`) |
+| `js/data/pdf-font.js` | Font embedded for PDFs |
+| `js/i18n/` | Dictionaries: `de`, `fr`, `es`, `pt`, `fi` |
+| `js/tle/tle.js` | Tracking data: download, file reading, cache |
+| `data/` | Tracking data shipped with the site as a fallback |
+
+</details>
+
+<details>
+<summary><b>Calculations: <code>js/core/</code></b></summary>
+
+| File | Contents |
+|---|---|
+| `util.js` | DOM helpers, language, number and currency formatting |
+| `state.js` | Default project, merging, localStorage |
+| `calc.js` | Orbit, cash flow, scores, engineering budgets, Monte Carlo, schedule |
+| `biz.js` | Customers and market, funding rounds, imaging plan |
+| `spaceweather.js` | NOAA F10.7 solar flux: measurement, cycle forecast, lifetime scaling |
+| `storm.js` | Density rise, altitude loss and position drift in a solar storm |
+| `share.js` | Share links and cleaning of imported projects |
+
+</details>
+
+<details>
+<summary><b>Interface: <code>js/ui/</code></b></summary>
+
+| File | Contents |
+|---|---|
+| `labels.js` | Turkish and English labels, glossary |
+| `forms.js` | Form builders |
+| `outputs.js` | Result panels and the text report |
+| `charts.js` | Cash flow chart, ground track map, fallback Plotly globe |
+| `goal.js` | Suggestions for a goal, launch vehicle comparison |
+| `biz.js` | Market, funding and imaging cards |
+| `risks.js` | Risk register, matrix, CSV |
+| `passes.js` | Pass prediction and your own ground stations |
+| `sky.js` | Sky map |
+| `decay.js` | Objects about to re-enter |
+| `quake.js` | Disaster scenario |
+| `storm.js` | Solar storm card |
+| `show.js` | Presentation mode |
+| `welcome.js` | Welcome screen and short tour |
+| `faq.js` | Frequently asked questions |
+| `motion.js` | Step transitions, score counter, theme change |
+| `app.js` | App install and offline registration |
+
+</details>
+
+<details>
+<summary><b>Globe, models and collisions: <code>js/globe/</code></b></summary>
+
+| File | Contents |
+|---|---|
+| `globe.js` | Three.js globe: SGP4 worker, layers, search, follow, time speed |
+| `tiles.js` | Earth up close: ground imagery and night lights |
+| `space.js` | Stars, Milky Way, Sun, Moon, clouds, aurora, borders, constellations |
+| `touch.js` | Phone and tablet control |
+| `eye.js` | View from a satellite, ground lock, footprint map, horizon circle |
+| `near.js` | Turns nearby dots into models as you approach |
+| `inspect.js` | Close inspection: part names, interior, model choice, photo |
+| `side.js` | Two models and a person at the same scale |
+| `deep.js` | Deep space tour |
+| `materials.js` | Model textures, materials, shadow fix |
+| `parts.js` | Part library: panels, antennas, thrusters, insulation, interior hardware |
+| `inside.js` | 24 mission-specific interiors, from amplifier tubes to experiment racks |
+| `models.js` | 18 generic models and the choice of model |
+| `fleet.js` | 26 real types: Starlink V2, geostationary, GLONASS, Landsat, Soyuz, Falcon 9… plus name matching and highlights |
+| `fleet2.js` | 25 real types: Kuiper, ICEYE, Dove, O3b, NISAR, Fermi, Tianzhou… |
+| `fleet3.js` | 17 real types: TÜRKSAT 6A, GÖKTÜRK-2, İMECE, GPS, Galileo, BeiDou… |
+| `fleet4.js` | 15 real types: Crew Dragon, Space Shuttle, X-37B, James Webb, Mir, Sputnik 1… |
+| `fleet5.js` | 37 real types: Sentinel-1, WorldView, MetOp, Envisat, NavIC, LightSail… |
+| `fleet6.js` | 34 real types: Voyager, Cassini, Juno, Gaia, Vostok, Apollo, Skylab, Saturn V… |
+| `fleet7.js` | 51 real types: TÜRKSAT 3A and 4A, TESS, SDO, Europa Clipper, Buran, Starship… |
+| `conj.js` | Encounter statistics and the 3D collision |
+| `breakup.js` | NASA Standard Breakup Model and fragment lifetime |
+| `fx.js` | Moment of impact: advancing fracture, sparks, foil, plasma |
+| `analysis.js` | Debris analysis card and charts |
+| `events.js` | Real collisions and break-ups |
+| `kessler.js` | Cascade model |
+| `kessview.js` | Cascade card, charts and year-by-year view |
+| `socrates.js` | This week's close approaches |
+| `avoid.js` | Avoidance manoeuvre |
+| `history.js` | Timeline from 1957 to today |
+| `record.js` | Collision video recording |
+
+</details>
+
+<details>
+<summary><b>Reports, tools and publishing</b></summary>
+
+| File | Contents |
+|---|---|
+| `js/report/report.js` | Report centre: detailed PDF, investor brief, slides, web report |
+| `js/report/riskrep.js` | Risk report and the extra sections of the detailed report |
+| `js/report/pptx.js` | The same slides as PowerPoint |
+| `tools/serve.mjs` | Development server with live reload and a CelesTrak cache |
+| `tools/build.mjs` | Packs the site into one HTML file |
+| `tools/veri.mjs` | Prepares the reduced copy of the tracking data |
+| `tools/gokyuzu.mjs` | Makes the star, constellation and border data |
+| `tools/gecmis.mjs` | Makes the timeline data from the satellite catalogue |
+| `tests/calc.test.mjs` | Unit tests |
+| `tests/site.test.mjs` | Checks on the published files and the security header |
+| `sw.js` | Service worker for offline use |
+| `manifest.webmanifest` | App manifest |
+| `vercel.json` | Vercel settings and security headers |
+| `.github/workflows/` | `test.yml` runs the tests, `veri.yml` refreshes the data |
+
+</details>
+
+## Tracking data
+
+The globe and the risk score use the CelesTrak GP catalogue. By default the site loads active satellites, four large debris clouds and rocket bodies, about 22,000 objects in all.
+
+**Format.** Data is requested as OMM in CSV. The older TLE format only has room for five-digit catalogue numbers, so the more than 1,200 objects numbered above 99999 (December 2026) exist only in OMM. You can also load your own TLE, 3LE, OMM CSV or OMM JSON file.
+
+### Where a visitor's data comes from
+
+```mermaid
+flowchart LR
+  A{Saved copy<br>under 2 h old?} -- yes --> U[Use it]
+  A -- no --> B{Copy on GitHub<br>under 12 h old?}
+  B -- yes --> U
+  B -- no --> C{CelesTrak<br>answers?}
+  C -- yes --> U
+  C -- no --> D["Use the newest copy available,<br>at worst the one in the data folder"]
+```
+
+| Layer | Rule |
+|---|---|
+| Browser (IndexedDB) | A group younger than 2 hours is never requested again. An open page looks for outdated groups every 15 minutes |
+| GitHub `data` branch | GitHub Actions downloads, reduces and stores the data every 6 hours, so visitors on a shared network don't run into CelesTrak's limit |
+| CelesTrak | Asked directly only if the GitHub copy is older than 12 hours or you press **Update now** |
+| `data/` folder | Shipped with the site. The real catalogue appears at once on the first visit, even if every service is down |
+
+The age of the data is always shown on screen.
+
+> [!WARNING]
+> CelesTrak refreshes its data every 2 hours and blocks addresses that download more often. After a 403 or 429 response, or an "already downloaded" message, the site leaves that group alone for 2 hours. During development, use `npm run dev`: requests then go through `/__celestrak`, and the server keeps each group in `.cache/celestrak/` for 2 hours, even if you clear the browser.
+
+### What counts towards the risk score
+
+- Satellites that climb above 2,100 km and rocket bodies appear on the globe and in search, but not in the density figures. The cascade model already counts rocket bodies as abandoned bodies.
+- With at least 3,000 objects loaded, **object density** comes from the real catalogue and not from the built-in sample model. The scale is logarithmic, and the most crowded shell is 100.
+
+## Calculation model
+
+Constants: $`\mu`$ = 398,600.4418 km³/s², $`R_E`$ = 6,378.137 km, $`J_2`$ = 1.08263 × 10⁻³.
+
+### Orbit
+
+Orbits are circular, from 160 to 2,000 km. With $`a = R_E + h`$:
+
+```math
+v=\sqrt{\frac{\mu}{a}}\qquad T=2\pi\sqrt{\frac{a^3}{\mu}}\qquad \dot\Omega=-\tfrac32 J_2\left(\frac{R_E}{a}\right)^2 n\cos i
+```
+
+| Result | Method |
+|---|---|
+| Sun-synchronous inclination | $`\cos i = -(a/12352)^{3.5}`$. An orbit within 0.35° counts as Sun-synchronous |
+| Longest eclipse | $`T\,\arcsin(R_E/a)/\pi`$ |
+| Coverage radius | Ground circle that sees the satellite at least 10° above the horizon |
+| De-orbit Δv | One burn that lowers the perigee to 50 km |
+| Natural lifetime | A table by altitude for a typical satellite, interpolated logarithmically and divided by the solar factor below |
+| Station keeping | Δv needed each year to make up for the decay |
+
+**Solar activity.** When the Sun is active the atmosphere swells and satellites fall sooner. Density scales with the solar flux F10.7, written here as $`F`$:
+
+```math
+\text{solar factor}=\left(\frac{F}{140}\right)^{1+h/350}
+```
+
+$`F`$ is kept between 60 and 320. By default it is the average NOAA forecast from the launch month to the end of the mission, with 120 for months beyond the forecast.
+
+Values the code gives at a few altitudes (53° inclination where it matters):
+
+| Altitude (km) | Speed (km/s) | Period (min) | Sun-sync. inclination | Lifetime in years, quiet Sun (F = 70) | Average (F = 140) | Active Sun (F = 200) | De-orbit Δv (m/s) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 400 | 7.67 | 92.6 | 97.0° | 4.4 | 1 | 0.5 | 102 |
+| 520 | 7.60 | 95.0 | 97.5° | 37 | 6.6 | 2.7 | 135 |
+| 780 | 7.46 | 100.5 | 98.5° | about 1,200 | 125 | 40 | 203 |
+| 1,200 | 7.25 | 109.4 | 100.4° | over 50,000 | 2,500 | 515 | 304 |
+
+Lifetimes are orders of magnitude, not predictions for a given satellite.
+
+<img src="img/altitude.jpg" alt="Altitude ruler showing object density from 160 to 2,000 km, and a scan of the overall score by altitude" width="100%">
+
+The altitude ruler shows how crowded each shell is. The scan recomputes the whole project from 200 to 1,500 km in 20 km steps and marks the best altitude inside the range recommended for the business model.
+
+### Cash flow
+
+Figures are yearly, over a horizon of 3 to 15 years.
+
+| Item | Rule |
+|---|---|
+| Investment | Launch + development + ground segment − grants, all at year 0 |
+| Revenue | Five sources, growing at one rate. The first year is reduced by the ramp-up percentage |
+| Cost | Operations + insurance, flat |
+| Replacement (optional) | Launch + half the development cost each time the design life ends |
+| NPV | Yearly cash flow at your discount rate |
+| IRR | Found by bisection |
+| Payback | The moment cumulative cash turns positive for good, interpolated within the year |
+
+| Scenario | Revenue | Investment | Growth |
+|---|---:|---:|---:|
+| Pessimistic | × 0.75 | × 1.20 | −5 points |
+| Base | × 1 | × 1 | as entered |
+| Optimistic | × 1.20 | × 0.95 | +5 points |
+
+The **sensitivity chart** moves one input at a time: revenue, investment and operating cost by ±20%, and growth by ±5 points.
+
+The **market card** can fill in the revenue boxes: each source is reachable customers × share won × yearly price. The **funding card** works month by month. Development is spread over the time before launch, 40% of the launch price falls 12 months before launch and 60% in the launch month, and the ground segment over the last 12 months. Revenue starts after three months of commissioning.
+
+### Monte Carlo
+
+1,500 trials vary the inputs at random (normal distributions) and record the NPV of each one.
+
+| Input | Average | Standard deviation |
+|---|---:|---:|
+| Revenue | as entered | 22% |
+| Investment | +8% | 15% |
+| Operating cost | as entered | 12% |
+| Growth | as entered | 5 points |
+
+The launch can also fail. With the default 95% success rate, about one trial in twenty loses a year and pays for a new launch and half the development cost. The result gives the chance of a positive NPV and the 10th, 50th and 90th percentiles. The random seed is fixed, so the same project always gives the same answer.
+
+### Coverage and ground contact
+
+- **Ground contact.** A circular orbit with J2 drift is propagated for 3 days over a rotating Earth in 20-second steps. When several stations see the satellite at once, that time is counted once.
+- **Continuous coverage.** The *streets of coverage* method gives the number of planes and satellites needed. It was derived for near-polar planes (within 10° of 90°); at other inclinations the site labels the result an estimate.
+- **Average coverage.** The share of the served latitudes in view at any moment, if $`N`$ satellites are spread at random: $`1-e^{-N f_1/f_2}`$. Here $`f_1`$ is the share of the Earth one satellite sees, and $`f_2`$ the share that lies within the orbit's latitudes.
+
+### Link, power and propellant
+
+<img src="img/engineering.jpg" alt="Ground track map, disaster response estimate and power budget" width="100%">
+
+**Link.** Worst case, at the lowest allowed elevation:
+
+```math
+\mathrm{FSPL}=92.45+20\log_{10}d_{\mathrm{km}}+20\log_{10}f_{\mathrm{GHz}}
+```
+```math
+\frac{C}{N_0}=\mathrm{EIRP}-\mathrm{FSPL}-L_{\mathrm{atm}}-1+\frac{G}{T}+228.6
+```
+
+The 1 dB covers losses inside the radio. The link needs an Eb/N0 of 4.5 dB. A margin below 3 dB gives a warning and a negative one an error.
+
+| Band | L | S | C | X | Ku | Ka |
+|---|---:|---:|---:|---:|---:|---:|
+| Frequency used (GHz) | 1.5 | 2.2 | 6 | 8.2 | 12 | 26 |
+| Atmospheric loss (dB) | 0.5 | 0.5 | 1 | 1.5 | 3 | 6 |
+
+**Power.** The solar array must run the satellite in sunlight and charge the battery for the longest eclipse.
+
+| Assumption | Value |
+|---|---|
+| Sunlight | 1,361 W/m² |
+| Array losses / ageing | 0.85 / 2.5% a year |
+| Path efficiency in eclipse / sunlight | 0.6 / 0.8 |
+| Battery depth of discharge / efficiency | 30% / 0.9 |
+| Battery / array mass | 150 Wh/kg / 2.8 kg/m² |
+
+**Propellant.** Station keeping, de-orbit and 1.5 m/s a year for collision avoidance are added, with a 10% reserve. The rocket equation turns the total into mass:
+
+```math
+m_p=m\left(1-e^{-\Delta v/(9.80665\,I_{sp})}\right)
+```
+
+Specific impulse is 220 s for hydrazine, 250 s for green propellant and 1,500 s for electric propulsion.
+
+## Scores
+
+```math
+\text{Overall}=0.40\,\text{Finance}+0.25\,\text{Compliance}+0.20\,\text{Sustainability}+0.15\,\text{Risk resilience}
+```
+
+The verdict changes at 80, 65, 50 and 35 points.
+
+| Finance (40%) | Points |
+|---|---:|
+| Payback: up to 3, 4, 5, 7 years, or later | 35, 28, 22, 14, 7 |
+| NPV compared with the investment | 20 |
+| IRR against your target and discount rate | 20 |
+| NPV or payback in the pessimistic scenario | 15 |
+| Variety of revenue sources | 10 |
+
+| Sustainability (20%) | Points |
+|---|---:|
+| De-orbit plan, or natural re-entry within 5 or 25 years | 15, 10, 5 |
+| Debris mitigation, avoidance, passivation, trackability | 8, 10, 6, 6 |
+| Solar cell efficiency (and water recycling if crewed) | 20 |
+| Carbon, reusable launch, propellant, brightness | 10, 10, 8, 7 |
+
+**Compliance (25%)** is 70 × the share of mandatory items done + 30 × the share of recommended items done. There are 8 mandatory and 7 recommended items. Earth observation adds a remote-sensing licence, and crewed missions add a safety certificate.
+
+**Risk resilience (15%)** is 100 minus the average of seven space risks, each scored from 5 to 98. A risk is medium from 35, high from 55 and critical from 75.
+
+<details>
+<summary><b>How each space risk is scored</b></summary>
+
+| Risk | Rule |
+|---|---|
+| Drag | By natural lifetime: 95 under 0.3 years, 80 under 2, 60 under 8, 40 under 30, 25 under 200, otherwise 15. 12 less with propulsion |
+| Debris | 0.85 × object density + 10, cut by 40% with collision avoidance |
+| Cascade | Chain coefficient and yearly hit probability from the [cascade model](#cascade-model), adjusted for de-orbit, passivation and trackability |
+| Radiation | 28 below 600 km, 48 below 1,000 km, 70 below 1,400 km, 85 above. 6 more between 60° and 120° inclination |
+| Atomic oxygen | 80 below 350 km, 60 below 450, 40 below 550, 22 below 700, otherwise 10 |
+| Thermal | 35 + 50 × the eclipse share of the orbit, 5 less if Sun-synchronous |
+| Communications | Depends on the band, from 30 (S, X) to 62 (Ka). 25 more without a spectrum licence, 85 if no band is chosen |
+
+</details>
+
+Suggested improvements come from the same code. The site turns on each missing measure in turn, recomputes the project and sorts the measures by points gained.
+
+## Collisions
+
+### Statistics
+
+The card in the Risk step uses the objects within 25 km of your altitude and a kinetic gas model.
+
+| Quantity | Method |
+|---|---|
+| Flux | $`F=\rho\,v_{rel}`$, from the number of objects in the shell and the average crossing speed |
+| Crossing speed | $`2v\sin(\alpha/2)`$, averaged over the neighbours' inclinations and random planes |
+| Approaches closer than $`d`$, per year | $`F\,\pi d^2`$ |
+| Lifetime collision probability | $`1-e^{-F A T}`$ |
+| Probability of one encounter | $`P_c=\dfrac{R^2}{2\sigma^2}\,e^{-d^2/2\sigma^2}`$ with σ = 100 m |
+| Manoeuvre threshold | $`P_c>10^{-4}`$ |
+
+For a small satellite the number of manoeuvres can come out as zero. The highest value one pass can reach, $`R^2/2\sigma^2`$, is then below the threshold, and the card says so.
+
+### Breakup
+
+The fragments follow the NASA Standard Breakup Model (EVOLVE 4.0; Johnson, Krisko, Liou and Anz-Meador, *Advances in Space Research* 28(9), 2001). The coefficients were compared with [ESA's open-source version](https://github.com/esa/NASA-breakup-model-cpp).
+
+1. **Energy.** A collision is catastrophic, meaning both bodies break up completely, if the smaller one brings at least 40 J for every gram of the larger one.
+2. **Number of fragments** larger than $`L_c`$ metres:
+
+   ```math
+   N(\ge L_c)=0.1\,M^{0.75}L_c^{-1.71}
+   ```
+
+   $`M`$ is the total mass in a catastrophic collision. Otherwise it is the smaller mass times the square of the speed in km/s.
+3. **Area-to-mass ratio** of each fragment, from the model's two-peaked distribution for its size.
+4. **Speed gained**, where $`\chi=\log_{10}(A/M)`$. Light, flat pieces fly off faster. The direction is random, and the speed is capped at 90% of the impact speed:
+
+   ```math
+   \log_{10}\Delta v\sim\mathcal N(0.9\,\chi+2.9,\;0.4)
+   ```
+5. **Lifetime** from drag, averaged along the new orbit with the King-Hele method. Satellites and fragments share the same atmosphere.
+
+At most 2,500 fragments are computed. In a larger collision each one stands for several.
+
+<img src="img/breakup.jpg" alt="The moment of impact in 3D, and charts of the fragments by altitude, size, speed and time in orbit" width="100%">
+
+### The animation
+
+Start it with **Watch the simulation in 3D** on the card, or select an object on the globe and press **Simulate collision**.
+
+- **Set-up.** The two orbital planes are turned so that the objects meet on the line where the planes cross, 8 minutes from now.
+- **Approach.** The camera follows a few tens of metres behind your satellite. In the last few hundred metres it moves to a side view, and time slows to as little as 1/5,000. If you move the camera yourself, **Auto camera** brings it back.
+- **Impact.** The break starts at the contact point and travels through the body. Panels split into cells, boxes into plates and cylinders into curved plates. In a collision that is not catastrophic, the large body survives and tumbles.
+- **Afterwards.** **+1 h**, **+1 d**, **+30 d** and **+1 yr** show the fragments spreading into a ring. Each one moves on its own orbit with J2 drift and disappears when its lifetime ends.
+- **Close approach.** In this mode the card shows the miss distance and the probability.
+
+If the operating system asks for reduced motion, the flash and title animations are switched off.
+
+### How close is the model?
+
+We ran the model on three real events and compared the share of fragments still in orbit.
+
+| Event | Time since | Model | Observed | Match |
+|---|---|---:|---:|---|
+| Fengyun-1C (2007) | 9.8 years | 79–83% | 83% | good |
+| Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
+| Cosmos 1408 (2021) | 2.75 years | 12–17% | 37% | poor |
+
+The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions.
+
+> [!WARNING]
+> Orbits are idealised circles, and masses are typical values for each class of object. The simulation is for education and illustration. It is not an operational conjunction analysis.
+
+## Close approaches and avoidance
+
+<img src="img/avoidance.jpg" alt="The avoidance manoeuvre card with the cost of waiting, and the solar storm card with G1 to G5" width="100%">
+
+**This week's list.** `tools/veri.mjs` downloads the seven-day CelesTrak SOCRATES list, about 170,000 rows, at most twice a day. Three filters make it short:
+
+1. Pairs slower than 0.5 km/s relative to each other are dropped, because they fly together.
+2. Both objects must have an orbit on the site.
+3. The 60 most likely rows are kept, plus 12 for Turkish satellites and 6 for the stations and Hubble.
+
+The result is `data/yakin.csv`. A visitor's browser never contacts SOCRATES.
+
+**3D view.** SGP4 gives both positions and velocities at the closest moment, and from them the planes and the angle. The miss distance and probability are SOCRATES' own. Computing the miss from our orbit data would not be reliable, because its position error grows to kilometres as the data ages. In 12 encounters we checked, the relative speed matched SOCRATES to within 0.01 km/s.
+
+**Avoidance.** The Clohessy–Wiltshire equations give the effect of a push along the direction of flight, where $`n`$ is the mean motion and $`t`$ the time left:
+
+```math
+\begin{aligned}
+y&=\Delta v\left(\frac{4\sin nt}{n}-3t\right) &&\text{along the orbit}\\
+x&=\frac{2\,\Delta v\,(1-\cos nt)}{n} &&\text{radial}\\
+d&=\sqrt{\left(y\cos\tfrac{\alpha}{2}\right)^2+x^2} &&\text{useful shift}
+\end{aligned}
+```
+
+$`\alpha`$ is the angle between the two velocities. The burn is placed at the best point within the last orbit. The propellant figure includes the burn back, and "Life used up" is the number of days of station keeping the same Δv would pay for.
+
+## Cascade model
+
+<img src="img/cascade.jpg" alt="Fragments and collisions over 100 years in three scenarios, where debris builds up, and the chain coefficient by altitude" width="100%">
+
+The model asks whether one collision leads to others, an effect known as the Kessler syndrome. It divides 200–2,000 km into 36 shells of 50 km and moves forward in half-year steps. Each shell holds four kinds of object:
+
+| Object | Starting number | Behaviour |
+|---|---|---|
+| Active satellites | Tracking data | Can manoeuvre; retired after 6 years on average |
+| Abandoned bodies | 2,951 | Cannot manoeuvre; may explode |
+| Fragments of 10 cm or more | 9,198 | Trackable; can destroy a satellite |
+| Fragments of 1–10 cm | Scaled from the size law | Too small to track; can disable a satellite |
+
+In each step:
+
+1. Drag moves objects down to lower shells and out of orbit.
+2. Collisions are drawn from a Poisson distribution with rate $`N_1N_2\,\sigma v/V`$, where $`v`$ = 10 km/s.
+3. New fragments are spread over the neighbouring shells by the same breakup model as the 3D simulation.
+4. Satellites reach the end of their mission and are either removed or abandoned.
+
+| Scenario | Satellites removed at end of mission | Bodies removed | Explosions |
+|---|---:|---:|---:|
+| Business as usual | 90% | none | 4 a year |
+| Good practice | 99% | 10 a year | 1 a year |
+| No new launches | 90% | none | 4 a year |
+
+- **Effect of your collision.** The model runs twice, with and without it. The difference is the effect of its fragments.
+- **Chain coefficient.** The average number of new catastrophic collisions caused by one. Above 1, debris multiplies by itself.
+- **Risk score.** The cascade is the seventh space risk, so it affects the overall score.
+
+**How it compares.** We tuned the collision rate to resemble the [IADC comparison](https://conference.sdo.esoc.esa.int/proceedings/sdc6/paper/199/sdc6-paper199.pdf) by six space agencies. Under similar conditions over 200 years:
+
+| | This model | IADC |
+|---|---:|---:|
+| Average time between collisions | 7.9 years | 5–9 years |
+| Growth in fragments | 49% | about 30% on average |
+
+On fragment growth, then, the model is somewhat pessimistic. The numbers of abandoned bodies and fragments come from [J. McDowell's catalogue](https://www.planet4589.org/space/stats/acdec.html) (26 November 2026); how the abandoned bodies and the fragments missing from the tracking data are spread over altitude is our assumption. Use the results to compare scenarios, not as a forecast.
+
+## Solar storms and space weather
+
+**Storms.** NOAA's G1–G5 scale corresponds to a Kp index of 5 to 9.
+
+| Step | Method |
+|---|---|
+| Heating of the upper atmosphere | $`\Delta T = 28\,K_p + 0.03\,e^{K_p}`$ (Jacchia, 1977) |
+| Rise in density | Diffusive equilibrium of N₂, O₂, O and He above 120 km (Walker, 1965) |
+| Altitude loss | The normal daily loss multiplied by that rise |
+| Position drift | $`\tfrac34\,n\,\dot a\,t^2`$ |
+
+Once the drift passes 1 km, close-approach warnings are treated as unreliable and collision avoidance no longer lowers the debris risk on the card. The storm is assumed to stay at its peak the whole time, so results are near the upper limit.
+
+At 400 km the model gives a 4.9-fold rise in density for G5. In the May 2024 storm, the NRLMSISE-00 model showed up to a 6-fold rise at that altitude ([Parker and Linares](https://arxiv.org/abs/2406.08617)).
+
+**Everyday solar activity.** The latest F10.7 measurement and the solar cycle forecast come from NOAA SWPC and are kept for 12 hours. They scale orbital lifetime as described under [Orbit](#orbit). You can also enter a value by hand.
+
+**Exchange rates.** When the currency is EUR or TRY, a button fetches the current rate: first European Central Bank data through frankfurter.dev, then open.er-api.com if that fails.
+
+## Disaster scenario
+
+This card answers one question: after an earthquake, how soon could your constellation deliver the first image?
+
+For each satellite the site follows the full chain:
+
+```mermaid
+flowchart LR
+  A[Earthquake] --> B[Command sent from the<br>first station in view] --> C[Satellite passes<br>over the area] --> D[Image sent to the<br>first station in view] --> E[Processing]
+```
+
+The satellite that finishes first counts. Because the time of an earthquake is a matter of luck, the calculation is repeated for every moment in the first half of the window. The card shows the median and the 90% value. Moments when no image arrives count as the longest wait.
+
+| Setting | Value |
+|---|---|
+| Orbit | Circular with J2, in 20 s steps (40 s above 300 satellites) |
+| Window | 48 to 336 hours, depending on the number of satellites |
+| Large fleets | Above 600 satellites, an equal sample from every plane |
+| Optical cameras | Sun at least 10° above the horizon |
+| Starting positions | Fixed at the equinox, 20 March 2026 |
+
+The fixed start means the same project gives nearly the same result at any hour of the day. The season still matters, because there is less daylight in winter. Clouds, links between satellites and the time needed to turn the satellite are left out. Neither this card nor the solar storm card changes the overall score.
+
+## Timeline, re-entry and sky
+
+<img src="img/sky.jpg" alt="Sky map above Ankara, and a list of objects expected to re-enter soon" width="100%">
+
+**Timeline.** A 219 KB file holds the month of appearance and re-entry, type, altitude and inclination of about 71,000 objects from the CelesTrak satellite catalogue.
+
+- The catalogue gives fragments the launch date of their parent. Because numbers are assigned in order, we date a fragment by the latest launch seen up to its number. The Fengyun-1C fragments therefore appear in 2007 and not in 1999.
+- For objects that have re-entered, the catalogue keeps only the last altitude, so the altitude shown is estimated from their lifetime.
+- The position of each dot along its orbit is illustrative.
+
+**Re-entry.** The remaining time comes from the King-Hele relation, where $`n`$ is the mean motion, $`\dot n`$ its rate of change, $`e`$ the eccentricity, $`H`$ the scale height of the atmosphere, and $`I_0`$ and $`I_1`$ are Bessel functions:
+
+```math
+t=\frac34\,\frac{n}{\dot n}\,e\,\frac{I_0(z)}{I_1(z)}\qquad z=\frac{a\,e}{H}
+```
+
+A margin of ±25% covers solar activity and tumbling. Stations, visiting vehicles and satellites that are climbing are left out. Fleets with engines are listed separately.
+
+**Sky.** Positions from SGP4 are converted to the horizon of the chosen place. A satellite counts as visible to the eye if the Sun is more than 6° below the horizon, the satellite itself is in sunlight and it stands at least 15° high. Its actual brightness is not considered, so the count is an upper limit.
+
+## Globe and imagery
+
+Three.js (r170) and satellite.js load from a CDN. If they cannot, an older Plotly globe takes over. A Web Worker runs SGP4 for the whole catalogue, and between its updates each object is turned along its orbital plane, which keeps the motion smooth.
+
+### Controls
+
+- **Mouse.** Drag with the left button to turn and with the right button to pan. The wheel zooms towards the pointer. A click selects, a double click follows, and `Esc` lets go. **Now** returns to real time.
+- **Touch.** One finger turns and two fingers zoom. While the globe sits inside the page, vertical swipes scroll the page; in full screen the Earth turns in every direction. **+** and **−** can be held down. Double-tap empty space to zoom in, or an object to follow it.
+- **Close to the surface,** turning and zooming slow down. On a tall screen the overview moves back so the Earth isn't cut off at the sides.
+- **Tools.** Search by name or NORAD number, choose layers, go full screen, and set the time speed from 1× to 3,600×.
+
+### Ground imagery
+
+From far away the Earth is a single texture of about 10 km per pixel. Below 9,000 km the part in view is divided into tiles, as in a map app.
+
+| Source | Detail | Used |
+|---|---|---|
+| NASA GIBS: Blue Marble by day, Black Marble by night | 500 m per pixel | Everywhere, zoom levels 0–7 |
+| EOX Sentinel-2 cloudless, 2016 | 10 m per pixel | Levels 8–13, from 60° south to 82° north |
+| Esri World Imagery | 1 m per pixel or better in most places | Levels 8–17, when enabled |
+
+> [!IMPORTANT]
+> Esri imagery is on by default only on localhost. On a published site, create a free ArcGIS key, restrict it to your site's address and put it in `ESRI_KEY` in `js/globe/tiles.js`. Without a key the site uses Sentinel-2.
+
+**Keeping it fast**
+
+- Tiles at the centre of the view come first. Downloads for places you have already left are cancelled.
+- On desktop, the next zoom level is fetched before you need it.
+- Esri requests are split between two addresses, because browsers open only six connections to each one.
+- A new tile fades in over 650 ms on top of the coarser one, so the picture sharpens gradually.
+
+**When something is missing**
+
+- Esri has no building-level images for some places. The site asks Esri's tile map and stays one level up there.
+- If Esri fails, Sentinel-2 takes over and Esri is tried again after 90 seconds. Errors are tracked separately for each source.
+- If nothing can be reached, the single texture stays. If even that fails, the globe is drawn from coastline data.
+
+**At night** only city lights show from far away. As you zoom in, the archive image brightens so that you can still find a place.
+
+**From a satellite.** In the satellite's view you can lock on to a point on the ground. The camera keeps it in the centre until it drops below the horizon. None of these images are live: they are cloud-free composites or archive pictures.
+
+### Clouds and stars
+
+- **Clouds** come from the last full day of NASA's NOAA-20 satellite. Bright, colourless pixels count as cloud, and a comparison with the cloud-free map removes snow and desert. The date is in the layer menu. There is no image during polar night, so no clouds are drawn there, and without a connection the layer stays empty. The fine texture seen very close is illustrative, and clouds fade as you descend.
+- **Stars** take their position, brightness and colour from the Hipparcos catalogue: 5,044 of them.
+- **The Sun and Moon** are in their true direction. The Moon also has its true distance, size and phase.
+- The Milky Way texture and the shape of the aurora are illustrative.
+
+### Spacecraft models
+
+<img src="img/inspect.jpg" alt="TÜRKSAT 6A with labelled parts, and the same satellite with its interior visible" width="100%">
+
+There are 223 models: 18 generic and 205 real types. They are built in code from a part library, and their textures (foil, solar cells, radiators, paint) are drawn on a canvas, so no model files are downloaded. Sizes are close to the published figures; surface detail is illustrative.
+
+- **Choosing a model.** A real object gets its model from its name. An unknown name becomes a small satellite or a CubeSat. Your own satellite is chosen by mission type, and its propulsion and dark coating follow your design. Spacecraft that are no longer in orbit or not in the public data, such as Sputnik 1, Apollo, Voyager and Mir, can be opened from the list in the inspection view.
+- **Approaching on the globe.** Within about 700 km, the nearest five dots turn into models. They are drawn larger so you can see them, and shrink to true size over the last 100 metres or so. With the pointer on a satellite, the camera locks on until you zoom well out. Above 60× time speed, nearby models are hidden.
+- **Inspecting.** **Part names** explains each part. **Show inside** opens the body, with hardware to suit the mission: amplifier tubes for communications, atomic clocks for navigation, capacitors for radar. **Photo** saves a PNG. Solar panels follow the Sun.
+- **Highlights.** Clicking the empty search box lists well-known objects such as the ISS, TÜRKSAT 6A, GÖKTÜRK-1, İMECE, Hubble and GPS.
+
+## Report centre
+
+<img src="img/reports.jpg" alt="Pages from the detailed report, the investor brief and the slide deck" width="100%">
+
+Every report uses the selected language and currency.
+
+| Report | Contents |
+|---|---|
+| **Detailed report**<br>A4, about 30 pages | Cover with the globe and score, executive summary, eight chapters and appendices with the method, glossary, all inputs and saved scenarios. Covers cash flow, Monte Carlo, sensitivity, altitude options, engineering budgets, market, funding rounds, imaging plan, risk matrix and cascade effects |
+| **Risk report**<br>A4, about 25 pages, PDF or HTML | Matrix and details of all 18 risks, how they change with altitude, collision odds, a sample collision and its fragments, cascade tables by year, the measured effect of each precaution, monitoring plan, sources |
+| **Investor brief**<br>A4, 1 page | Score, radar chart, key financial figures, cash flow, strengths, weaknesses, next steps |
+| **Slides**<br>16:9, 17–19 slides, PDF or PPTX | The whole project in a dark theme. The collision and roadmap slides appear only if the project has an encounter and a launch date |
+| **Web report**<br>HTML | One file with SVG charts that prints well and fits phones |
+
+PDFs use Noto Sans, downloaded from jsDelivr on first use (about 1.2 MB) and kept for the session. If the download fails, an embedded font is used.
+
+## Interface
+
+The site opens in the light theme, and your choice of theme is remembered. The neighbouring objects table shows eight rows until you open the rest. On phones the active step is scrolled into view.
+
+### Languages
+
+The site speaks English (default), Turkish, German, French, Spanish, Brazilian Portuguese and Finnish.
+
+Every text in the code is a pair: `L('türkçe', 'english')`. The other languages are looked up in `js/i18n/<language>.js` **by the English text**. If there is no entry, the English shows.
+
+Texts that contain values use the `Tx` template:
+
+```js
+L(`${n} uydu`, Tx`${n} satellites`)   // dictionary key: "{0} satellites"
+```
+
+- A translation can move `{0}` to another position.
+- `{1?plural:single}` writes the first form if value 1 is set, otherwise the second.
+- If you change an English text, change its key in all five dictionaries too.
+- A dictionary is downloaded only when its language is chosen. The single-file build contains them all.
+- The choice is stored as `leo-lang`, apart from the project. Opening a file or a shared link doesn't change the language.
+- `nLoc()` and `dLoc()` format numbers and dates, and `pcW()` places the percent sign.
+
+**Frequently asked questions** live in `js/ui/faq.js`. The accuracy figures there (`FAQ_ACC`) are typed in by hand from the two tests described in the [README](../README.md#how-accurate-is-it). If the revenue, cost or lifetime model changes, repeat the tests and update them.
+
+### Presentation mode
+
+The scenes are listed in `showScenes()` in `js/ui/show.js`, each with a duration, title, caption and function to run. Scenes of variable length, such as a collision, move on when the event ends. A presentation doesn't change the project, and the globe and clock go back to where they were. `showStart(scenes)` can play another list; the deep space tour works this way. The planets in that tour are drawn by shaders, and their sizes and distances are illustrative.
+
+### Browser support
+
+Where `<input type="month">` is missing (desktop Firefox, Safari), separate year and month lists appear.
+
+## Saving and sharing
+
+| | How it works |
+|---|---|
+| **Autosave** | The project is written to the browser's localStorage (`leo-designer-v2`) shortly after each change. Up to 20 saved designs are kept |
+| **Share link** | Only the fields that differ from the defaults are compressed and placed after the `#` in the address. Browsers never send that part to a server |
+| **Opening a link** | A shared project is shown without overwriting your own |
+| **Imported data** | Files and links go through `cleanProject()`: unknown fields are dropped, numbers limited, angle brackets replaced, and decompression stops at 1 MB |
+
+## Offline use
+
+`sw.js` asks the network first for the site's own files and uses the saved copy if there is no answer within 4 seconds. Libraries with a version number and textures are downloaded once. Satellite data stays in IndexedDB. A Web Worker cannot download satellite.js while offline, so the page passes its own copy to the worker.
+
+The service worker is off on localhost, so that you don't see old files while developing. Add `?sw` to the address to test it.
+
+## Development
+
+You need Node.js 18 or later. There are no packages to install.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Serves the site at `localhost:5173` and reloads it when a file changes |
+| `npm test` | Runs the 57 tests |
+| `npm run build` | Writes the whole site to `dist/leo-imt.html` |
+| `npm run veri` | Refreshes the tracking data in `data/` |
+| `node tools/gecmis.mjs satcat.csv` | Rebuilds the timeline from a CelesTrak `satcat.csv` you have downloaded |
+
+Add `?nolive` to the address to switch off live reload.
+
+**What the tests cover**
+
+- *Calculations:* orbit, finance, file reading, breakup, cascade, sky, storms, disaster scenario and translations.
+- *Published files:* the security header matches the scripts, every outside address is allowed, local files exist, no global name is declared twice, the app can be installed, and the single-file build works.
+
+**Automatic jobs on GitHub**
+
+| Workflow | When | What |
+|---|---|---|
+| `test.yml` | Every push and pull request | Tests and build |
+| `veri.yml` | Every 6 hours | Downloads the tracking data and writes it to the `data` branch as a single commit, so the repository doesn't grow |
+
+## Publishing and security
+
+The site is published as it is in the repository. The only build step on Vercel refreshes the single-file copy in `dist/`.
+
+`vercel.json` sets the security headers:
+
+| Header | Effect |
+|---|---|
+| `Content-Security-Policy` | Only known scripts and addresses are allowed |
+| `X-Content-Type-Options` | Browsers don't guess file types |
+| `Referrer-Policy` | Other sites see only the domain |
+| `Permissions-Policy` | Camera, microphone, payment and USB are off. Location is available to the site itself |
+
+> [!TIP]
+> Inline scripts in `index.html` are allowed by their hash. If you change one, run `npm test`: it tells you the new hash to put in the header. A new outside service must be added to `connect-src`.
+
+---
+
+<div align="center">
+
+[← Back to the README](../README.md) · [Data sources](../README.md#data-sources) · [Limits](../README.md#limits) · [Licence](../README.md#licence)
+
+</div>

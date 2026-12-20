@@ -270,7 +270,7 @@ The table shows the share of fragments still in orbit after the time given.
 | Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
 | Cosmos 1408 (2021) | 2.75 years | 12–17% | 37% | poor |
 
-The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TEKNIK.md#model-ne-kadar-tutuyor) (in Turkish).
+The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TECHNICAL.md#how-close-is-the-model).
 
 </details>
 
@@ -362,7 +362,7 @@ tests/        automated tests
 docs/         technical notes and images
 ```
 
-A file-by-file guide, the collision and cascade methods, and the caching rules are in the [technical notes](docs/TEKNIK.md) (in Turkish).
+The [technical notes](docs/TECHNICAL.md) cover the formulas, the scoring rules, the collision and cascade methods, the caching rules and each file in the code.
 
 ## Data sources
 
