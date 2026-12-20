@@ -59,7 +59,7 @@ function quakeAct(a){if(a==='re'){const q=G.quake;q.i=q.s=q.t=0;q.auto=true}else
 function quakeFrame(dtr){
   const q=G.quake;if(GL.sim||G.kess||G.insp||G.sel)return quakeEnd();const {E,T,P}=q;q.t+=dtr;q.s+=dtr;while(q.i<T.length-1&&q.s>=T[q.i][1]){q.s-=T[q.i][1];q.i++}
   const [ph,len,a,b]=T[q.i],k=clamp(q.s/len,0,1),e=k*k*(3-2*k),sec=a+(b-a)*e,last=q.i===T.length-1&&k>=1;CLK.play=CLK.live=false;CLK.t=E.t0+sec*1e3;
-  const gll=(la,lo)=>{const g=gmstAt(CLK.t),c=Math.cos(la*D2R);return toS(RE*c*Math.cos(lo*D2R+g),RE*c*Math.sin(lo*D2R+g),RE*Math.sin(la*D2R))},C=gll(P[1],P[2]),d=G.mineDef,s=d.sats[E.q]||d.sats[0],X=toS(...circPV(d.a,d.inc,s.raan,s.u0,CLK.t,d.t0)),u=C.clone().normalize();
+  const gll=(la,lo)=>{const g=gmstAt(CLK.t),c=Math.cos(la*D2R);return toS(RE*c*Math.cos(lo*D2R+g),RE*c*Math.sin(lo*D2R+g),RE*Math.sin(la*D2R))},C=gll(P[1],P[2]),d=G.mineDef,s=d.sats[E.q]||d.sats[0],X=toS(...minePos(s,CLK.t)),u=C.clone().normalize();
   q.rings.forEach((r,i)=>{const w=(q.t*.28+i/3)%1;ringPts(r.geometry.attributes.position,u,.012+w*.16);r.material.opacity=(1-w)*(q.i===0?1:.55)});q.pt.geometry.attributes.position.array.set([X.x,X.y,X.z]);q.pt.geometry.attributes.position.needsUpdate=true;
   const link=(l,on,k)=>{l.visible=on;if(on){const p=k?gll(ST[k][1],ST[k][2]):C;l.geometry.attributes.position.array.set([X.x,X.y,X.z,p.x,p.y,p.z]);l.geometry.attributes.position.needsUpdate=true;l.material.opacity=.55+.45*Math.sin(q.t*14)}};
   link(q.up,q.i===2,E.k1);link(q.shot,q.i===4);link(q.down,q.i===6,E.k2);

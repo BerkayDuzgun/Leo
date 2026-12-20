@@ -65,10 +65,12 @@ It runs entirely in the browser, with nothing to install and no account. Your pr
 
 ### 💰 Business and engineering
 - NPV, IRR, payback, three scenarios and a 1,500-trial Monte Carlo run
+- Tax, loans, yearly price and cost changes, and launch cost by altitude
 - Funding rounds, market size and launch vehicle comparison
-- Link, power and propellant budgets, coverage and ground contact
-- Compliance and sustainability checklists
-- PDF, PowerPoint and web reports
+- Link, power, propellant, mass, pointing and heat budgets
+- Coverage, ground contact and the time data takes to reach the ground
+- Compliance and sustainability checklists, with an option for Türkiye
+- PDF, PowerPoint and web reports, and an Excel file with live formulas
 
 </td>
 </tr>
@@ -161,6 +163,7 @@ Put two spacecraft and a person next to each other, or visit eight probes at the
 | **Risk report** | PDF or web page, about 25 pages | All 18 risks, collision odds, cascade effects and how much each measure helps |
 | **Investor brief** | PDF, 1 page | Score, key figures, strengths, weaknesses and next steps |
 | **Slides** | PDF or PowerPoint, 17 to 19 slides | The whole project, ready to present and edit |
+| **Cash flow** | Excel or CSV | The Excel file has live formulas: change an input and everything recalculates |
 
 <img src="docs/img/reports.jpg" alt="Pages from the detailed report, the investor brief and the slide deck" width="100%">
 
@@ -170,28 +173,31 @@ Put two spacecraft and a person next to each other, or visit eight probes at the
 
 ## How accurate is it?
 
-We tested the forecasts against two real companies. Each time we entered only what was known at the start, let the tool forecast five years, and compared the result with what the company later reported.
+We tested the forecasts against three real companies. Each time we entered only what was known at the start, let the tool forecast five years, and compared the result with what the company later reported.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/accuracy-dark.svg">
   <img src="docs/img/accuracy-light.svg" alt="Forecast and actual revenue for Iridium NEXT, 2019 to 2023, and Globalstar, 2014 to 2018" width="100%">
 </picture>
 
-| Accuracy | Iridium NEXT, 2019–2023 | Globalstar, 2014–2018 |
-|---|---:|---:|
-| Annual revenue | 96.5% | 95.4% |
-| Operating cost (OpEx) | 88.7% | 90.5% |
-| Operating profit (EBITDA) | 92.6% | 58.9% |
-| **Average of the three** | **92.6%** | **81.6%** |
-| If the starting values had simply stayed flat | 87.2% | 74.9% |
-| Orbital period | 99.95% | 99.99% |
+| Accuracy | Iridium NEXT, 2019–2023 | Globalstar, 2014–2018 | Planet Labs, fiscal 2022–2026 |
+|---|---:|---:|---:|
+| Annual revenue | 96.5% | 95.4% | 88.1% |
+| Operating cost (OpEx) | 88.7% | 90.5% | **51.8%** |
+| Operating profit (EBITDA) | 92.6% | 58.9% | no match, see below |
+| **Average of the three** | **92.6%** | **81.6%** | – |
+| If the starting values had simply stayed flat | 87.2% | 74.9% | 56.0% (revenue only) |
+| Orbital period | 99.95% | 99.99% | not tested |
 
 Accuracy is 100 minus the mean absolute percentage error.
 
 > [!IMPORTANT]
 > Profit is the hardest number to forecast. Globalstar had a thin margin, so errors of 5–10% in revenue and cost grew much larger in EBITDA, which is the difference between them. For low-margin projects, look at the probability range and not at a single figure.
 
-Two companies are a small sample, and both run communications satellites. Other kinds of project may turn out differently.
+> [!WARNING]
+> Planet Labs shows where the simple rule breaks. It was growing fast and spending ahead of its revenue, so its cost more than doubled while the forecast kept it flat. The tool predicted a profit in years when the company made a loss. For a company like this, enter a **yearly cost increase** in the Finance step.
+
+Three companies are still a small sample. Other kinds of project may turn out differently.
 
 <details>
 <summary><b>Iridium NEXT: yearly results, inputs and sources</b></summary>
@@ -260,6 +266,29 @@ Globalstar filings on sec.gov: [2013 annual report](https://www.sec.gov/Archives
 </details>
 
 <details>
+<summary><b>Planet Labs: yearly results, inputs and sources</b></summary>
+<br>
+
+An Earth-observation company with about 200 satellites. The rule is the same as for Globalstar: revenue keeps growing at the rate of the starting year (18.2% in fiscal 2021) and cost stays at its level in that year. Fiscal years end on 31 January. Figures are in million US dollars, and cost is revenue minus adjusted EBITDA.
+
+| Fiscal year | Revenue: actual | Revenue: forecast | Error | Cost: actual | Cost: forecast | Error |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 131.2 | 133.8 | +2.0% | 172.3 | 124.4 | −27.8% |
+| 2023 | 191.3 | 158.1 | −17.3% | 248.1 | 124.4 | −49.9% |
+| 2024 | 220.7 | 186.9 | −15.3% | 276.0 | 124.4 | −54.9% |
+| 2025 | 244.4 | 221.0 | −9.6% | 255.0 | 124.4 | −51.2% |
+| 2026 | 307.7 | 261.2 | −15.1% | 292.2 | 124.4 | −57.4% |
+| **Total** | **1,095.2** | **961.0** | **−12.3%** | **1,243.5** | **621.9** | **−50.0%** |
+
+Adjusted EBITDA was −41.1, −56.8, −55.3, −10.6 and +15.5; the forecast gave +9.4, +33.7, +62.5, +96.6 and +136.8. A percentage makes no sense when the real figure is negative or close to zero, so none is given.
+
+Only revenue and cost were compared. The investment and the orbit were not part of this test.
+
+Planet Labs filings: [registration statement with fiscal 2020 and 2021](https://www.sec.gov/Archives/edgar/data/1836833/000119312521235398/d142229ds4.htm), [fiscal 2022 results](https://www.sec.gov/Archives/edgar/data/1836833/000183683322000008/exhibit991.htm), [fiscal 2024 results](https://sec.gov/Archives/edgar/data/0001836833/000183683324000030/exhibit991q42024.htm), [fiscal 2026 results](https://s29.q4cdn.com/903184914/files/doc_news/2026/Mar/19/PL-Press-Release-FY26-and-Q4-Earnings.pdf).
+
+</details>
+
+<details>
 <summary><b>Collision model: compared with three real events</b></summary>
 <br>
 
@@ -267,18 +296,18 @@ The table shows the share of fragments still in orbit after the time given.
 
 | Event | Time since | Model | Observed | Match |
 |---|---|---:|---:|---|
-| Fengyun-1C (2007) | 9.8 years | 79–83% | 83% | good |
-| Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
-| Cosmos 1408 (2021) | 0.75 years | 39–40% | 37% | good |
-| Cosmos 1408 (2021) | 2.2 years | 17–21% | 3% | poor, far too high |
+| Fengyun-1C (2007) | 9.8 years | 66–69% | 83% | too low |
+| Iridium–Cosmos (2009) | about 7 years | 74–77% | 58–68% | somewhat high |
+| Cosmos 1408 (2021) | 0.75 years | 45–48% | 37% | somewhat high |
+| Cosmos 1408 (2021) | 2.2 years | 19–22% | 3% | poor, far too high |
 
-The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TECHNICAL.md#how-close-is-the-model).
+The ranges come from five random seeds. Fragments fall according to the solar activity that was measured month by month after each event. The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TECHNICAL.md#how-close-is-the-model).
 
 </details>
 
 ## Quick start
 
-To try it, just [open the site](https://leo-pied-delta.vercel.app). To run it on your own computer you need [Node.js](https://nodejs.org) 18 or later. There are no packages to install.
+To try it, just [open the site](https://leo-pied-delta.vercel.app). To run it on your own computer you need [Node.js](https://nodejs.org) 18 or later. You don't need to install any packages to run it.
 
 ```bash
 git clone https://github.com/BerkayDuzgun/Leo.git
@@ -292,7 +321,8 @@ Then open `http://localhost:5173`. The globe and satellite data need an internet
 |---|---|
 | `npm run dev` | Starts a local server and reloads the page when a file changes |
 | `npm test` | Runs the calculation, data and collision tests |
-| `npm run build` | Packs everything into a single HTML file in `dist/` |
+| `npm run build` | Writes the single-file version to `dist/` and the site to publish to `yayin/` |
+| `npm run test:site` | Opens the built site in Chrome or Edge and checks it (run `npm install` and the build first) |
 | `npm run veri` | Refreshes the satellite data that ships with the site |
 
 **Install it as an app:** press **Install app** on the site. If you don't see the button, choose *Add to Home Screen* in the browser menu (on iPhone: Safari → Share). The installed app also opens offline, using the last saved data.
@@ -315,9 +345,10 @@ Then open `http://localhost:5173`. The globe and satellite data need an internet
 
 | Action | Mouse or keyboard | Touch |
 |---|---|---|
-| Turn the Earth | Drag | One finger |
-| Zoom | Scroll wheel | Two fingers, or **+** and **−** |
-| Select an object | Click | Tap |
+| Turn the Earth | Drag, or the arrow keys | One finger |
+| Zoom | Scroll wheel, or `+` and `−` | Two fingers, or **+** and **−** |
+| Select an object | Click, or `Enter` for the one in the centre | Tap |
+| Back to the overview | `0` | **Reset** button |
 | Follow an object | Double-click | Double-tap |
 | Pause time (full screen) | Space | Pause button |
 | Leave the current view | `Esc` | ✕ button |
@@ -325,7 +356,9 @@ Then open `http://localhost:5173`. The globe and satellite data need an internet
 
 </details>
 
-The site opens in English. You can switch to Turkish, German, French, Spanish, Portuguese or Finnish at the top right, and your choice is remembered.
+The site opens in English. You can switch to Turkish, German, French, Spanish, Portuguese or Finnish at the top right, and your choice is remembered. A link such as [`?lang=tr`](https://leo-pied-delta.vercel.app/?lang=tr) opens the site in that language.
+
+The welcome screen (**?**) has three ready-made examples: a national imaging satellite, an Internet of Things constellation and a debris removal mission.
 
 ### How the score is built
 
@@ -348,7 +381,7 @@ flowchart LR
   F --> G[PDF, slides,<br>web report]
 ```
 
-The site is plain JavaScript, HTML and CSS, with no framework and no build step. [Three.js](https://threejs.org) draws the globe, [satellite.js](https://github.com/shashwatak/satellite-js) propagates the orbits and [jsPDF](https://github.com/parallax/jsPDF) writes the PDFs. All calculations run in the browser.
+The site is plain JavaScript, HTML and CSS, with no framework. It runs straight from the source files; for the published site, the scripts are joined and minified. [Three.js](https://threejs.org) draws the globe, [satellite.js](https://github.com/shashwatak/satellite-js) propagates the orbits and [jsPDF](https://github.com/parallax/jsPDF) writes the PDFs. All calculations run in the browser.
 
 ```
 index.html    the page
@@ -359,6 +392,7 @@ js/globe/     3D globe, spacecraft models, collisions
 js/tle/       satellite tracking data
 js/report/    PDF, slides and web reports
 js/i18n/      translations
+fonts/        typefaces
 tools/        development server, bundler, data fetcher
 tests/        automated tests
 docs/         technical notes and images

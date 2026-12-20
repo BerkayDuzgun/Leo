@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', process.argv[3] || '.'); // ikinci değer: sunulacak alt klasör (ör. yayin)
 const PORT = +process.argv[2] || 5173;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8' };
 const LIVE = `<script>window.LEO_CT_PROXY='/__celestrak';</script><script>(()=>{if(/[?&]nolive/.test(location.search))return;const es=new EventSource('/__live');es.onmessage=e=>{if(e.data==='css'){document.querySelectorAll('link[rel=stylesheet]').forEach(l=>{if(l.href.startsWith(location.origin)){const u=new URL(l.href);u.searchParams.set('v',Date.now());l.href=u}})}else location.reload()}})();</script>`;
@@ -32,7 +32,7 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, 'localhost', () => console.log(`LEO dev server → http://localhost:${PORT}  (otomatik yenileme açık)`));
 
-let t; const ignore = /(^|[\\/])(\.git|\.cache|node_modules|dist)([\\/]|$)/;
+let t; const ignore = /(^|[\\/])(\.git|\.cache|node_modules|dist|yayin)([\\/]|$)/;
 fs.watch(ROOT, { recursive: true }, (_, name) => {
   if (!name || ignore.test(name)) return;
   clearTimeout(t);

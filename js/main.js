@@ -16,10 +16,10 @@ function update(){
   SB.forEach(([,n,v],i)=>{const e=$('#subs').children[i];e.className='sub '+tone(v);e.querySelector('small').textContent=n;e.querySelector('b').textContent=fmt(v,0);e.querySelector('.bar i').style.width=clamp(v,0,100)+'%'}); // öğeler korunur ki çubuklar yumuşak kaysın
 
   const o=R.o;
-  $('#facts').innerHTML=[[L('Periyot','Orbital period'),fmt(o.period,1)+L(' dk',' min')],[L('Hız','Velocity'),fmt(o.v,2)+' km/s'],[L('Tur / gün','Revs / day'),fmt(o.revs,2)],[L('En uzun gölge','Max eclipse'),fmt(o.eclMin,1)+L(' dk',' min')],[L('Kapsama yarıçapı','Coverage radius'),fmt(o.cov,0)+' km'],[L('Enlem kapsaması','Latitude reach'),'±'+fmt(o.maxLat,1)+'°'],[L('SSO eğimi','SSO inclination'),fmt(o.sso,2)+'°'],[L('Düğüm kayması','Nodal drift'),fmt(o.prec,2)+L('°/gün','°/day')],[L('Doğal ömür','Natural lifetime'),'~'+fmtLife(o.decay)],[L('Güneş akısı F10.7','Solar flux F10.7'),fmt(R.F,0)+' sfu'],[L('İrtifa koruma','Station-keeping'),'~'+fmt(o.dvKeep,0)+L(' m/s/yıl',' m/s/yr')],[L('Yörüngeden çıkış Δv','De-orbit Δv'),'~'+fmt(o.dvDeorbit,0)+' m/s'],[TDENS?L('Nesne yoğunluğu (TLE)','Object density (TLE)'):L('Nesne yoğunluğu','Object density'),fmt(R.density,0)+' / 100']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('#facts').innerHTML=[...(R.ell?[[L('Yerberi – yeröte','Perigee – apogee'),altS(R)+' km'],[L('Dış merkezlik','Eccentricity'),fmt(o.e,4)]]:[]),[L('Periyot','Orbital period'),fmt(o.period,1)+L(' dk',' min')],[L('Hız','Velocity'),(R.ell?fmt(o.vA,2)+'–'+fmt(o.vP,2):fmt(o.v,2))+' km/s'],[L('Tur / gün','Revs / day'),fmt(o.revs,2)],[L('En uzun gölge','Max eclipse'),fmt(o.eclMin,1)+L(' dk',' min')],[L('Kapsama yarıçapı','Coverage radius'),fmt(o.cov,0)+' km'],[L('Enlem kapsaması','Latitude reach'),'±'+fmt(o.maxLat,1)+'°'],[L('SSO eğimi','SSO inclination'),fmt(o.sso,2)+'°'],[L('Düğüm kayması','Nodal drift'),fmt(o.prec,2)+L('°/gün','°/day')],[L('Doğal ömür','Natural lifetime'),'~'+fmtLife(o.decay)],[L('Güneş akısı F10.7','Solar flux F10.7'),fmt(R.F,0)+' sfu'],[L('İrtifa koruma','Station-keeping'),'~'+fmt(o.dvKeep,0)+L(' m/s/yıl',' m/s/yr')],[L('Yörüngeden çıkış Δv','De-orbit Δv'),'~'+fmt(o.dvDeorbit,0)+' m/s'],[TDENS?L('Nesne yoğunluğu (TLE)','Object density (TLE)'):L('Nesne yoğunluğu','Object density'),fmt(R.density,0)+' / 100']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $$('output[data-for]').forEach(e=>e.textContent=rngTxt(e.dataset.for,e.dataset.unit));
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
-  outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outMissionX(R);
+  outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outEngX(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outFinY(R);outUnc(R);outWeights();outMissionX(R);
   outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);outQuake();outStorm();checkFields();
   if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
@@ -34,7 +34,7 @@ function checkFields(){$$('.fld input[type=number][data-k]').forEach(el=>{const 
   if(k!=='m.alt'&&k!=='m.inc'){const v=el.validity,money=k.startsWith('fin.')&&!k.startsWith('fin.fx.')&&k!=='fin.ppk';
     e.textContent=v.badInput?L('Geçerli bir sayı girin.','Enter a valid number.'):v.rangeUnderflow?L(`En az ${el.min} olmalı; hesapta ${el.min} kullanıldı.`,Tx`Must be at least ${el.min}; ${el.min} was used.`):v.rangeOverflow?L(`En çok ${el.max} olmalı; hesapta ${el.max} kullanıldı.`,Tx`Must be at most ${el.max}; ${el.max} was used.`)
       :el.value===''&&!el.disabled&&!money&&/^(m|eng|plan|fin)\./.test(k)?L('Boş bırakıldı; hesapta varsayılan ya da 0 kullanılır.','Left empty; a default or 0 is used.'):''}
-  el.setAttribute('aria-invalid',!!e.textContent)})}
+  el.setAttribute('aria-invalid',!!e.textContent);if(e.textContent&&el.closest('.card.fold'))foldOpen(el)})}
 // Panel yeniden çizilince kaybolan açık/kapalı durumu ve klavye odağı geri getirilir
 const OPEN=new Set(),dKey=d=>(d.closest('.panel')?.id||'')+'|'+(d.dataset.d||d.querySelector('summary')?.textContent||'');
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.isConnected){d.open?OPEN.add(dKey(d)):OPEN.delete(dKey(d));if(d.open&&LAST&&d.contains($('#reportPre')))$('#reportPre').textContent=reportText(LAST)}},true);
@@ -43,7 +43,7 @@ const langOpts=()=>Object.entries(LANGS).map(([k,[n]])=>`<option value="${k}" la
 // Seçilen dil tarayıcıda saklanır; kullanıcı değiştirmedikçe aynı kalır
 async function setLang(l){
   try{await langLoad(l)}catch(e){$$('.lang').forEach(x=>x.value=S.lang);return toast(L('Dil dosyası yüklenemedi. Bağlantınızı kontrol edin.','The language file could not be loaded. Check your connection.'))}
-  try{localStorage.setItem(LANGKEY,l)}catch(e){}
+  try{localStorage.setItem(LANGKEY,l);if(langUrl()){const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}}catch(e){}
   swapView('lang',()=>{S.lang=l;orbitKey='';renderAll();if($('#welcome')?.open)welcomeOpen()})}
 document.addEventListener('change',e=>{if(e.target.matches('.lang'))setLang(e.target.value)});
 function applyStatic(){
@@ -99,12 +99,17 @@ function onInput(e){
   // Kutudaki sınırın dışındaki sayı hesaba sınır değeriyle girer; irtifa ve eğimin kendi uyarısı var
   if(el.type==='number'&&v!=null&&k!=='m.alt'&&k!=='m.inc'){if(el.min!==''&&v<+el.min)v=+el.min;if(el.max!==''&&v>+el.max)v=+el.max}
   setP(k,v);if(k.startsWith('fin.fx.'))S.fin.fxDate='';S.example=false;
-  if(k==='fin.cur'||k==='env.sw')renderForms();
+  if(k==='fin.altc'&&v)S.fin.altRef=Math.round(LAST.h); // maliyetler şu anki irtifa için girilmiş sayılır
+  if(['fin.cur','env.sw','m.ell','fin.altc','reg.tr'].includes(k)){if(k==='m.ell'&&v&&!(S.m.apo>S.m.alt))S.m.apo=Math.min(2000,nz(S.m.alt)+200);renderForms()}
   if(k==='fin.lclass'&&LCL[v]){S.fin.ppk=LCL[v].ppk;renderForms()}
   if(k==='m.type'||k==='m.crewed'){if(e.type==='change'||el.type!=='radio')renderForms()}
   e.type==='change'?update():scheduleUpdate();
 }
 document.addEventListener('input',onInput);
+// Klavye: "İçeriğe geç" bağlantısı, adresteki adımı (#finance) bozmadan içeriğe odaklanır
+$('.skip').addEventListener('click',e=>{e.preventDefault();$('#main').focus()});
+// Küre modelleri (fleet2–7) sayfa çizildikten sonra gelir; kütle ve boyları hesaba girsin diye bir kez yenilenir
+document.addEventListener('DOMContentLoaded',()=>{if(LAST&&TLE)scheduleUpdate()});
 // Sekmelerde ok tuşlarıyla gezinme (WAI-ARIA tabs deseni)
 $('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(S.tab),d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:TABS.length-1-i}[e.key];if(d==null)return;e.preventDefault();const t=TABS[(i+d+TABS.length)%TABS.length];showTab(t);$(`.tab[data-tab="${t}"]`).focus()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k==='m.type'||k==='m.count'||e.target.tagName==='SELECT')onInput(e)});
@@ -123,8 +128,9 @@ document.addEventListener('click',e=>{
    case 'btnPreset':undoable(L('Tipik değerler dolduruldu.','Typical values filled in.'),()=>{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);if(S.mkt.on)mktSeed(S);S.example=false;renderForms();update();});break;
    case 'btnSSO':S.m.inc=+LAST.o.sso.toFixed(2);S.example=false;renderForms();update();break;
    case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
-   case 'btnBestAlt':S.m.alt=LAST.x.best[0];S.example=false;renderForms();update();break;
+   case 'btnBestAlt':setAlt(S,LAST.x.best[0]);S.example=false;renderForms();update();break;
    case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
+   case 'btnXlsx':saveFile(`leo-imt-${fileW('nakit','cash-flow')}-${slug()}.xlsx`,new Blob([cashXlsx(LAST)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));break;
    case 'btnCsv':saveFile(`leo-imt-${fileW('nakit','cash-flow')}-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
    case 'btnAi':askAi();break;
    case 'btnAiStop':aiCtl?.abort();break;
@@ -155,7 +161,7 @@ async function start(d){
   if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   if(!SHARED)S=merge(defaults(),d&&d.m?d:own);
   if(TABS.includes(h))S.tab=h;
-  S.lang='en';const lg=langSaved();try{await langLoad(lg);S.lang=lg}catch(e){}
+  S.lang='en';const lg=langSaved(),lu=langUrl();if(lu)$('link[rel=canonical]')?.setAttribute('href',SITE+'?lang='+lu);try{await langLoad(lg);S.lang=lg}catch(e){}
   renderAll();
   tleBoot();swFetch(false);
   if(bad)toast(L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));

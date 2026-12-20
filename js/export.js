@@ -16,9 +16,11 @@ async function askAi(){
   finally{b.disabled=false;sp.hidden=true}
 }
 const pdfSafe=t=>[...t.replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/„/g,'"')].map(ch=>ch==='\n'||PDF_CHARS.includes(ch)?ch:'?').join('');
+// Nakit akışı tablolarının yalnızca vergi ya da kredi girilince görünen sütunları
+const taxCols=R=>[...(nz(R.fin.f.tax)?[[L('Vergi','Tax'),r=>r.tax||0]]:[]),...(nz(R.fin.f.loan)?[[L('Kredi taksidi','Loan payment'),r=>r.debt||0]]:[])];
 // Nakit akışı: Türkçe Excel'de doğrudan açılsın diye ';' ayırıcı, virgüllü ondalık ve BOM; İngilizcede ',' ve nokta
 function cashCsv(R){const en=S.lang==='en',s=en?',':';',k=CUR().r,u=cu(),d=v=>en?v.toFixed(3):v.toFixed(3).replace('.',',');
-  return '\uFEFF'+[[L('Yıl','Year'),...[L('Gelir','Revenue'),L('Gider','Cost'),L('Net','Net'),L('Kümülatif','Cumulative'),L('İskontolu kümülatif','Discounted cumulative')].map(h=>`${h} (${u})`)].join(s),...R.fin.base.rows.map(r=>[r.y,...[r.rev,r.cost,r.net,r.cum,r.dcum].map(v=>d(v*k))].join(s))].join('\r\n')}
+  return '\uFEFF'+[[L('Yıl','Year'),...[L('Gelir','Revenue'),L('Gider','Cost'),...taxCols(R).map(c=>c[0]),L('Net','Net'),L('Kümülatif','Cumulative'),L('İskontolu kümülatif','Discounted cumulative')].map(h=>`${h} (${u})`)].join(s),...R.fin.base.rows.map(r=>[r.y,...[r.rev,r.cost,...taxCols(R).map(c=>c[1](r)),r.net,r.cum,r.dcum].map(v=>d(v*k))].join(s))].join('\r\n')}
 let DL=null;try{window.claude?.use?.('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}
 async function saveFile(name,text,mime){
   if(DL){try{await DL.save({filename:name,data:text});toast(L('Dosya kaydedildi.','File saved.'))}catch(e){toast(e&&e.code==='declined'?L('Kaydetme iptal edildi.','Save cancelled.'):L('Dosya kaydedilemedi. “Raporu kopyala” düğmesini kullanın.','Could not save the file. Use “Copy report”.'))}return}

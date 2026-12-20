@@ -31,7 +31,7 @@ let KPOP=null,KPOPv=-1;
 function ksPop(){
   const tv=typeof tleV==='undefined'?0:tleV;if(KPOP&&KPOPv===tv)return KPOP;const n=KS.n,z=()=>new Float64Array(n),A=z(),D=z(),real=typeof TLE!=='undefined'&&TLE&&TLE.objs.length>3000;
   if(real)TLE.objs.forEach(o=>{if(o.cls==='d')addResid(o.per,Math.max(o.apo,o.per),1,KS.h0,KS.dh,D);else A[ksI(o.alt)]++});
-  else [[550,9000,70],[480,3000,40],[350,1200,40],[600,900,60],[780,200,60],[1200,650,30]].forEach(([m,q,s])=>ksSpread(A,m,s,q));
+  else [[470,10800,30],[355,1900,40],[600,1500,60],[780,200,60],[1070,250,30],[1185,850,35]].forEach(([m,q,s])=>ksSpread(A,m,s,q));
   const I=z();[[480,.11,90],[620,.14,60],[780,.18,45],[850,.18,40],[980,.25,45],[1450,.1,60],[1150,.04,180]].forEach(([m,w,s])=>ksSpread(I,m,s,w*KS.derelict));
   const have=D.reduce((a,b)=>a+b,0),rest=Math.max(0,KS.debris-have);[[500,.03,70],[700,.15,80],[800,.3,60],[880,.17,70],[980,.2,70],[1450,.1,90],[1200,.05,200]].forEach(([m,w,s])=>ksSpread(D,m,s,w*rest));
   KPOPv=tv;return KPOP={A,I,D,real}}

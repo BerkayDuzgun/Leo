@@ -3,9 +3,12 @@
 /* ============ form builders ============ */
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
 const setP=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v};
+const PTN=()=>({coarse:L('Kaba: ~5°, yalnız manyetik','Coarse: ~5°, magnetic only'),std:L('Standart: ~0,5°, tepki tekerleri','Standard: ~0.5°, reaction wheels'),fine:L('Hassas: ~0,02°, yıldız izler','Fine: ~0.02°, star tracker')});
+const COATN=()=>({white:L('Beyaz boya','White paint'),osr:L('Aynalı yüzey (OSR)','Mirror tiles (OSR)'),black:L('Siyah boya','Black paint'),kapton:L('Alüminyum kaplı Kapton','Aluminised Kapton')});
 const fid=p=>'f-'+p.replace(/\./g,'-');
 const fNum=(p,label,unit,hint,at='')=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="inp"><input type="number" id="${fid(p)}" data-k="${p}" value="${get(p)??''}" ${at} aria-describedby="${fid(p)}-err">${unit?`<span class="unit">${unit}</span>`:''}</div>${hint?`<small>${hint}</small>`:''}<small class="err" id="${fid(p)}-err"></small></div>`;
 const fRange=(p,label,min,max,step,unit,hint,dis)=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="rng"><input type="range" id="${fid(p)}" data-k="${p}" min="${min}" max="${max}" step="${step}" value="${get(p)}" ${dis?'disabled':''}><output data-for="${p}" data-unit="${unit}">${rngTxt(p,unit)}</output></div>${hint?`<small>${hint}</small>`:''}</div>`;
+const fSel=(p,label,opts,hint)=>`<div class="fld"><label for="${fid(p)}">${label}</label><div class="inp"><select id="${fid(p)}" data-k="${p}">${opts.map(([k,n])=>`<option value="${k}" ${get(p)===k?'selected':''}>${n}</option>`).join('')}</select></div>${hint?`<small>${hint}</small>`:''}</div>`;
 const rngTxt=(p,unit)=>unit==='%'?pct(get(p)):get(p)==null?'–':nf(get(p))+unit;
 const fChk=(p,label,desc,tag='')=>`<label class="chk" for="${fid(p)}"><input type="checkbox" id="${fid(p)}" data-k="${p}" ${get(p)?'checked':''}><span><b>${label}</b>${tag}<small>${desc}</small></span></label>`;
 const pts=n=>`<span class="tag">${n} ${L('puan','pts')}</span>`;
@@ -20,16 +23,17 @@ function renderForms(){
   <div class="card"><h3>${L('Görev tanımı','Mission definition')}</h3>
    <div class="grid">
     <div class="fld" style="grid-column:1/-1"><label for="f-m-name">${L('Proje adı','Project name')}</label><div class="inp"><input type="text" id="f-m-name" data-k="m.name" value="${esc(S.m.name)}" maxlength="60" placeholder="${L('Ör. OrbitTech','e.g. OrbitTech')}"></div></div>
-    ${fNum('m.alt',L('Yörünge irtifası','Orbit altitude'),'km',L('LEO: 160–2000 km','LEO: 160–2000 km'),'min="160" max="2000" step="10"')}
+    ${fNum('m.alt',S.m.ell?L('Yerberi irtifası (en alçak)','Perigee altitude (lowest)'):L('Yörünge irtifası','Orbit altitude'),'km',L('LEO: 160–2000 km','LEO: 160–2000 km'),'min="160" max="2000" step="10"')}
+    ${S.m.ell?fNum('m.apo',L('Yeröte irtifası (en yüksek)','Apogee altitude (highest)'),'km',L('Yerberiden küçük girilirse yerberi kullanılır.','If it is below the perigee, the perigee is used.'),'min="160" max="2000" step="10"'):''}
     ${fNum('m.inc',L('Yörünge eğimi','Inclination'),'°',L('0° ekvator, 90° kutupsal, >90° geri yönlü','0° equatorial, 90° polar, >90° retrograde'),'min="0" max="180" step="0.1"')}
     ${fNum('m.mass',L('Uydu kütlesi','Satellite mass'),'kg','', 'min="1" step="10"')}
     ${fNum('m.count',L('Uydu sayısı','Number of satellites'),L('adet','units'),L('1’den büyükse takımuydu','More than 1 means a constellation'),'min="1" step="1"')}
     ${fNum('m.life',L('Tasarım ömrü','Design life'),L('yıl','yrs'),'','min="1" max="30" step="1"')}
    </div>
    <div class="row" style="margin-top:12px"><button class="btn sm" id="btnSSO"></button></div>
-   <div class="chks" style="margin-top:12px">${fChk('m.crewed',L('Mürettebatlı görev','Crewed mission'),L('Su geri kazanımını ve mürettebat güvenliği sertifikasyonunu devreye alır.','Enables water recovery and crew safety certification.'))}</div></div>`;
+   <div class="chks" style="margin-top:12px">${fChk('m.ell',L('Eliptik yörünge','Elliptical orbit'),L('Yerberi ve yeröte ayrı girilir. Kapalıyken yörünge daire sayılır.','Enter perigee and apogee separately. When off, the orbit is a circle.'))}${fChk('m.crewed',L('Mürettebatlı görev','Crewed mission'),L('Su geri kazanımını ve mürettebat güvenliği sertifikasyonunu devreye alır.','Enables water recovery and crew safety certification.'))}</div></div>`;
   $('#form-mission').insertAdjacentHTML('beforeend',`<div class="card"><h3>${L('Uzay havası (güneş aktivitesi)','Space weather (solar activity)')}</h3><p class="lead">${L('Güneş aktivitesi üst atmosferi şişirir: sürükleme, yörünge ömrü ve irtifa koruma yakıtı F10.7 akısına göre değişir.','Solar activity puffs up the upper atmosphere: drag, orbit lifetime and station-keeping propellant follow the F10.7 flux.')}</p><div class="grid">
-    <div class="fld"><label for="f-env-sw">${L('Kaynak','Source')}</label><div class="inp"><select id="f-env-sw" data-k="env.sw">${[['auto',L('NOAA tahmini (otomatik)','NOAA forecast (automatic)')],['manual',L('Elle','Manual')],['off',L('Ortalama aktivite','Average activity')]].map(([k,n])=>`<option value="${k}" ${S.env.sw===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
+    <div class="fld"><label for="f-env-sw">${L('Kaynak','Source')}</label><div class="inp"><select id="f-env-sw" data-k="env.sw">${[['auto',L('NOAA tahmini (otomatik)','NOAA forecast (automatic)')],['month',L('NOAA tahmini, ay ay','NOAA forecast, month by month')],['manual',L('Elle','Manual')],['off',L('Ortalama aktivite','Average activity')]].map(([k,n])=>`<option value="${k}" ${S.env.sw===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
     ${S.env.sw==='manual'?fRange('env.f107',L('F10.7 akısı','F10.7 flux'),65,250,5,' sfu',L('Güneş minimumu ~70, maksimumu ~180–250.','Solar minimum ~70, maximum ~180–250.')):''}</div><p class="muted small" id="swInfo" style="margin-top:10px"></p></div>`);
   const SL=susLabels(),c=(k,n)=>fChk('sus.'+k,L(SL[k][0],SL[k][1]),L(SL[k][2],SL[k][3]),pts(n));
   $('#form-sustainability').innerHTML=`
@@ -53,6 +57,7 @@ function renderForms(){
   <div class="card"><h3>${L('Yıllık giderler','Annual costs')}</h3><div class="grid">
     ${fNum('fin.opex',L('Operasyon','Operations'),uy,'','min="0" step="0.5"')}
     ${fNum('fin.ins',L('Sigorta ve hukuk','Insurance and legal'),uy,L('Yörünge sigortası her yıl yenilenir.','In-orbit insurance renews every year.'),'min="0" step="0.1"')}
+    ${fRange('fin.cgrow',L('Yıllık gider artışı','Yearly cost increase'),0,20,.5,'%',L('Operasyon, sigorta ve yenileme giderleri her yıl bu oranda artar. 0: sabit.','Operations, insurance and renewal costs rise by this much each year. 0: flat.'))}
   </div></div>
   <div class="card"><h3>${L('Yıllık gelir (tam kapasitede)','Annual revenue (at full capacity)')}</h3><div class="grid">
     ${fNum('fin.primary',L('Ana hizmet','Core service'),uy,'','min="0" step="0.5"')}
@@ -61,21 +66,31 @@ function renderForms(){
     ${fNum('fin.data',L('Veri ve lisans','Data and licensing'),uy,'','min="0" step="0.5"')}
     ${fNum('fin.partner',L('Ortaklıklar','Partnerships'),uy,'','min="0" step="0.5"')}
   </div></div>
+  <div class="card"><h3>${L('Vergi ve kredi','Tax and loan')}</h3><p class="lead">${L('Sıfır bırakırsanız hesaba girmez. Kredi alındığında NPV ve IRR, ortakların kendi koyduğu paraya göre hesaplanır.','Leave at zero to ignore them. With a loan, NPV and IRR are worked out on the money the owners put in themselves.')}</p><div class="grid">
+    ${fRange('fin.tax',L('Kurumlar vergisi','Corporate tax'),0,50,1,'%',L('Türkiye’de genel oran %25. Yatırım, tasarım ömrüne eşit bölünerek gider yazılır; zarar sonraki yıllara devreder.','The general rate in Türkiye is 25%. The investment is written off evenly over the design life, and losses carry forward.'))}
+    ${fNum('fin.loan',L('Kredi tutarı','Loan amount'),u,L('Yatırımı aşan bölümü hesaba katılmaz.','Anything above the investment is ignored.'),'min="0" step="1"')}
+    ${fRange('fin.rate',L('Kredi faizi (yıllık)','Loan interest (yearly)'),0,30,.5,'%')}
+    ${fRange('fin.term',L('Kredi vadesi','Loan term'),1,15,1,L(' yıl',' yrs'),L('Eşit yıllık taksitler, ilk işletme yılından başlar.','Equal yearly payments, starting in the first operating year.'))}
+  </div></div>
   <div class="card"><h3>${L('Sonuçların para birimi','Currency for results')}</h3><p class="lead">${L('Girdiler milyon USD kalır; sonuç kartları, tablolar ve grafik seçtiğiniz para birimiyle gösterilir.','Inputs stay in million USD; result cards, tables and the chart are shown in the currency you pick.')}</p><div class="grid">
     <div class="fld"><label for="f-fin-cur">${L('Para birimi','Currency')}</label><div class="inp"><select id="f-fin-cur" data-k="fin.cur">${[['USD','USD ($)'],['EUR','EUR (€)'],['TRY','TRY (₺)']].map(([k,n])=>`<option value="${k}" ${S.fin.cur===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
     ${S.fin.cur==='USD'?'':fNum('fin.fx.'+S.fin.cur,L('Kur: 1 USD kaç '+S.fin.cur,Tx`Rate: ${S.fin.cur} per 1 USD`),S.fin.cur,(S.fin.fxDate?L(`Güncel kur: ${esc(S.fin.fxDate)}.`,Tx`Current rate: ${esc(S.fin.fxDate)}.`):L('Yaklaşık kur; güncel değeri çekin ya da elle girin.','Approximate rate; fetch the current one or type it in.'))+` <button class="btn sm" id="btnFx" type="button">${L('Güncel kuru çek','Fetch current rate')}</button>`,'min="0" step="0.01"')}
   </div></div>
   <div class="card"><h3>${L('Varsayımlar','Assumptions')}</h3><div class="grid">
     ${fRange('fin.growth',L('Yıllık gelir büyümesi','Annual revenue growth'),0,50,1,'%')}
+    ${fRange('fin.pgrow',L('Yıllık fiyat değişimi','Yearly price change'),-20,20,.5,'%',L('Büyümeden ayrıdır: müşteri sayısı artarken fiyat düşebilir.','Separate from growth: prices can fall while customer numbers rise.'))}
     ${fRange('fin.ramp',L('İlk yıl kapasite kullanımı','First-year capacity use'),10,100,5,'%',L('Devreye alma ve müşteri kazanım süresi.','Commissioning and customer ramp-up.'))}
     ${fRange('fin.discount',L('İskonto oranı','Discount rate'),0,30,1,'%',L('Uzay girişimlerinde %10–15 yaygındır.','10–15% is common for space ventures.'))}
     ${fRange('fin.target',L('Hedef getiri (IRR)','Target return (IRR)'),5,60,1,'%')}
     ${fRange('fin.horizon',L('Analiz ufku','Analysis horizon'),3,15,1,L(' yıl',' yrs'),'<span id="horizonHint"></span>')}
     ${fRange('fin.succ',L('Fırlatma başarı olasılığı','Launch success probability'),80,100,1,'%',L('Monte Carlo benzetiminde kullanılır.','Used in the Monte Carlo simulation.'))}
   </div>
-  <div class="chks" style="margin-top:12px">${fChk('fin.replace',L('Yenileme yatırımını dahil et','Include replacement investment'),L('Ufuk tasarım ömrünü aşarsa her ömür sonunda fırlatma + geliştirme maliyetinin yarısı yeniden harcanır.','If the horizon exceeds the design life, launch plus half the development cost is spent again at each end of life.'))}</div></div>`;
+  <div class="chks" style="margin-top:12px">${fChk('fin.replace',L('Yenileme yatırımını dahil et','Include replacement investment'),L('Ufuk tasarım ömrünü aşarsa her ömür sonunda fırlatma + geliştirme maliyetinin yarısı yeniden harcanır.','If the horizon exceeds the design life, launch plus half the development cost is spent again at each end of life.'))}${fChk('fin.altc',L('İrtifa maliyeti etkilesin','Let altitude affect cost'),L('Roket yükseğe daha az yük taşır: fırlatma maliyeti, girdiğiniz irtifadan uzaklaştıkça değişir.','A rocket lifts less to higher orbits: the launch cost changes as you move away from the altitude you entered.'))}</div>
+  ${S.fin.altc?`<div class="grid" style="margin-top:12px">${fNum('fin.altRef',L('Maliyetlerin girildiği irtifa','Altitude your costs refer to'),'km',L('Bu irtifada fırlatma maliyeti girdiğiniz değerdir.','At this altitude the launch cost is the value you entered.'),'min="160" max="2000" step="10"')}${fRange('fin.altRev',L('100 km yükselince gelir değişimi','Revenue change per 100 km higher'),-20,20,1,'%',L('Örneğin görüntü netliği yükseldikçe azalıyorsa eksi girin. 0: gelir değişmez.','For example, enter a negative value if image detail drops with height. 0: no change.'))}</div>`:''}</div>`;
   const items=regItems(S),rg=(grp)=>items.filter(i=>i.grp===grp).map(i=>fChk(i.k==='spectrum'?'reg.spectrum':'reg.'+i.k,L(i.tr,i.en),L(i.dtr,i.den),i.m?`<span class="tag req">${L('zorunlu','mandatory')}</span>`:`<span class="tag">${L('önerilir','recommended')}</span>`)).join('');
   $('#form-compliance').innerHTML=`
+  <div class="card"><h3>${L('Ülke','Country')}</h3><div class="chks">${fChk('reg.tr',L('Türkiye’den işletilecek','Operated from Türkiye'),L('Maddelere Türkiye Uzay Ajansı (TUA) ve Bilgi Teknolojileri ve İletişim Kurumu (BTK) kurallarını ekler. Bilgilendirme amaçlıdır, hukuki görüş değildir.','Adds the rules of the Turkish Space Agency (TUA) and the telecom regulator (BTK) to the items. For information only, not legal advice.'))}</div>
+   ${S.reg.tr?`<p class="muted small" style="margin-top:10px">${L('Kaynak','Source')}: <a href="https://mevzuat.gov.tr/MevzuatMetin/19.5.23.pdf" target="_blank" rel="noopener">${L('23 sayılı Cumhurbaşkanlığı Kararnamesi, md. 4','Presidential Decree No. 23, Art. 4')}</a>, <a href="https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatTur=7&MevzuatNo=13078&MevzuatTertip=5" target="_blank" rel="noopener">${L('Yetkilendirme Yönetmeliği','Authorisation Regulation')}</a></p>`:''}</div>
   <div class="card"><h3>${L('Antlaşmalar ve lisanslar','Treaties and licences')}</h3><p class="lead">${L('Antlaşmalar devletleri bağlar; operatör için anlamı, ulusal lisans koşullarını karşılamaktır.','Treaties bind states; for an operator they translate into national licence conditions.')}</p><div class="chks">${rg('t')}</div></div>
   <div class="card"><h3>${L('Spektrum','Spectrum')}</h3>
     <div class="fld" style="max-width:340px;margin-bottom:10px"><label for="f-reg-band">${L('Frekans bandı','Frequency band')}</label><div class="inp"><select id="f-reg-band" data-k="reg.band"><option value="">${L('Seçilmedi','Not chosen')}</option>${Object.entries(BANDS).map(([k,v])=>`<option value="${k}" ${S.reg.band===k?'selected':''}>${v.n}</option>`).join('')}</select></div><small id="bandHint"></small></div>
@@ -101,6 +116,12 @@ function renderForms2(){
     ${fNum('eng.gt',L('Yer istasyonu G/T','Ground station G/T'),'dB/K',L('3,7 m çanak X bandında yaklaşık 25–30 dB/K.','A 3.7 m dish is roughly 25–30 dB/K at X band.'),'step="0.5"')}
     ${fNum('eng.rate',L('Veri hızı','Data rate'),'Mbps','','min="0.001" step="1"')}
   </div></div>
+  <div class="card"><h3>${L('Yönelim, ısı ve veri aktarımı','Pointing, heat and data relay')}</h3><div class="grid">
+    ${fSel('eng.point',L('Yönelim doğruluğu','Pointing accuracy'),Object.entries(PTN()))}
+    ${fNum('eng.slew',L('30° dönüş süresi','Time to turn 30°'),L('sn','s'),L('Kısaldıkça tepki tekerleri büyür.','The shorter it is, the larger the wheels.'),'min="5" max="3600" step="5"')}
+    ${fSel('eng.coat',L('Radyatör kaplaması','Radiator finish'),Object.entries(COATN()))}
+    ${fNum('eng.pay',L('Faydalı yük kütlesi','Payload mass'),'kg',L('Kamera, anten gibi görev donanımı. 0: kütlenin %25’i sayılır.','The mission hardware, such as a camera or antenna. 0: taken as 25% of the mass.'),'min="0" step="1"')}
+  </div><div class="chks" style="margin-top:12px">${fChk('eng.isl',L('Uydular arası bağlantı','Links between satellites'),L('Komşu uydulara lazer ya da radyo bağlantısı. Kütle bütçesine eklenir.','A laser or radio link to neighbouring satellites. Added to the mass budget.'))}</div></div>
   <div class="card"><h3>${L('Güç','Power')}</h3><div class="grid">
     ${fNum('eng.power',L('Ortalama güç tüketimi','Average power draw'),'W',L('Hücre verimi Sürdürülebilirlik adımından alınır.','Cell efficiency comes from the Sustainability step.'),'min="1" step="10"')}
   </div></div>`;

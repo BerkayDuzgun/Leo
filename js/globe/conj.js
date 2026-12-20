@@ -20,7 +20,11 @@ const vCirc=h=>Math.sqrt(MU/(RE+h));
 const crossAng=(i1,i2,dO)=>Math.acos(clamp(Math.cos(i1*D2R)*Math.cos(i2*D2R)+Math.sin(i1*D2R)*Math.sin(i2*D2R)*Math.cos(dO*D2R),-1,1)); // düzlemler arası açı = kesişmede hız vektörleri arası açı
 const pcOf=(d,R)=>Math.min(1,R*R/(2*SIG*SIG)*Math.exp(-d*d/(2*SIG*SIG)));
 
+// Çarpışma olasılığının belirsizlik katı: gövde boyutu ±%25 (alan 0,56–1,56 kat), nüfus ±%20, görev boyunca trafik ±%25; logaritmik karelerle toplanır
+const PUNC=Math.exp(Math.hypot(Math.log(1.56),Math.log(1.2),Math.log(1.25)));
 function conjStats(R){
+  if(R.ell&&R.ell[1]-R.ell[0]>50){ // eliptik yörünge: kabuklar, içlerinde geçen süreye göre ortalanır
+    const A=orbAlts(R,8).map(h=>conjStats({...R,h,ell:null})),q={...A[0]};for(const k of ['N','rho','vr','F','c1','c02','lam','man'])q[k]=A.reduce((s,x)=>s+x[k],0)/A.length;q.pLife=1-Math.exp(-q.lam*R.life*R.count);q.pLo=1-Math.exp(-q.lam*R.life*R.count/PUNC);q.pHi=1-Math.exp(-q.lam*R.life*R.count*PUNC);q.pYearFleet=1-Math.exp(-q.lam*R.count);return q}
   const h=R.h,r=RE+h,V=4*Math.PI*r*r*50;let N,src,sample=[];
   // Takip listesinde görevi bitmiş gövdelerin ve eski enkazın çoğu yok; zincir modeliyle aynı nüfus kullanılır (ksPop).
   const P=ksPop(),rest=ksAt(P.I,h)+ksAt(P.D,h);
@@ -31,7 +35,7 @@ function conjStats(R){
   const rho=N/V,F=rho*vr,Rhb=(sizeOf(R.mass)/2+.5)/1000; // F: km⁻²s⁻¹, Rhb: km
   const c1=F*Math.PI*YR,c02=F*Math.PI*.04*YR,lam=F*Math.PI*Rhb*Rhb*YR,pmax=Rhb*Rhb/(2*SIG*SIG);
   const dStar=pmax>PC_TH?SIG*Math.sqrt(2*Math.log(pmax/PC_TH)):0,man=F*Math.PI*dStar*dStar*YR;
-  return {N,rho,vr,F,Rhb,c1,c02,lam,man,dStar,pmax,src,pLife:1-Math.exp(-lam*R.life*R.count),pYearFleet:1-Math.exp(-lam*R.count)};
+  return {N,rho,vr,F,Rhb,c1,c02,lam,man,dStar,pmax,src,pLife:1-Math.exp(-lam*R.life*R.count),pLo:1-Math.exp(-lam*R.life*R.count/PUNC),pHi:1-Math.exp(-lam*R.life*R.count*PUNC),pYearFleet:1-Math.exp(-lam*R.count)};
 }
 function conjObjs(R){ // seçilebilir karşı nesneler
   return (R.near||[]).map((c,i)=>c.o?{n:c.o.n,id:c.o.id,alt:c.o.alt,inc:c.o.inc,raan:c.o.raan,cls:c.o.cls,o:c.o}:{n:c.n,id:'',alt:c.alt,inc:c.inc,raan:(i*47)%360,cls:c.cls==='a'?'a':c.cls==='p'?'a':'d'})}
@@ -189,7 +193,7 @@ function pairGeom(P,u0){
   return {u,r,v,n1,n2,vA:scl(crs(n2,u),v),vB:scl(crs(n1,u),v)}}
 const CLOUD={k:'',c:null};
 function cloudOf(P){ // aynı senaryo için bir kez hesaplanır (~0,2 sn)
-  const F=P.ev?P.ev.obs.F:LAST.F,kA=P.ev?P.ev.a.k:ourKind(LAST),kB=otherKind(P.ob),k=[P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(4),P.dO,P.ob.raan,F,CJ.seed,kA,kB].join('|');if(CLOUD.k===k)return CLOUD.c;
+  const F=P.ev?evF(P.ev):LAST.Ft||LAST.F,kA=P.ev?P.ev.a.k:ourKind(LAST),kB=otherKind(P.ob),k=[P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(4),P.dO,P.ob.raan,P.ev?P.ev.t:LAST.F+(LAST.Ft?S.plan.launch:''),CJ.seed,kA,kB].join('|');if(CLOUD.k===k)return CLOUD.c;
   const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:RB_KINDS.has(kA),rbB:RB_KINDS.has(kB),La:sizeOf(P.m1),Lb:sizeOf(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
 function explode(){
   const s=GL.sim,C=s.cloud,n=C.n,geo=new THREE.BufferGeometry(),col=new Float32Array(n*3);

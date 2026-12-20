@@ -11,8 +11,22 @@ function welcomeOpen(){
     <button data-w="show"><b>${L('Sunumu izle','Watch the presentation')}</b><span>${L('Uydular, çarpışma ve sonuç: kendi kendine ilerler','Satellites, a collision and the result: it runs by itself')}</span></button>
     <button data-w="new"><b>${L('Sıfırdan başla','Start from scratch')}</b><span>${L('Boş bir proje açın, adım adım doldurun','Open an empty project and fill it in step by step')}</span></button>
     <button data-w="sim"><b>${L('Çarpışmayı izle','Watch the collision')}</b><span>${L('2009’daki Iridium–Cosmos çarpışmasını 3B canlandırın','Replay the 2009 Iridium–Cosmos collision in 3D')}</span></button></div>
+   <h3>${L('Hazır örnekler','Ready-made examples')}</h3><div class="wsam">${SAMPLES().map(([k,n,d])=>`<button data-w="s:${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
    <select class="btn sm lang" aria-label="${L('Dil','Language')}">${langOpts()}</select>`;
   if(!d.open)d.showModal()}
+// Hazır örnekler. Tutarlar gerçek şirket verisi değildir; siteyi denemek için seçilmiş makul değerlerdir.
+const SAMPLES=()=>[
+  ['gor',L('Yerli görüntüleme uydusu','National imaging satellite'),L('İMECE boyutunda tek uydu, 680 km, Türkiye izinleriyle','One satellite the size of İMECE, 680 km, with Turkish permits')],
+  ['iot',L('Nesnelerin interneti','Internet of things'),L('Sensörlerden veri toplayan 24 küçük uydu','24 small satellites that collect data from sensors')],
+  ['cop',L('Uzay çöpü temizliği','Debris removal'),L('800 km’de eski bir roket gövdesini indiren araç','A vehicle that brings down an old rocket body at 800 km')]];
+const SAMPLE_S={
+  gor:{type:'eo',m:{alt:680,inc:98.1,mass:700,count:1,life:5},f:[6,62,4,5,1.5,4,1,24,4,1],fin:{growth:6,ramp:80,lclass:'ride'},eng:{planes:1,power:450,rate:300,txp:8,txg:20,point:'fine',coat:'osr',pay:190},sus:{prop:'elec'},reg:{tr:true,band:'X'}},
+  iot:{type:'internet',m:{alt:560,inc:97.6,mass:12,count:24,life:4},f:[1.8,11,1.2,2.2,.4,7.5,1,1,.8,.3],fin:{growth:15,ramp:40,lclass:'ride'},eng:{planes:4,power:18,rate:1,txp:2,txg:3,slew:120},sus:{prop:'none'},reg:{band:'S'}},
+  cop:{type:'debris',m:{alt:800,inc:98.6,mass:600,count:1,life:4},f:[9,52,3,5,1.5,10,2,19,1,2],fin:{growth:5,ramp:90,lclass:'small'},eng:{planes:1,power:350,point:'fine',slew:90},sus:{prop:'chem'},reg:{band:'S'}}};
+function sampleLoad(k){const q=SAMPLE_S[k],n=SAMPLES().find(x=>x[0]===k);if(!q)return;undoable(L(`“${n[1]}” örneği açıldı.`,Tx`Opened the example “${n[1]}”.`),()=>{
+  if(SHARED){S.scenarios=mergeScenarios(keepOwn().list,S.scenarios).list;leaveShared()}const keep=S.scenarios,lang=S.lang;S=defaults();S.scenarios=keep;S.lang=lang;S.example=false;
+  Object.assign(S.m,q.m,{type:q.type,name:n[1]});['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((x,i)=>S.fin[x]=q.f[i]);for(const g of ['fin','eng','sus','reg'])Object.assign(S[g],q[g]);S.fin.ppk=LCL[S.fin.lclass].ppk;
+  S.plan.notes=n[2]+'. '+L('Tutarlar örnektir, gerçek bir projeden alınmamıştır.','The amounts are examples and do not come from a real project.');S.tab='mission';renderAll()})}
 function newProject(){
   const keep=S.scenarios,lang=S.lang;S=defaults();S.scenarios=keep;S.lang=lang;S.example=false;S.m.name='';Object.keys(S.reg).forEach(k=>S.reg[k]=typeof S.reg[k]==='boolean'?false:'');
   ['mitigation','deorbit','cola','passivation','trackable','brightness','carbon','reusable'].forEach(k=>S.sus[k]=false);S.sus.prop='none';renderAll()}
@@ -33,7 +47,7 @@ function tourStep(i){
 function whenGlobe(f,n=0){if(GL.ready)return f();if(GL.failed||n>60)return toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));if(!n)toast(L('3B görünüm yükleniyor…','Loading the 3D view…'));setTimeout(()=>whenGlobe(f,n+1),300)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w],#btnHelp');if(!b)return;if(b.id==='btnHelp')return welcomeOpen();const w=b.dataset.w;
   if(w==='next')return tourStep(tourI+1);if(w==='end')return tourStep(-1);
-  $('#welcome')?.close();if(w==='ex'){showTab('mission');tourStep(0)}
+  $('#welcome')?.close();if(w.startsWith('s:'))return sampleLoad(w.slice(2));if(w==='ex'){showTab('mission');tourStep(0)}
   else if(w==='new'){showTab('mission');if(!S.example)return toast(L('Açık bir projeniz var. Sıfırlamak için “Yeni proje” düğmesini kullanın.','You have a project open. Use “New project” to reset it.'));newProject();$('#f-m-name')?.focus()}
   else if(w==='show')whenGlobe(showStart);
   else if(w==='sim'){showTab('risk');whenGlobe(()=>evRun('irid'))}});

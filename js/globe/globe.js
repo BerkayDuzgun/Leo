@@ -33,6 +33,9 @@ function circPV(a,inc,raan0,u0,t,t0){ // kendi takımuydumuz: dairesel yörünge
   const n=Math.sqrt(MU/a**3),dt=(t-t0)/1000,i=inc*D2R,Om=raan0-1.5*J2*(RE/a)**2*n*Math.cos(i)*dt,u=u0+n*dt;
   const cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(Om),sO=Math.sin(Om),ci=Math.cos(i),si=Math.sin(i);
   return [a*(cu*cO-su*ci*sO),a*(cu*sO+su*ci*cO),a*su*si]}
+function ellPV(a,e,inc,raan0,u0,t,t0){ // eliptik yörünge: yerberi ekvator geçişinde tutulur, düğüm J2 ile kayar; e = 0 iken circPV ile aynıdır
+  if(!e)return circPV(a,inc,raan0,u0,t,t0);const n=Math.sqrt(MU/a**3),dt=(t-t0)/1000,M=(u0+n*dt)%(2*Math.PI),E=keplerE(M,e),c=Math.cos(inc*D2R),s=Math.sin(inc*D2R),Om=raan0-1.5*J2*(RE/a/(1-e*e))**2*n*c*dt;
+  const x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),cO=Math.cos(Om),sO=Math.sin(Om);return [x*cO-y*c*sO,x*sO+y*c*cO,y*s]}
 const omm=o=>({OBJECT_NAME:o.n,OBJECT_ID:'',EPOCH:new Date(o.ep).toISOString().replace('Z',''),MEAN_MOTION:o.k[0],ECCENTRICITY:o.k[1],INCLINATION:o.k[2],RA_OF_ASC_NODE:o.k[3],ARG_OF_PERICENTER:o.k[4],MEAN_ANOMALY:o.k[5],
   EPHEMERIS_TYPE:0,CLASSIFICATION_TYPE:'U',NORAD_CAT_ID:parseInt(o.id)||0,ELEMENT_SET_NO:999,REV_AT_EPOCH:0,BSTAR:o.k[6],MEAN_MOTION_DOT:o.k[7],MEAN_MOTION_DDOT:o.k[8]});
 const oK=o=>o.k||[o.mm,0,o.inc,o.raan,0,o.u0,0,0,0]; // eski kayıtlar için yaklaşık eleman
@@ -212,14 +215,14 @@ function mineSats(R){ // takımuydunun dizilişi; afet senaryosu da aynı tanım
   for(let j=0,p=0;j<nP;j++,p=Math.floor(j*planes/nP))for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
 function mineBuild(R){
   disposeTree(G.mine);G.mine.clear();const {planes,half,sats}=mineSats(R),a=RE+R.h;
-  G.mineDef={a,inc:R.inc,t0:GL.t0??=MINE_T0,sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
+  G.mineDef={a,e:R.o.e,inc:R.inc,t0:GL.t0??=MINE_T0,sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
   for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
-    for(let k=0;k<=180;k++){const q=circPV(a,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
+    for(let k=0;k<=180;k++){const q=ellPV(a,R.o.e,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
     if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})))}
   G.minePts.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G.mineDef.sats.length*3),3));
 }
-function minePos(s,t){const d=G.mineDef;return circPV(d.a,d.inc,s.raan,s.u0,t,d.t0)}
-function mineFrame(){if(!G.mineDef)return;const d=G.mineDef;G.mine.rotation.y=-1.5*J2*(RE/d.a)**2*Math.sqrt(MU/d.a**3)*Math.cos(d.inc*D2R)*(CLK.t-d.t0)/1000%(2*Math.PI); // çizgiler uydularla birlikte kayar (J2)
+function minePos(s,t){const d=G.mineDef;return ellPV(d.a,d.e,d.inc,s.raan,s.u0,t,d.t0)}
+function mineFrame(){if(!G.mineDef)return;const d=G.mineDef;G.mine.rotation.y=-1.5*J2*(RE/d.a/(1-d.e*d.e))**2*Math.sqrt(MU/d.a**3)*Math.cos(d.inc*D2R)*(CLK.t-d.t0)/1000%(2*Math.PI); // çizgiler uydularla birlikte kayar (J2)
   const arr=G.minePts.geometry.attributes.position.array;G.mineDef.sats.forEach((s,i)=>{const q=minePos(s,CLK.t);arr[3*i]=q[0]*KM;arr[3*i+1]=q[2]*KM;arr[3*i+2]=-q[1]*KM});G.minePts.geometry.attributes.position.needsUpdate=true}
 function stationsBuild(){disposeTree(G.stations);G.stations.clear();const r=RE*1.002,m=new THREE.PointsMaterial({color:0xffffff,size:6,sizeAttenuation:false}),p=[];
   Object.keys(ST).filter(k=>S.eng.st[k]).forEach(k=>{const la=ST[k][1]*D2R,lo=ST[k][2]*D2R;p.push(r*Math.cos(la)*Math.cos(lo)*KM,r*Math.sin(la)*KM,-r*Math.cos(la)*Math.sin(lo)*KM)});
@@ -340,9 +343,9 @@ let glKey='',glPopV=-1;
 function globeSync(R){
   if(!GL.ready)return;
   if(GL.lang!==S.lang){GL.lang=S.lang;const sq=$('#glSearch');sq.placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');sq.setAttribute('aria-label',sq.placeholder);$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
-    fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
+    G.canvas.setAttribute('aria-label',L('3B küre. Ok tuşları döndürür, artı ve eksi yaklaştırır, 0 genel görünüme döner, Enter ortadaki nesneyi seçer.','3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.'));fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
-  const key=[R.h,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
+  const key=[R.h,R.o.e,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
   if(key!==glKey){glKey=key;mineBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}
   if(COARSE)$('#orbitLede').textContent=L('Yana kaydırınca döner, iki parmakla yaklaşırsınız. Rahat gezmek için tam ekranı açın; bir nesneye dokununca bilgisi çıkar.','Swipe sideways to rotate, pinch to zoom. Open full screen to explore freely; tap an object for details.')+' '+(TLE?L(`${fmt(tleAll().length,0)} nesne ${tleSrc()}.`,Tx`${fmt(tleAll().length,0)} objects ${tleSrc(1)}.`):L('Gerçek nesneler için Risk adımında takip verisini açın.','Turn on tracking data in the Risk step for real objects.'));
   else $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(tleAll().length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,Tx`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(tleAll().length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)

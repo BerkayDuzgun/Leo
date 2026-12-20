@@ -29,6 +29,7 @@ These notes are for developers and technical reviewers. To install or use the si
   - [Monte Carlo](#monte-carlo)
   - [Coverage and ground contact](#coverage-and-ground-contact)
   - [Link, power and propellant](#link-power-and-propellant)
+  - [Mass, pointing, heat and data delay](#mass-pointing-heat-and-data-delay)
 - [Scores](#scores)
 - [Collisions](#collisions)
   - [Statistics](#statistics)
@@ -106,9 +107,9 @@ flowchart TB
 | File | Contents |
 |---|---|
 | `index.html` | Markup only |
-| `css/app.css` | All styles |
+| `css/app.css`, `css/fonts.css` | All styles; typefaces served from `fonts/` |
 | `js/main.js` | Update loop, events, start-up, exchange rates |
-| `js/export.js` | TXT, JSON and CSV export, file saving, Claude review |
+| `js/export.js` | TXT, JSON, CSV and Excel export, file saving, Claude review |
 | `js/data/domain.js` | Constants, business models, frequency bands, sample catalogue, ground stations |
 | `js/data/land.js` | Coastlines for the globe and the ground track map |
 | `js/data/stars.js` | 5,044 stars, constellation lines and country borders (made by `tools/gokyuzu.mjs`) |
@@ -129,7 +130,7 @@ flowchart TB
 | `state.js` | Default project, merging, localStorage |
 | `calc.js` | Orbit, cash flow, scores, engineering budgets, Monte Carlo, schedule |
 | `biz.js` | Customers and market, funding rounds, imaging plan |
-| `spaceweather.js` | NOAA F10.7 solar flux: measurement, cycle forecast, lifetime scaling |
+| `spaceweather.js` | NOAA F10.7 solar flux: monthly measurements since 2007, cycle forecast, lifetime scaling |
 | `storm.js` | Density rise, altitude loss and position drift in a solar storm |
 | `share.js` | Share links and cleaning of imported projects |
 
@@ -147,6 +148,8 @@ flowchart TB
 | `goal.js` | Suggestions for a goal, launch vehicle comparison |
 | `biz.js` | Market, funding and imaging cards |
 | `risks.js` | Risk register, matrix, CSV |
+| `budgets.js` | Mass, pointing, heat and data-delay cards, tax and loan table, uncertainty ranges, weight trial |
+| `fold.js` | Cards that open and close on phones |
 | `passes.js` | Pass prediction and your own ground stations |
 | `sky.js` | Sky map |
 | `decay.js` | Objects about to re-enter |
@@ -169,7 +172,7 @@ flowchart TB
 | `globe.js` | Three.js globe: SGP4 worker, layers, search, follow, time speed |
 | `tiles.js` | Earth up close: ground imagery and night lights |
 | `space.js` | Stars, Milky Way, Sun, Moon, clouds, aurora, borders, constellations |
-| `touch.js` | Phone and tablet control |
+| `touch.js` | Phone, tablet and keyboard control |
 | `eye.js` | View from a satellite, ground lock, footprint map, horizon circle |
 | `near.js` | Turns nearby dots into models as you approach |
 | `inspect.js` | Close inspection: part names, interior, model choice, photo |
@@ -208,13 +211,16 @@ flowchart TB
 | `js/report/report.js` | Report centre: detailed PDF, investor brief, slides, web report |
 | `js/report/riskrep.js` | Risk report and the extra sections of the detailed report |
 | `js/report/pptx.js` | The same slides as PowerPoint |
+| `js/report/xlsx.js` | Cash flow as an Excel file with formulas, written without a library |
 | `tools/serve.mjs` | Development server with live reload and a CelesTrak cache |
 | `tools/build.mjs` | Packs the site into one HTML file |
+| `tools/pack.mjs` | Joins and minifies the scripts and writes the site to publish to `yayin/` |
 | `tools/veri.mjs` | Prepares the reduced copy of the tracking data |
 | `tools/gokyuzu.mjs` | Makes the star, constellation and border data |
 | `tools/gecmis.mjs` | Makes the timeline data from the satellite catalogue |
 | `tests/calc.test.mjs` | Unit tests |
 | `tests/site.test.mjs` | Checks on the published files and the security header |
+| `tests/browser.mjs` | Opens the built site in a real browser |
 | `sw.js` | Service worker for offline use |
 | `manifest.webmanifest` | App manifest |
 | `vercel.json` | Vercel settings and security headers |
@@ -263,7 +269,7 @@ Constants: $`\mu`$ = 398,600.4418 km³/s², $`R_E`$ = 6,378.137 km, $`J_2`$ = 1.
 
 ### Orbit
 
-Orbits are circular, from 160 to 2,000 km. With $`a = R_E + h`$:
+Orbits are circular or elliptical, from 160 to 2,000 km. For a circle, with $`a = R_E + h`$:
 
 ```math
 v=\sqrt{\frac{\mu}{a}}\qquad T=2\pi\sqrt{\frac{a^3}{\mu}}\qquad \dot\Omega=-\tfrac32 J_2\left(\frac{R_E}{a}\right)^2 n\cos i
@@ -278,6 +284,15 @@ v=\sqrt{\frac{\mu}{a}}\qquad T=2\pi\sqrt{\frac{a^3}{\mu}}\qquad \dot\Omega=-\tfr
 | Natural lifetime | A table by altitude for a typical satellite, interpolated logarithmically and divided by the solar factor below |
 | Station keeping | Δv needed each year to make up for the decay |
 
+**Elliptical orbits.** Tick **Elliptical orbit** and enter perigee and apogee. $`a`$ is then half the sum of the two radii.
+
+| What | Altitude used |
+|---|---|
+| Period, coverage, ground contact, imaging | The circle with the same period (the mean altitude) |
+| Lifetime | King-Hele's equations for drag near the perigee |
+| Link and eclipse | Apogee, the worst case |
+| Object density and collision odds | Averaged over the orbit by the time spent at each altitude |
+
 **Solar activity.** When the Sun is active the atmosphere swells and satellites fall sooner. Density scales with the solar flux F10.7, written here as $`F`$:
 
 ```math
@@ -285,6 +300,10 @@ v=\sqrt{\frac{\mu}{a}}\qquad T=2\pi\sqrt{\frac{a^3}{\mu}}\qquad \dot\Omega=-\tfr
 ```
 
 $`F`$ is kept between 60 and 320. By default it is the average NOAA forecast from the launch month to the end of the mission, with 120 for months beyond the forecast.
+
+The option **NOAA forecast, month by month** follows the flux through time instead. Past months use the measurements, later ones the forecast, and after it ends the month 11 years earlier. Each month uses up a part of the lifetime in proportion to that month's density. Fragments of real past events always use the measured months.
+
+**Range.** The Risk step shows a low and a high value beside lifetime and collision odds. They combine these assumptions as independent factors: the band of the NOAA forecast (±20% without data), 1.5 for the area-to-mass ratio and 1.2 for the atmosphere model; and for collisions ±25% in body size, ±20% in the number of objects and ±25% in traffic. The shares are chosen, not measured.
 
 Values the code gives at a few altitudes (53° inclination where it matters):
 
@@ -309,7 +328,11 @@ Figures are yearly, over a horizon of 3 to 15 years.
 |---|---|
 | Investment | Launch + development + ground segment − grants, all at year 0 |
 | Revenue | Five sources, growing at one rate. The first year is reduced by the ramp-up percentage |
-| Cost | Operations + insurance, flat |
+| Cost | Operations + insurance, flat unless you enter a yearly increase |
+| Yearly price change (optional) | Multiplies revenue on top of growth |
+| Tax (optional) | On revenue − cost − depreciation − interest. The investment is written off evenly over the design life, and losses carry forward |
+| Loan (optional) | Covers part of the investment; equal yearly payments. NPV and IRR are then on the owners' money |
+| Altitude and cost (optional) | Launch cost is divided by the relative lift capacity, $`1-0.00025\,(h-500)`$, and revenue moves by the percentage you enter per 100 km |
 | Replacement (optional) | Launch + half the development cost each time the design life ends |
 | NPV | Yearly cash flow at your discount rate |
 | IRR | Found by bisection |
@@ -320,6 +343,8 @@ Figures are yearly, over a horizon of 3 to 15 years.
 | Pessimistic | × 0.75 | × 1.20 | −5 points |
 | Base | × 1 | × 1 | as entered |
 | Optimistic | × 1.20 | × 0.95 | +5 points |
+
+All optional items start at zero, so older projects and share links give the same result as before. The Excel file repeats this table with cell formulas; a test recalculates them and compares the results with the site.
 
 The **sensitivity chart** moves one input at a time: revenue, investment and operating cost by ±20%, and growth by ±5 points.
 
@@ -382,6 +407,17 @@ m_p=m\left(1-e^{-\Delta v/(9.80665\,I_{sp})}\right)
 
 Specific impulse is 220 s for hydrazine, 250 s for green propellant and 1,500 s for electric propulsion.
 
+### Mass, pointing, heat and data delay
+
+These four cards do not change the scores. They raise a warning when the design does not add up.
+
+| Card | Method |
+|---|---|
+| **Mass** | Power, propellant, pointing and link terminals are calculated. The rest are typical shares of the satellite mass: payload 25% (or your own value), structure 20%, cabling 5%, computer 4%, thermal 3%, radio 3%. A 10% margin is added |
+| **Pointing** | Four disturbing torques (gravity gradient, sunlight, air, magnetic field) and the time for a 30° turn give the size of four reaction wheels and the magnetic rods. The body is a cube. Component masses come from rough power laws |
+| **Heat** | The body is insulated and heat leaves through a radiator. Its area holds 35 °C in the hottest case; the temperature after the longest eclipse follows from the same area at 70% power, and a heater keeps 0 °C |
+| **Data delay** | Without links, the average wait until the next station pass. With links between satellites, data is passed from neighbour to neighbour to one that sees a station: 5 ms per relay, 8 kg and 40 W per terminal. Neighbours must see each other above 80 km |
+
 ## Scores
 
 ```math
@@ -405,7 +441,9 @@ The verdict changes at 80, 65, 50 and 35 points.
 | Solar cell efficiency (and water recycling if crewed) | 20 |
 | Carbon, reusable launch, propellant, brightness | 10, 10, 8, 7 |
 
-**Compliance (25%)** is 70 × the share of mandatory items done + 30 × the share of recommended items done. There are 8 mandatory and 7 recommended items. Earth observation adds a remote-sensing licence, and crewed missions add a safety certificate.
+**Compliance (25%)** is 70 × the share of mandatory items done + 30 × the share of recommended items done. There are 8 mandatory and 7 recommended items. Earth observation adds a remote-sensing licence, and crewed missions add a safety certificate. **Operated from Türkiye** adds the roles of the Turkish Space Agency (TUA) and the telecom regulator (BTK) to the items, and two more mandatory items for satellite internet. It is information, not legal advice.
+
+**Trying other weights.** The Compare step lets you change the four weights and see whether the ranking of your saved designs changes. It also draws 1,000 random weightings (each 5–60%) and shows how often each design comes first. The project's own score always uses the weights above.
 
 **Risk resilience (15%)** is 100 minus the average of seven space risks, each scored from 5 to 98. A risk is medium from 35, high from 55 and critical from 75.
 
@@ -485,12 +523,12 @@ We ran the model on three real events and compared the share of fragments still 
 
 | Event | Time since | Model | Observed | Match |
 |---|---|---:|---:|---|
-| Fengyun-1C (2007) | 9.8 years | 79–83% | 83% | good |
-| Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
-| Cosmos 1408 (2021) | 0.75 years | 39–40% | 37% | good |
-| Cosmos 1408 (2021) | 2.2 years | 17–21% | 3% | poor, far too high |
+| Fengyun-1C (2007) | 9.8 years | 66–69% | 83% | too low |
+| Iridium–Cosmos (2009) | about 7 years | 74–77% | 58–68% | somewhat high |
+| Cosmos 1408 (2021) | 0.75 years | 45–48% | 37% | somewhat high |
+| Cosmos 1408 (2021) | 2.2 years | 19–22% | 3% | poor, far too high |
 
-The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions.
+The ranges come from five random seeds. Fragments fall according to the solar activity that was measured month by month after each event. The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions.
 
 > [!WARNING]
 > Orbits are idealised circles, and masses are typical values for each class of object. The simulation is for education and illustration. It is not an operational conjunction analysis.
@@ -630,6 +668,7 @@ Three.js (r170) and satellite.js load from a CDN. Plotly (charts) and jsPDF (rep
 
 - **Mouse.** Drag with the left button to turn and with the right button to pan. The wheel zooms towards the pointer. A click selects, a double click follows, and `Esc` lets go. **Now** returns to real time.
 - **Touch.** One finger turns and two fingers zoom. While the globe sits inside the page, vertical swipes scroll the page; in full screen the Earth turns in every direction. **+** and **−** can be held down. Double-tap empty space to zoom in, or an object to follow it.
+- **Keyboard.** When the globe has the focus, the arrow keys turn it, `+` and `−` zoom, `0` returns to the overview and `Enter` selects the object in the centre.
 - **Close to the surface,** turning and zooming slow down. On a tall screen the overview moves back so the Earth isn't cut off at the sides.
 - **Tools.** Search by name or NORAD number, choose layers, go full screen, and set the time speed from 1× to 21,600×.
 
@@ -699,7 +738,7 @@ PDFs use Noto Sans, downloaded from jsDelivr on first use (about 1.2 MB) and kep
 
 ## Interface
 
-The site opens in the light theme, and your choice of theme is remembered. The neighbouring objects table shows eight rows until you open the rest. On phones the active step is scrolled into view.
+The site opens in the light theme, and your choice of theme is remembered. The neighbouring objects table shows eight rows until you open the rest. On phones the active step is scrolled into view, and in long steps only the main input and the main result start open; press a heading to open another card. The first press of `Tab` offers a link that skips to the content.
 
 ### Languages
 
@@ -717,10 +756,11 @@ L(`${n} uydu`, Tx`${n} satellites`)   // dictionary key: "{0} satellites"
 - `{1?plural:single}` writes the first form if value 1 is set, otherwise the second.
 - If you change an English text, change its key in all five dictionaries too.
 - A dictionary is downloaded only when its language is chosen. The single-file build contains them all.
+- `?lang=tr` in the address chooses the language, and `sitemap.xml` and the `hreflang` links list one address per language.
 - The choice is stored as `leo-lang`, apart from the project. Opening a file or a shared link doesn't change the language.
 - `nLoc()` and `dLoc()` format numbers and dates, and `pcW()` places the percent sign.
 
-**Frequently asked questions** live in `js/ui/faq.js`. The accuracy figures there (`FAQ_ACC`) are typed in by hand from the two tests described in the [README](../README.md#how-accurate-is-it). If the revenue, cost or lifetime model changes, repeat the tests and update them.
+**Frequently asked questions** live in `js/ui/faq.js`. The accuracy figures there (`FAQ_ACC`) are typed in by hand from the three tests described in the [README](../README.md#how-accurate-is-it). If the revenue, cost or lifetime model changes, repeat the tests and update them.
 
 ### Presentation mode
 
@@ -747,13 +787,14 @@ The service worker is off on localhost, so that you don't see old files while de
 
 ## Development
 
-You need Node.js 18 or later. There are no packages to install.
+You need Node.js 18 or later. The site itself needs no packages. `npm install` brings in two development tools: esbuild, which minifies the published files, and puppeteer-core, which drives the browser tests.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Serves the site at `localhost:5173` and reloads it when a file changes |
-| `npm test` | Runs the 57 tests |
-| `npm run build` | Writes the whole site to `dist/leo-imt.html` |
+| `npm test` | Runs the 67 unit tests |
+| `npm run build` | Writes the single-file version to `dist/leo-imt.html` and the site to publish to `yayin/` |
+| `npm run test:site` | Opens `yayin/` in Chrome or Edge and runs the 6 browser tests |
 | `npm run veri` | Refreshes the tracking data in `data/` |
 | `node tools/gecmis.mjs satcat.csv` | Rebuilds the timeline from a CelesTrak `satcat.csv` you have downloaded |
 
@@ -763,17 +804,18 @@ Add `?nolive` to the address to switch off live reload.
 
 - *Calculations:* orbit, finance, file reading, breakup, cascade, sky, storms, disaster scenario and translations.
 - *Published files:* the security header matches the scripts, every outside address is allowed, local files exist, no global name is declared twice, the app can be installed, and the single-file build works.
+- *Browser:* every step on a computer and a phone, all seven languages, share links, the keyboard, the folding cards and the 3D globe, with the security headers switched on.
 
 **Automatic jobs on GitHub**
 
 | Workflow | When | What |
 |---|---|---|
-| `test.yml` | Every push and pull request | Tests and build |
+| `test.yml` | Every push and pull request | Unit tests, build and browser tests |
 | `veri.yml` | Every 6 hours | Downloads the tracking data and writes it to the `data` branch as a single commit, so the repository doesn't grow |
 
 ## Publishing and security
 
-The site is published as it is in the repository. The only build step on Vercel refreshes the single-file copy in `dist/`.
+Vercel runs `npm run build` and publishes the `yayin/` folder. `tools/pack.mjs` joins the scripts into two files: the application, and the detailed spacecraft models, which load after the first screen is drawn. File names contain a hash of their content, so browsers can keep them for a year and still get new versions at once. If esbuild is missing, the files are joined but not minified.
 
 `vercel.json` sets the security headers:
 

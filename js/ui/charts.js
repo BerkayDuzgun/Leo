@@ -59,7 +59,7 @@ function plotOrbit(R){
   for(let p=0;p<planes;p++){const raan=20+p*360/planes/(R.inc>80&&R.inc<100?2:1),[x,y,z]=orbPts(RE+R.h,R.inc,raan);X.push(...x,null);Y.push(...y,null);Z.push(...z,null);
     const[px,py,pz]=orbPts(RE+R.h,R.inc,raan,1,.6+p*1.1);mx.push(px[0]);my.push(py[0]);mz.push(pz[0])}
   tr.push({type:'scatter3d',mode:'lines',x:X,y:Y,z:Z,line:{color:C.u[0],width:6},hoverinfo:'skip'},
-          {type:'scatter3d',mode:'markers',x:mx,y:my,z:mz,marker:{size:6,color:C.u[0],symbol:'diamond'},text:`<b>${esc(C.u[1])}</b><br>${Math.round(R.h)} km · ${R.inc}°`,hoverinfo:'text'});
+          {type:'scatter3d',mode:'markers',x:mx,y:my,z:mz,marker:{size:6,color:C.u[0],symbol:'diamond'},text:`<b>${esc(C.u[1])}</b><br>${altS(R)} km · ${R.inc}°`,hoverinfo:'text'});
   const ax={visible:false};
   Plotly.react(el,tr,{scene:{xaxis:ax,yaxis:ax,zaxis:ax,aspectmode:'data',bgcolor:'rgba(0,0,0,0)',camera:{eye:{x:.82,y:.82,z:.52}},dragmode:'orbit'},showlegend:false,paper_bgcolor:'rgba(0,0,0,0)',margin:{l:0,r:0,t:0,b:0},hoverlabel:{font:{family:'IBM Plex Sans'}},uirevision:'keep'},{displayModeBar:false,responsive:true});
 }

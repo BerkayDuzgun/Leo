@@ -14,15 +14,18 @@ function ruler(R){
    ${R.tleHist?`<polyline points="${R.tleHist.map(([h,v])=>x(h).toFixed(1)+','+(80-v*.55).toFixed(1)).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="1.6"/>`:''}
    <line x1="20" x2="${W-20}" y1="80" y2="80" stroke="var(--muted)"/>${t}
    ${refs.map(([n,h,a='middle'])=>`<line x1="${x(h)}" x2="${x(h)}" y1="15" y2="80" stroke="var(--muted)" stroke-dasharray="2 3" opacity=".7"/><text x="${x(h)}" y="11" text-anchor="${a}">${n}</text>`).join('')}
-   <line x1="${ux}" x2="${ux}" y1="20" y2="102" stroke="var(--accent)" stroke-width="2"/><circle cx="${ux}" cy="${80-R.density*.5}" r="4" fill="var(--accent)"/>
-   <text x="${ux}" y="116" text-anchor="${la}" style="fill:var(--accent-ink);font-weight:500;font-size:12px">${esc(nm)} · ${Math.round(R.h)} km</text>
+   ${R.ell?`<rect x="${x(R.ell[0])}" y="${80}" width="${Math.max(1,x(R.ell[1])-x(R.ell[0]))}" height="5" fill="var(--accent)"/>`:''}<line x1="${ux}" x2="${ux}" y1="20" y2="102" stroke="var(--accent)" stroke-width="2"/><circle cx="${ux}" cy="${80-R.density*.5}" r="4" fill="var(--accent)"/>
+   <text x="${ux}" y="116" text-anchor="${la}" style="fill:var(--accent-ink);font-weight:500;font-size:12px">${esc(nm)} · ${altS(R)} km</text>
    <text x="${W-20}" y="116" text-anchor="end">km</text></svg>
    <div class="legend"><span><i style="background:var(--teal);opacity:.4;height:9px"></i>${L('Model için önerilen aralık','Recommended band for the model')}</span><span><i style="background:var(--muted);opacity:.5;height:9px"></i>${TDENS?L('Nesne yoğunluğu (TLE verisi)','Object density (TLE data)'):L('Temsili nesne yoğunluğu','Illustrative object density')}</span>${R.tleHist?`<span><i style="background:var(--teal)"></i>${L('TLE verisindeki dağılım','Distribution in the TLE data')}</span>`:''}</div>`;
 }
+// İrtifa metni: dairede tek sayı, elipste yerberi–yeröte
+const altS=R=>R.ell?`${Math.round(R.ell[0])}–${Math.round(R.ell[1])}`:String(Math.round(R.h));
 const li=(t,b,s='')=>`<li class="${t}"><b>${b}</b>${s?`<small>${s}</small>`:''}</li>`;
 function orbitNotes(R){ // [ton, başlık, açıklama]: hem panel hem rapor kullanır
   const o=R.o,T=R.T,n=[],li=(t,b,s='')=>[t,b,s];
   n.push(R.inBand?li('t-good',L('İrtifa önerilen aralıkta','Altitude is inside the recommended band'),`${L(T.tr,T.en)}: ${T.r[0]}–${T.r[1]} km`):li('t-warn',L('İrtifa önerilen aralığın dışında','Altitude is outside the recommended band'),`${L(T.tr,T.en)}: ${T.r[0]}–${T.r[1]} km`));
+  if(R.ell)n.push(li('',L(`Eliptik yörünge: ${altS(R)} km`,Tx`Elliptical orbit: ${altS(R)} km`),L(`Uydu yerberide ${fmt(o.vP,2)}, yerötede ${fmt(o.vA,2)} km/s hızla gider. Temas, kapsama ve görüntüleme hesapları aynı periyotlu ${fmt(R.h,0)} km’lik daireyle yapılır; sürükleme yerberiye, bağlantı ve gölge yeröteye göredir.`,Tx`The satellite moves at ${fmt(o.vP,2)} km/s at perigee and ${fmt(o.vA,2)} km/s at apogee. Contact, coverage and imaging use the ${fmt(R.h,0)} km circle with the same period; drag follows the perigee, and the link and eclipse follow the apogee.`)));
   n.push(o.isSSO?li('t-good',L('Güneş eşzamanlı yörünge','Sun-synchronous orbit'),L('Uydu her enlemi hep aynı yerel saatte geçer; görüntüleme ve güç üretimi için avantaj.','The satellite crosses each latitude at the same local time; good for imaging and power.')):li('',L(`Bu irtifada güneş eşzamanlı eğim ${fmt(o.sso,2)}°`,Tx`Sun-synchronous inclination at this altitude is ${fmt(o.sso,2)}°`),L(`Seçilen eğimle düğüm hattı günde ${fmt(o.prec,2)}° kayar.`,Tx`With the chosen inclination the node drifts ${fmt(o.prec,2)}° per day.`)));
   n.push(li(R.o.maxLat<35?'t-warn':'',L(`Kapsama ±${fmt(o.maxLat,1)}° enleme kadar`,Tx`Coverage up to ±${fmt(o.maxLat,1)}° latitude`),o.maxLat<42?L('Türkiye (36–42° K) tam kapsanmaz.','Türkiye (36–42° N) is not fully covered.'):L('Türkiye (36–42° K) kapsama içinde.','Türkiye (36–42° N) is within coverage.')));
   n.push(li(o.decay<R.life?'t-warn':'t-good',L(`Doğal yörünge ömrü yaklaşık ${fmtLife(o.decay)}`,Tx`Natural orbit lifetime about ${fmtLife(o.decay)}`),o.decay<R.life?L(`Tasarım ömrü ${R.life} yıl: irtifa koruma için yılda ~${fmt(o.dvKeep,0)} m/s itki gerekir.`,Tx`Design life is ${R.life} yr: station-keeping needs ~${fmt(o.dvKeep,0)} m/s per year.`):L(`Tasarım ömrü (${R.life} yıl) boyunca irtifa kendiliğinden korunur.`,Tx`Altitude holds on its own through the design life (${R.life} yr).`)));
@@ -34,16 +37,16 @@ function outMission(R){
   <div class="card"><h3>${L('Yörünge değerlendirmesi','Orbit assessment')}</h3><ul class="notes">${n.join('')}</ul></div>`;
   const b=$('#btnSSO');if(b)b.textContent=L(`Güneş eşzamanlı eğimi kullan (${fmt(o.sso,2)}°)`,Tx`Use sun-synchronous inclination (${fmt(o.sso,2)}°)`);
   const e1=$('#f-m-alt-err'),e2=$('#f-m-inc-err');
-  if(e1)e1.textContent=R.altOK?'':L(`160–2000 km arasında bir değer girin. Hesaplar ${Math.round(R.h)} km ile yapıldı.`,Tx`Enter a value between 160 and 2000 km. Calculations used ${Math.round(R.h)} km.`);
+  if(e1)e1.textContent=R.altOK?'':L(`160–2000 km arasında bir değer girin. Hesaplar ${Math.round(o.per)} km ile yapıldı.`,Tx`Enter a value between 160 and 2000 km. Calculations used ${Math.round(o.per)} km.`);
   if(e2)e2.textContent=R.incOK?'':L(`0–180° arasında bir değer girin. Hesaplar ${nf(R.inc)}° ile yapıldı.`,Tx`Enter a value between 0 and 180°. Calculations used ${nf(R.inc)}°.`);
 }
 const brk=(name,got,max)=>`<div><span>${name}<b>${fmt(got,1)} / ${max}</b></span><div class="bar ${tone(got/max*100)}"><i style="width:${clamp(got/max*100,0,100)}%"></i></div></div>`;
 function outSus(R){
   const G=GRP(),SL=susLabels(),o=R.o,dk=R.sus.deKey;
   const de={active:['t-good',L('Aktif yörüngeden çıkış planlandı','Active de-orbit planned'),L(`Kontrollü giriş için yaklaşık ${fmt(o.dvDeorbit,0)} m/s Δv ayırın (perije 50 km).`,Tx`Reserve about ${fmt(o.dvDeorbit,0)} m/s Δv for a controlled re-entry (50 km perigee).`)],
-   passive5:['t-good',L('Plan yok, ancak doğal düşüş 5 yıl kuralını karşılıyor','No plan, but natural decay meets the 5-year rule'),L(`Görev sonrası yaklaşık ${fmtLife(o.decay)} içinde atmosfere girer.`,Tx`Re-enters in about ${fmtLife(o.decay)} after end of mission.`)],
-   passive25:['t-warn',L('Yalnızca eski 25 yıl kılavuzunu karşılıyor','Meets only the older 25-year guideline'),L(`Doğal düşüş ~${fmtLife(o.decay)}. FCC (2024’ten beri) ve ESA 5 yıl istiyor; aktif plan ekleyin.`,Tx`Natural decay ~${fmtLife(o.decay)}. FCC (since 2024) and ESA ask for 5 years; add an active plan.`)],
-   fail:['t-bad',L('Yörüngeden çıkış kuralı karşılanmıyor','De-orbit rule not met'),L(`Uydu ~${fmtLife(o.decay)} yörüngede kalır. Bu irtifada aktif yörüngeden çıkış zorunludur (~${fmt(o.dvDeorbit,0)} m/s).`,Tx`The satellite would stay up ~${fmtLife(o.decay)}. Active de-orbit is mandatory at this altitude (~${fmt(o.dvDeorbit,0)} m/s).`)]}[dk];
+   passive5:['t-good',L('Plan yok, ancak doğal düşüş 5 yıl kuralını karşılıyor','No plan, but natural decay meets the 5-year rule'),L(`Görev sonrası yaklaşık ${fmtLife(R.sus.end)} içinde atmosfere girer.`,Tx`Re-enters in about ${fmtLife(R.sus.end)} after end of mission.`)],
+   passive25:['t-warn',L('Yalnızca eski 25 yıl kılavuzunu karşılıyor','Meets only the older 25-year guideline'),L(`Doğal düşüş ~${fmtLife(R.sus.end)}. FCC (2024’ten beri) ve ESA 5 yıl istiyor; aktif plan ekleyin.`,Tx`Natural decay ~${fmtLife(R.sus.end)}. FCC (since 2024) and ESA ask for 5 years; add an active plan.`)],
+   fail:['t-bad',L('Yörüngeden çıkış kuralı karşılanmıyor','De-orbit rule not met'),L(`Uydu ~${fmtLife(R.sus.end)} yörüngede kalır. Bu irtifada aktif yörüngeden çıkış zorunludur (~${fmt(o.dvDeorbit,0)} m/s).`,Tx`The satellite would stay up ~${fmtLife(R.sus.end)}. Active de-orbit is mandatory at this altitude (~${fmt(o.dvDeorbit,0)} m/s).`)]}[dk];
   $('#out-sustainability').innerHTML=`<div class="card"><h3>${L('Skor dökümü','Score breakdown')} · <span class="num">${fmt(R.sus.score,1)} / 100</span></h3>
    <div class="brk" style="margin-top:10px">${R.sus.groups.map(([k,arr,max])=>brk(G[k],arr.reduce((a,b)=>a+b[1],0),max)).join('')}</div></div>
   <div class="card"><h3>${L('Yörüngeden çıkış uygunluğu','De-orbit compliance')}</h3><ul class="notes">${li(de[0],de[1],de[2])}${R.flags.filter(f=>f.tab==='sustainability').map(f=>li('t-'+f.t,L(f.tr,f.en))).join('')}</ul></div>`;
@@ -70,8 +73,8 @@ function outFin(R){
   <div class="card"><h3>${L('Duyarlılık','Sensitivity')}</h3><p class="lead">${L('Tek bir varsayım değiştiğinde NPV ne kadar oynar. En uzun çubuk en çok dikkat isteyen kalemdir.','How far NPV moves when one assumption changes. The longest bar deserves the most attention.')}</p>
    <div class="sens">${[...F.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi))).map(s=>`<span>${SN[s.k]}</span><div class="track">${seg(s.lo)}${seg(s.hi)}<u></u></div><span class="num">${cm(s.lo)} / +${cm(s.hi)}</span>`).join('')}</div></div>
   <div class="card"><h3>${L('Skor dökümü','Score breakdown')}</h3><div class="brk" style="margin-top:10px">${F.parts.map(([k,g,m])=>brk(P[k],g,m)).join('')}</div>
-   <details style="margin-top:12px"><summary>${L('Yıllık nakit akışı tablosu','Year-by-year cash flow table')}</summary><div class="tbl"><table><thead><tr><th>${L('Yıl','Year')}</th><th>${L('Gelir','Revenue')}</th><th>${L('Gider','Cost')}</th><th>${L('Net','Net')}</th><th>${L('Kümülatif','Cumulative')}</th><th>${L('İskontolu küm.','Discounted cum.')}</th></tr></thead><tbody>
-   ${b.rows.map(r=>`<tr><td class="n">${r.y}</td><td class="n">${cm(r.rev)}</td><td class="n">${cm(r.cost)}</td><td class="n">${cm(r.net)}</td><td class="n" style="color:var(--${r.cum>=0?'good':'bad'})">${cm(r.cum)}</td><td class="n">${cm(r.dcum)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
+   <details style="margin-top:12px"><summary>${L('Yıllık nakit akışı tablosu','Year-by-year cash flow table')}</summary><div class="tbl"><table><thead><tr><th>${L('Yıl','Year')}</th><th>${L('Gelir','Revenue')}</th><th>${L('Gider','Cost')}</th>${taxCols(R).map(c=>`<th>${c[0]}</th>`).join('')}<th>${L('Net','Net')}</th><th>${L('Kümülatif','Cumulative')}</th><th>${L('İskontolu küm.','Discounted cum.')}</th></tr></thead><tbody>
+   ${b.rows.map(r=>`<tr><td class="n">${r.y}</td><td class="n">${cm(r.rev)}</td><td class="n">${cm(r.cost)}</td>${taxCols(R).map(c=>`<td class="n">${cm(c[1](r))}</td>`).join('')}<td class="n">${cm(r.net)}</td><td class="n" style="color:var(--${r.cum>=0?'good':'bad'})">${cm(r.cum)}</td><td class="n">${cm(r.dcum)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
   const lh=$('#launchHint');if(lh)lh.innerHTML=`${L('Kütleye göre tahmin','Estimate from mass')}: <b class="num">${fmt(F.launchEst,1)} M$</b> (${fmt(R.count,0)}×${fmt(R.mass,0)} kg, ${fmt(nz(f.ppk)||6500,0)} $/kg) <button class="btn sm" id="btnLaunch" type="button">${L('Uygula','Apply')}</button>`;
   const hh=$('#horizonHint');if(hh)hh.textContent=f.horizon>R.life?(f.replace?L(`Ufuk, tasarım ömründen (${R.life} yıl) uzun: her ömür sonunda ${fmt(b.repl,1)} M$ yenileme yatırımı eklendi.`,Tx`Horizon exceeds the design life (${R.life} yr): ${fmt(b.repl,1)} M$ of replacement capex is added at each end of life.`):L(`Ufuk, tasarım ömründen (${R.life} yıl) uzun ve yenileme yatırımı kapalı: sonuç iyimser.`,Tx`Horizon exceeds the design life (${R.life} yr) and replacement capex is off: the result is optimistic.`)):'';
   if(S.tab==='finance')plotFin(R);
@@ -131,9 +134,9 @@ function reportText(R){
   x.push(ln,L('LEO İŞ MODELİ FİZİBİLİTE RAPORU','LEO BUSINESS MODEL FEASIBILITY REPORT'),ln,
    `${L('Proje','Project')}: ${S.m.name||'-'}`,`${L('İş modeli','Business model')}: ${L(T.tr,T.en)}`,`${L('Tarih','Date')}: ${new Date().toLocaleString(dLoc())}`,'',
    `${L('GENEL SKOR','OVERALL SCORE')}: ${fmt(R.overall,1)}/100 - ${V[0]}`,V[1],'',
-   `  ${L('Sürdürülebilirlik','Sustainability')} (${pct(20)}): ${fmt(R.sus.score,1)}`,`  ${L('Finans','Finance')} (${pct(40)}): ${fmt(R.fin.score,1)}`,`  ${L('Mevzuat','Compliance')} (${pct(25)}): ${fmt(R.reg.score,1)}`,`  ${L('Risk dayanıklılığı','Risk resilience')} (${pct(15)}): ${fmt(R.risk.res,1)}`,'',
+   `  ${L('Sürdürülebilirlik','Sustainability')} (${pct(WEIGHTS.sus)}): ${fmt(R.sus.score,1)}`,`  ${L('Finans','Finance')} (${pct(WEIGHTS.fin)}): ${fmt(R.fin.score,1)}`,`  ${L('Mevzuat','Compliance')} (${pct(WEIGHTS.reg)}): ${fmt(R.reg.score,1)}`,`  ${L('Risk dayanıklılığı','Risk resilience')} (${pct(WEIGHTS.res)}): ${fmt(R.risk.res,1)}`,'',
    sb,L('1. GÖREV VE YÖRÜNGE','1. MISSION AND ORBIT'),sb,
-   `${L('İrtifa','Altitude')}: ${Math.round(R.h)} km (${L('önerilen','recommended')} ${T.r[0]}-${T.r[1]} km)`,`${L('Eğim','Inclination')}: ${nf(R.inc)}°${o.isSSO?L(' (güneş eşzamanlı)',' (sun-synchronous)'):''}`,
+   `${L('İrtifa','Altitude')}: ${altS(R)} km (${L('önerilen','recommended')} ${T.r[0]}-${T.r[1]} km)`,`${L('Eğim','Inclination')}: ${nf(R.inc)}°${o.isSSO?L(' (güneş eşzamanlı)',' (sun-synchronous)'):''}`,
    `${L('Uydu','Satellites')}: ${fmt(R.count,0)} x ${fmt(R.mass,0)} kg, ${L('tasarım ömrü','design life')} ${R.life} ${L('yıl','yrs')}${S.m.crewed?L(', mürettebatlı',', crewed'):''}`,
    `${L('Periyot','Period')}: ${fmt(o.period,1)} ${L('dk','min')} | ${L('Hız','Velocity')}: ${fmt(o.v,2)} km/s | ${L('Tur/gün','Revs/day')}: ${fmt(o.revs,2)}`,
    `${L('En uzun gölge','Max eclipse')}: ${fmt(o.eclMin,1)} ${L('dk','min')} | ${L('Kapsama yarıçapı','Coverage radius')}: ${fmt(o.cov,0)} km`,
@@ -145,8 +148,8 @@ function reportText(R){
    `${L('Toplam yatırım','Total investment')}: ${fmt(b.capex,1)} | ${L('Yıllık gelir (tam kapasite)','Annual revenue (full capacity)')}: ${fmt(b.rev0,1)} | ${L('Yıllık gider','Annual cost')}: ${fmt(b.cost,1)}`,
    `NPV (${pct(S.fin.discount)}): ${fmt(b.npv,1)} | IRR: ${b.irr==null?'-':pct(fmt(b.irr*100,1))} | ${L('Geri dönüş','Payback')}: ${b.payback==null?L('ufuk içinde yok','none within horizon'):fmt(b.payback,1)+L(' yıl',' yrs')} | ROI (${b.H} ${L('yıl','yr')}): ${b.roi==null?'-':pct(fmt(b.roi,0))}`,
    `${L('Kötümser NPV','Pessimistic NPV')}: ${fmt(R.fin.pess.npv,1)} | ${L('İyimser NPV','Optimistic NPV')}: ${fmt(R.fin.opt.npv,1)}`,'',
-   `${L('Yıl','Year')}   ${L('Gelir','Revenue').padStart(9)} ${L('Gider','Cost').padStart(9)} ${L('Net','Net').padStart(9)} ${L('Kümülatif','Cumul.').padStart(10)}`);
-  b.rows.forEach(r=>x.push(`${String(r.y).padStart(3)}   ${fmt(r.rev,1).padStart(9)} ${fmt(r.cost,1).padStart(9)} ${fmt(r.net,1).padStart(9)} ${fmt(r.cum,1).padStart(10)}`));
+   `${L('Yıl','Year')}   ${L('Gelir','Revenue').padStart(9)} ${L('Gider','Cost').padStart(9)} ${taxCols(R).map(c=>c[0].padStart(13)+' ').join('')}${L('Net','Net').padStart(9)} ${L('Kümülatif','Cumul.').padStart(10)}`);
+  b.rows.forEach(r=>x.push(`${String(r.y).padStart(3)}   ${fmt(r.rev,1).padStart(9)} ${fmt(r.cost,1).padStart(9)} ${taxCols(R).map(c=>fmt(c[1](r),1).padStart(13)+' ').join('')}${fmt(r.net,1).padStart(9)} ${fmt(r.cum,1).padStart(10)}`));
   x.push('',sb,L('4. MEVZUAT','4. COMPLIANCE'),sb,`${L('Durum','Status')}: ${STAT()[R.reg.status][0]} (${L('zorunlu','mandatory')} ${R.reg.md}/${R.reg.man}, ${L('önerilen','recommended')} ${R.reg.rd}/${R.reg.rec})`);
   R.reg.items.forEach(i=>x.push(`   ${i.done?'[x]':'[ ]'} ${L(i.tr,i.en)}${i.m?L(' (zorunlu)',' (mandatory)'):''}`));
   x.push('',sb,L('5. RİSK','5. RISK'),sb,`${L('Ortalama risk','Average risk')}: ${fmt(R.risk.avg,0)}/100`);
@@ -213,7 +216,7 @@ function outMissionX(R){
   const X=R.x,W=640,ys=X.scan.map(s=>s[1]),lo=Math.min(...ys)-2,hi=Math.max(...ys)+2,x=h=>20+(h-200)/1300*(W-40),y=v=>86-(v-lo)/(hi-lo)*72,T=R.T,cur=clamp(R.h,200,1500);
   let t='';for(let h=200;h<=1400;h+=200)t+=`<text x="${x(h)}" y="102" text-anchor="middle">${h}</text>`;
   const better=X.best[0]!==R.h;
-  $('#out-mission').insertAdjacentHTML('beforeend',`<div class="card"><h3>${L('İrtifa taraması','Altitude scan')}</h3><p class="lead">${L('Diğer tüm girdiler sabitken genel skorun irtifayla değişimi. Finans irtifadan bağımsız olduğu için fark sürdürülebilirlik ve riskten gelir.','How the overall score moves with altitude, all else fixed. Finance does not depend on altitude, so the difference comes from sustainability and risk.')}</p>
+  $('#out-mission').insertAdjacentHTML('beforeend',`<div class="card"><h3>${L('İrtifa taraması','Altitude scan')}</h3><p class="lead">${S.fin.altc?L('Diğer tüm girdiler sabitken genel skorun irtifayla değişimi. Fırlatma maliyeti ve gelir de irtifayla değişir.','How the overall score moves with altitude, all else fixed. Launch cost and revenue change with altitude too.'):L('Diğer tüm girdiler sabitken genel skorun irtifayla değişimi. Finans irtifadan bağımsız olduğu için fark sürdürülebilirlik ve riskten gelir.','How the overall score moves with altitude, all else fixed. Finance does not depend on altitude, so the difference comes from sustainability and risk.')}</p>
    <div class="rulerbox" tabindex="0"><svg viewBox="0 0 ${W} 108" role="img" aria-label="${L('Skor–irtifa eğrisi','Score versus altitude')}"><rect x="${x(Math.max(200,T.r[0]))}" y="10" width="${x(Math.min(1500,T.r[1]))-x(Math.max(200,T.r[0]))}" height="78" fill="var(--teal)" opacity=".13"/>
     <polyline points="${X.scan.map(s=>x(s[0]).toFixed(1)+','+y(s[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><line x1="20" x2="${W-20}" y1="88" y2="88" stroke="var(--muted)"/>${t}
     <text x="14" y="${y(hi-2)+4}" text-anchor="end" style="font-size:9px">${fmt(hi-2,0)}</text><text x="14" y="${y(lo+2)+4}" text-anchor="end" style="font-size:9px">${fmt(lo+2,0)}</text>
@@ -237,6 +240,7 @@ function reportExtra(R){
   const more=(h,b)=>{const t=textBlocks(b);if(t.length)x.push('',sb,h,sb,...(t[0]===''?t.slice(1):t))};
   more(L('11. PAZAR VE YATIRIM TURLARI','11. MARKET AND FUNDING ROUNDS'),[...mktBlocks(R),...fundBlocks(R)]);more(L('12. GÖRÜNTÜLEME PLANI','12. IMAGING PLAN'),imgBlocks(R));
   more(L("13. RİSK LİSTESİ","13. RISK REGISTER"),regBlocks(R));more(L('14. TÜM GİRDİLER','14. ALL INPUTS'),inputRows(R).map(([g,rows])=>[{t:'h',x:g},{t:'kpis',items:rows}]).flat());
+  more(L('15. EK BÜTÇELER VE BELİRSİZLİK','15. FURTHER BUDGETS AND UNCERTAINTY'),[...engSecs(R),secFin(R),secUnc(R)].filter(Boolean).flatMap(secRep));
   if((S.plan.notes||'').trim())x.push('',sb,L('NOTLAR','NOTES'),sb,S.plan.notes.trim());
   return x;
 }
@@ -245,7 +249,7 @@ function canvasDraft(){
   const rv=[[L('Ana hizmet','Core service'),f.primary],[L('Yan hizmetler','Secondary services'),f.secondary],[L('Kamu sözleşmeleri','Government contracts'),f.gov],[L('Veri ve lisans','Data and licensing'),f.data],[L('Ortaklıklar','Partnerships'),f.partner]].filter(a=>nz(a[1])>0);
   put('rev',rv.map(a=>`${a[0]}: ${fmt(a[1],1)} M$/${L('yıl','yr')}`).join('\n'));
   put('cost',[`${L('Fırlatma','Launch')}: ${fmt(nz(f.launch),1)} M$`,`${L('Geliştirme','Development')}: ${fmt(nz(f.dev),1)} M$`,`${L('Yer segmenti','Ground segment')}: ${fmt(nz(f.ground),1)} M$`,`${L('Yıllık işletme','Annual running cost')}: ${fmt(nz(f.opex)+nz(f.ins),1)} M$`].join('\n'));
-  put('res',L(`${fmt(R.count,0)} uydu (${fmt(R.mass,0)} kg), ${Math.round(R.h)} km / ${nf(R.inc)}° yörünge\nYer istasyonları: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpektrum hakkı: ${S.reg.band||'-'} bandı`,Tx`${fmt(R.count,0)} satellites (${fmt(R.mass,0)} kg), ${Math.round(R.h)} km / ${R.inc}° orbit\nGround stations: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpectrum rights: ${S.reg.band||'-'} band`));
+  put('res',L(`${fmt(R.count,0)} uydu (${fmt(R.mass,0)} kg), ${altS(R)} km / ${nf(R.inc)}° yörünge\nYer istasyonları: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpektrum hakkı: ${S.reg.band||'-'} bandı`,Tx`${fmt(R.count,0)} satellites (${fmt(R.mass,0)} kg), ${altS(R)} km / ${R.inc}° orbit\nGround stations: ${R.eng.st.map(s=>s.n).join(', ')||'-'}\nSpectrum rights: ${S.reg.band||'-'} band`));
   put('act',L('Uydu tasarımı ve üretimi\nFırlatma ve devreye alma\nUydu operasyonu ve çarpışma önleme\nVeri işleme ve müşteri teslimi','Satellite design and build\nLaunch and commissioning\nSatellite operations and collision avoidance\nData processing and customer delivery'));
   put('par',L('Fırlatma sağlayıcı\nYer istasyonu ağı işletmecisi\nSigortacı\nUlusal uzay otoritesi','Launch provider\nGround-network operator\nInsurer\nNational space authority'));
 }

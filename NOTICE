@@ -18,6 +18,10 @@ The components below belong to their own authors and keep their own terms.
 
 Included in this repository
 ---------------------------
+- IBM Plex Sans and IBM Plex Mono (fonts/), Copyright 2017 IBM Corp.
+  SIL Open Font License 1.1 (fonts/OFL-plex.txt)
+- Saira Semi Condensed (fonts/), Copyright 2016 The Saira Project Authors.
+  SIL Open Font License 1.1 (fonts/OFL-saira.txt)
 - DejaVu Sans Mono 2.37 (embedded subset in js/data/pdf-font.js)
   Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.
   DejaVu changes are in public domain. Bitstream Vera / DejaVu Fonts License.

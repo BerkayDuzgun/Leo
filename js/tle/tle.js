@@ -192,8 +192,8 @@ function tleInfo(R){
   el.textContent=p.join(' ');
 }
 function tleApply(R){
-  const h=R.h,o=TLE.objs,near=[];let c10=0,c25=0,c50=0;
-  o.forEach(q=>{const d=h<q.per?q.per-h:h>q.apo?h-q.apo:0;if(d<=50){c50++;if(d<=25)c25++;if(d<=10)c10++;near.push({n:q.n,alt:q.alt,inc:q.inc,cls:q.cls,d,di:Math.abs(q.inc-R.inc),o:q})}});
+  const h=R.h,lo=R.o.per,hi=R.o.apo,o=TLE.objs,near=[];let c10=0,c25=0,c50=0;
+  o.forEach(q=>{const d=hi<q.per?q.per-hi:lo>q.apo?lo-q.apo:0;if(d<=50){c50++;if(d<=25)c25++;if(d<=10)c10++;near.push({n:q.n,alt:q.alt,inc:q.inc,cls:q.cls,d,di:Math.abs(q.inc-R.inc),o:q})}});
   near.sort((a,b)=>a.d-b.d||Math.abs(a.alt-h)-Math.abs(b.alt-h));
   const age=(Date.now()-TLE.epMed)/864e5;
   R.nearN=c50;R.near=near.slice(0,25);R.tleHist=TDENS?null:TLE.hist;R.tle={c10,c25,c50,age};

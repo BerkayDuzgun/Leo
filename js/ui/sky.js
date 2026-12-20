@@ -34,7 +34,7 @@ function skyTick(force){
   // Küre ekranda değilken saati o ilerletmez; canlıysa gerçek zaman kullanılır
   if(CLK.live)CLK.t=Date.now();const t=CLK.t;if(Math.abs(t-POP.tw)>90e3)requestProp();
   const C=skyPlace(),F=obsFrame(C[1],C[2]),q=skyList(F,t,POP.objs,i=>skyPos(i,t)),show=q.list.filter(o=>SKY.f==='all'||(SKY.f==='eye'?o.eye:POP.objs[o.i].cls==='a'&&!POP.objs[o.i].hi));
-  const W=Math.round(Math.min(r.width,560)),dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=cv.height=Math.round(W*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const R=W/2-18,cx=W/2,cy=W/2,XY=(el,az)=>{const d=(90-el)/90*R,a=az*D2R;return [cx-d*Math.sin(a),cy-d*Math.cos(a)]};
+  const W=Math.round(Math.min(r.width,560));if(W<60)return;const dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=cv.height=Math.round(W*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const R=W/2-18,cx=W/2,cy=W/2,XY=(el,az)=>{const d=(90-el)/90*R,a=az*D2R;return [cx-d*Math.sin(a),cy-d*Math.cos(a)]};
   g.clearRect(0,0,W,W);const day=clamp((q.sunEl+8)/12,0,1),mix=(a,b)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*day)).join()})`,bg=g.createRadialGradient(cx,cy,R*.1,cx,cy,R);bg.addColorStop(0,mix([8,14,30],[58,122,190]));bg.addColorStop(1,mix([22,32,58],[150,195,228]));g.fillStyle=bg;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.save();g.clip();
   g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;for(const e of [30,60]){g.beginPath();g.arc(cx,cy,(90-e)/90*R,0,7);g.stroke()}g.beginPath();g.moveTo(cx-R,cy);g.lineTo(cx+R,cy);g.moveTo(cx,cy-R);g.lineTo(cx,cy+R);g.stroke();
   g.font='11px '+(cssv('--body')||'sans-serif');g.textBaseline='middle';
@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{const t=e.target,b=t.closest('button');
   if(t.id==='skyCv'&&SKY.hit){const r=t.getBoundingClientRect(),k=Math.min(r.width,560)/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let best=20,h=null;for(const[a,c,o]of SKY.hit){const d=Math.hypot(a-x,c-y);if(d<best){best=d;h=o}}if(h)skyPick(POP.objs[h.i].id);return}
   if(!b)return;if(b.dataset.sky)skyPick(b.dataset.sky);else if(b.id==='skyPass'){const o=POP.objs.find(q=>q.id===SKY.pick);if(o){PASS.city=SKY.city;passFromGlobe(o)}}
   else if(b.id==='skyNow'){CLK.t=Date.now();CLK.live=CLK.play=true;CLK.warp=1;const w=$('#glWarp');if(w)w.value='1';requestProp();skyTick(true)}
-  else if(b.id==='btnSky'){toggleFull(false);showTab('engineering');outSky();$('#skyBox')?.scrollIntoView({behavior:'smooth',block:'start'})}});
+  else if(b.id==='btnSky'){toggleFull(false);showTab('engineering');outSky();foldOpen($('#skyBox .card'));$('#skyBox')?.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='skyf'){SKY.f=t.value;skyTick(true)}
   else if(t.id==='skyCity'){const set=c=>{SKY.city=c;$('#skyPick').innerHTML='';outSky()};if(t.value!=='me')return set(+t.value);if(PASS.me)return set('me');const no=()=>{toast(L('Konum alınamadı; listeden bir şehir seçin.','Location is not available; pick a city.'));SKY.key='';outSky()};if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>{PASS.me=[p.coords.latitude,p.coords.longitude];set('me')},no,{timeout:10000})}});
 (function skyLoop(){if(SKY.on&&!document.hidden&&S?.tab==='engineering')skyTick();else if(SKY.on&&S?.tab!=='engineering'){SKY.on=false;SKY.dirty=true}if(window.requestAnimationFrame)requestAnimationFrame(skyLoop)})();

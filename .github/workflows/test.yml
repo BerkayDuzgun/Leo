@@ -1,4 +1,4 @@
-# Her gönderimde ve birleştirme isteğinde testleri çalıştırır, tek dosya sürümünü derler.
+# Her gönderimde ve birleştirme isteğinde testleri çalıştırır, siteyi derler ve gerçek tarayıcıda dener.
 name: Testler
 on:
   push:
@@ -13,13 +13,18 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Geliştirme araçlarını kur
+        run: npm ci
       - name: Birim testleri
         run: npm test
-      - name: Tek dosya sürümünü derle
+      - name: Siteyi derle
         run: npm run build
+      - name: Tarayıcı testleri
+        run: npm run test:site

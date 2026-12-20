@@ -6,7 +6,7 @@
 const SPLASH=(()=>{
   const el=document.getElementById('splash');if(!el)return {done:Promise.resolve()};
   const WORD={en:'Loading',tr:'Yükleniyor',de:'Wird geladen',fr:'Chargement',es:'Cargando',pt:'Carregando',fi:'Ladataan'};
-  let lang='en';try{const l=localStorage.getItem('leo-lang');if(Object.hasOwn(WORD,l))lang=l}catch(e){}
+  let lang='en';try{const u=new URLSearchParams(location.search).get('lang'),l=Object.hasOwn(WORD,u)?u:localStorage.getItem('leo-lang');if(Object.hasOwn(WORD,l))lang=l}catch(e){}
   el.querySelector('.sp-t').textContent=WORD[lang];
   // Ad, sitenin yazı tipi inince belirir; böylece yazı ekrandayken biçim değiştirmez
   try{document.fonts.load('700 24px "Saira Semi Condensed"','Low İ').then(()=>el.classList.add('ft'),()=>{})}catch(e){el.classList.add('ft')}

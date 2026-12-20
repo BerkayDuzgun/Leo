@@ -4,11 +4,19 @@
   "private": true,
   "description": "Low Earth Orbit İ.M.T.: alçak Dünya yörüngesi girişimleri için fizibilite aracı",
   "license": "Apache-2.0",
-  "repository": { "type": "git", "url": "https://github.com/BerkayDuzgun/Leo.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BerkayDuzgun/Leo.git"
+  },
   "scripts": {
     "dev": "node tools/serve.mjs 5173",
-    "build": "node tools/build.mjs",
+    "build": "node tools/build.mjs && node tools/pack.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:site": "node tests/browser.mjs",
     "veri": "node tools/veri.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "puppeteer-core": "26.3.0"
   }
 }

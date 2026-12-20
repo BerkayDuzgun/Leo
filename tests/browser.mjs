@@ -1,0 +1,59 @@
+// Yayınlanacak sürümü (yayin/) gerçek tarayıcıda dener:  npm run build && npm run test:site
+// vercel.json içindeki başlıklar da uygulanır; böylece güvenlik başlığının engellediği bir dosya burada yakalanır.
+// Tarayıcı yolu CHROME değişkeniyle verilebilir. CelesTrak ve öteki veri sunucularına istek gitmez.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE = path.join(ROOT, 'yayin');
+const exe = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => p && fs.existsSync(p));
+assert.ok(exe, 'Chrome ya da Edge bulunamadı; CHROME değişkeniyle yolunu verin'); assert.ok(fs.existsSync(path.join(SITE, 'index.html')), 'önce: npm run build');
+const heads = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).headers[0].headers;
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(SITE, u === '/' ? 'index.html' : u); for (const h of heads) r.setHeader(h.key, h.value);
+  fs.readFile(f, (e, b) => e || !f.startsWith(SITE) ? r.writeHead(404).end() : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b));
+});
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${srv.address().port}/`;
+const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// globe: 3B kütüphaneleri de iner; kapalıyken dış sunucuların hepsi engellenir
+async function page(b, { q = '', w = 1280, h = 860, lang, globe = false } = {}) {
+  const p = await b.newPage(), errs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
+  await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
+  await p.setRequestInterception(true);
+  p.on('request', r => { const u = new URL(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
+  p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
+  p.on('console', m => { if (/Content Security Policy/.test(m.text())) errs.push(m.text()); });
+  await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 }); p.errs = errs; return p;
+}
+const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
+const tests = {
+  'bütün adımlar açılır, taşma ve bozuk metin yok (bilgisayar ve telefon)': async b => {
+    for (const w of [1280, 390]) { const p = await page(b, { w });
+      for (const t of await p.evaluate(() => TABS)) { const o = await p.evaluate(async t => { showTab(t); await new Promise(r => setTimeout(r, 150)); const d = document.documentElement; return [d.scrollWidth - d.clientWidth, document.querySelector('#p-' + t).innerText]; }, t); assert.ok(o[0] <= 1, `${w} ${t}: ${o[0]} px taşma`); assert.ok(o[1].length > 200, t); assert.doesNotMatch(o[1], BAD, t); }
+      assert.deepEqual(p.errs, []); await p.close(); } },
+  'yedi dilin hepsi yüklenir; ?lang dili seçer ve temizlenir': async b => {
+    const p = await page(b, { q: '?lang=tr' }); assert.equal(await p.evaluate(() => S.lang), 'tr');
+    for (const l of ['de', 'fr', 'es', 'pt', 'fi', 'en']) { const o = await p.evaluate(async l => { Object.assign(S.fin, { tax: 25, loan: 10, altc: true }); S.m.ell = true; S.reg.tr = true; await setLang(l); for (let i = 0; i < 50 && S.lang !== l; i++) await new Promise(r => setTimeout(r, 50)); renderAll(); // dil geçişi canlandırmayla olur
+      return [S.lang, document.documentElement.lang, location.search, TABS.map(t => document.querySelector('#p-' + t).textContent).join(' ') + reportText(LAST)]; }, l); assert.deepEqual(o.slice(0, 3), [l, l, '']); assert.doesNotMatch(o[3], BAD, l); }
+    assert.deepEqual(p.errs, []); },
+  'girdi hesabı değiştirir; paylaşım bağlantısı aynı projeyi açar': async b => {
+    const p = await page(b), a = await p.evaluate(() => LAST.fin.base.npv); await p.evaluate(() => showTab('finance')); await p.click('#f-fin-launch', { clickCount: 3 }); await p.keyboard.type('30'); await p.keyboard.press('Tab'); await sleep(200);
+    const [npv, hash] = await p.evaluate(async () => [LAST.fin.base.npv, await shareEncode(S)]); assert.ok(npv < a - 15); const q = await page(b, { q: '#p=' + hash }); assert.ok(Math.abs(await q.evaluate(() => LAST.fin.base.npv) - npv) < 1e-9); assert.deepEqual([...p.errs, ...q.errs], []); },
+  'klavye: içeriğe geç bağlantısı ve sekmeler': async b => {
+    const p = await page(b); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.className), 'skip'); await p.keyboard.press('Enter'); assert.equal(await p.evaluate(() => document.activeElement.id), 'main');
+    await p.focus('#tab-mission'); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => S.tab), 'engineering'); assert.deepEqual(p.errs, []); },
+  'telefonda kartlar kapanır, açılan kart açık kalır': async b => {
+    const p = await page(b, { w: 390 }), o = await p.evaluate(async () => { showTab('finance'); const q = s => [...document.querySelectorAll(`#p-finance .fold-b[aria-expanded=${s}]`)]; await new Promise(r => setTimeout(r, 200)); const n = [q('true').length, q('false').length], b = q('false')[0], t = b.textContent; b.click(); renderForms(); update(); await new Promise(r => setTimeout(r, 200)); return [...n, q('true').some(x => x.textContent === t)]; });
+    assert.ok(o[0] >= 2 && o[1] >= 4 && o[2], String(o)); assert.deepEqual(p.errs, []); },
+  '3B küre açılır, ok tuşları döndürür': async b => {
+    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 45000 }); await p.focus('#glWrap canvas'); const c = () => p.evaluate(() => G.camera.position.x), a = await c(); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
+    await p.waitForFunction(x => Math.abs(G.camera.position.x - x) > .5, { timeout: 30000 }, a); assert.ok(await p.evaluate(() => Object.keys(FLEET).length) > 190); assert.deepEqual(p.errs, []); },
+};
+let bad = 0;
+await Promise.all(Object.entries(tests).map(async ([n, f]) => { const b = await launch(), t = Date.now(); try { await f(b); console.log(`✔ ${n} (${((Date.now() - t) / 1000).toFixed(1)} sn)`); } catch (e) { bad++; console.log(`✖ ${n}\n  ${String(e.message).slice(0, 900)}`); } finally { await b.close(); } }));
+srv.close(); process.exit(bad ? 1 : 0);

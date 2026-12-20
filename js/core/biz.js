@@ -13,7 +13,7 @@ function mktSeed(st){ // bugünkü gelir kutularını karşılayan müşteri var
 function mktCalc(st,R){
   const M=st.mkt,f=st.fin,b=R.fin.base,seg=REVK.map(k=>{const q=M[k],n=nz(q.n),cust=n*clamp(nz(q.win),0,100)/100;return {k,n,win:nz(q.win),price:nz(q.price),cust,rev:mktRev(q),tam:n*nz(q.price)/1000}});
   const cust=seg.reduce((a,x)=>a+x.cust,0),rev=seg.reduce((a,x)=>a+x.rev,0),tam=seg.reduce((a,x)=>a+x.tam,0),churn=clamp(nz(M.churn),0,90)/100,cac=Math.max(0,nz(M.cac))/1000;
-  const arpa=cust?rev/cust:0,gm=rev>0?clamp((rev-b.cost)/rev,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,ramp=clamp(nz(f.ramp),0,100)/100;
+  const arpa=cust?rev/cust:0,gm=rev>0?clamp((rev-b.cost)/rev,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,pg=1+nz(f.pgrow)/100,ramp=clamp(nz(f.ramp),0,100)/100;
   let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam:0}});
   const be=R.x&&R.x.be;return {seg,cust,rev,tam,arpa,gm,ltv,cac,churn,ratio:cac?ltv/cac:null,back:arpa*gm>0?cac/(arpa*gm)*12:null,years,cacTot:years.reduce((a,y)=>a+y.cost,0),winBe:be!=null&&rev>0?be/rev:null,top:Math.max(0,...seg.map(x=>rev?x.rev/rev:0))}}
 
@@ -22,13 +22,16 @@ function mktCalc(st,R){
    yer segmenti son 12 aya yayılır. İşletme gideri fırlatmayla, gelir 3 aylık devreye almadan sonra başlar. */
 const FR=['seed','a','b'];
 function fundFlows(st,R){
-  const f=st.fin,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),toL=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,toL-dev);
+  const f=R.fin.f,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),toL=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,toL-dev);
   const spread=(a,i0,i1)=>{const n=Math.max(1,i1-i0);for(let i=i0;i<i0+n;i++)out[i]+=a/n};
   let gr=Math.max(0,nz(f.grant));const net=x=>{const u=Math.min(gr,Math.max(0,x));gr-=u;return x-u},dv=net(nz(f.dev)),gd=net(nz(f.ground)),lc=net(nz(f.launch)); // hibe önce geliştirmeyi, artanı yer segmentini ve fırlatmayı karşılar
   spread(dv,d0,toL);const l0=Math.max(0,toL-12);out[l0]+=.4*lc;out[toL]+=.6*lc;spread(gd,l0,toL);
-  for(let t=toL;t<=N;t++)out[t]+=b.cost/12;
+  // Kredi, yatırım harcamasıyla aynı oranda çekilir; taksit işletme yıllarına, vergi yıl sonuna yazılır
+  if(b.loan)for(let t=0;t<=toL;t++)inn[t]+=out[t]*b.loan/b.capex;
+  for(let t=toL;t<=N;t++)out[t]+=b.rows[Math.min(b.H,Math.floor((t-toL)/12)+1)].op/12;
+  for(let y=1;y<=b.H;y++){const r=b.rows[y],e=toL+2+y*12;if(r.debt)for(let m=0;m<12;m++)out[e-m]+=r.debt/12;if(r.tax)out[e]+=r.tax}
   for(let y=1;y<=b.H;y++)for(let m=0;m<12;m++)inn[toL+3+(y-1)*12+m]+=b.rows[y].rev/12;
-  if(b.repl)for(let y=R.life;y<b.H;y+=R.life)spread(b.repl,toL+(y-1)*12,toL+y*12); // yenileme, ömür bitmeden önceki yıla yayılır
+  if(b.repl)for(let y=R.life;y<b.H;y+=R.life)spread(b.rows[y].rp,toL+(y-1)*12,toL+y*12); // yenileme, ömür bitmeden önceki yıla yayılır
   return {N,toL,out,inn}}
 function fundCalc(st,R){
   const U=st.fund,X=fundFlows(st,R),{N,toL,out,inn}=X,own=Math.max(0,nz(U.cash)),rounds=FR.map(k=>({k,amt:Math.max(0,nz(U[k].amt)),pre:Math.max(0,nz(U[k].pre)),m:clamp(Math.round(nz(U[k].m)),0,N)})).filter(r=>r.amt>0).sort((a,b)=>a.m-b.m);

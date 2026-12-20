@@ -9,7 +9,7 @@ function kesData(R,sc){ // senaryo koşusu; aynı girdiler için bir kez hesapla
   return KES.d[sc]||(KES.d[sc]=ksRun({...KSC[sc],years:KES.yrs,runs:50,seed:5}))}
 /* Örnek çarpışmanın zinciri: kime çarpar, kaç ek çarpışma doğurur, kendi filonuza ne olur */
 function kesChain(R){
-  const P=CJ.cur;if(!P)return null;const k=[tleV,R.F,R.h,R.mass,R.count,R.life,P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(3),P.dO,CJ.seed].join('|');if(KES.ch.k===k)return KES.ch.v;
+  const P=CJ.cur;if(!P)return null;const k=[tleV,R.F,S.env.sw,S.plan.launch,R.h,R.mass,R.count,R.life,P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(3),P.dO,CJ.seed].join('|');if(KES.ch.k===k)return KES.ch.v;
   const C=cloudOf(P),H=ksChain(R,P,C,{years:100}),cs=conjStats(R),p2=y=>1-Math.exp(-Math.max(0,H.dCol(y)));
   const v={P,C,H,p1:cs.pLife,p2,lost:y=>Math.max(0,H.dLost(y)),pOwn:H.pOwn,pOwn10:H.pOwn10,vic:ksVictims(H.add)};KES.ch={k,v};return v}
 function ksVictims(add){ // ≥1 cm parçaların 5 yılda aktif uydu filolarına beklenen isabeti; add: dilim başına parça·yıl

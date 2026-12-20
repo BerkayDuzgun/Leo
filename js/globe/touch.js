@@ -4,7 +4,7 @@
    - Sayfa içindeyken yukarı-aşağı kaydırma sayfaya aittir; küre tam ekranda her yöne döner.
    - Dönüş ve yakınlaşma hızı yüzeye uzaklıkla azalır; yakında da parmağı izler. */
 const COARSE=matchMedia('(pointer:coarse)').matches;
-const TCH={zq:0,hold:0,tap:0,tx:0,ty:0};
+const TCH={zq:0,kx:0,ky:0,hold:0,tap:0,tx:0,ty:0};
 
 // Dik ekranda kürenin yanları kesilmesin: genel bakış uzaklığı en-boy oranına göre artar (yatay ekranda 1)
 function fitK(){const w=G.wrap.clientWidth,h=Math.max(1,G.wrap.clientHeight);return Math.max(1,7.9/Math.sin(Math.atan(.4142*w/h))/23.1)}
@@ -16,7 +16,7 @@ function fitResize(){const k=fitK(),r=k/(G.fitK||1);G.fitK=k;if(Math.abs(r-1)<.0
 
 function touchInit(canvas){
   const c=G.controls;G.touch=COARSE;c.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_ROTATE};
-  canvas.style.touchAction=''; // OrbitControls 'none' yazar; kural css'te: sayfada pan-y, tam ekranda none
+  globeKeys(canvas);canvas.style.touchAction=''; // OrbitControls 'none' yazar; kural css'te: sayfada pan-y, tam ekranda none
   G.wrap.addEventListener('pointerdown',e=>{G.touch=e.pointerType==='touch'},true);
   canvas.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false}); // iki parmak sayfayı kaydırmasın
   const z=document.createElement('div');z.className='gl-zoom';z.innerHTML='<button class="gl-b" data-z="1">+</button><button class="gl-b" data-z="-1">−</button>';G.wrap.appendChild(z);
@@ -29,6 +29,18 @@ function touchInit(canvas){
 // Yakınlaştırma kuyruğa yazılır, ana döngü yumuşakça uygular (artı: yaklaş)
 function zoomBy(q){if(flyHeld())return;G.fly=null;inspFlyEnd();if(GL.sim)G.simAuto=false;if(q<0&&nearRelease())return;TCH.zq=clamp(TCH.zq+q,-2.5,2.5)}
 
+// Klavye: oklar döndürür, + ve − yaklaştırır, 0 genel görünüm, Enter ortadaki nesneyi seçer. Yalnız küre odaktayken çalışır.
+function globeKeys(canvas){canvas.tabIndex=0;canvas.setAttribute('role','application');
+  canvas.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key],z={'+':1,'=':1,'-':-1,'_':-1}[e.key];
+    if(d){if(flyHeld()||G.eye)return;G.fly=null;inspFlyEnd();if(GL.sim)G.simAuto=false;TCH.kx=clamp(TCH.kx+d[0],-3,3);TCH.ky=clamp(TCH.ky+d[1],-3,3)}
+    else if(z)zoomBy(z*.35);else if(e.key==='0'){if(GL.sim||G.kess||G.eye)return;homeView()}
+    else if(e.key==='Enter'){if(GL.sim||G.insp)return;const r=canvas.getBoundingClientRect(),h=pick({clientX:r.left+r.width/2,clientY:r.top+r.height/2},6);if(h)select(h)}
+    else return;e.preventDefault()})}
+// Kuyruktaki dönüşü kameraya uygular; yüzeye yaklaştıkça adım küçülür
+function keyTurn(dt,c,cam,free){const k=1-Math.exp(-dt*11),f=q=>Math.abs(q)<.004?q:q*k,x=f(TCH.kx),y=f(TCH.ky);TCH.kx-=x;TCH.ky-=y;
+  const s=free?clamp(.16*(cam.length()-RE*KM)/(RE*KM),.0006,.16):.16,v=cam.clone().sub(c.target),up=G.camera.up,pol=v.angleTo(up);
+  v.applyAxisAngle(up,x*s);const ax=new THREE.Vector3().crossVectors(up,v);if(ax.lengthSq()>1e-12)v.applyAxisAngle(ax.normalize(),clamp(pol-y*s,.04,Math.PI-.04)-pol);cam.copy(c.target).add(v)}
+
 // Çift dokunuş: nesneyse seç ve takip et, boşluksa yaklaş
 function touchTap(e){const n=performance.now(),two=n-TCH.tap<340&&Math.hypot(e.clientX-TCH.tx,e.clientY-TCH.ty)<34;TCH.tap=two?0:n;TCH.tx=e.clientX;TCH.ty=e.clientY;
   if(!two||G.insp||GL.sim||G.kess)return false;
@@ -40,6 +52,7 @@ function touchFrame(dt){const c=G.controls,cam=G.camera.position,free=!G.follow&
   if(TCH.zq){const s=Math.abs(TCH.zq)<.004?TCH.zq:TCH.zq*(1-Math.exp(-dt*11));TCH.zq-=s;
     if(free){const R=RE*KM,alt=Math.max(1e-3,cam.length()-R)*Math.exp(-s);cam.setLength(clamp(R+alt,c.minDistance,c.maxDistance))}
     else{const v=cam.clone().sub(c.target),d=v.length();cam.copy(c.target).add(v.setLength(clamp(d*Math.exp(-s*1.6),c.minDistance,c.maxDistance)))}}
+  if(TCH.kx||TCH.ky)keyTurn(dt,c,cam,free);
   if(!G.touch)return;
   const len=cam.length(),alt=Math.max(0,len-RE*KM);c.zoomToCursor=false;
   if(free){c.rotateSpeed=clamp(.16*alt/(RE*KM),.003,.6);c.zoomSpeed=clamp(1.3*alt/len,.02,1.2)}else c.zoomSpeed=Math.min(c.zoomSpeed,2.2)}

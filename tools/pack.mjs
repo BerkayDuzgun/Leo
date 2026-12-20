@@ -1,0 +1,32 @@
+// Yayınlanacak siteyi yayin/ klasörüne hazırlar: betikler iki pakette birleşir ve küçültülür, adlarına içerik özeti eklenir.
+// Kullanım:  node tools/pack.mjs   (npm run build bunu tek dosya sürümünden sonra çalıştırır)
+// esbuild kurulu değilse paketler küçültülmeden yazılır; site yine çalışır.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(ROOT, 'yayin');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let es = null; try { es = await import('esbuild'); } catch { console.warn('esbuild yok (npm install): dosyalar küçültülmeden paketleniyor'); }
+const min = async (code, loader = 'js') => es ? (await es.transform(code, { loader, minify: true, charset: 'utf8', target: 'es2022', legalComments: 'inline' })).code : code;
+const put = (f, s) => { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
+const hashed = (f, s) => { const n = f.replace(/(\.\w+)$/, '.' + crypto.createHash('sha256').update(s).digest('hex').slice(0, 10) + '$1'); put(n, s); return n; };
+
+fs.rmSync(OUT, { recursive: true, force: true });
+for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'sw.js', 'LICENSE', 'NOTICE']) fs.cpSync(path.join(ROOT, f), path.join(OUT, f));
+for (const d of ['data', 'docs/img', 'fonts', 'dist']) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
+// Adıyla sonradan istenen dosyalar yerinde kalır
+for (const f of ['js/data/history.js', ...fs.readdirSync(path.join(ROOT, 'js/i18n')).map(f => 'js/i18n/' + f)]) put(f, await min(read(f)));
+
+let html = read('index.html').replace(/\r\n/g, '\n'); const tag = /<script src="(js\/[^"]+)"( defer)?><\/script>\n?/g;
+const all = [...html.matchAll(tag)].map(m => ({ f: m[1], late: !!m[2] })), first = 'js/ui/splash.js'; // açılış ekranı gövdenin başında, ayrı çalışır
+const join = async l => min(l.map(x => read(x.f)).join('\n;\n'));
+const app = hashed('js/app.js', await join(all.filter(x => !x.late && x.f !== first))), models = hashed('js/models.js', await join(all.filter(x => x.late))), splash = hashed('js/splash.js', await min(read(first)));
+const last = all.filter(x => !x.late).at(-1).f;
+html = html.replace(tag, (m, f) => f === first ? `<script src="${splash}"></script>\n` : f === last ? `<script src="${app}"></script>\n<script src="${models}" defer></script>\n` : '');
+const css = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n?/g)].map(m => m[1]), style = hashed('css/site.css', await min(css.map(read).join('\n'), 'css'));
+let k = 0; html = html.replace(/<link rel="stylesheet" href="css\/[^"]+">\n?/g, () => k++ ? '' : `<link rel="stylesheet" href="${style}">\n`);
+put('index.html', html);
+const kb = f => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
+console.log(`${all.length} betik → ${app} (${kb(app)}), ${models} (${kb(models)}); ${style} (${kb(style)}) → yayin/`);

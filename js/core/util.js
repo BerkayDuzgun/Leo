@@ -16,7 +16,9 @@ const lcN=s=>S.lang==='de'?s:String(s).toLocaleLowerCase(nLoc()); // cümle içi
 const pcW=n=>({tr:'%'+n,en:n+'%',pt:n+'%'})[S.lang]??n+'\u00a0%'; // yüzde işaretinin yeri dile göre değişir
 // Dil seçimi projeden ayrı saklanır: yenileme, yeni proje ya da paylaşılan bağlantı onu değiştirmez
 const LANGKEY='leo-lang';
-const langSaved=()=>{try{const l=localStorage.getItem(LANGKEY);return Object.hasOwn(LANGS,l)?l:'en'}catch(e){return 'en'}};
+// ?lang=tr gibi bir bağlantı dili seçer ve seçim saklanır
+const langUrl=()=>{try{const l=new URLSearchParams(location.search).get('lang');return Object.hasOwn(LANGS,l)?l:null}catch(e){return null}};
+const langSaved=()=>{const u=langUrl();try{if(u){localStorage.setItem(LANGKEY,u);return u}const l=localStorage.getItem(LANGKEY);return Object.hasOwn(LANGS,l)?l:'en'}catch(e){return u||'en'}};
 const langLoads={};
 const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/i18n/${l}.js`;s.onload=()=>I18N[l]?ok():no(Error(l));s.onerror=()=>{delete langLoads[l];s.remove();no(Error(l))};document.head.appendChild(s)});
 // Açılışta gerekmeyen büyük kütüphaneler: ilk ihtiyaçta ya da sayfa oturduktan sonra boşta iner (js/ui/app.js). Biri inmezse sonraki istekte yeniden denenir.

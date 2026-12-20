@@ -11,7 +11,7 @@ function cleanProject(p){
   const fix=(o,b)=>{for(const k in b){if(Array.isArray(b[k]))continue;if(b[k]&&typeof b[k]==='object')o[k]&&typeof o[k]==='object'?fix(o[k],b[k]):o[k]=clone(b[k]);else if(typeof b[k]!=='number'&&typeof o[k]!==typeof b[k])o[k]=b[k]}};fix(s,d);
   const pick=(o,k,set,def)=>{if(!set.includes(o[k]))o[k]=def};
   pick(s,'lang',Object.keys(LANGS),'en');pick(s,'tab',['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'],'mission');
-  pick(s.m,'type',Object.keys(TYPES),'eo');if(s.m.count!=null)s.m.count=clamp(Math.round(s.m.count),1,MAXN);pick(s.sus,'prop',Object.keys(PROP),'none');pick(s.fin,'cur',['USD','EUR','TRY'],'USD');pick(s.fin,'lclass',Object.keys(LCL),'ride');pick(s.reg,'band',['',...Object.keys(BANDS)],'');
+  pick(s.m,'type',Object.keys(TYPES),'eo');if(s.m.count!=null)s.m.count=clamp(Math.round(s.m.count),1,MAXN);pick(s.sus,'prop',Object.keys(PROP),'none');pick(s.fin,'cur',['USD','EUR','TRY'],'USD');pick(s.fin,'lclass',Object.keys(LCL),'ride');pick(s.eng,'point',Object.keys(ADC),'std');pick(s.eng,'coat',Object.keys(COAT),'white');pick(s.reg,'band',['',...Object.keys(BANDS)],'');
   for(const k in s.fin.fx)if(!(s.fin.fx[k]>0))s.fin.fx[k]=d.fin.fx[k];
   s.env.sw=s.env.sw.replace(/[^a-z0-9]/gi,'')||'auto';if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(s.plan.launch))s.plan.launch='';
   s.eng.cst=cst.slice(0,12).map(cleanStation).filter(Boolean);

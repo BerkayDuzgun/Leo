@@ -13,7 +13,7 @@
   if(!ok)return;
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
     // Sayfanın dış sunuculardan indirdiği kütüphane ve dokular da çevrimdışı kullanım için saklanır
-    const send=()=>r.active?.postMessage({type:'keep',urls:performance.getEntriesByType('resource').map(x=>x.name).filter(u=>/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com)\//.test(u))});
+    const send=()=>r.active?.postMessage({type:'keep',urls:performance.getEntriesByType('resource').map(x=>x.name).filter(u=>/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//.test(u))});
     setTimeout(send,6000);setTimeout(send,25000)}).catch(()=>{});
   if(navigator.onLine===false)off();
 })();

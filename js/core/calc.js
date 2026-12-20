@@ -1,33 +1,59 @@
 'use strict';
 /* Saf hesaplar: yörünge, nakit akışı, skorlar, mühendislik bütçeleri, Monte Carlo, takvim */
 /* ============ calculations (pure) ============ */
-function orbitCalc(h,inc,F=140){ // F: güneş akısı F10.7 (spaceweather.js); ömür yoğunlukla ters orantılı
+// Eliptik yörünge: h = ortalama irtifa (yarı büyük eksen − RE). Periyot ve ortalama hareket aynı irtifadaki daireyle aynıdır;
+// dairesel varsayan bölümler bu "eşdeğer daire"yi, en kötü durum hesapları yerberiyi ya da yeröteyi kullanır.
+const ellOf=st=>{const m=st.m,per=clamp(nz(m.alt)||550,160,2000);return m.ell?[per,clamp(nz(m.apo)||per,per,2000)]:null};
+// Ortalama irtifayı h yapar; eliptik yörüngede yerberi–yeröte farkı korunur
+function setAlt(st,h){const e=ellOf(st);if(!e){st.m.alt=h;return st}const d=(e[1]-e[0])/2;st.m.alt=Math.max(160,h-d);st.m.apo=Math.min(2000,Math.max(st.m.alt,2*h-st.m.alt));return st}
+const keplerE=(M,e)=>{let E=M;for(let i=0;i<12;i++){const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-10)break}return E};
+// Eşit zaman aralıklarıyla n irtifa: yörünge boyunca ortalama almak için
+const orbAlts=(R,n=12)=>R.ell?Array.from({length:n},(_,i)=>(RE+R.h)*(1-R.o.e*Math.cos(keplerE((i+.5)/n*Math.PI,R.o.e)))-RE):[R.h];
+function ellEcl(a,e){ // yerötenin gölgenin ortasına geldiği en uzun tutulma (tur oranı)
+  let lo=Math.PI/2,hi=Math.PI;const r=v=>a*(1-e*e)/(1+e*Math.cos(v));for(let i=0;i<40;i++){const v=(lo+hi)/2;r(v)*Math.sin(Math.PI-v)<RE?hi=v:lo=v}
+  const E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(hi/2),Math.sqrt(1+e)*Math.cos(hi/2));return 1-(E-e*Math.sin(E))/Math.PI}
+// Doğal ömrün belirsizlik aralığı: güneş bandı, uydunun alan/kütle oranı (1,5 kat) ve atmosfer modeli (1,2 kat); logaritmik karelerle toplanır
+function lifeRange(st,R){const [a,b]=swRange(st,R.F),k=x=>Math.log(solarFactor(x,R.h)/solarFactor(R.F,R.h)),u=[Math.log(1.5),Math.log(1.2)];return [R.o.decay*Math.exp(-Math.hypot(...u,k(b))),R.o.decay*Math.exp(Math.hypot(...u,k(a)))]}
+const altCap=h=>clamp(1-.00025*(h-500),.6,1.08); // roketin taşıyabildiği yükün irtifayla değişimi (500 km = 1)
+// İrtifanın maliyet ve gelire etkisi: kapalıyken finans girdileri aynen kullanılır
+function finAt(f,h){if(!f.altc)return f;const r=clamp(nz(f.altRef)||550,160,2000),q=Math.max(.1,1+nz(f.altRev)/100*(h-r)/100),o={...f,launch:nz(f.launch)*altCap(r)/altCap(h)};for(const k of ['primary','secondary','gov','data','partner'])o[k]=nz(f[k])*q;return o}
+function orbitCalc(h,inc,F=140,ell=null,i0=null){ // F: güneş akısı F10.7 (spaceweather.js); ömür yoğunlukla ters orantılı. i0: ay ay akıda başlangıç ayı
   const a=RE+h,v=Math.sqrt(MU/a),T=2*Math.PI*Math.sqrt(a**3/MU),n=2*Math.PI/T;
   const el=10*Math.PI/180,lam=Math.acos(RE*Math.cos(el)/a)-el;
-  const sc=-Math.pow(a/12352,3.5),sso=Math.acos(clamp(sc,-1,1))*180/Math.PI;
-  const rp=RE+50,decay=decayYears(h)/solarFactor(F,h);
-  return {a,v,period:T/60,revs:86400/T,ecl:Math.asin(RE/a)/Math.PI,eclMin:Math.asin(RE/a)/Math.PI*T/60,
-    cov:RE*lam,sso,isSSO:Math.abs(inc-sso)<0.35,
-    prec:-1.5*J2*(RE/a)**2*n*Math.cos(inc*Math.PI/180)*86400*180/Math.PI,
-    dvDeorbit:v*(1-Math.sqrt(2*rp/(rp+a)))*1000,decay,dvKeep:0.5*v*1000*60/a/decay,maxLat:inc<=90?inc:180-inc};
+  const ec=ell?(ell[1]-ell[0])/2/a:0,q2=(1-ec*ec)**2,sc=-Math.pow(a/12352,3.5)*(ec?q2:1),sso=Math.acos(clamp(sc,-1,1))*180/Math.PI;
+  const rp=RE+50,decayAt=i=>(i==null?decayYears(h)/solarFactor(F,h):swDecay(h,i))*(ec?dragLife(ell[0],ell[1],SBM_AM0,F,0,1e6)/dragLife(h,h,SBM_AM0,F,0,1e6):1),decay=decayAt(i0);
+  const ra=ell?RE+ell[1]:a,rq=ell?RE+ell[0]:a,eclF=ec?ellEcl(a,ec):Math.asin(RE/a)/Math.PI;
+  const lamP=ec?Math.acos(RE*Math.cos(el)/rq)-el:lam; // görüş alanı yerberide en dardır
+  return {a,v,period:T/60,revs:86400/T,ecl:eclF,eclMin:eclF*T/60,
+    cov:RE*lamP,sso,isSSO:Math.abs(inc-sso)<0.35,
+    prec:-1.5*J2*(RE/a)**2*n*Math.cos(inc*Math.PI/180)*86400*180/Math.PI/(ec?q2:1),
+    dvDeorbit:ec?(Math.sqrt(MU*(2/ra-1/a))-Math.sqrt(MU*(2/ra-2/(ra+rp))))*1000:v*(1-Math.sqrt(2*rp/(rp+a)))*1000,decay,decayAt,
+    e:ec,per:rq-RE,apo:ra-RE,vP:Math.sqrt(MU*(2/rq-1/a)),vA:Math.sqrt(MU*(2/ra-1/a)),dvKeep:0.5*v*1000*60/a/decay,maxLat:inc<=90?inc:180-inc};
 }
+/* Yıllık nakit akışı. Vergi, kredi ve yıllık gider/fiyat artışı sıfırken sade model çalışır.
+   Vergi matrahı = gelir − gider − amortisman (tasarım ömrüne eşit paylarla) − faiz; zarar sonraki yıllara devreder.
+   Kredi 0. yılda alınır, eşit yıllık taksitle ödenir; NPV ve IRR o zaman ortakların koyduğu paraya göredir. */
 function cash(f,adj,life){
   adj=Object.assign({rev:1,capex:1,opex:1,g:0,delay:0,extra:0},adj);
   const capex=Math.max(0,(nz(f.launch)+nz(f.dev)+nz(f.ground))*adj.capex-nz(f.grant))+adj.extra;
   const rev0=(nz(f.primary)+nz(f.secondary)+nz(f.gov)+nz(f.data)+nz(f.partner))*adj.rev;
-  const gr=(nz(f.growth)+adj.g)/100,d=nz(f.discount)/100,H=clamp(Math.round(nz(f.horizon))||5,3,15),cost=(nz(f.opex)+nz(f.ins))*adj.opex;
+  const cg=Math.max(-.5,nz(f.cgrow)/100),pg=Math.max(-.5,nz(f.pgrow)/100),gr=(1+(nz(f.growth)+adj.g)/100)*(1+pg)-1,d=nz(f.discount)/100,H=clamp(Math.round(nz(f.horizon))||5,3,15),cost=(nz(f.opex)+nz(f.ins))*adj.opex;
   const repl=f.replace&&life?(nz(f.launch)+.5*nz(f.dev))*adj.capex:0;
-  let cum=-capex,dcum=-capex,payback=null;const rows=[{y:0,rev:0,cost:capex,net:-capex,cum,dcum}],flows=[-capex];
+  const tx=clamp(nz(f.tax),0,70)/100,loan=clamp(nz(f.loan),0,capex),ir=clamp(nz(f.rate),0,60)/100,term=clamp(Math.round(nz(f.term))||5,1,H),eq=capex-loan,pay=loan?(ir?loan*ir/(1-Math.pow(1+ir,-term)):loan/term):0,dl=life||H;
+  let bal=loan,carry=0;const dep=tx?new Float64Array(H+1):null,addDep=(x,y0)=>{for(let k=1;k<=dl&&y0+k<=H;k++)dep[y0+k]+=x/dl};if(dep)addDep(capex,0);
+  let cum=-eq,dcum=-eq,payback=null;const rows=[{y:0,rev:0,cost:capex,net:-eq,cum,dcum,op:0,rp:0,tax:0,debt:0,int:0}],flows=[-eq];
   for(let y=1;y<=H;y++){
-    const ry=y-adj.delay,rev=ry<1?0:rev0*Math.pow(1+gr,ry-1)*(ry===1?clamp(nz(f.ramp),0,100)/100:1),c=cost+(repl&&y%life===0&&y<H?repl:0),net=rev-c,prev=cum;
+    const ry=y-adj.delay,rev=ry<1?0:rev0*Math.pow(1+gr,ry-1)*(ry===1?clamp(nz(f.ramp),0,100)/100:1),q=cg?Math.pow(1+cg,y-1):1,op=cost*q,rp=repl&&y%life===0&&y<H?repl*q:0,c=op+rp,int=bal*ir,debt=loan&&y<=term?pay:0,prev=cum;
+    let tax=0;if(dep){if(rp)addDep(rp,y);const p=rev-op-dep[y]-int-carry;carry=Math.max(0,-p);tax=Math.max(0,p)*tx}if(debt)bal=Math.max(0,bal+int-debt);
+    const net=rev-c-tax-debt;
     cum+=net;dcum+=net/Math.pow(1+d,y);flows.push(net);
     if(cum<0)payback=null;else if(payback==null&&net>0)payback=y-1+Math.max(0,-prev)/net;
-    rows.push({y,rev,cost:c,net,cum,dcum});
+    rows.push({y,rev,cost:c,net,cum,dcum,op,rp,tax,debt,int:debt?int:0});
   }
   const npvAt=r=>flows.reduce((s,x,t)=>s+x/Math.pow(1+r,t),0);
   let irr=null;
-  if(!adj.fast&&capex>0&&npvAt(-0.95)>0){let lo=-0.95,hi=10;while(npvAt(hi)>0&&hi<1e6)hi*=10;for(let i=0;i<70;i++){const mid=(lo+hi)/2;npvAt(mid)>0?lo=mid:hi=mid}irr=(lo+hi)/2}
-  return {capex,rev0,cost,H,rows,npv:dcum,cum,irr,payback,roi:capex>0?cum/capex*100:null,repl};
+  if(!adj.fast&&eq>0&&npvAt(-0.95)>0){let lo=-0.95,hi=10;while(npvAt(hi)>0&&hi<1e6)hi*=10;for(let i=0;i<70;i++){const mid=(lo+hi)/2;npvAt(mid)>0?lo=mid:hi=mid}irr=(lo+hi)/2}
+  return {capex,rev0,cost,H,rows,npv:dcum,cum,irr,payback,roi:eq>0?cum/eq*100:null,repl,loan,eq,pay,term,taxT:rows.reduce((s,r)=>s+r.tax,0),intT:rows.reduce((s,r)=>s+r.int,0)};
 }
 function regItems(st){
   const it=[
@@ -49,32 +75,42 @@ function regItems(st){
   ];
   if(st.m.type==='eo')it.splice(6,0,['rs',1,'t','Uzaktan algılama lisansı','Remote-sensing licence','Yer gözlem verisinin toplanması ve dağıtımı için ulusal izin.','National permit to collect and distribute Earth-observation data.']);
   if(st.m.crewed)it.splice(6,0,['crew',1,'t','Mürettebat güvenliği sertifikasyonu','Crew safety certification','İnsanlı sistem derecelendirmesi, bilgilendirilmiş onam ve kurtarma planı.','Human-rating, informed consent and a rescue plan.']);
+  if(st.reg.tr){ // Türkiye: hangi kurumun neye baktığı (23 sayılı CBK md. 4; Elektronik Haberleşme Sektörüne İlişkin Yetkilendirme Yönetmeliği)
+   const add=(k,tr,en)=>{const x=it.find(q=>q[0]===k);x[5]+=' '+tr;x[6]=trd(x[6])+' '+trd(en)};
+   add('license','Türkiye’de izin kurumu Türkiye Uzay Ajansı’dır (TUA); yurt dışından fırlatmada bildirim TUA kayıtlarına girer.','In Türkiye the permitting body is the Turkish Space Agency (TUA); for launches abroad it records the notification.');
+   add('registration','Türkiye’de ulusal sicili TUA tutar ve BM tescilini yürütür.','In Türkiye TUA keeps the national register and handles UN registration.');
+   add('spectrum','Türkiye’de frekans ve uydu pozisyonu için BTK’dan kullanım hakkı alınır (en çok 25 yıl).','In Türkiye the right to use a frequency or satellite position comes from BTK (25 years at most).');
+   if(st.m.type==='internet')it.push(['btk',1,'s','BTK yetkilendirmesi (Türkiye)','BTK authorisation (Türkiye)','Türkiye’de uydu haberleşme hizmeti sunmak için BTK’ya bildirim, kıt kaynak kullanılıyorsa kullanım hakkı gerekir (Yetkilendirme Yönetmeliği md. 5).','Offering satellite communications in Türkiye needs a notification to BTK, or a right of use where scarce resources are involved (Authorisation Regulation, Art. 5).'],
+    ['btkes',1,'s','Türkiye’deki yer istasyonu yükümlülüğü','Earth-station duty in Türkiye','Her yer istasyonu için BTK’ya form verilir; Türkiye’deki kullanıcıların trafiği Türkiye’deki yer istasyonlarından geçirilir (md. 19).','A form is filed with BTK for each earth station, and traffic of users in Türkiye goes through earth stations in Türkiye (Art. 19).'])}
   return it.map(([k,m,grp,tr,en,dtr,den])=>({k,m,grp,tr,en,dtr,den,done:k==='spectrum'?!!(st.reg.band&&st.reg.spectrum):!!st.reg[k]}));
 }
 const MAXN=100000; // en çok uydu
 function compute(st){
   const m=st.m,T=TYPES[m.type]||TYPES.eo,R={flags:[]};
   const altOK=typeof m.alt==='number'&&m.alt>=160&&m.alt<=2000, incOK=typeof m.inc==='number'&&m.inc>=0&&m.inc<=180;
-  const h=altOK?m.alt:clamp(nz(m.alt)||550,160,2000), inc=incOK?m.inc:51.6;
+  const e0=ellOf(st),h=e0?(e0[0]+e0[1])/2:altOK?m.alt:clamp(nz(m.alt)||550,160,2000), inc=incOK?m.inc:51.6;
   const life=clamp(Math.round(nz(m.life))||5,1,30),count=clamp(Math.round(nz(m.count))||1,1,MAXN),mass=Math.max(1,nz(m.mass)||100);
-  const F=solarFlux(st),o=orbitCalc(h,inc,F); Object.assign(R,{F,h,inc,altOK,incOK,o,T,life,count,mass,inBand:h>=T.r[0]&&h<=T.r[1],density:dens(h)});
+  const F=solarFlux(st),mon=st.env?.sw==='month',i0=mon?launchIdx(st):null,ell=ellOf(st),o=orbitCalc(h,inc,F,ell,i0);
+  Object.assign(R,{F,h,inc,altOK,incOK,o,T,life,count,mass,ell,Ft:mon?fluxFn(i0):null,inBand:ell?ell[0]>=T.r[0]&&ell[1]<=T.r[1]:h>=T.r[0]&&h<=T.r[1]});
+  R.density=ell?orbAlts(R).reduce((s,x)=>s+dens(x),0)/12:dens(h);
+  const end=mon?o.decayAt(i0+life*12):o.decay; // görev bittikten sonraki doğal ömür: ay ay akıda o günkü güneşe bağlıdır
 
   /* sustainability */
   const s=st.sus, hasProp=s.prop!=='none',act=!!s.deorbit&&(hasProp||h<=600); // act: çıkış planı uygulanabilir mi
   let dePts,deKey;
-  if(act){dePts=15;deKey='active'} else if(o.decay<=5){dePts=10;deKey='passive5'} else if(o.decay<=25){dePts=5;deKey='passive25'} else {dePts=0;deKey='fail'}
+  if(act){dePts=15;deKey='active'} else if(end<=5){dePts=10;deKey='passive5'} else if(end<=25){dePts=5;deKey='passive25'} else {dePts=0;deKey='fail'}
   const solarF=clamp((nz(s.solar)-10)/25,0,1),waterF=clamp((nz(s.water)-50)/45,0,1);
   const debris=[['mitigation',s.mitigation?8:0,8],['deorbit',dePts,15],['cola',s.cola?10:0,10],['passivation',s.passivation?6:0,6],['trackable',s.trackable?6:0,6]];
   const energy=m.crewed?[['solar',solarF*10,10],['water',waterF*10,10]]:[['solar',solarF*20,20]];
   const env=[['carbon',s.carbon?10:0,10],['reusable',s.reusable?10:0,10],['prop',(PROP[s.prop]||PROP.none).pts,8],['brightness',s.brightness?7:0,7]];
   const sum=a=>a.reduce((x,y)=>x+y[1],0);
-  R.sus={score:sum(debris)+sum(energy)+sum(env),groups:[['debris',debris,45],['energy',energy,20],['env',env,35]],deKey,hasProp,act};
+  R.sus={score:sum(debris)+sum(energy)+sum(env),groups:[['debris',debris,45],['energy',energy,20],['env',env,35]],deKey,hasProp,act,end};
   if(s.deorbit&&!hasProp&&h>600)R.flags.push({t:'warn',tab:'sustainability',tr:`${Math.round(h)} km'de itki olmadan aktif yörüngeden çıkış yapılamaz. İtki sistemi seçin ya da sürükleme yelkeni planlayın.`,en:Tx`Active de-orbit from ${Math.round(h)} km is not possible without propulsion. Pick a propulsion system or plan a drag sail.`});
   if(!hasProp&&o.decay<life)R.flags.push({t:'bad',tab:'mission',tr:`Doğal yörünge ömrü (~${fmt(o.decay,1)} yıl) tasarım ömründen (${life} yıl) kısa. İtki olmadan görev erken biter.`,en:Tx`Natural orbit lifetime (~${fmt(o.decay,1)} yr) is shorter than the design life (${life} yr). Without propulsion the mission ends early.`});
   if(!R.inBand)R.flags.push({t:'warn',tab:'mission',tr:`${T.tr} için önerilen aralık ${T.r[0]}–${T.r[1]} km. Seçilen irtifa bu aralığın dışında.`,en:Tx`Recommended band for ${Tx(T.en)} is ${T.r[0]}–${T.r[1]} km. The chosen altitude is outside it.`});
 
   /* finance */
-  const f=st.fin,C=a=>cash(f,a,life),base=C(),pess=C({rev:.75,capex:1.2,g:-5}),opt=C({rev:1.2,capex:.95,g:5});
+  const f=finAt(st.fin,h),C=a=>cash(f,a,life),base=C(),pess=C({rev:.75,capex:1.2,g:-5}),opt=C({rev:1.2,capex:.95,g:5});
   const pb=base.payback,ratio=base.capex>0?base.npv/base.capex:0;
   const revs=[f.primary,f.secondary,f.gov,f.data,f.partner].map(nz),tot=revs.reduce((a,b)=>a+b,0),hhi=tot>0?revs.reduce((a,b)=>a+(b/tot)**2,0):1;
   const fp=[['payback',pb==null?0:pb<=3?35:pb<=4?28:pb<=5?22:pb<=7?14:7,35],
@@ -83,7 +119,7 @@ function compute(st){
     ['robust',pess.npv>0?15:pess.payback!=null?8:0,15],
     ['diverse',tot>0?Math.min(10,(1-hhi)/.8*10):0,10]];
   const sv=(k,lo,hi)=>({k,lo:C(lo).npv-base.npv,hi:C(hi).npv-base.npv});
-  R.fin={score:sum(fp),parts:fp,base,pess,opt,hhi,tot,launchEst:mass*count*(nz(f.ppk)||6500)/1e6,
+  R.fin={f,score:sum(fp),parts:fp,base,pess,opt,hhi,tot,launchEst:mass*count*(nz(f.ppk)||6500)/1e6,
     sens:[sv('rev',{rev:.8},{rev:1.2}),sv('capex',{capex:1.2},{capex:.8}),sv('opex',{opex:1.2},{opex:.8}),sv('growth',{g:-5},{g:5})]};
   if(pess.npv<=0&&base.npv>0)R.flags.push({t:'warn',tab:'finance',tr:'Kötümser senaryoda NPV negatife dönüyor. Gelir tarafında güvenlik payı az.',en:'NPV turns negative in the pessimistic scenario. There is little margin on the revenue side.'});
   if(base.payback==null)R.flags.push({t:'bad',tab:'finance',tr:`Yatırım ${base.H} yıllık ufukta geri dönmüyor.`,en:Tx`The investment does not pay back within the ${base.H}-year horizon.`});
@@ -98,9 +134,10 @@ function compute(st){
   const band=BANDS[st.reg.band],lic=band&&st.reg.spectrum;
   const lvl=x=>x>=75?'crit':x>=55?'high':x>=35?'med':'low';
   const dragS=clamp(o.decay<0.3?95:o.decay<2?80:o.decay<8?60:o.decay<30?40:o.decay<200?25:15,0,100)-(hasProp?12:0);
-  const radS=(h<600?28:h<1000?48:h<1400?70:85)+(inc>60&&inc<120?6:0);
+  const hA=ell?ell[1]:h,hP=ell?ell[0]:h; // radyasyon yerötede, atomik oksijen yerberide en yüksektir
+  const radS=(hA<600?28:hA<1000?48:hA<1400?70:85)+(inc>60&&inc<120?6:0);
   const debS=clamp(R.density*.85+10,10,95)*(s.cola?.6:1);
-  const aoS=h<350?80:h<450?60:h<550?40:h<700?22:10;
+  const aoS=hP<350?80:hP<450?60:hP<550?40:hP<700?22:10;
   const thS=35+o.ecl*50-(o.isSSO?5:0);
   const comS=!band?85:(band.risk+(lic?0:25));
   R.risk={list:[
@@ -108,7 +145,7 @@ function compute(st){
   ].map(r=>({...r,s:clamp(r.s,5,98),l:lvl(r.s)}))};
   R.risk.avg=R.risk.list.reduce((a,r)=>a+r.s,0)/R.risk.list.length;
   R.risk.res=100-R.risk.avg;
-  R.near=CAT.map(c=>({n:c[0],alt:c[1],inc:c[2],cls:c[3],note:c[4],d:Math.abs(c[1]-h),di:Math.abs(c[2]-inc)})).filter(c=>c.d<=50).sort((a,b)=>a.d-b.d);
+  R.near=CAT.map(c=>({n:c[0],alt:c[1],inc:c[2],cls:c[3],note:c[4],d:Math.max(0,o.per-c[1],c[1]-o.apo),di:Math.abs(c[2]-inc)})).filter(c=>c.d<=50).sort((a,b)=>a.d-b.d);
 
   R.overall=.20*R.sus.score+.40*R.fin.score+.25*R.reg.score+.15*R.risk.res;
   R.verdict=R.overall>=80?'v1':R.overall>=65?'v2':R.overall>=50?'v3':R.overall>=35?'v4':'v5';
@@ -136,7 +173,7 @@ function passSim(h,inc,elev,sel=[]){ // sel: seçili istasyonlar; birkaçı uydu
   simRes={};s.forEach(q=>simRes[q.k]={passes:q.passes/days,min:q.secs/60/days,gap:q.maxGap/3600});simRes._any=any/60/days;simKey=key;return simRes;
 }
 function engCalc(st,R){
-  const e=st.eng,o=R.o,h=R.h,a=RE+h,elev=clamp(nz(e.elev)||10,0,60),el=elev*D2R,lam=Math.acos(RE*Math.cos(el)/a)-el,E={elev,lam},F=(t,tr,en)=>R.flags.push({t,tab:'engineering',tr,en});
+  const e=st.eng,o=R.o,h=R.h,a=RE+h,aP=RE+o.per,aA=RE+o.apo,elev=clamp(nz(e.elev)||10,0,60),el=elev*D2R,lam=Math.acos(RE*Math.cos(el)/aP)-el,E={elev,lam},F=(t,tr,en)=>R.flags.push({t,tab:'engineering',tr,en});
   const planes=clamp(Math.round(nz(e.planes))||1,1,R.count),spp=Math.ceil(R.count/planes),sppF=Math.floor(R.count/planes),polar=Math.abs(R.inc-90)<=10,smin=Math.ceil(Math.PI/lam);
   const street=s=>Math.acos(clamp(Math.cos(lam)/Math.cos(Math.PI/s),-1,1));
   const pneed=sppF>=smin?Math.ceil(Math.PI/(lam+street(sppF))):null,preq=Math.ceil(Math.PI/(lam+street(smin+1)));
@@ -149,7 +186,7 @@ function engCalc(st,R){
   if(!E.st.length)F('warn','Hiç yer istasyonu seçilmedi; veri indirme kapasitesi hesaplanamıyor.','No ground station selected; downlink capacity cannot be computed.');
   else if(E.contact<1)F('bad','Seçilen yer istasyonları bu yörüngeyi görmüyor.','The selected ground stations never see this orbit.');
   const b=st.reg.band;E.link=null;
-  if(b&&FREQ[b]){const d=RE*(Math.sqrt((a/RE)**2-Math.cos(el)**2)-Math.sin(el)),fspl=92.45+20*Math.log10(d)+20*Math.log10(FREQ[b]),eirp=10*Math.log10(Math.max(.01,nz(e.txp)))+nz(e.txg),cn0=eirp-fspl-ATM[b]-1+nz(e.gt)+228.6,rate=Math.max(.001,nz(e.rate)),ebn0=cn0-10*Math.log10(rate*1e6);
+  if(b&&FREQ[b]){const d=RE*(Math.sqrt((aA/RE)**2-Math.cos(el)**2)-Math.sin(el)),fspl=92.45+20*Math.log10(d)+20*Math.log10(FREQ[b]),eirp=10*Math.log10(Math.max(.01,nz(e.txp)))+nz(e.txg),cn0=eirp-fspl-ATM[b]-1+nz(e.gt)+228.6,rate=Math.max(.001,nz(e.rate)),ebn0=cn0-10*Math.log10(rate*1e6);
     E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,(cn0-7.5)/10)/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
     E.link.gb=E.link.margin>=0?rate*E.contact*60/8/1000:0;
     if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,Tx`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
@@ -160,16 +197,54 @@ function engCalc(st,R){
   const isp=ISP[st.sus.prop]||0,dvK=o.dvKeep*R.life,dvD=st.sus.deorbit?o.dvDeorbit:0,dvC=st.sus.cola?1.5*R.life:0,dv=(dvK+dvD+dvC)*1.1;
   E.prop={isp,dvK,dvD,dvC,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
   if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)} kadarı. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,Tx`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
+  E.adc=adcCalc(st,R,E);E.th=thermCalc(st,R,E);E.isl=islCalc(st,R,E);E.mass=massCalc(st,R,E);
+  if(E.mass.left<0)F('warn',`Kütle bütçesi tutmuyor: alt sistemlerin toplamı %10 payla ${fmt(E.mass.tot,0)} kg, girilen uydu kütlesi ${fmt(R.mass,0)} kg.`,Tx`The mass budget does not close: subsystems add up to ${fmt(E.mass.tot,0)} kg with a 10% margin, against the satellite mass of ${fmt(R.mass,0)} kg you entered.`);
   return E;
 }
+/* Yönelim kontrolü. Bozucu torklar (kütle çekimi farkı, güneş basıncı, hava, manyetik) ve dönüş hızı tepki tekerini boyutlandırır;
+   manyetik tork çubukları tekerde biriken momentumu boşaltır. Gövde kenarı sizeOf(m) olan bir küp sayılır.
+   Teker ve çubuk kütleleri küçük uydu ürünlerinin mertebesini veren kaba güç yasalarıdır. */
+const ADC={coarse:[5,0],std:[.5,4],fine:[.02,4]}; // [erişilen doğruluk (°), teker sayısı]
+const rhoAt=(h,F)=>{const g=dragTab().at(clamp(h,160,2000))[0]*solarFactor(F,h)*1000/YR;return g/(2.2*SBM_AM0*Math.sqrt(MU*1e9*(RE+h)*1000))}; // kg/m³; ömür tablosuyla aynı atmosfer
+function adcCalc(st,R,E){
+  const k=ADC[st.eng.point]?st.eng.point:'std',[acc,nw]=ADC[k],m=R.mass,Ls=sizeOf(m),I=m*Ls*Ls/6*1.5,hP=R.o.per,r=(RE+hP)*1000,n=Math.sqrt(MU*1e9/r**3),A=Ls*Ls+E.pow.area,arm=.1*Ls; // 1,5: paneller
+  const gg=1.5*n*n*.3*I*Math.sin(2*10*D2R),sp=1361/3e8*A*1.6*arm,ae=.5*rhoAt(hP,R.F)*2.2*A*(MU*1e9/r)*arm,D=.005*m,B=2*7.8e15/r**3,mg=D*B,T=gg+sp+ae+mg;
+  const t=clamp(nz(st.eng.slew)||60,5,3600),hD=T*2*R.o.period*60/4*.707,hS=I*4*30*D2R/(t*t)*t/2,hw=nw?Math.max(hD,hS/2)*1.25:0,tq=nw?I*4*30*D2R/(t*t)/2*1.25:0; // 30° dönüş; dört teker, eksen başına yaklaşık ikisi çalışır
+  const dip=Math.max(T*3/(B/2),.2),mW=nw?1.8*hw**.45:0,mT=.1*dip**.6,star=k==='fine'?2:0,kg=nw*mW+3*mT+star*.5+.02*m**.5,pw=(nw?nw*(1+1.5*hw**.5):0)+3*.25*dip**.6+star*1.5+1;
+  return {k,acc,nw,gg,sp,ae,mg,T,hD,hS,hw,tq,dip,star,kg,pw,t,ground:(R.o.apo)*Math.tan(acc*D2R),Ls}}
+/* Isı dengesi: gövde yalıtım örtüsüyle (MLI) kaplı, ısı yalnızca radyatörden atılır sayılır.
+   Radyatör, en sıcak durumda (güneşe en yakın gün, tam güneş) iç sıcaklığı 35 °C'de tutacak büyüklükte seçilir;
+   aynı radyatörle en uzun gölgenin sonundaki sıcaklık ve 0 °C'yi korumak için gereken ısıtıcı bulunur.
+   Kaynaklar: güneş (1414/1322 W/m²), Dünya'dan yansıma (0,35/0,25), Dünya kızılötesi (258/216 W/m²), içeride tüketilen güç. */
+const COAT={white:[.25,.88],osr:[.12,.8],black:[.95,.88],kapton:[.4,.65]}; // [güneş soğurması (ömür sonu), ısıl yayma]
+const SBK=5.670374e-8,TH_HOT=35,TH_COLD=0;
+function thermCalc(st,R,E){
+  const k=COAT[st.eng.coat]?st.eng.coat:'white',[al,ep]=COAT[k],At=6*E.adc.Ls**2,Q=E.pow.P,C=R.mass*.5*900; // kütlenin yarısı ısıl olarak gövdeye bağlı
+  const env=(S0,alb,ir,h)=>{const F=.5*(1-Math.sqrt(1-(RE/(RE+h))**2));return {s:al*S0/4+al*S0*alb*F*.5,ir:ep*ir*F}},rad=t=>SBK*ep*(t+273.15)**4; // W/m²; radyatöre düşen güneşin yönlere göre ortalaması 1/4
+  const H=env(1414,.35,258,R.o.per),K=env(1322,.25,216,R.o.apo),flux=rad(TH_HOT)-H.s-H.ir,A=flux>0?Q/flux:Infinity,fit=A<=At,Ar=Math.min(A,At),Qc=.7*Q; // soğuk durumda yükün %70'i çalışır
+  let T=TH_HOT;const P=R.o.period*60,Te=P*R.o.ecl,N=200,dt=P/N;for(let o=0;o<40;o++)for(let i=0;i<N;i++){const q=((i*dt<P-Te?K.s:0)+K.ir-rad(T))*Ar+Qc;T+=q*dt/Math.max(C,SBK*ep*Ar*4*308**3*dt*2)}
+  return {k,al,ep,At,Q,A,rad:Ar,fit,frac:A/At,flux,cold:T,heat:T<TH_COLD?Math.max(0,(rad(TH_COLD)-K.ir)*Ar-Qc):0}}
+/* Uydular arası bağlantı: görüntü çekildikten sonra yere iniş süresi. Bağlantı yokken uydu bir istasyonun üstüne gelmeyi bekler;
+   varken veri, o an istasyon gören uyduya komşudan komşuya aktarılır. */
+const ISL_KG=8,ISL_W=40,ISL_MS=5; // uç başına kütle ve güç, atlama başına işlem gecikmesi (varsayım)
+function islCalc(st,R,E){
+  const c=E.con,a=RE+R.h,los=Math.acos((RE+80)/(RE+R.o.per)),s=c.spp,pass=E.st.reduce((q,x)=>q+x.passes,0),p=clamp(E.contact/1440,0,1),wait=pass?1440/pass/2*(1-p):null; // dk; geçişler arası ortalama bekleme
+  const half=R.inc>80&&R.inc<100?2:1,dO=2*Math.PI/c.planes/half,ring=s>1&&Math.PI/s<los,cross=c.planes>1&&Math.acos(clamp(1-Math.sin(R.inc*D2R)**2*(1-Math.cos(dO)),-1,1))/2<los&&ring,n=ring?(cross?R.count:s):1;
+  const d=2*a*Math.sin(Math.PI/Math.max(2,s)),hops=ring?s/4+(cross?c.planes/4:0):0,q=1-Math.pow(1-p,n),ms=hops*(d/299.792458+ISL_MS)+(E.link?E.link.d:R.h)/299.792458,net=wait==null?null:(1-q)*wait/n;
+  const ends=ring?(cross?4:2):0;return {on:!!st.eng.isl,ring,cross,n,d,hops,q,ms,wait,net,ends,kg:ends*ISL_KG,pw:ends*ISL_W,smin:Math.floor(Math.PI/los)+1}}
+// Kütle bütçesi: güç, yakıt, yönelim ve bağlantı uçları hesaptan; gerisi uydu kütlesinin tipik payları
+const MSH={str:.2,therm:.03,comm:.03,cdh:.04,harn:.05};
+function massCalc(st,R,E){
+  const m=R.mass,pay=nz(st.eng.pay)>0?nz(st.eng.pay):.25*m,pm=E.prop.m||0,it=[['pay',pay,nz(st.eng.pay)>0?'in':'sh'],['str',MSH.str*m,'sh'],['pow',E.pow.battKg+E.pow.arrKg+.02*E.pow.P,'calc'],['adc',E.adc.kg,'calc'],['therm',MSH.therm*m+E.th.rad*3.3,'sh'],['comm',MSH.comm*m,'sh'],['cdh',MSH.cdh*m,'sh'],['harn',MSH.harn*m,'sh'],...(E.isl.on&&E.isl.ends?[['isl',E.isl.kg,'calc']]:[]),...(E.prop.isp?[['prop',.03*m+.12*pm,'calc']]:[])];
+  const dry=it.reduce((s,x)=>s+x[1],0),mar=.1*dry;it.push(['mar',mar,'sh']);if(pm)it.push(['fuel',pm,'calc']);const tot=dry+mar+pm;return {it,dry,mar,tot,left:m-tot,frac:tot/m}}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // Monte Carlo ve irtifa taraması pahalıdır (~13 ms); girdileri değişmedikçe önbellekten verilir.
 let xFinKey='',xFin=null,xScanKey='',xScan=null;
 function extras(st,R){
-  const f=st.fin,life=R.life,fk=JSON.stringify(f)+'|'+life;
+  const f=R.fin.f,life=R.life,fk=JSON.stringify(f)+'|'+life;
   if(fk!==xFinKey){xFin=finExtras(f,life,R.fin.base.rev0);xFinKey=fk}
-  const {m}=st,sk=JSON.stringify([m.type,m.inc,m.mass,m.count,m.life,m.crewed,st.sus,f,st.reg,st.env,st.plan.launch])+'|'+tleV+'|'+swV; // compute() yalnızca m, sus, fin, reg okur
-  if(sk!==xScanKey){const sc=h=>{const c=clone(st);c.m.alt=h;return compute(c).overall};
+  const {m}=st,sk=JSON.stringify([m.type,m.inc,m.mass,m.count,m.life,m.crewed,m.ell&&m.apo-m.alt,st.sus,st.fin,st.reg,st.env,st.plan.launch])+'|'+tleV+'|'+swV; // compute() yalnızca m, sus, fin, reg okur
+  if(sk!==xScanKey){const sc=h=>compute(setAlt(clone(st),h)).overall;
     xScan={scan:[],band:[]};for(let h=200;h<=1500;h+=20)xScan.scan.push([h,sc(h)]);for(let h=R.T.r[0];h<=R.T.r[1];h+=10)xScan.band.push([h,sc(h)]);xScanKey=sk}
   const X={be:xFin.be,mc:xFin.mc,scan:xScan.scan,best:[R.h,R.overall]};
   xScan.band.forEach(([h,s])=>{if(s>X.best[1]+.05)X.best=[h,s]});

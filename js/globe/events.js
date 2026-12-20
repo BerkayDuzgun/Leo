@@ -26,6 +26,8 @@ const EVENTS=[
   dtr:'ABD, kontrolsüz düşen bir uydusunu 247 km’de vurdu. Çok alçak olduğu için parçalar aylar içinde atmosfere girdi; irtifanın ne kadar önemli olduğunu gösteren karşı örnek.',den:'The US hit a falling satellite at 247 km. Because it was so low, the pieces re-entered within months: the counter-example that shows how much altitude matters.',
   src:[['Wikipedia','https://en.wikipedia.org/wiki/Operation_Burnt_Frost']]}];
 function L0(tr,en){return {tr,en}}
+// Olayın ardından gözlenen aylık güneş akısı (spaceweather.js); şimdiki karşılaşmalarda tek değer
+const evF=ev=>{if(ev.now)return ev.obs.F;const d=new Date(ev.t);return ev.Fn??=fluxFn(moIdx(d.getUTCFullYear(),d.getUTCMonth()+1))};
 const evN=n=>typeof n==='string'?n:L(n.tr,n.en);
 
 // Uydunun (φ,λ) üstünden i eğimiyle geçtiği düzlemler: yükselen ve alçalan geçiş
@@ -47,4 +49,4 @@ function outEvents(){
      <div class="row"><button class="btn pri" data-ev="${e.id}">${L('3B izle','Watch in 3D')}</button><button class="btn" data-eva="${e.id}">${L('Çözümle','Analyse')}</button></div>
      <small class="src">${L('Kaynak','Source')}: ${e.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</small></article>`).join('')}</div></div>`}
 function evRun(id){const e=EVENTS.find(x=>x.id===id);if(!e)return;if(!GL.ready){toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));return}const P=evPair(e);AN.ev=e.id;outAnalysis();simStart(P)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ev],[data-eva]');if(!b)return;if(b.dataset.ev)evRun(b.dataset.ev);else{AN.ev=b.dataset.eva;outAnalysis();$('#anBox')?.scrollIntoView({behavior:'smooth',block:'start'})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ev],[data-eva]');if(!b)return;if(b.dataset.ev)evRun(b.dataset.ev);else{AN.ev=b.dataset.eva;outAnalysis();foldOpen($('#anBox .card'));$('#anBox')?.scrollIntoView({behavior:'smooth',block:'start'})}});

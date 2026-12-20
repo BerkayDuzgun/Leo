@@ -31,21 +31,21 @@ function dragTab(){ // dairesel yörüngede km/yıl alçalma hızı ve ölçek y
 // e^−z·I0(z) ve e^−z·I1(z) (Abramowitz & Stegun 9.8)
 const bes0=z=>{if(z<3.75){const t=(z/3.75)**2;return Math.exp(-z)*(1+t*(3.5156229+t*(3.0899424+t*(1.2067492+t*(.2659732+t*(.0360768+t*.0045813))))))}const t=3.75/z;return (.39894228+t*(.01328592+t*(.00225319+t*(-.00157565+t*(.00916281+t*(-.02057706+t*(.02635537+t*(-.01647633+t*.00392377))))))))/Math.sqrt(z)};
 const bes1=z=>{if(z<3.75){const t=(z/3.75)**2;return Math.exp(-z)*z*(.5+t*(.87890594+t*(.51498869+t*(.15084934+t*(.02658733+t*(.00301532+t*.00032411))))))}const t=3.75/z;return (.39894228+t*(-.03988024+t*(-.00362018+t*(.00163801+t*(-.01031555+t*(.02282967+t*(-.02895312+t*(.01787654-t*.00420059))))))))/Math.sqrt(z)};
-/* Yerberi/yeröte evrimi. tEnd verilirse o andaki [yerberi, yeröte] (ya da düştüyse null), verilmezse ömür (yıl) döner. */
+/* Yerberi/yeröte evrimi. F sayı ya da t (yıl) → akı işlevi olabilir; işlevse adım, akının değişimini görecek kadar kısa tutulur. tEnd verilirse o andaki [yerberi, yeröte] (ya da düştüyse null), verilmezse ömür (yıl) döner. */
 function dragLife(per,apo,am,F=140,tEnd=0,tMax=300){
-  const D=dragTab(),k=am/SBM_AM0;let t=0;
-  for(let i=0;i<900;i++){
+  const D=dragTab(),k=am/SBM_AM0,fn=typeof F==='function',fe=fn?F.end:0;let t=0;
+  for(let i=0;i<(fn?1400:900);i++){
     if(per<140)return tEnd?null:t;
-    const a=RE+(per+apo)/2,e=Math.max(0,(apo-per)/2/a),[g0,H]=D.at(per),g=g0*k*solarFactor(F,Math.max(160,per)),z=a*e/H,i0=bes0(z),i1=bes1(z);
+    const a=RE+(per+apo)/2,e=Math.max(0,(apo-per)/2/a),[g0,H]=D.at(per),g=g0*k*solarFactor(fn?F(t):F,Math.max(160,per)),z=a*e/H,i0=bes0(z),i1=bes1(z);
     const va=g*(i0+i1),vp=g*(i0-i1); // km/yıl
-    let dt=Math.min((.07*(apo-per)+5)/va,.12*H/Math.max(vp,1e-12));
+    let dt=Math.min((.07*(apo-per)+5)/va,.12*H/Math.max(vp,1e-12));if(fn&&t<fe)dt=Math.min(dt,t<2?1/12:.25);
     if(tEnd&&t+dt>=tEnd){dt=tEnd-t;return [per-vp*dt,Math.max(per-vp*dt,apo-va*dt)]}
     if(t+dt>tMax&&!tEnd)return tMax;
     t+=dt;per-=vp*dt;apo-=va*dt;if(apo<per)apo=per}
   return tEnd?[per,apo]:t}
 
 /* ---------- parça bulutu ----------
-   P: {m1,m2,vr,cat,N10}; o: {p0, vA, vB (km, km/s), rbA, rbB, La, Lb (gövde boyutu, m), F, seed, cap, N, lo, hi (boyut aralığı, m), fast (ömür hesaplanmaz)}
+   P: {m1,m2,vr,cat,N10}; o: {p0, vA, vB (km, km/s), rbA, rbB, La, Lb (gövde boyutu, m), F, seed, cap, N, lo, hi (boyut aralığı, m); F: sabit akı ya da zaman işlevi, fast (ömür hesaplanmaz)}
    Dönen el dizisi conj.js → coe()/kep() biçimindedir (parça başına 10 eleman). */
 const SBM_CAP=2500;
 function sbmCloud(P,o){

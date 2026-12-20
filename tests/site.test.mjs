@@ -19,7 +19,7 @@ test('index.html içindeki her satır içi betiğin özeti güvenlik başlığı
   }
 });
 test('kodun istek attığı her adres güvenlik başlığında izinli', () => {
-  for (const u of ['gibs.earthdata.nasa.gov', 'tiles.maps.eox.at', 'services.arcgisonline.com', 'server.arcgisonline.com', 'ibasemaps-api.arcgis.com', 'celestrak.org', 'raw.githubusercontent.com', 'services.swpc.noaa.gov', 'api.frankfurter.dev', 'open.er-api.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) assert.ok(csp.includes('https://' + u), u);
+  for (const u of ['gibs.earthdata.nasa.gov', 'tiles.maps.eox.at', 'services.arcgisonline.com', 'server.arcgisonline.com', 'ibasemaps-api.arcgis.com', 'celestrak.org', 'raw.githubusercontent.com', 'services.swpc.noaa.gov', 'api.frankfurter.dev', 'open.er-api.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com']) assert.ok(csp.includes('https://' + u), u);
 });
 test('sayfanın çağırdığı yerel dosyaların hepsi var', () => {
   const f = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]); assert.ok(f.length > 25);
@@ -33,7 +33,7 @@ test('yüklenebilir uygulama: bildirim, simgeler ve çevrimdışı dosya listesi
   const m = JSON.parse(read('manifest.webmanifest')), has = f => assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   assert.ok(m.icons.some(i => i.sizes === '512x512') && m.icons.some(i => i.purpose === 'maskable')); m.icons.forEach(i => has(i.src));
   const sw = read('sw.js'); new vm.Script(sw); JSON.parse(sw.match(/EXTRA = (\[[^\]]+\])/)[1].replace(/'/g, '"')).forEach(has);
-  for (const h of ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']) assert.match(csp.match(/connect-src[^;]+/)[0], new RegExp(h), 'sw.js connect-src: ' + h);
+  for (const h of ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']) assert.match(csp.match(/connect-src[^;]+/)[0], new RegExp(h), 'sw.js connect-src: ' + h);
 });
 test('tek dosya sürümü: gömülen her betik eksiksiz derlenir, yan dosya istemez', () => {
   const d = read('dist/leo-imt.html'), s = [...d.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);

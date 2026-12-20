@@ -8,6 +8,14 @@
 <meta name="claude:search" content="Low Earth orbit (LEO) business model feasibility tool. Enter the orbit, engineering budgets, sustainability, finance, compliance, risk and schedule; get scores, NPV/IRR, Monte Carlo, link and power budgets, a 3D globe with real satellites, a ground track map and a PDF report at once. Works in English, Turkish, German, French, Spanish, Portuguese and Finnish.">
 <meta name="description" content="Will your satellite venture work? Enter the orbit, costs and risks; see the score, cash flow, collision risk and report at once. Free, no account needed.">
 <link rel="canonical" href="https://leo-pied-delta.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://leo-pied-delta.vercel.app/?lang=en">
+<link rel="alternate" hreflang="tr" href="https://leo-pied-delta.vercel.app/?lang=tr">
+<link rel="alternate" hreflang="de" href="https://leo-pied-delta.vercel.app/?lang=de">
+<link rel="alternate" hreflang="fr" href="https://leo-pied-delta.vercel.app/?lang=fr">
+<link rel="alternate" hreflang="es" href="https://leo-pied-delta.vercel.app/?lang=es">
+<link rel="alternate" hreflang="pt" href="https://leo-pied-delta.vercel.app/?lang=pt">
+<link rel="alternate" hreflang="fi" href="https://leo-pied-delta.vercel.app/?lang=fi">
+<link rel="alternate" hreflang="x-default" href="https://leo-pied-delta.vercel.app/">
 <meta name="theme-color" content="#15223b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Low Earth Orbit İ.M.T.">
@@ -19,16 +27,18 @@
 <meta property="og:image:alt" content="A constellation around the Earth and the name Low Earth Orbit İ.M.T.">
 <meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="fi_FI">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://gibs.earthdata.nasa.gov" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="fonts/ibm-plex-sans-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/saira-semi-condensed-700-latin.woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%279%27 fill=%27%2315223b%27/%3E%3Cellipse cx=%2720%27 cy=%2720%27 rx=%2718%27 ry=%277.5%27 fill=%27none%27 stroke=%27%23e4572e%27 stroke-width=%273%27 transform=%27rotate(-28 20 20)%27/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="docs/img/app-192.png">
 <link rel="preload" as="image" href="https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<a class="skip" href="#main" data-tr="İçeriğe geç">Skip to content</a>
 <div id="splash" role="status">
   <svg viewBox="-3 -3 46 46" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--ink)"/><g transform="rotate(-28 20 20)"><ellipse cx="20" cy="20" rx="18" ry="7.5" fill="none" stroke="var(--accent)" stroke-width="2"/><circle class="sp-s" cx="20" cy="20" r="2.6" fill="var(--accent)"/></g></svg>
   <b>Low Earth Orbit İ.M.T.</b>
@@ -69,7 +79,7 @@
 </div>
 
 <div class="wrap layout">
-<main>
+<main id="main" tabindex="-1">
   <nav class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" id="tab-mission" aria-controls="p-mission" data-tab="mission"><i>1</i><span data-tr="Görev">Mission</span></button>
     <button class="tab" role="tab" id="tab-engineering" aria-controls="p-engineering" data-tab="engineering"><i>2</i><span data-tr="Mühendislik">Engineering</span></button>
@@ -161,6 +171,7 @@
       <div class="row">
         <button class="btn" id="btnTxt" data-tr="Rapor (TXT)">Report (TXT)</button>
         <button class="btn" id="btnJson" data-tr="Projeyi indir (JSON)">Download project (JSON)</button>
+        <button class="btn" id="btnXlsx" data-tr="Nakit akışı (Excel, formüllü)">Cash flow (Excel, with formulas)</button>
         <button class="btn" id="btnCsv" data-tr="Nakit akışı (CSV)">Cash flow (CSV)</button>
         <button class="btn" id="btnCopy" data-tr="Raporu kopyala">Copy report</button>
         <label class="btn" for="fileIn" data-tr="JSON yükle">Load JSON</label>
@@ -173,6 +184,7 @@
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
     <header><h2 data-tr="Senaryoları karşılaştır">Compare scenarios</h2><p data-tr="Mevcut tasarımı anlık görüntü olarak kaydedin, girdileri değiştirin, yeniden kaydedin ve yan yana karşılaştırın.">Save the current design as a snapshot, change the inputs, save again, and compare them side by side.</p></header>
     <div class="card"><div class="row"><button class="btn pri" id="btnSnap" data-tr="Mevcut tasarımı kaydet">Save current design</button><label class="btn" for="cmpIn" data-tr="JSON’dan ekle">Add from JSON</label><input type="file" id="cmpIn" accept=".json,application/json" hidden><span class="muted small" id="snapHint"></span></div></div>
+    <div id="wtBox"></div>
     <div id="out-compare"></div>
   </section>
 </main>
@@ -229,12 +241,12 @@
 <script src="js/globe/kessler.js"></script>
 <script src="js/globe/conj.js"></script>
 <script src="js/globe/fleet.js"></script>
-<script src="js/globe/fleet2.js"></script>
-<script src="js/globe/fleet3.js"></script>
-<script src="js/globe/fleet4.js"></script>
-<script src="js/globe/fleet5.js"></script>
-<script src="js/globe/fleet6.js"></script>
-<script src="js/globe/fleet7.js"></script>
+<script src="js/globe/fleet2.js" defer></script>
+<script src="js/globe/fleet3.js" defer></script>
+<script src="js/globe/fleet4.js" defer></script>
+<script src="js/globe/fleet5.js" defer></script>
+<script src="js/globe/fleet6.js" defer></script>
+<script src="js/globe/fleet7.js" defer></script>
 <script src="js/globe/fx.js"></script>
 <script src="js/globe/events.js"></script>
 <script src="js/globe/analysis.js"></script>
@@ -251,14 +263,17 @@
 <script src="js/ui/goal.js"></script>
 <script src="js/ui/biz.js"></script>
 <script src="js/ui/risks.js"></script>
+<script src="js/ui/budgets.js"></script>
 <script src="js/ui/welcome.js"></script>
 <script src="js/export.js"></script>
+<script src="js/report/xlsx.js"></script>
 <script src="js/report/report.js"></script>
 <script src="js/report/riskrep.js"></script>
 <script src="js/report/pptx.js"></script>
 <script src="js/ui/faq.js"></script>
 <script src="js/ui/motion.js"></script>
 <script src="js/ui/show.js"></script>
+<script src="js/ui/fold.js"></script>
 <script src="js/main.js"></script>
 <script src="js/ui/app.js"></script>
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->

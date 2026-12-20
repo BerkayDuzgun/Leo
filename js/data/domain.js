@@ -27,8 +27,9 @@ const PROP={none:{tr:'İtki yok',en:'No propulsion',pts:4},chem:{tr:'Hidrazin (k
 // [name, altitude km, inclination °, class a=active p=defunct d=debris, note]
 const CAT=[
  ['ISS',415,51.6,'a'],['Tiangong',390,41.5,'a'],['Hubble',525,28.5,'a'],
- ['Starlink 53°',550,53,'a','c'],['Starlink 53.2°',540,53.2,'a','c'],['Starlink 70°',570,70,'a','c'],['Starlink 97.6°',560,97.6,'a','c'],
- ['Kuiper',610,51.9,'a','c'],['OneWeb',1200,87.9,'a','c'],['Iridium NEXT',780,86.4,'a','c'],['Planet Dove',500,97.4,'a','c'],['ICEYE',570,97.7,'a','c'],
+ // Filo irtifaları: Aralık 2026 CelesTrak kayıtlarındaki ortanca (Starlink 2026'da 550 km'den ~465–485 km'ye indi)
+ ['Starlink 43°',483,43,'a','c'],['Starlink 53.2°',463,53.2,'a','c'],['Starlink 70°',475,70,'a','c'],['Starlink 97.6°',466,97.6,'a','c'],
+ ['Kuiper',630,51.9,'a','c'],['OneWeb',1200,87.9,'a','c'],['Iridium NEXT',780,86.4,'a','c'],['Planet Dove',470,97.4,'a','c'],['ICEYE',570,97.7,'a','c'],
  ['Sentinel-1A',693,98.18,'a'],['Sentinel-2A',786,98.62,'a'],['Sentinel-3A',814,98.65,'a'],['Sentinel-6',1336,66,'a'],
  ['Landsat 8',705,98.2,'a'],['Landsat 9',705,98.2,'a'],['NOAA-20',824,98.7,'a'],['Suomi NPP',824,98.7,'a'],['MetOp-C',817,98.7,'a'],
  ['TerraSAR-X',514,97.44,'a'],['RADARSAT-2',798,98.6,'a'],['COSMO-SkyMed',619,97.86,'a'],['SAOCOM 1A',620,97.9,'a'],['KOMPSAT-5',550,97.6,'a'],
@@ -41,7 +42,7 @@ const g=(h,m,s)=>Math.exp(-0.5*((h-m)/s)**2);
 // Illustrative relative density of tracked objects (0-100), shaped after the known LEO population peaks.
 // TLE/OMM ile yeterince büyük bir katalog yüklüyse (tle.js → tleDens) gerçek veri kullanılır.
 const dens=h=>{const t=typeof tleDens==='function'?tleDens(h):null;return t??densModel(h)};
-const densModel=h=>Math.min(100,5+100*g(h,550,35)+22*g(h,450,70)+62*g(h,810,75)+28*g(h,1200,30)+30*g(h,1450,70)+10*g(h,1000,110));
+const densModel=h=>Math.min(100,5+100*g(h,475,28)+18*g(h,370,45)+20*g(h,600,60)+62*g(h,810,75)+28*g(h,1200,30)+30*g(h,1450,70)+10*g(h,1000,110));
 const DECAY=[[160,0.001],[200,0.005],[300,0.1],[400,1],[500,5],[600,20],[700,60],[800,150],[900,400],[1000,1000],[1200,2500],[1500,8000],[2000,30000]];
 function decayYears(h){ // natural orbit lifetime, typical satellite, mean solar activity (order of magnitude)
   h=clamp(h,160,2000);
