@@ -157,7 +157,7 @@ async function start(d){
   renderAll();
   tleBoot();swFetch(false);
   if(bad)toast(L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));
-  else if(!SHARED&&!own&&!wasSeen())welcomeOpen();
+  else if(!SHARED&&!own&&!wasSeen())SPLASH.done.then(welcomeOpen); // pencere açılış ekranının üstüne binmesin
 }
 // Güncel döviz kuru: önce ECB verisi (frankfurter.dev), ulaşılamazsa open.er-api.com. İkisi de anahtarsız ve CORS açık.
 const FX_SRC=[

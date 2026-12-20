@@ -426,3 +426,12 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
 @media(max-width:640px){.panel .card{padding:16px}.panel>header h2{font-size:23px}}
 @media(min-width:1021px){#orbit3d{height:clamp(300px,calc(100vh - 440px),480px)}}
 @media print{.panel{container-type:normal}}
+/* Açılış ekranı (js/ui/splash.js). Son animasyon güvenlik payıdır: betik çalışmazsa ekran 12 saniyede kalkar. */
+#splash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);text-align:center;transition:opacity .45s ease;animation:spOut .3s 12s forwards!important}
+#splash.bye{opacity:0;pointer-events:none}@keyframes spOut{to{opacity:0;visibility:hidden}}
+#splash svg{width:104px;height:104px;transition:transform .45s ease}#splash.bye svg{transform:scale(1.08)}
+#splash b{font:700 24px/1.2 var(--display);letter-spacing:.01em;margin:14px 0 18px;opacity:0;transition:opacity .3s}#splash.ft b{opacity:1}
+.sp-b{width:96px;height:2px;border-radius:1px;background:var(--line);overflow:hidden}.sp-b i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.sp-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sp-s{transform:translate(18.00px,0.00px);animation:spOrb 2.8s linear infinite}@keyframes spOrb{0%{transform:translate(18.00px,0.00px)}4.17%{transform:translate(17.39px,1.94px)}8.33%{transform:translate(15.59px,3.75px)}12.5%{transform:translate(12.73px,5.30px)}16.67%{transform:translate(9.00px,6.50px)}20.83%{transform:translate(4.66px,7.24px)}25%{transform:translate(0.00px,7.50px)}29.17%{transform:translate(-4.66px,7.24px)}33.33%{transform:translate(-9.00px,6.50px)}37.5%{transform:translate(-12.73px,5.30px)}41.67%{transform:translate(-15.59px,3.75px)}45.83%{transform:translate(-17.39px,1.94px)}50%{transform:translate(-18.00px,0.00px)}54.17%{transform:translate(-17.39px,-1.94px)}58.33%{transform:translate(-15.59px,-3.75px)}62.5%{transform:translate(-12.73px,-5.30px)}66.67%{transform:translate(-9.00px,-6.50px)}70.83%{transform:translate(-4.66px,-7.24px)}75%{transform:translate(-0.00px,-7.50px)}79.17%{transform:translate(4.66px,-7.24px)}83.33%{transform:translate(9.00px,-6.50px)}87.5%{transform:translate(12.73px,-5.30px)}91.67%{transform:translate(15.59px,-3.75px)}95.83%{transform:translate(17.39px,-1.94px)}100%{transform:translate(18.00px,-0.00px)}}
+@media print{#splash{display:none}}

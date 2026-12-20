@@ -25,10 +25,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%279%27 fill=%27%2315223b%27/%3E%3Cellipse cx=%2720%27 cy=%2720%27 rx=%2718%27 ry=%277.5%27 fill=%27none%27 stroke=%27%23e4572e%27 stroke-width=%273%27 transform=%27rotate(-28 20 20)%27/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="docs/img/app-192.png">
+<link rel="preload" as="image" href="https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<noscript><p style="max-width:640px;margin:40px auto;padding:0 20px;font:16px/1.5 sans-serif">This tool runs entirely in your browser and needs JavaScript.</p></noscript>
+<div id="splash" role="status">
+  <svg viewBox="-3 -3 46 46" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--ink)"/><g transform="rotate(-28 20 20)"><ellipse cx="20" cy="20" rx="18" ry="7.5" fill="none" stroke="var(--accent)" stroke-width="2"/><circle class="sp-s" cx="20" cy="20" r="2.6" fill="var(--accent)"/></g></svg>
+  <b>Low Earth Orbit İ.M.T.</b>
+  <div class="sp-b"><i></i></div>
+  <span class="sp-t">Loading</span>
+</div>
+<script src="js/ui/splash.js"></script>
+<noscript><style>#splash{display:none}</style><p style="max-width:640px;margin:40px auto;padding:0 20px;font:16px/1.5 sans-serif">This tool runs entirely in your browser and needs JavaScript.</p></noscript>
 
 <div class="wrap">
 <header class="top">

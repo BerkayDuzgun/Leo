@@ -153,6 +153,7 @@ flowchart TB
 | `quake.js` | Disaster scenario |
 | `storm.js` | Solar storm card |
 | `show.js` | Presentation mode |
+| `splash.js` | Loading screen: follows the scripts, the first calculation and the globe, then closes |
 | `welcome.js` | Welcome screen and short tour |
 | `faq.js` | Frequently asked questions |
 | `motion.js` | Step transitions, score counter, theme change |
