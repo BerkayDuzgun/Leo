@@ -36,6 +36,7 @@ function plotOrbit(R){
   const C={a:[cssv('--teal'),TLE?L('Uydu','Payload'):L('Aktif','Active')],p:[cssv('--muted'),TLE?L('Roket gövdesi','Rocket body'):L('Devre dışı','Defunct')],d:[cssv('--bad'),L('Enkaz','Debris')],u:[cssv('--accent'),S.m.name||L('Sizin yörüngeniz','Your orbit')]};
   $('#legend').innerHTML=Object.values(C).map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')+`<span><i style="background:var(--ink);height:7px;width:7px;border-radius:50%"></i>${L('Yer istasyonu','Ground station')}</span>`;
   $('#orbitLede').textContent=TLE?L(`Döndürmek için sürükleyin. ${fmt(TLE.objs.length,0)} nesne ${tleSrc()}; konumlar sayfanın açıldığı ana göre yaklaşıktır.`,Tx`Drag to rotate. ${fmt(TLE.objs.length,0)} objects ${tleSrc(1)}; positions are approximate for the moment the page opened.`):L('Döndürmek için sürükleyin. Referans nesneler temsili bir katalogdur; gerçek veri için Risk adımından TLE yükleyin.','Drag to rotate. Reference objects are an illustrative catalogue; load a TLE file in the Risk step for real data.');
+  if(!window.Plotly&&!GL.nogl&&!plotOrbit.no)return void extLib('Plotly').catch(()=>{plotOrbit.no=true}).then(()=>{if(LAST&&!GL.ready)plotOrbit(LAST)});
   if(!window.Plotly||GL.nogl){el.innerHTML=`<p class="muted small" style="padding:16px">${GL.nogl?L('Tarayıcınızda 3B çizim (WebGL) kapalı ya da desteklenmiyor. Tarayıcı ayarlarından donanım hızlandırmayı açın. Hesaplar ve raporlar etkilenmez.','3D drawing (WebGL) is off or not supported in your browser. Turn on hardware acceleration in the browser settings. Calculations and reports are unaffected.'):L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz). Hesaplar etkilenmez.','The 3D view could not load (you may be offline). Calculations are unaffected.')}</p>`;return}
   if(key===orbitKey)return; orbitKey=key;
   const E=earthMesh();
@@ -71,7 +72,10 @@ function finFig(R,pr){
     xaxis:{title:{text:L('Yıl','Year'),font:{size:11,color:mut}},dtick:1,gridcolor:line,zeroline:false,fixedrange:true},yaxis:{ticksuffix:' '+cu(),gridcolor:line,zerolinecolor:ink,zerolinewidth:1.5,fixedrange:true},
     legend:{orientation:'h',y:1.12,x:0,font:{size:11}},hovermode:'x unified',bargap:.5}};
 }
-function plotFin(R){const el=$('#finChart');if(!el||!window.Plotly)return;const f=finFig(R);Plotly.react(el,f.data,f.layout,{displayModeBar:false,responsive:true})}
+function plotFin(R){const el=$('#finChart');if(!el)return;
+  if(!window.Plotly){const say=t=>{const e=$('#finChart');if(e&&!window.Plotly)e.innerHTML=`<p class="muted small" style="padding:16px">${t}</p>`};say(L('Grafik yükleniyor…','Loading the chart…'));
+    extLib('Plotly').then(()=>{if(S.tab==='finance'&&LAST)plotFin(LAST)},()=>say(L('Grafik bileşeni yüklenemedi. Aşağıdaki tablo aynı değerleri gösterir.','The chart component could not load. The table below shows the same values.')));return}
+  if(el.firstElementChild?.matches('p.muted'))el.textContent='';const f=finFig(R);Plotly.react(el,f.data,f.layout,{displayModeBar:false,responsive:true})}
 let mapBase=null;
 function outMap(R){
   $('#out-engineering').insertAdjacentHTML('afterbegin',`<div class="card"><h3>${L('Yer izi haritası','Ground track map')}</h3><p class="lead">${L('Kalın çizgi ilk üç tur, ince çizgi bir günün tamamı. Halkalar seçili istasyonların görüş alanıdır. Başlangıç boylamı keyfidir.','Bold line: the first three revolutions; thin line: a full day. Rings show where the selected stations can see the satellite. The starting longitude is arbitrary.')}</p><canvas id="gmap" width="1280" height="640" style="width:100%;height:auto;display:block;border-radius:6px" role="img" aria-label="${L('Yer izi haritası','Ground track map')}"></canvas></div>`);

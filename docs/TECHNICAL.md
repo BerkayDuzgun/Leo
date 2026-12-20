@@ -245,7 +245,7 @@ flowchart LR
 | Browser (IndexedDB) | A group younger than 2 hours is never requested again. An open page looks for outdated groups every 15 minutes |
 | GitHub `data` branch | GitHub Actions downloads, reduces and stores the data every 6 hours, so visitors on a shared network don't run into CelesTrak's limit |
 | CelesTrak | Asked directly only if the GitHub copy is older than 12 hours or you press **Update now** |
-| `data/` folder | Shipped with the site. The real catalogue appears at once on the first visit, even if every service is down |
+| `data/` folder | Shipped with the site. On a first visit the newer of this copy and the GitHub copy is downloaded, once; if GitHub does not answer within 2.5 seconds, this copy is used |
 
 The age of the data is always shown on screen.
 
@@ -624,7 +624,7 @@ A margin of ±25% covers solar activity and tumbling. Stations, visiting vehicle
 
 ## Globe and imagery
 
-Three.js (r170) and satellite.js load from a CDN. If they cannot, an older Plotly globe takes over. A Web Worker runs SGP4 for the whole catalogue, and between its updates each object is turned along its orbital plane, which keeps the motion smooth.
+Three.js (r170) and satellite.js load from a CDN. Plotly (charts) and jsPDF (reports) load the first time they are needed, or while the page is idle after opening; `extLib()` in `js/core/util.js` does this. If they cannot, an older Plotly globe takes over. A Web Worker runs SGP4 for the whole catalogue, and between its updates each object is turned along its orbital plane, which keeps the motion smooth.
 
 ### Controls
 

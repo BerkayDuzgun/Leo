@@ -33,6 +33,8 @@ I18N.de={"Active de-orbit from {0} km is not possible without propulsion. Pick a
 "Latest measurement {0} sfu ({1}). ":"Letzte Messung {0} sfu ({1}). ",
 "Expected mean F10.7 over the mission = {0} sfu (NOAA forecast for {1} months, long-term mean {2} for the other {3}). ":"Erwarteter mittlerer F10.7 während der Mission = {0} sfu (NOAA-Prognose für {1} Monate, Langzeitmittel {2} für die übrigen {3}). ",
 "Could not reach NOAA; average activity (140 sfu) is used.":"NOAA nicht erreichbar; es wird die durchschnittliche Aktivität (140 sfu) verwendet.",
+"Loading the chart…":"Diagramm wird geladen …",
+"The chart component could not load. The table below shows the same values.":"Die Diagrammkomponente konnte nicht geladen werden. Die Tabelle unten zeigt dieselben Werte.",
 "Loading NOAA data…":"NOAA-Daten werden geladen …",
 "The browser could not save. Download the project as JSON so you do not lose work.":"Der Browser konnte nicht speichern. Laden Sie das Projekt als JSON herunter, damit Ihre Arbeit nicht verloren geht.",
 "In-space Manufacturing":"Fertigung im Weltraum",

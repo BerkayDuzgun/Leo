@@ -339,7 +339,7 @@ function loop(now){
 let glKey='',glPopV=-1;
 function globeSync(R){
   if(!GL.ready)return;
-  if(GL.lang!==S.lang){GL.lang=S.lang;$('#glSearch').placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
+  if(GL.lang!==S.lang){GL.lang=S.lang;const sq=$('#glSearch');sq.placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');sq.setAttribute('aria-label',sq.placeholder);$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
     fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
   const key=[R.h,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');

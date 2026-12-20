@@ -35,7 +35,8 @@ function pptDoc(P,real){
         fontFace:'Arial',fontSize:+st.z.toFixed(1),bold:st.b,color:st.ink,...(ls.length>1?{lineSpacingMultiple:+(lh/1.15).toFixed(3)}:{}),...(o.charSpace?{charSpacing:o.charSpace}:{})})}};
   return D}
 async function pptMake(){
-  if(RP.busy||!LAST)return;if(!window.jspdf)return toast(L('Sunum bileşeni yüklenemedi (çevrimdışı olabilirsiniz).','The slide component could not load (you may be offline).'));
+  if(RP.busy||!LAST)return;if(!window.jspdf){RP.busy=true;try{await extLib('jspdf')}catch(e){}RP.busy=false}
+  if(!window.jspdf)return toast(L('Sunum bileşeni yüklenemedi (çevrimdışı olabilirsiniz).','The slide component could not load (you may be offline).'));
   RP.busy=true;const st=$('#rpStat'),btns=$$('#repCard .btn');btns.forEach(b=>b.disabled=true);st.textContent=L('PowerPoint sunumu hazırlanıyor…','Preparing the PowerPoint deck…');
   try{await pptLoad();const P=new window.PptxGenJS();P.defineLayout({name:'LEO',width:960/72,height:540/72});P.layout='LEO';P.title=S.m.name||'Low Earth Orbit İ.M.T.';P.company='';P.author='Low Earth Orbit İ.M.T.';
     await pdfDeck(LAST,RP.img?{globe:globeShot(),map:mapShot()}:{},()=>pptDoc(P,new window.jspdf.jsPDF({unit:'pt',format:[960,540],orientation:'landscape'})));

@@ -107,13 +107,15 @@ let copyMan=null,copyT=0; // bildirim dosyası 15 dakikada bir yeniden okunur
 async function copyFetch(base,path){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+path,{signal:c.signal,cache:'no-cache'});return r.ok?r:null}catch(e){return null}finally{clearTimeout(to)}}
 async function copyGroup(base,man,g){const m=man&&man.groups&&man.groups[g];if(!m||!/^[a-z0-9-]+\.csv\.gz$/.test(m.file))return null;
   try{const r=await copyFetch(base,m.file);if(!r)return null;const p=parseOMMcsv(await gunzip(r));return p.objs.length||!m.n?{t:Math.min(+m.t||0,Date.now()),objs:p.objs,high:p.high,skipped:+m.skipped||0}:null}catch(e){return null}}
-async function remoteMan(){
-  if(window.LEO_CT_PROXY||!window.DecompressionStream)return null;if(Date.now()-copyT<CT_CHECK)return copyMan;copyT=Date.now();
-  try{const r=await copyFetch(COPY_URL,'manifest.json');copyMan=r?await r.json():null;if(!(copyMan?.v>=2))copyMan=null}catch(e){copyMan=null}return copyMan}
-async function copyBundled(){ // önbellek boşsa siteyle gelen kopya yüklenir
+let manP=null; // süren istek paylaşılır: yanıt gecikince kopya yok sanılıp CelesTrak'e gidilmesin
+function remoteMan(){
+  if(window.LEO_CT_PROXY||!window.DecompressionStream)return Promise.resolve(null);if(manP)return manP;if(Date.now()-copyT<CT_CHECK)return Promise.resolve(copyMan);copyT=Date.now();
+  return manP=(async()=>{try{const r=await copyFetch(COPY_URL,'manifest.json');copyMan=r?await r.json():null;if(!(copyMan?.v>=2))copyMan=null}catch(e){copyMan=null}manP=null;return copyMan})()}
+async function copyFirst(){ // önbellek boşsa: her grup için GitHub kopyası ile siteyle gelen kopyadan yenisi iner; o inmezse öteki. GitHub 2,5 saniyede yanıt vermezse beklenmez.
   if(!window.DecompressionStream||location.protocol==='file:')return false;
-  try{const r=await copyFetch('data/','manifest.json'),man=r&&await r.json();if(!man)return false;
-    const got=await Promise.all(tleCfg.groups.map(async g=>{if(await idb.get('g3:'+g))return false;const d=await copyGroup('data/',man,g);if(!d)return false;await idb.set('g3:'+g,d);return true}));return got.includes(true)}catch(e){return false}}
+  try{const [far,near]=await Promise.all([Promise.race([remoteMan(),new Promise(r=>setTimeout(r,2500,null))]),copyFetch('data/','manifest.json').then(r=>r&&r.json()).catch(()=>null)]);
+    const got=await Promise.all(tleCfg.groups.map(async g=>{if(await idb.get('g3:'+g))return false;const t=m=>+m?.groups?.[g]?.t||0,src=[[COPY_URL,far],['data/',near]].filter(x=>t(x[1])).sort((a,b)=>t(b[1])-t(a[1]));
+      for(const [base,man] of src){const d=await copyGroup(base,man,g);if(d){await idb.set('g3:'+g,d);return true}}return false}));return got.includes(true)}catch(e){return false}}
 async function tleRefresh(manual){
   if(tleCfg.mode!=='auto'||tleSt.busy)return;
   if(!tleCfg.groups.length){if(manual)toast(L('Önce en az bir grup seçin.','Pick at least one group first.'));return}
@@ -153,7 +155,7 @@ async function tleBoot(){
     localStorage.removeItem(TKEY)}catch(e){}
   renderTleCtl();
   if(tleCfg.mode==='file'){const f=await idb.get('file2');if(f)tleSet(f.objs,{extra:f.high,skipped:f.skipped,src:'file',name:f.name,t:f.t})}
-  else if(tleCfg.mode==='auto'){await tleAssemble();if(!TLE&&await copyBundled())await tleAssemble()}
+  else if(tleCfg.mode==='auto'){await tleAssemble();if(!TLE&&await copyFirst())await tleAssemble()}
   if(LAST)update();
   tleSchedule();
   if(tleCfg.mode==='auto')tleRefresh(false);

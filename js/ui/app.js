@@ -2,6 +2,8 @@
 /* Yüklenebilir uygulama: sw.js'i kaydeder ve tarayıcı izin verdiğinde "Yükle" düğmesini gösterir.
    Yalnız yayındaki sitede (https) çalışır; geliştirirken eski dosya görünmesin diye localhost'ta ?sw ile açılır. */
 (()=>{
+  // Grafik ve PDF kütüphaneleri açılıştan sonra, boş zamanda iner; veri tasarrufu açıksa yalnız gerekince
+  SPLASH.done.then(()=>setTimeout(()=>{if(!navigator.connection?.saveData)extLib('Plotly').catch(()=>{}).then(()=>extLib('jspdf')).catch(()=>{})},4000));
   const ok='serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]sw\b/.test(location.search));let ask=null;
   const btn=()=>$('#btnInst');
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(btn())btn().hidden=false});

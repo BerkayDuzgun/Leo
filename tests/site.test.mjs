@@ -40,3 +40,9 @@ test('tek dosya sürümü: gömülen her betik eksiksiz derlenir, yan dosya iste
   assert.ok(s.length > 40); for (const x of s) new vm.Script(x);
   assert.ok(s.some(x => x.includes('window.LEO_HIST={')), 'zaman çizgisi verisi gömülü'); assert.ok(!/<(script|link)[^>]+(src|href)="(js|css|manifest)/.test(d));
 });
+test('sonradan inen kütüphaneler: sürüm ve özet yazılı, açılışı bekletmez', () => {
+  const m = read('js/core/util.js').match(/const EXT=(\{.*?\}),extLoads/)[1], EXT = vm.runInNewContext('(' + m + ')');
+  assert.deepEqual(Object.keys(EXT), ['Plotly', 'jspdf']);
+  for (const [url, sri] of Object.values(EXT)) { assert.match(url, /\/\d+\.\d+\.\d+\//); assert.match(sri, /^sha384-[A-Za-z0-9+/]{64}$/); }
+  assert.ok(!/<script src="https:/.test(html), 'index.html açılışta dış betik bekliyor');
+});

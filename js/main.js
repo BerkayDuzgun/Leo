@@ -86,7 +86,9 @@ function showTab(t,fromHash){
 // Kısa bildirim; act=[etiket, işlev] verilirse düğmeli ve daha uzun süre görünür.
 let toastT;function toast(m,act){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.type='button';b.textContent=act[0];b.onclick=()=>{t.classList.remove('on');act[1]()};t.append(' ',b)}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?9000:3200)}
 // Projeyi toptan değiştiren işlemler: önceki durum saklanır, bildirimdeki düğmeyle geri gelir.
-function undoable(msg,f){const prev=clone(S),sh=SHARED;f();toast(msg,[L('Geri al','Undo'),()=>{const lang=S.lang;S=prev;S.lang=lang;SHARED=sh;renderAll();toast(L('Geri alındı.','Undone.'))}])}
+// Paylaşılan projeye bakarken ziyaretçinin kendi kaydı ve bağlantının kendisi de saklanır; yoksa geri alınca kaybolurdu.
+function undoable(msg,f){const prev=clone(S),sh=SHARED;let own=null,url='';if(sh)try{own=localStorage.getItem(KEY);url=location.href}catch(e){}
+  f();toast(msg,[L('Geri al','Undo'),()=>{const lang=S.lang;S=prev;S.lang=lang;SHARED=sh;if(sh){clearTimeout(saveT);saveT=0;try{own==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,own);history.replaceState(null,'',url)}catch(e){}}renderAll();toast(L('Geri alındı.','Undone.'))}])}
 function renderAll(){stSync();shareBar();applyStatic();renderForms();showTab(S.tab,true);update()}
 
 /* ============ events ============ */

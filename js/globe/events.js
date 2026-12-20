@@ -19,7 +19,7 @@ const EVENTS=[
   a:{n:'Cosmos 1408',m:1750,i:82.6,k:'cylsat'},b:{n:L0('Önleyici (Nudol)','Interceptor (Nudol)'),m:150,k:'kkv',cls:'a',approx:true},obs:{N:1805,left:[.75,.37],F:165},
   tr:'Cosmos 1408 ASAT testi',en:'Cosmos 1408 ASAT test',
   dtr:'Rusya, 1982’den kalma bir uydusunu vurdu; uzay istasyonundaki mürettebat sığınma araçlarına geçti. Alçak irtifa sayesinde parçaların çoğu birkaç yılda düştü. Çarpma hızı yayımlanmadı; analizler 6 km/s’nin altını gösteriyor.',den:'Russia hit one of its 1982 satellites and the space station crew sheltered in their capsules. Thanks to the low altitude most pieces fell within a few years. The impact speed was not published; analyses point to less than 6 km/s.',
-  src:[['NASA ODQN','https://www.orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv28i2.pdf'],['LeoLabs','https://leolabs.space/?p=3864']]},
+  src:[['NASA ODQN','https://orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv28i2.pdf'],['LeoLabs','https://leolabs-space.medium.com/analysis-of-the-cosmos-1408-breakup-71b32de5641f']]},
  {id:'usa193',t:Date.UTC(2008,1,21,3,26,0),h:247,lat:25,lon:-170,vr:9.8,asat:1.5,
   a:{n:'USA-193',m:2300,i:58.5,k:'sar'},b:{n:L0('Önleyici (SM-3)','Interceptor (SM-3)'),m:20,k:'kkv',cls:'a',approx:true},obs:{N:174,left:[1.7,0],F:72},
   tr:'USA-193’ün vurulması',en:'USA-193 intercept',

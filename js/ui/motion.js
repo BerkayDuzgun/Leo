@@ -18,9 +18,9 @@ let seen=new Map(),seenKey='';function flashChanges(){const key=S.tab+S.lang+S.f
   $$('#p-'+S.tab+' .kpi, .facts div, #subs .sub').forEach((e,i)=>{const b=e.querySelector('b,dd');if(!b)return;const n=(e.querySelector('small,dt')?.textContent||'')+'|'+i,v=b.textContent;now.set(n,v);if(same&&seen.has(n)&&seen.get(n)!==v&&!calm())restart(b,'chg')});seen=now}
 
 // Tema: yeni renkler düğmeden dışarı açılan daireyle gelir. Dil: kısa geçiş.
-function swapView(kind,f,btn){if(!document.startViewTransition||calm()||document.hidden)return f();const H=document.documentElement;H.dataset.vt=kind;const v=document.startViewTransition(f);
+function swapView(kind,f,btn){if(!document.startViewTransition||calm()||document.hidden)return f();const H=document.documentElement;H.dataset.vt=kind;const v=document.startViewTransition(f);v.ready.catch(()=>{}); // geçiş bitmeden yenisi başlarsa eskisi iptal olur, bu bir hata değil
   if(kind==='theme'&&btn){const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));v.ready.then(()=>H.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:520,easing:'cubic-bezier(.3,.7,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}
-  v.finished.finally(()=>{delete H.dataset.vt})}
+  v.finished.catch(()=>{}).finally(()=>{delete H.dataset.vt})}
 
 // Açılır bölümler yalnız kullanıcı tıklayınca canlanır (yeniden çizimde değil)
 let dT;document.addEventListener('click',e=>{if(!e.target.closest?.('summary'))return;document.body.classList.add('d-anim');clearTimeout(dT);dT=setTimeout(()=>document.body.classList.remove('d-anim'),450)},true);
