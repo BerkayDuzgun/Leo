@@ -11,6 +11,7 @@
 ![JavaScript, no framework](https://img.shields.io/badge/JavaScript-no_framework-f7df1e?logo=javascript&logoColor=black)
 ![Three.js r170](https://img.shields.io/badge/Three.js-r170-000000?logo=threedotjs)
 ![7 languages](https://img.shields.io/badge/languages-7-0e7483)
+[![DOI](https://zenodo.org/badge/github/1502419156.svg)](https://doi.org/10.5281/zenodo.25447274)
 [![Apache 2.0 licence](https://img.shields.io/badge/licence-Apache_2.0-15223b)](LICENSE)
 
 [Features](#features) · [Tour](#tour) · [Accuracy](#how-accurate-is-it) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Data sources](#data-sources)
@@ -182,7 +183,7 @@ We tested the forecasts against two real companies. Each time we entered only wh
 | Operating cost (OpEx) | 88.7% | 90.5% |
 | Operating profit (EBITDA) | 92.6% | 58.9% |
 | **Average of the three** | **92.6%** | **81.6%** |
-| If every year had simply repeated the first | 87.2% | 74.9% |
+| If the starting values had simply stayed flat | 87.2% | 74.9% |
 | Orbital period | 99.95% | 99.99% |
 
 Accuracy is 100 minus the mean absolute percentage error.
@@ -268,9 +269,10 @@ The table shows the share of fragments still in orbit after the time given.
 |---|---|---:|---:|---|
 | Fengyun-1C (2007) | 9.8 years | 79–83% | 83% | good |
 | Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
-| Cosmos 1408 (2021) | 2.75 years | 12–17% | 37% | poor |
+| Cosmos 1408 (2021) | 0.75 years | 39–40% | 37% | good |
+| Cosmos 1408 (2021) | 2.2 years | 17–21% | 3% | poor, far too high |
 
-The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TECHNICAL.md#how-close-is-the-model).
+The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions. The method is described in the [technical notes](docs/TECHNICAL.md#how-close-is-the-model).
 
 </details>
 
@@ -388,12 +390,15 @@ Launch prices and capacities are approximate and come from public sources as of 
 
 If you use Low Earth Orbit İ.M.T. in a paper, a thesis or a report, please cite it. **Cite this repository** on the GitHub page gives the reference in APA and BibTeX, taken from [CITATION.cff](CITATION.cff).
 
+The DOI [10.5281/zenodo.25447274](https://doi.org/10.5281/zenodo.25447274) always leads to the latest version. Each release also has its own DOI on Zenodo; version 3.0.0 is [10.5281/zenodo.25447275](https://doi.org/10.5281/zenodo.25447275).
+
 ```bibtex
 @software{duzgun_leo_imt_2026,
   author  = {Düzgün, Berkay},
   title   = {{Low Earth Orbit İ.M.T.: an open-source feasibility tool for satellite ventures}},
   year    = {2026},
   version = {3.0.0},
+  doi     = {10.5281/zenodo.25447274},
   url     = {https://github.com/BerkayDuzgun/Leo}
 }
 ```

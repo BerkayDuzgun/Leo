@@ -486,9 +486,10 @@ We ran the model on three real events and compared the share of fragments still 
 |---|---|---:|---:|---|
 | Fengyun-1C (2007) | 9.8 years | 79–83% | 83% | good |
 | Iridium–Cosmos (2009) | about 7 years | 76–77% | 58–68% | somewhat high |
-| Cosmos 1408 (2021) | 2.75 years | 12–17% | 37% | poor |
+| Cosmos 1408 (2021) | 0.75 years | 39–40% | 37% | good |
+| Cosmos 1408 (2021) | 2.2 years | 17–21% | 3% | poor, far too high |
 
-The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions.
+The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions.
 
 > [!WARNING]
 > Orbits are idealised circles, and masses are typical values for each class of object. The simulation is for education and illustration. It is not an operational conjunction analysis.
@@ -629,7 +630,7 @@ Three.js (r170) and satellite.js load from a CDN. If they cannot, an older Plotl
 - **Mouse.** Drag with the left button to turn and with the right button to pan. The wheel zooms towards the pointer. A click selects, a double click follows, and `Esc` lets go. **Now** returns to real time.
 - **Touch.** One finger turns and two fingers zoom. While the globe sits inside the page, vertical swipes scroll the page; in full screen the Earth turns in every direction. **+** and **−** can be held down. Double-tap empty space to zoom in, or an object to follow it.
 - **Close to the surface,** turning and zooming slow down. On a tall screen the overview moves back so the Earth isn't cut off at the sides.
-- **Tools.** Search by name or NORAD number, choose layers, go full screen, and set the time speed from 1× to 3,600×.
+- **Tools.** Search by name or NORAD number, choose layers, go full screen, and set the time speed from 1× to 21,600×.
 
 ### Ground imagery
 

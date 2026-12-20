@@ -16,7 +16,7 @@ const EVENTS=[
   dtr:'Çin, kendi hava durumu uydusunu yerden fırlatılan bir önleyiciyle vurdu. Tarihteki en büyük takip edilen enkaz bulutu; yüksek irtifa nedeniyle parçaların çoğu hâlâ yörüngede.',den:'China hit its own weather satellite with a ground-launched interceptor. It made the largest tracked debris cloud in history, and most pieces are still up because of the high altitude.',
   src:[['Wikipedia','https://en.wikipedia.org/wiki/2007_Chinese_anti-satellite_missile_test'],['NASA','https://ntrs.nasa.gov/api/citations/20070007324/downloads/20070007324.pdf']]},
  {id:'c1408',t:Date.UTC(2021,10,15,2,47,0),h:480,lat:68,lon:40,vr:5,vrA:true,asat:3,
-  a:{n:'Cosmos 1408',m:1750,i:82.6,k:'cylsat'},b:{n:L0('Önleyici (Nudol)','Interceptor (Nudol)'),m:150,k:'kkv',cls:'a',approx:true},obs:{N:1805,left:[2.75,.37],F:165},
+  a:{n:'Cosmos 1408',m:1750,i:82.6,k:'cylsat'},b:{n:L0('Önleyici (Nudol)','Interceptor (Nudol)'),m:150,k:'kkv',cls:'a',approx:true},obs:{N:1805,left:[.75,.37],F:165},
   tr:'Cosmos 1408 ASAT testi',en:'Cosmos 1408 ASAT test',
   dtr:'Rusya, 1982’den kalma bir uydusunu vurdu; uzay istasyonundaki mürettebat sığınma araçlarına geçti. Alçak irtifa sayesinde parçaların çoğu birkaç yılda düştü. Çarpma hızı yayımlanmadı; analizler 6 km/s’nin altını gösteriyor.',den:'Russia hit one of its 1982 satellites and the space station crew sheltered in their capsules. Thanks to the low altitude most pieces fell within a few years. The impact speed was not published; analyses point to less than 6 km/s.',
   src:[['NASA ODQN','https://www.orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv28i2.pdf'],['LeoLabs','https://leolabs.space/?p=3864']]},

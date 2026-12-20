@@ -16,6 +16,7 @@ authors:
     given-names: "Berkay"
 version: 3.0.0
 date-released: 2026-12-20
+doi: 10.5281/zenodo.25447274
 license: Apache-2.0
 repository-code: "https://github.com/BerkayDuzgun/Leo"
 url: "https://leo-pied-delta.vercel.app"
