@@ -65,12 +65,14 @@ It runs entirely in the browser, with nothing to install and no account. Your pr
 
 ### 💰 Business and engineering
 - NPV, IRR, payback, three scenarios and a 1,500-trial Monte Carlo run
-- Tax, loans, yearly price and cost changes, and launch cost by altitude
+- Tax, loans, satellite failures and spares, development years, and costs that grow with business
 - Funding rounds, market size and launch vehicle comparison
-- Link, power, propellant, mass, pointing and heat budgets
-- Coverage, ground contact and the time data takes to reach the ground
-- Compliance and sustainability checklists, with an option for Türkiye
+- Link, power, propellant, mass, pointing, heat and radiation budgets
+- Coverage, ground contact, data storage, camera sharpness and cloud cover
+- A search for the best altitude, number of satellites and planes
+- Compliance and sustainability checklists, with options for Türkiye, the USA and France
 - PDF, PowerPoint and web reports, and an Excel file with live formulas
+- Orbit files for GMAT and STK, and passes for your calendar
 
 </td>
 </tr>
@@ -195,7 +197,7 @@ Accuracy is 100 minus the mean absolute percentage error.
 > Profit is the hardest number to forecast. Globalstar had a thin margin, so errors of 5–10% in revenue and cost grew much larger in EBITDA, which is the difference between them. For low-margin projects, look at the probability range and not at a single figure.
 
 > [!WARNING]
-> Planet Labs shows where the simple rule breaks. It was growing fast and spending ahead of its revenue, so its cost more than doubled while the forecast kept it flat. The tool predicted a profit in years when the company made a loss. For a company like this, enter a **yearly cost increase** in the Finance step.
+> Planet Labs shows where the simple rule breaks. It was growing fast and spending ahead of its revenue, so its cost more than doubled while the forecast kept it flat. The tool predicted a profit in years when the company made a loss. For a company like this, enter a **share of costs that grows with business** in the Finance step. With that share at 100%, the cost accuracy rises from 51.8% to 71.6%. We chose the share after seeing the result, so this is not a forecast test.
 
 Three companies are still a small sample. Other kinds of project may turn out differently.
 
@@ -353,6 +355,7 @@ Then open `http://localhost:5173`. The globe and satellite data need an internet
 | Pause time (full screen) | Space | Pause button |
 | Leave the current view | `Esc` | ✕ button |
 | Change presentation scene | ← and → | Arrow buttons |
+| Undo and redo | `Ctrl+Z` and `Ctrl+Y` | Arrow buttons at the top |
 
 </details>
 
@@ -368,6 +371,8 @@ The welcome screen (**?**) has three ready-made examples: a national imaging sat
 | Compliance | 25% | Mandatory and recommended items on the regulatory checklist |
 | Sustainability | 20% | Debris and disposal, energy use and environmental impact |
 | Risk resilience | 15% | Seven space risks, such as debris, drag, radiation and communications |
+
+Good finances can't make up for a satellite that cannot fly. If the link does not close, propellant takes more than half of the mass, or the subsystems need more than 110% of it, the overall score is limited to 49. With two or more of these problems the limit is 34.
 
 ## How it works
 
@@ -410,6 +415,7 @@ The [technical notes](docs/TECHNICAL.md) cover the formulas, the scoring rules, 
 | [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017) | Closer ground imagery, 10 m per pixel |
 | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics, GIS User Community) | Building-level imagery. On by default only on localhost; a published site needs an ArcGIS key in `js/globe/tiles.js` |
 | [NOAA SWPC](https://www.swpc.noaa.gov) | Solar activity |
+| [NASA POWER](https://power.larc.nasa.gov/) | Monthly cloud cover, 2001–2025 |
 | [J. McDowell, GCAT](https://www.planet4589.org/space/stats/acdec.html) | Counts of abandoned bodies and parts |
 | [Frankfurter](https://frankfurter.dev), [ExchangeRate-API](https://www.exchangerate-api.com) | Exchange rates |
 
@@ -419,6 +425,8 @@ Launch prices and capacities are approximate and come from public sources as of 
 
 > [!WARNING]
 > The results come from approximate models and are meant for education and early feasibility work. Don't use them for operational collision analysis, engineering decisions or investment advice.
+
+The [release notes](CHANGELOG.md) list what changed in each version. To report a problem or suggest an idea, [open a feedback form](https://github.com/BerkayDuzgun/Leo/issues/new?template=feedback.yml).
 
 ## Citing this project
 

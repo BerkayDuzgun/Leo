@@ -1,6 +1,7 @@
 'use strict';
 /* Açılış ekranı. Çubuk gerçek yüklemeyi izler: önce betikler, sonra hesap, en son 3B küre.
    Küredeki uydular gerçek yerlerine oturunca ve Dünya fotoğrafı gelince kapanır; hesap bittikten sonra bunları en çok 4 saniye bekler.
+   Dar ekranda (telefon) küre sayfanın altında olduğu için beklenmez.
    Bir şey ters giderse 10. saniyede yine kapanır.
    Betik hiç çalışmazsa css/app.css içindeki zamanlı kural ekranı kaldırır. */
 const SPLASH=(()=>{
@@ -21,7 +22,7 @@ const SPLASH=(()=>{
   let full=0;const timer=setInterval(()=>{
     const now=performance.now();if(!drawn&&on(()=>LAST)){drawn=now;set(.8)}
     if(!full&&drawn&&on(()=>GL.ready&&sats()&&photo())){full=now;set(.97)}
-    const ready=drawn&&(noGlobe||full&&now-full>350||now-drawn>4000); // 350 ms: son kareler perdenin arkasında çizilsin
+    const ready=drawn&&(noGlobe||innerWidth<=1020||full&&now-full>350||now-drawn>4000); // 350 ms: son kareler perdenin arkasında çizilsin
     if(!(ready&&now-t0>600)&&now-t0<10000)return;
     clearInterval(timer);document.removeEventListener('load',onLoad,true);set(1);el.classList.add('bye');setTimeout(()=>{el.remove();ok()},470);
   },80);

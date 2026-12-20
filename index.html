@@ -60,6 +60,8 @@
   <div class="tools">
     <button class="btn pri" id="btnShow" data-tr="▶ Sunum">▶ Presentation</button>
     <button class="btn" id="btnInst" hidden data-tr="Uygulamayı yükle">Install app</button>
+    <button class="btn" id="btnUndo" disabled>↶</button>
+    <button class="btn" id="btnRedo" disabled>↷</button>
     <button class="btn" id="btnNew" data-tr="Yeni proje">New project</button>
     <button class="btn" id="btnHelp" aria-label="Help" title="Help">?</button>
     <button class="btn" id="btnTheme" aria-label="Theme">◐</button>
@@ -97,7 +99,7 @@
     <div id="form-mission"></div><div id="out-mission"></div>
   </section>
   <section class="panel" id="p-engineering" role="tabpanel" aria-labelledby="tab-engineering">
-    <header><h2 data-tr="Mühendislik bütçeleri">Engineering budgets</h2><p data-tr="Kapsama, yer teması, bağlantı, güç ve yakıt. Skorları değiştirmez; tasarım tutmadığında uyarı üretir.">Coverage, ground contact, link, power and propellant. These do not change the scores; they raise warnings when the design does not add up.</p></header>
+    <header><h2 data-tr="Mühendislik bütçeleri">Engineering budgets</h2><p data-tr="Kapsama, yer teması, bağlantı, güç ve yakıt. Bağlantı, yakıt ya da kütle tutmazsa genel skor sınırlanır.">Coverage, ground contact, link, power and propellant. If the link, propellant or mass does not work, the overall score is limited.</p></header>
     <div id="form-engineering"></div><div id="out-engineering"></div><div id="form-img"></div><div id="quakeBox"></div><div id="skyBox"></div><div id="passBox"></div>
   </section>
   <section class="panel" id="p-sustainability" role="tabpanel" aria-labelledby="tab-sustainability">
@@ -136,6 +138,7 @@
   <section class="panel" id="p-results" role="tabpanel" aria-labelledby="tab-results">
     <header><h2 data-tr="Sonuç ve rapor">Results and report</h2><p data-tr="Genel değerlendirme, önce neyin düzeltileceği ve dışa aktarılabilir rapor.">The verdict, what to fix first, and the exportable report.</p></header>
     <div id="out-results"></div>
+    <div id="scanBox"></div>
     <div class="card" id="aiCard" hidden>
       <h3 data-tr="Claude’dan değerlendirme iste">Ask Claude for a review</h3>
       <p class="lead" data-tr="Rapor metnini kendi hesabınız üzerinden Claude’a gönderir ve kısa bir eleştiri döndürür. Claude kullanım hakkınızdan harcar.">Sends the report text to Claude on your own account and returns a short critique. This spends your Claude usage.</p>
@@ -167,12 +170,14 @@
     </div>
     <div class="card">
       <h3 data-tr="Veri dışa ve içe aktarma">Data export and import</h3>
-      <p class="lead" data-tr="JSON tüm girdileri saklar ve geri yüklenebilir. TXT düz metin rapordur; tutarları USD kalır.">JSON keeps every input and can be loaded back. TXT is the plain-text report; its amounts stay in USD.</p>
+      <p class="lead" data-tr="JSON tüm girdileri saklar ve geri yüklenebilir. TXT düz metin rapordur; tutarları USD kalır. OMM ve OEM, yörüngenizi GMAT ya da STK gibi programlara aktarır.">JSON keeps every input and can be loaded back. TXT is the plain-text report; its amounts stay in USD. OMM and OEM take your orbit to programs such as GMAT or STK.</p>
       <div class="row">
         <button class="btn" id="btnTxt" data-tr="Rapor (TXT)">Report (TXT)</button>
         <button class="btn" id="btnJson" data-tr="Projeyi indir (JSON)">Download project (JSON)</button>
         <button class="btn" id="btnXlsx" data-tr="Nakit akışı (Excel, formüllü)">Cash flow (Excel, with formulas)</button>
         <button class="btn" id="btnCsv" data-tr="Nakit akışı (CSV)">Cash flow (CSV)</button>
+        <button class="btn" id="btnOmm" data-tr="Yörünge elemanları (OMM)">Orbital elements (OMM)</button>
+        <button class="btn" id="btnOem" data-tr="Yörünge konumları (OEM)">Orbit positions (OEM)</button>
         <button class="btn" id="btnCopy" data-tr="Raporu kopyala">Copy report</button>
         <label class="btn" for="fileIn" data-tr="JSON yükle">Load JSON</label>
         <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -180,6 +185,7 @@
       <details><summary data-tr="Rapor metnini önizle">Preview report text</summary><pre class="report" id="reportPre" tabindex="0"></pre></details>
     </div>
     <div class="card" id="faqBox"></div>
+    <div class="card" id="newsBox"></div>
   </section>
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
     <header><h2 data-tr="Senaryoları karşılaştır">Compare scenarios</h2><p data-tr="Mevcut tasarımı anlık görüntü olarak kaydedin, girdileri değiştirin, yeniden kaydedin ve yan yana karşılaştırın.">Save the current design as a snapshot, change the inputs, save again, and compare them side by side.</p></header>
@@ -217,6 +223,8 @@
 <script src="js/core/calc.js"></script>
 <script src="js/core/storm.js"></script>
 <script src="js/core/biz.js"></script>
+<script src="js/data/clouds.js"></script>
+<script src="js/core/plus.js"></script>
 <script src="js/core/share.js"></script>
 <script src="js/ui/labels.js"></script>
 <script src="js/ui/forms.js"></script>
@@ -232,6 +240,7 @@
 <script src="js/data/stars.js"></script>
 <script src="js/globe/space.js"></script>
 <script src="js/globe/near.js"></script>
+<script src="js/globe/links.js"></script>
 <script src="js/globe/touch.js"></script>
 <script src="js/globe/inspect.js"></script>
 <script src="js/globe/side.js"></script>
@@ -264,6 +273,8 @@
 <script src="js/ui/biz.js"></script>
 <script src="js/ui/risks.js"></script>
 <script src="js/ui/budgets.js"></script>
+<script src="js/ui/extra.js"></script>
+<script src="js/ui/scan.js"></script>
 <script src="js/ui/welcome.js"></script>
 <script src="js/export.js"></script>
 <script src="js/report/xlsx.js"></script>
@@ -271,6 +282,8 @@
 <script src="js/report/riskrep.js"></script>
 <script src="js/report/pptx.js"></script>
 <script src="js/ui/faq.js"></script>
+<script src="js/ui/news.js"></script>
+<script src="js/ui/undo.js"></script>
 <script src="js/ui/motion.js"></script>
 <script src="js/ui/show.js"></script>
 <script src="js/ui/fold.js"></script>

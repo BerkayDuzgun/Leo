@@ -11,14 +11,14 @@ function cleanProject(p){
   const fix=(o,b)=>{for(const k in b){if(Array.isArray(b[k]))continue;if(b[k]&&typeof b[k]==='object')o[k]&&typeof o[k]==='object'?fix(o[k],b[k]):o[k]=clone(b[k]);else if(typeof b[k]!=='number'&&typeof o[k]!==typeof b[k])o[k]=b[k]}};fix(s,d);
   const pick=(o,k,set,def)=>{if(!set.includes(o[k]))o[k]=def};
   pick(s,'lang',Object.keys(LANGS),'en');pick(s,'tab',['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'],'mission');
-  pick(s.m,'type',Object.keys(TYPES),'eo');if(s.m.count!=null)s.m.count=clamp(Math.round(s.m.count),1,MAXN);pick(s.sus,'prop',Object.keys(PROP),'none');pick(s.fin,'cur',['USD','EUR','TRY'],'USD');pick(s.fin,'lclass',Object.keys(LCL),'ride');pick(s.eng,'point',Object.keys(ADC),'std');pick(s.eng,'coat',Object.keys(COAT),'white');pick(s.reg,'band',['',...Object.keys(BANDS)],'');
+  pick(s.m,'type',Object.keys(TYPES),'eo');if(s.m.count!=null)s.m.count=clamp(Math.round(s.m.count),1,MAXN);pick(s.sus,'prop',Object.keys(PROP),'none');pick(s.fin,'cur',['USD','EUR','TRY'],'USD');pick(s.fin,'lclass',Object.keys(LCL),'ride');pick(s.eng,'point',Object.keys(ADC),'std');pick(s.eng,'coat',Object.keys(COAT),'white');pick(s.eng,'ltan',['',...LTANS],'');pick(s.reg,'band',['',...Object.keys(BANDS)],'');
   for(const k of ['growth','pgrow','cgrow'])if(s.fin[k]!=null)s.fin[k]=clamp(s.fin[k],-50,500);
   for(const k in s.fin.fx)if(!(s.fin.fx[k]>0))s.fin.fx[k]=d.fin.fx[k];
   s.env.sw=s.env.sw.replace(/[^a-z0-9]/gi,'')||'auto';if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(s.plan.launch))s.plan.launch='';
   s.eng.cst=cst.slice(0,12).map(cleanStation).filter(Boolean);
   const n=x=>typeof x==='number'&&isFinite(x)?x:null,t=x=>String(x??'').replace(/[<>]/g,'').slice(0,80);
   s.scenarios=sc.slice(-MAXSC).filter(x=>x&&x.state&&x.sum).map(x=>{const st=cleanProject({...x.state,scenarios:[]});delete st.scenarios;const q=x.sum;
-    return {name:t(x.name),type:st.m.type,ts:t(x.ts),state:st,sum:{overall:n(q.overall)??0,sus:n(q.sus)??0,fin:n(q.fin)??0,reg:n(q.reg)??0,res:n(q.res)??0,npv:n(q.npv),irr:n(q.irr),alt:n(q.alt)??0,inc:n(q.inc)??0}}});
+    return {name:t(x.name),type:st.m.type,ts:t(x.ts),state:st,sum:{overall:n(q.overall)??0,sus:n(q.sus)??0,fin:n(q.fin)??0,reg:n(q.reg)??0,res:n(q.res)??0,cap:n(q.cap)??100,npv:n(q.npv),irr:n(q.irr),alt:n(q.alt)??0,inc:n(q.inc)??0}}});
   return s}
 function cleanStation(c){
   if(!c||typeof c!=='object')return null;const lat=+c.lat,lon=+c.lon,n=String(c.n??'').replace(/[<>]/g,'').trim().slice(0,24),id=String(c.id??'').replace(/[^a-z0-9]/gi,'').slice(0,12);
@@ -53,7 +53,7 @@ function mergeScenarios(...lists){const seen=new Set(),all=lists.flat().filter(x
 // Paylaşılan projeye bakarken tarayıcıdaki kendi projeyi, üstüne yazılmadan önce senaryo olarak saklar.
 function keepOwn(){const own=loadLocal();if(!own||!own.m)return {list:[],kept:false};const c=cleanProject(own);return {list:[...c.scenarios,scenarioOf(c,compute(c),(c.m.name||L('Adsız','Untitled'))+L(' (önceki)',' (previous)'))],kept:true}}
 function leaveShared(){SHARED=false;shareBar();try{history.replaceState(null,'','#'+S.tab)}catch(_){}}
-const scenarioOf=(st,R,name)=>{const c=clone(st);delete c.scenarios;return {name,type:c.m.type,ts:new Date().toLocaleString(dLoc(),{dateStyle:'short',timeStyle:'short'}),state:c,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}}};
+const scenarioOf=(st,R,name)=>{const c=clone(st);delete c.scenarios;return {name,type:c.m.type,ts:new Date().toLocaleString(dLoc(),{dateStyle:'short',timeStyle:'short'}),state:c,sum:{overall:R.overall,sus:R.sus.score,fin:R.fin.score,reg:R.reg.score,res:R.risk.res,cap:R.gate.cap,npv:R.fin.base.npv,irr:R.fin.base.irr,alt:Math.round(R.h),inc:R.inc}}};
 document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id==='btnShare')shareLink();
   else if(id==='btnShareSys')navigator.share?.({title:S.m.name||'Low Earth Orbit İ.M.T.',url:$('#shareUrl').value}).catch(()=>{});

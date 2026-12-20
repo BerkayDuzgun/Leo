@@ -24,7 +24,7 @@ const FR=['seed','a','b'];
 function fundFlows(st,R){
   const f=R.fin.f,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),toL=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,toL-dev);
   const spread=(a,i0,i1)=>{const n=Math.max(1,i1-i0);for(let i=i0;i<i0+n;i++)out[i]+=a/n};
-  let gr=Math.max(0,nz(f.grant));const net=x=>{const u=Math.min(gr,Math.max(0,x));gr-=u;return x-u},dv=net(nz(f.dev)),gd=net(nz(f.ground)),lc=net(nz(f.launch)); // hibe önce geliştirmeyi, artanı yer segmentini ve fırlatmayı karşılar
+  let gr=Math.max(0,nz(f.grant));const net=x=>{const u=Math.min(gr,Math.max(0,x));gr-=u;return x-u},dv=net(nz(f.dev)),gd=net(nz(f.ground)),lc=net(nz(f.launch)+nz(f.spareCost)); // hibe önce geliştirmeyi, artanı yer segmentini ve fırlatmayı karşılar
   spread(dv,d0,toL);const l0=Math.max(0,toL-12);out[l0]+=.4*lc;out[toL]+=.6*lc;spread(gd,l0,toL);
   // Kredi, yatırım harcamasıyla aynı oranda çekilir; taksit işletme yıllarına, vergi yıl sonuna yazılır
   if(b.loan)for(let t=0;t<=toL;t++)inn[t]+=out[t]*b.loan/b.capex;
@@ -60,14 +60,15 @@ function fundFill(st,R){ // ihtiyacı karşılayan turlar: tohum bugün, A geli�
 const lookArc=(h,deg)=>{const s=Math.sin(clamp(deg,0,70)*D2R)*(RE+h)/RE;return s>=1?Math.acos(RE/(RE+h)):Math.asin(s)-clamp(deg,0,70)*D2R}; // yana yatınca ulaşılan yer açısı
 let imgKey='',imgRes=null;
 function imgCalc(st,R){
-  const q=st.img,lat=clamp(nz(q.lat),-90,90),lon=clamp(nz(q.lon),-180,180),size=clamp(nz(q.size),1,3000),sw=clamp(nz(q.swath),1,3000),ang=clamp(nz(q.ang),0,60),planes=clamp(Math.round(nz(st.eng.planes))||1,1,R.count),key=[lat,lon,size,sw,ang,q.day,R.h,R.inc,R.count,planes].join('|');
+  const q=st.img,lat=clamp(nz(q.lat),-90,90),lon=clamp(nz(q.lon),-180,180),size=clamp(nz(q.size),1,3000),sw=clamp(nz(q.swath),1,3000),ang=clamp(nz(q.ang),0,60),planes=clamp(Math.round(nz(st.eng.planes))||1,1,R.count),key=[lat,lon,size,sw,ang,q.day,R.h,R.inc,R.count,planes,raan0(st,R)].join('|');
   if(key!==imgKey){imgRes=imgSim(st,R,{lat,lon,size,sw,ang,planes});imgKey=key}
   const Q=imgRes,I=R.eng&&R.eng.isl,wait=!I||I.wait==null?null:I.on&&I.ring?I.net+I.ms/6e4:I.wait,rev=Math.max(.1,nz(q.rev)); // wait: verinin yere iniş süresi (dk), mühendislik kartıyla aynı
-  return {...Q,latency:wait==null?null:wait/60,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
+  const cl=q.cloud&&typeof CLOUDS==='string'?cloudCalc(lat,lon):null,cam=camCalc(st,R);
+  return {...Q,cl,cam,clear:cl&&Q.mean!=null?{avg:Q.mean/Math.max(.02,1-cl.avg),best:Q.mean/Math.max(.02,1-cl.m[cl.best]),worst:Q.mean/Math.max(.02,1-cl.m[cl.worst])}:null,latency:wait==null?null:wait/60,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
 function imgSim(st,R,{lat,lon,size,sw,ang,planes}){
-  const q=st.img;
+  const q=st.img,rn=raan0(st,R);
   const a=RE+R.h,n=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,reach=lookArc(R.h,ang)+sw/2/RE,spp=Math.ceil(R.count/planes),half=R.inc>80&&R.inc<100?2:1,sats=[];
-  for(let p=0;p<planes;p++)for(let s=0;s<spp&&sats.length<R.count;s++)sats.push([(20+p*360/planes/half)*D2R,s/spp*2*Math.PI+p*.37]);
+  for(let p=0;p<planes;p++)for(let s=0;s<spp&&sats.length<R.count;s++)sats.push([(rn+p*360/planes/half)*D2R,s/spp*2*Math.PI+p*.37]);
   // Kaba tarama açı toplamıyla yürür (trigonometri yok); 2750 uyduya kadar takımuydunun tamamı en az 2 gün izlenir
   const dt=20,CAP=2750,used=sats.length>CAP?Array.from({length:CAP},(_,i)=>sats[Math.floor(i*sats.length/CAP)]):sats,scale=sats.length/used.length,days=clamp(Math.floor(2.4e7/(86400/dt*used.length)),2,14),T=days*86400,cf=Math.cos(lat*D2R),sf=Math.sin(lat*D2R),t00=Date.UTC(2026,2,20),g0=gmstAt(t00); // ilkbahar ekinoksu: gündüz ve gece eşit
   const ang1=(O0,u0,t)=>{const u=u0+n*t,O=O0+od*t,cu=Math.cos(u),su=Math.sin(u),x=cu*Math.cos(O)-su*ci*Math.sin(O),y=cu*Math.sin(O)+su*ci*Math.cos(O),th=lon*D2R+g0+we*t;return Math.acos(clamp(cf*(x*Math.cos(th)+y*Math.sin(th))+sf*su*si,-1,1))};

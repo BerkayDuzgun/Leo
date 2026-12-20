@@ -36,6 +36,7 @@ function outMission(R){
   $('#out-mission').innerHTML=`<div class="card"><h3>${L('İrtifa cetveli','Altitude ruler')}</h3><p class="lead">${L('Yörüngenizin LEO içindeki yeri: komşularınız ve kalabalık bölgeler.','Where your orbit sits in LEO: your neighbours and the crowded shells.')}</p><div class="rulerbox" tabindex="0">${ruler(R)}</div></div>
   <div class="card"><h3>${L('Yörünge değerlendirmesi','Orbit assessment')}</h3><ul class="notes">${n.join('')}</ul></div>`;
   const b=$('#btnSSO');if(b)b.textContent=L(`Güneş eşzamanlı eğimi kullan (${fmt(o.sso,2)}°)`,Tx`Use sun-synchronous inclination (${fmt(o.sso,2)}°)`);
+  const lt=$('#f-eng-ltan'),lh=$('#ltanHint');if(lt){lt.disabled=!o.isSSO||!!R.ell;lh.textContent=lt.disabled?L('Yalnızca dairesel güneş eşzamanlı yörüngede geçerlidir.','Only applies to a circular sun-synchronous orbit.'):L('Gölge süresini, gücü ve görüntülerin aydınlığını belirler.','Sets the eclipse length, the power and the lighting in images.')}
   const e1=$('#f-m-alt-err'),e2=$('#f-m-inc-err');
   if(e1)e1.textContent=R.altOK?'':L(`160–2000 km arasında bir değer girin. Hesaplar ${Math.round(o.per)} km ile yapıldı.`,Tx`Enter a value between 160 and 2000 km. Calculations used ${Math.round(o.per)} km.`);
   if(e2)e2.textContent=R.incOK?'':L(`0–180° arasında bir değer girin. Hesaplar ${nf(R.inc)}° ile yapıldı.`,Tx`Enter a value between 0 and 180°. Calculations used ${nf(R.inc)}°.`);
@@ -49,7 +50,7 @@ function outSus(R){
    fail:['t-bad',L('Yörüngeden çıkış kuralı karşılanmıyor','De-orbit rule not met'),L(`Uydu ~${fmtLife(R.sus.end)} yörüngede kalır. Bu irtifada aktif yörüngeden çıkış zorunludur (~${fmt(o.dvDeorbit,0)} m/s).`,Tx`The satellite would stay up ~${fmtLife(R.sus.end)}. Active de-orbit is mandatory at this altitude (~${fmt(o.dvDeorbit,0)} m/s).`)]}[dk];
   $('#out-sustainability').innerHTML=`<div class="card"><h3>${L('Skor dökümü','Score breakdown')} · <span class="num">${fmt(R.sus.score,1)} / 100</span></h3>
    <div class="brk" style="margin-top:10px">${R.sus.groups.map(([k,arr,max])=>brk(G[k],arr.reduce((a,b)=>a+b[1],0),max)).join('')}</div></div>
-  <div class="card"><h3>${L('Yörüngeden çıkış uygunluğu','De-orbit compliance')}</h3><ul class="notes">${li(de[0],de[1],de[2])}${R.flags.filter(f=>f.tab==='sustainability').map(f=>li('t-'+f.t,L(f.tr,f.en))).join('')}</ul></div>`;
+  <div class="card"><h3>${L('Yörüngeden çıkış uygunluğu','De-orbit compliance')}</h3><ul class="notes">${li(de[0],de[1],de[2])}${R.flags.filter(f=>f.tab==='sustainability').map(f=>li('t-'+f.t,L(f.tr,f.en))).join('')}</ul></div>`;outExtra('#out-sustainability',susMore(R));
 }
 function outFin(R){
   const F=R.fin,b=F.base,P=FINP(),f=S.fin;
@@ -74,7 +75,7 @@ function outFin(R){
    <div class="sens">${[...F.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi))).map(s=>`<span>${SN[s.k]}</span><div class="track">${seg(s.lo)}${seg(s.hi)}<u></u></div><span class="num">${cm(s.lo)} / +${cm(s.hi)}</span>`).join('')}</div></div>
   <div class="card"><h3>${L('Skor dökümü','Score breakdown')}</h3><div class="brk" style="margin-top:10px">${F.parts.map(([k,g,m])=>brk(P[k],g,m)).join('')}</div>
    <details style="margin-top:12px"><summary>${L('Yıllık nakit akışı tablosu','Year-by-year cash flow table')}</summary><div class="tbl"><table><thead><tr><th>${L('Yıl','Year')}</th><th>${L('Gelir','Revenue')}</th><th>${L('Gider','Cost')}</th>${taxCols(R).map(c=>`<th>${c[0]}</th>`).join('')}<th>${L('Net','Net')}</th><th>${L('Kümülatif','Cumulative')}</th><th>${L('İskontolu küm.','Discounted cum.')}</th></tr></thead><tbody>
-   ${b.rows.map(r=>`<tr><td class="n">${r.y}</td><td class="n">${cm(r.rev)}</td><td class="n">${cm(r.cost)}</td>${taxCols(R).map(c=>`<td class="n">${cm(c[1](r))}</td>`).join('')}<td class="n">${cm(r.net)}</td><td class="n" style="color:var(--${r.cum>=0?'good':'bad'})">${cm(r.cum)}</td><td class="n">${cm(r.dcum)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
+   ${b.all.map(r=>`<tr><td class="n">${r.y}</td><td class="n">${cm(r.rev)}</td><td class="n">${cm(r.cost)}</td>${taxCols(R).map(c=>`<td class="n">${cm(c[1](r))}</td>`).join('')}<td class="n">${cm(r.net)}</td><td class="n" style="color:var(--${r.cum>=0?'good':'bad'})">${cm(r.cum)}</td><td class="n">${cm(r.dcum)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
   const lh=$('#launchHint');if(lh)lh.innerHTML=`${L('Kütleye göre tahmin','Estimate from mass')}: <b class="num">${fmt(F.launchEst,1)} M$</b> (${fmt(R.count,0)}×${fmt(R.mass,0)} kg, ${fmt(nz(f.ppk)||6500,0)} $/kg) <button class="btn sm" id="btnLaunch" type="button">${L('Uygula','Apply')}</button>`;
   const hh=$('#horizonHint');if(hh)hh.textContent=f.horizon>R.life?(f.replace?L(`Ufuk, tasarım ömründen (${R.life} yıl) uzun: her ömür sonunda ${fmt(b.repl,1)} M$ yenileme yatırımı eklendi.`,Tx`Horizon exceeds the design life (${R.life} yr): ${fmt(b.repl,1)} M$ of replacement capex is added at each end of life.`):L(`Ufuk, tasarım ömründen (${R.life} yıl) uzun ve yenileme yatırımı kapalı: sonuç iyimser.`,Tx`Horizon exceeds the design life (${R.life} yr) and replacement capex is off: the result is optimistic.`)):'';
   if(S.tab==='finance')plotFin(R);
@@ -85,6 +86,7 @@ function outReg(R){
    <div class="brk" style="margin-top:10px">${brk(L(`Zorunlu maddeler (${G.md}/${G.man})`,Tx`Mandatory items (${G.md}/${G.man})`),70*G.md/G.man,70)}${brk(L(`Önerilen maddeler (${G.rd}/${G.rec})`,Tx`Recommended items (${G.rd}/${G.rec})`),30*G.rd/G.rec,30)}</div>
    ${miss.length?`<h3 style="margin-top:16px">${L('Lisansı engelleyen eksikler','Gaps that block the licence')}</h3><ul class="notes" style="margin-top:8px">${miss.map(i=>li('t-bad',L(i.tr,i.en),L(i.dtr,i.den))).join('')}</ul>`:`<ul class="notes" style="margin-top:14px">${li('t-good',L('Tüm zorunlu maddeler tamam','All mandatory items are in place'))}</ul>`}
    ${G.months?`<p class="muted small" style="margin-top:12px">${L(`Kalan izin süreçleri için gerçekçi süre: en az ${G.months} ay. ITU koordinasyonu en uzun kalemdir; erken başlayın.`,Tx`Realistic lead time for the remaining permits: at least ${G.months} months. ITU coordination is the longest item; start early.`)}</p>`:''}</div>`;
+  outExtra('#out-compliance',[secRules(R)]);
   const bh=$('#bandHint');if(bh)bh.textContent=b?L(b.tr,b.en):L('Bant seçilmeden spektrum lisansı tamamlanmış sayılmaz.','The spectrum licence does not count as complete until a band is chosen.');
 }
 function outRisk(R){
@@ -106,13 +108,14 @@ function swList(R){
   if(R.x.mc.prob>=.8)str.push(L(`Monte Carlo: NPV pozitif olasılığı %${fmt(R.x.mc.prob*100,0)}`,Tx`Monte Carlo: ${fmt(R.x.mc.prob*100,0)}% chance of positive NPV`));else if(R.x.mc.prob<.5)weak.push(L(`Monte Carlo: NPV pozitif olasılığı yalnızca %${fmt(R.x.mc.prob*100,0)}`,Tx`Monte Carlo: only ${fmt(R.x.mc.prob*100,0)}% chance of positive NPV`));
   if(R.reg.miss)weak.push(L(`${R.reg.miss} zorunlu mevzuat maddesi eksik`,Tx`${R.reg.miss} mandatory compliance items missing`));
   const top=[...R.risk.list].sort((a,b)=>b.s-a.s)[0];if(top.s>=55)weak.push(L(`En yüksek risk: ${RISK()[top.k][0]} (${fmt(top.s,0)})`,Tx`Top risk: ${RISK()[top.k][0]} (${fmt(top.s,0)})`));
+  gateWhy(R).forEach(x=>weak.unshift(x[0]));
   return {rows,str,weak}}
 function outResults(R){
   const V=VERD()[R.verdict],A=(R.acts||actions(S,R)).slice(0,8),tabN={sustainability:L('Sürdürülebilirlik','Sustainability'),compliance:L('Mevzuat','Compliance'),finance:L('Finans','Finance'),mission:L('Görev','Mission'),engineering:L('Mühendislik','Engineering'),plan:L('Plan','Plan'),risk:L('Risk','Risk')};
   const {rows,str,weak}=swList(R);
-  $('#out-results').innerHTML=`<div class="card"><h3>${esc(S.m.name||L('Adsız proje','Untitled project'))}: ${V[0]} · <span class="num">${fmt(R.overall,1)} / 100</span></h3><p class="lead">${V[1]}</p>
+  $('#out-results').innerHTML=gateCard(R)+`<div class="card"><h3>${esc(S.m.name||L('Adsız proje','Untitled project'))}: ${V[0]} · <span class="num">${fmt(R.overall,1)} / 100</span></h3><p class="lead">${V[1]}</p>
    <div class="tbl"><table><thead><tr><th>${L('Bileşen','Component')}</th><th>${L('Skor','Score')}</th><th>${L('Ağırlık','Weight')}</th><th>${L('Katkı','Contribution')}</th></tr></thead><tbody>
-   ${rows.map(([k,n,v])=>`<tr><td>${n}</td><td class="n">${fmt(v,1)}</td><td class="n">${pct(WEIGHTS[k])}</td><td class="n">${fmt(v*WEIGHTS[k]/100,1)}</td></tr>`).join('')}
+   ${rows.map(([k,n,v])=>`<tr><td>${n}</td><td class="n">${fmt(v,1)}</td><td class="n">${pct(WEIGHTS[k])}</td><td class="n">${fmt(v*WEIGHTS[k]/100,1)}</td></tr>`).join('')}${capLine(R).map(([n,v])=>`<tr><td>${n}</td><td></td><td></td><td class="n">${v}</td></tr>`).join('')}
    <tr><td><b>${L('Genel','Overall')}</b></td><td></td><td></td><td class="n"><b>${fmt(R.overall,1)}</b></td></tr></tbody></table></div></div>
   ${R.flags.length?`<div class="card"><h3>${L('Tutarlılık uyarıları','Consistency warnings')}</h3><ul class="notes" style="margin-top:8px">${R.flags.map(f=>li('t-'+f.t,L(f.tr,f.en),tabN[f.tab])).join('')}</ul></div>`:''}
   <div class="card"><h3>${L('Öncelikli adımlar','Priority actions')}</h3><p class="lead">${L('Her adımın genel skora tek başına katkısı hesaplandı; en etkili olan en üstte.','Each action’s stand-alone gain to the overall score, most effective first.')}</p>
@@ -123,7 +126,7 @@ function outResults(R){
   const rp=$('#reportPre');if(rp.parentElement.open)rp.textContent=reportText(R);
 }
 function outCompare(){
-  const sc=S.scenarios,best=sc.length?Math.max(...sc.map(s=>s.sum.overall)):0;
+  scFix(S.scenarios);const sc=S.scenarios,best=sc.length?Math.max(...sc.map(s=>s.sum.overall)):0;
   $('#snapHint').textContent=L(`${sc.length}/${MAXSC} kayıt`,Tx`${sc.length}/${MAXSC} saved`);
   $('#out-compare').innerHTML=sc.length?`<div class="card"><div class="tbl"><table class="cmp"><thead><tr><th>${L('Tasarım','Design')}</th><th>${L('İrtifa','Altitude')}</th><th>${L('Eğim','Incl.')}</th><th>${L('Genel','Overall')}</th><th>${L('Sürd.','Sust.')}</th><th>${L('Finans','Finance')}</th><th>${L('Mevzuat','Compl.')}</th><th>${L('Dayan.','Resil.')}</th><th>NPV</th><th>IRR</th><th><span class="sr">${L('İşlem','Action')}</span></th></tr></thead><tbody>
    ${sc.map((s,i)=>`<tr><td><b>${esc(s.name)}</b>${s.sum.overall===best&&sc.length>1?` <span class="tag req">${L('en iyi','best')}</span>`:''}<br><span class="muted small">${esc(L(TYPES[s.type]?.tr,TYPES[s.type]?.en))} · ${esc(s.ts)}</span></td><td class="n">${s.sum.alt} km</td><td class="n">${fmt(s.sum.inc,1)}°</td><td class="n"><b>${fmt(s.sum.overall,1)}</b></td><td class="n">${fmt(s.sum.sus,0)}</td><td class="n">${fmt(s.sum.fin,0)}</td><td class="n">${fmt(s.sum.reg,0)}</td><td class="n">${fmt(s.sum.res,0)}</td><td class="n">${M(s.sum.npv)}</td><td class="n">${s.sum.irr==null?'–':pct(fmt(s.sum.irr*100,0))}</td><td class="acts2"><button class="btn sm" data-load="${i}">${L('Yükle','Load')}</button> <button class="btn sm" data-del="${i}" aria-label="${esc(L(`Sil: ${s.name}`,Tx`Delete: ${s.name}`))}">${L('Sil','Delete')}</button></td></tr>`).join('')}</tbody></table></div></div>`
@@ -133,8 +136,8 @@ function reportText(R){
   const ln='='.repeat(64),sb='-'.repeat(64),o=R.o,b=R.fin.base,T=R.T,K=RISK(),V=VERD()[R.verdict],x=[];
   x.push(ln,L('LEO İŞ MODELİ FİZİBİLİTE RAPORU','LEO BUSINESS MODEL FEASIBILITY REPORT'),ln,
    `${L('Proje','Project')}: ${S.m.name||'-'}`,`${L('İş modeli','Business model')}: ${L(T.tr,T.en)}`,`${L('Tarih','Date')}: ${new Date().toLocaleString(dLoc())}`,'',
-   `${L('GENEL SKOR','OVERALL SCORE')}: ${fmt(R.overall,1)}/100 - ${V[0]}`,V[1],'',
-   `  ${L('Sürdürülebilirlik','Sustainability')} (${pct(WEIGHTS.sus)}): ${fmt(R.sus.score,1)}`,`  ${L('Finans','Finance')} (${pct(WEIGHTS.fin)}): ${fmt(R.fin.score,1)}`,`  ${L('Mevzuat','Compliance')} (${pct(WEIGHTS.reg)}): ${fmt(R.reg.score,1)}`,`  ${L('Risk dayanıklılığı','Risk resilience')} (${pct(WEIGHTS.res)}): ${fmt(R.risk.res,1)}`,'',
+   `${L('GENEL SKOR','OVERALL SCORE')}: ${fmt(R.overall,1)}/100 - ${V[0]}`,V[1],...(R.gate.cap<100?[gateHead(R)+':',...gateWhy(R).map(x=>'   - '+x[0])]:[]),'',
+   `  ${L('Sürdürülebilirlik','Sustainability')} (${pct(WEIGHTS.sus)}): ${fmt(R.sus.score,1)}`,`  ${L('Finans','Finance')} (${pct(WEIGHTS.fin)}): ${fmt(R.fin.score,1)}`,`  ${L('Mevzuat','Compliance')} (${pct(WEIGHTS.reg)}): ${fmt(R.reg.score,1)}`,`  ${L('Risk dayanıklılığı','Risk resilience')} (${pct(WEIGHTS.res)}): ${fmt(R.risk.res,1)}`,...capLine(R).map(([n,v])=>`  ${n}: ${v}`),'',
    sb,L('1. GÖREV VE YÖRÜNGE','1. MISSION AND ORBIT'),sb,
    `${L('İrtifa','Altitude')}: ${altS(R)} km (${L('önerilen','recommended')} ${T.r[0]}-${T.r[1]} km)`,`${L('Eğim','Inclination')}: ${nf(R.inc)}°${o.isSSO?L(' (güneş eşzamanlı)',' (sun-synchronous)'):''}`,
    `${L('Uydu','Satellites')}: ${fmt(R.count,0)} x ${fmt(R.mass,0)} kg, ${L('tasarım ömrü','design life')} ${R.life} ${L('yıl','yrs')}${S.m.crewed?L(', mürettebatlı',', crewed'):''}`,
@@ -149,7 +152,7 @@ function reportText(R){
    `NPV (${pct(S.fin.discount)}): ${fmt(b.npv,1)} | IRR: ${b.irr==null?'-':pct(fmt(b.irr*100,1))} | ${L('Geri dönüş','Payback')}: ${b.payback==null?L('ufuk içinde yok','none within horizon'):fmt(b.payback,1)+L(' yıl',' yrs')} | ROI (${b.H} ${L('yıl','yr')}): ${b.roi==null?'-':pct(fmt(b.roi,0))}`,
    `${L('Kötümser NPV','Pessimistic NPV')}: ${fmt(R.fin.pess.npv,1)} | ${L('İyimser NPV','Optimistic NPV')}: ${fmt(R.fin.opt.npv,1)}`,'',
    `${L('Yıl','Year')}   ${L('Gelir','Revenue').padStart(9)} ${L('Gider','Cost').padStart(9)} ${taxCols(R).map(c=>c[0].padStart(13)+' ').join('')}${L('Net','Net').padStart(9)} ${L('Kümülatif','Cumul.').padStart(10)}`);
-  b.rows.forEach(r=>x.push(`${String(r.y).padStart(3)}   ${fmt(r.rev,1).padStart(9)} ${fmt(r.cost,1).padStart(9)} ${taxCols(R).map(c=>fmt(c[1](r),1).padStart(13)+' ').join('')}${fmt(r.net,1).padStart(9)} ${fmt(r.cum,1).padStart(10)}`));
+  b.all.forEach(r=>x.push(`${String(r.y).padStart(3)}   ${fmt(r.rev,1).padStart(9)} ${fmt(r.cost,1).padStart(9)} ${taxCols(R).map(c=>fmt(c[1](r),1).padStart(13)+' ').join('')}${fmt(r.net,1).padStart(9)} ${fmt(r.cum,1).padStart(10)}`));
   x.push('',sb,L('4. MEVZUAT','4. COMPLIANCE'),sb,`${L('Durum','Status')}: ${STAT()[R.reg.status][0]} (${L('zorunlu','mandatory')} ${R.reg.md}/${R.reg.man}, ${L('önerilen','recommended')} ${R.reg.rd}/${R.reg.rec})`);
   R.reg.items.forEach(i=>x.push(`   ${i.done?'[x]':'[ ]'} ${L(i.tr,i.en)}${i.m?L(' (zorunlu)',' (mandatory)'):''}`));
   x.push('',sb,L('5. RİSK','5. RISK'),sb,`${L('Ortalama risk','Average risk')}: ${fmt(R.risk.avg,0)}/100`);
@@ -176,7 +179,7 @@ function outEng(R){
     <tr><td><b>${L('Marj (gerekli 4,5 dB)','Margin (4.5 dB required)')}</b></td><td class="n"><b>${fmt(l.margin,1)} dB</b> <span class="pill ${l.margin>=3?'t-good':l.margin>=0?'t-warn':'t-bad'}">${l.margin>=3?L('yeterli','healthy'):l.margin>=0?L('sınırda','thin'):L('kapanmıyor','no link')}</span></td></tr>
     ${trow(L('3 dB marjla en yüksek hız','Highest rate with 3 dB margin'),fmt(l.maxRate,l.maxRate<10?1:0)+' Mbps')}${trow(L('Günlük indirilebilir veri (uydu başına)','Daily downlink volume (per satellite)'),fmt(l.gb,1)+' GB')}</tbody></table></div>`
    :`<ul class="notes">${li('t-warn',L('Frekans bandı seçilmedi','No frequency band chosen'),L('Bağlantı bütçesi için Mevzuat adımında bir bant seçin.','Choose a band in the Compliance step to get a link budget.'))}</ul>`;
-  $('#out-engineering').innerHTML=`<div class="card"><h3>${L('Kapsama sonucu','Coverage result')}</h3><div class="kpis" style="margin-top:10px">
+  $('#out-engineering').innerHTML=gateCard(R)+`<div class="card"><h3>${L('Kapsama sonucu','Coverage result')}</h3><div class="kpis" style="margin-top:10px">
     ${kpi(L('Ayak izi yarıçapı','Footprint radius'),fmt(c.foot,0),'km')}${kpi(L('Düzlem × uydu','Planes × satellites'),c.planes+' × '+c.spp)}${kpi(L('Anlık kapsama','Instantaneous coverage'),fmt(c.cov*100,0),'%')}${kpi(L('Sürekli şerit için','For a continuous street'),c.smin,L('uydu/düzlem','sats/plane'))}</div>
     <ul class="notes">${cn}</ul><p class="muted small" style="margin-top:8px">${L('Anlık kapsama, uyduların eğim bandında rastgele dağıldığı varsayımıyla kaba bir tahmindir.','Instantaneous coverage is a rough estimate that assumes satellites are spread randomly over the inclination band.')}</p></div>
   <div class="card"><h3>${L('Yer istasyonu teması','Ground station contact')} · <span class="num">${fmt(E.contact,0)} ${L('dk/gün','min/day')}</span></h3>
@@ -184,7 +187,7 @@ function outEng(R){
   <div class="card"><h3>${L('Bağlantı bütçesi','Link budget')}</h3>${bud}</div>
   <div class="card"><h3>${L('Güç bütçesi','Power budget')}</h3><div class="kpis" style="margin-top:10px">
     ${kpi(L('Panel gücü (ömür sonu)','Array power (end of life)'),fmt(p.psa,0),'W')}${kpi(L('Panel alanı','Array area'),fmt(p.area,2),'m²')}${kpi(L('Batarya','Battery'),fmt(p.batt,0),'Wh')}${kpi(L('Şarj çevrimi','Charge cycles'),fmt(p.cycles/1000,1),L('bin','k'))}${kpi(L('Güç sistemi kütlesi','Power system mass'),fmt(p.battKg+p.arrKg,1),'kg · '+pct(fmt(p.frac*100,0)))}</div>
-    <p class="muted small">${L(`Varsayımlar: ${fmt(R.o.eclMin,0)} dk gölge, %30 deşarj derinliği, yılda %2,5 hücre bozulması, 150 Wh/kg batarya, 2,8 kg/m² panel.`,Tx`Assumptions: ${fmt(R.o.eclMin,0)} min eclipse, 30% depth of discharge, 2.5% cell degradation a year, 150 Wh/kg battery, 2.8 kg/m² array.`)}</p></div>
+    <p class="muted small">${L(`Varsayımlar: ${fmt(E.sun?E.sun.eclMin:R.o.eclMin,0)} dk gölge, %30 deşarj derinliği, yılda %2,5 hücre bozulması, 150 Wh/kg batarya, 2,8 kg/m² panel.`,Tx`Assumptions: ${fmt(E.sun?E.sun.eclMin:R.o.eclMin,0)} min eclipse, 30% depth of discharge, 2.5% cell degradation a year, 150 Wh/kg battery, 2.8 kg/m² array.`)}</p></div>
   <div class="card"><h3>${L('Yakıt bütçesi','Propellant budget')}</h3><div class="kpis" style="margin-top:10px">
     ${kpi(L('Toplam Δv (%10 paylı)','Total Δv (10% margin)'),fmt(pr.dv,0),'m/s')}${kpi(L('Yakıt kütlesi','Propellant mass'),pr.m==null?'–':fmt(pr.m,1),'kg')}${kpi(L('Kütle oranı','Mass fraction'),pr.frac==null?'–':fmt(pr.frac*100,1),'%')}${kpi(L('Özgül itki','Specific impulse'),pr.isp||'–','s')}</div>
     <p class="muted small">${L(`İrtifa koruma ${fmt(pr.dvK,0)} m/s (${R.life} yıl), yörüngeden çıkış ${fmt(pr.dvD,0)} m/s, çarpışma önleme ${fmt(pr.dvC,0)} m/s.`,Tx`Station-keeping ${fmt(pr.dvK,0)} m/s (${R.life} yr), de-orbit ${fmt(pr.dvD,0)} m/s, collision avoidance ${fmt(pr.dvC,0)} m/s.`)} ${pr.isp?'':L('İtki sistemi seçilmedi; bu Δv karşılanamaz.','No propulsion selected; this Δv cannot be delivered.')}</p></div>`;
@@ -240,7 +243,7 @@ function reportExtra(R){
   const more=(h,b)=>{const t=textBlocks(b);if(t.length)x.push('',sb,h,sb,...(t[0]===''?t.slice(1):t))};
   more(L('11. PAZAR VE YATIRIM TURLARI','11. MARKET AND FUNDING ROUNDS'),[...mktBlocks(R),...fundBlocks(R)]);more(L('12. GÖRÜNTÜLEME PLANI','12. IMAGING PLAN'),imgBlocks(R));
   more(L("13. RİSK LİSTESİ","13. RISK REGISTER"),regBlocks(R));more(L('14. TÜM GİRDİLER','14. ALL INPUTS'),inputRows(R).map(([g,rows])=>[{t:'h',x:g},{t:'kpis',items:rows}]).flat());
-  more(L('15. EK BÜTÇELER VE BELİRSİZLİK','15. FURTHER BUDGETS AND UNCERTAINTY'),[...engSecs(R),secFin(R),secUnc(R)].filter(Boolean).flatMap(secRep));
+  more(L('15. EK BÜTÇELER VE BELİRSİZLİK','15. FURTHER BUDGETS AND UNCERTAINTY'),[...engSecs(R),...susMore(R),secRules(R),secFin(R),secUnc(R)].filter(Boolean).flatMap(secRep));
   if((S.plan.notes||'').trim())x.push('',sb,L('NOTLAR','NOTES'),sb,S.plan.notes.trim());
   return x;
 }

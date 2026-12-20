@@ -17,8 +17,8 @@ const ctx = {
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/ui/budgets.js'];
-const exportsList = 'Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js'];
+const exportsList = 'scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -378,7 +378,7 @@ function xlsxCalc(files) {
   return { C, g, names };
 }
 test('Excel dosyası: formüller sitenin hesabıyla aynı sonucu verir', () => {
-  const cases = [() => {}, s => Object.assign(s.fin, { tax: 25, loan: 20, rate: 8, term: 5, cgrow: 5, pgrow: -2, horizon: 12 }), s => Object.assign(s.fin, { tax: 25, loan: 900, rate: 0, term: 15, grant: 5, replace: false, altc: true }), s => { Object.assign(s.fin, { primary: 1, tax: 30, loan: 10, horizon: 20 }); s.m.life = 3; }, s => Object.assign(s.fin, { primary: .1, secondary: 0, gov: 0, data: 0, partner: 0 })];
+  const cases = [() => {}, s => Object.assign(s.fin, { tax: 25, loan: 20, rate: 8, term: 5, cgrow: 5, pgrow: -2, horizon: 12 }), s => Object.assign(s.fin, { tax: 25, loan: 900, rate: 0, term: 15, grant: 5, replace: false, altc: true }), s => { Object.assign(s.fin, { primary: 1, tax: 30, loan: 10, horizon: 20 }); s.m.life = 3; }, s => { Object.assign(s.fin, { pre: 4, vopex: 60, tax: 25, loan: 20, cgrow: 3 }); s.m.fail = 8; s.m.spare = 2; s.mkt.cash = s.mkt.on = true; Object.assign(s.mkt, { cac: 900 }); s.mkt.primary = { n: 80, win: 25, price: .4 }; }, s => { Object.assign(s.fin, { cntc: true, cntRef: 6, vopex: 100, pre: 2, altc: true, horizon: 15 }); s.m.fail = 20; s.m.life = 4; }, s => Object.assign(s.fin, { primary: .1, secondary: 0, gov: 0, data: 0, partner: 0 })];
   cases.forEach((f, i) => {
     const R = full(f), z = xlsxCalc(xlsxOpen(X.cashXlsx(R))); let n = 0;
     for (const [k, c] of Object.entries(z.C)) if (c.f) { const v = z.g(k); n++; if (typeof c.v === 'number') near(v, c.v, 1e-6 * Math.max(1, Math.abs(c.v)), `${i} ${k} ${c.f}`); else assert.equal(v, c.v, `${i} ${k}`); }
@@ -389,4 +389,73 @@ test('README’deki Planet Labs sınaması: gelir %88,1, gider %51,8', () => { /
   const rev = [131.209, 191.256, 220.696, 244.352, 307.727], eb = [-41.052, -56.801, -55.284, -10.627, 15.495], r0 = 113.168, g = r0 / 95.736 - 1;
   const R = X.cash({ ...X.defaults().fin, launch: 0, dev: 0, ground: 0, opex: r0 + 11.218, ins: 0, primary: r0 * (1 + g), secondary: 0, gov: 0, data: 0, partner: 0, growth: g * 100, ramp: 100, horizon: 5, replace: false }, null, 5).rows.slice(1);
   const acc = (f, a) => 100 - R.reduce((s, r, i) => s + Math.abs(f(r) / a[i] - 1), 0) * 20; near(acc(r => r.rev, rev), 88.1, 0.05); near(acc(r => r.op, rev.map((v, i) => v - eb[i])), 51.8, 0.05);
+});
+
+/* ---------- 4.0 ile gelen hesaplar ---------- */
+test('skor sınırı: hazır modellerin hiçbiri takılmaz; bağlantı 49, iki engel 34 ile sınırlar', () => {
+  for (const t of Object.keys(X.TYPES)) { const st = X.defaults(), T = X.TYPES[t]; Object.assign(st.m, { type: t, ...T.p }); ['launch', 'dev', 'ground', 'opex', 'ins', 'primary', 'secondary', 'gov', 'data', 'partner'].forEach((k, i) => st.fin[k] = T.f[i]); const R = X.compute(st); assert.equal(R.gate.cap, 100, t); assert.equal(R.overall, R.raw, t); }
+  const a = full(s => { s.eng.rate = 1e5; }), b = full(s => { s.eng.rate = 1e5; s.eng.pay = 1e4; });
+  assert.equal(a.gate.cap, 49); assert.ok(a.overall <= 49 && a.raw > 49); assert.equal(b.gate.cap, 34); assert.ok(b.overall <= 34);
+  near(a.sus.score, full(() => {}).sus.score, 1e-9); near(a.fin.score, full(() => {}).fin.score, 1e-9); assert.equal(X.gateWhy(b).length, 2);
+  assert.equal(full(s => { s.eng.rate = 1e5; s.reg.band = ''; }).gate.cap, 100); // bant seçilmemişse bağlantı sınırlamaz
+});
+test('eski kayıtlı tasarımın skoru bugünkü sınırla düzeltilir', () => {
+  const st = X.defaults(); st.eng.rate = 1e5; const l = [{ state: st, sum: { overall: 78 } }]; X.scFix(l); assert.equal(l[0].sum.overall, 49); assert.equal(l[0].sum.cap, 49);
+});
+test('arıza ve yedek: çalışan uydu payı elle hesapla aynı', () => {
+  near(X.availAt(1, 0, .1, 2), .81, 1e-12); near(X.availAt(2, 1, .1, 1), (.027 + 2 * .972) / 2, 1e-12); assert.equal(X.availAt(5, 0, 0, 3), 1);
+  near(X.availAt(190, 10, .06, 1), X.availAt(191, 10, .06, 1), .003, 'binom ile normal yaklaşım arasında sıçrama yok');
+  const a = full(s => { s.m.fail = 10; }), b = full(s => { s.m.fail = 10; s.m.spare = 3; }); assert.ok(a.fin.base.npv < full(() => {}).fin.base.npv && b.fin.base.rows[3].av > a.fin.base.rows[3].av && b.fin.base.capex > a.fin.base.capex);
+});
+test('geliştirme yılları: para önceden çıkar, NPV ilk harcama yılına indirgenir', () => {
+  const f = { launch: 10, dev: 20, ground: 10, opex: 0, ins: 0, primary: 20, secondary: 0, gov: 0, data: 0, partner: 0, growth: 0, ramp: 100, discount: 10, horizon: 3, pre: 2 }, r = X.cash(f, {}, 10);
+  assert.equal(String(r.all.map(x => x.y)), '-1,0,1,2,3'); near(r.all[0].net, -15, 1e-9); near(r.all[1].net, -25, 1e-9); near(r.npv, -15 - 25 / 1.1 + 20 / 1.1 ** 2 + 20 / 1.1 ** 3 + 20 / 1.1 ** 4, 1e-9); near(r.capex, 40, 1e-9);
+});
+test('gider ve müşteri: iş hacmiyle büyüyen pay, kazanma maliyeti yalnız yeni müşteriye', () => {
+  const f = { launch: 0, dev: 0, ground: 0, opex: 10, ins: 0, primary: 100, secondary: 0, gov: 0, data: 0, partner: 0, growth: 20, ramp: 100, discount: 10, horizon: 3 }, o = v => X.cash({ ...f, vopex: v }, {}, 10).rows.slice(1).map(r => r.op);
+  o(0).forEach(v => near(v, 10, 1e-9)); o(100).forEach((v, i) => near(v, 10 * 1.2 ** i, 1e-9)); near(o(50)[1], 11, 1e-9);
+  const st = X.defaults(); Object.assign(st.fin, { growth: 0, ramp: 100 }); Object.assign(st.mkt, { cac: 500, churn: 10 }); st.mkt.primary = { n: 100, win: 20, price: 1 }; for (const k of ['secondary', 'gov', 'data', 'partner']) st.mkt[k] = { n: 0, win: 10, price: 0 };
+  const a = X.mktAcq(st); near(a[0], 10, 1e-9); near(a[1], 1, 1e-9); // 20 müşteri × 0,5 M$; sonra yalnız kaybedilen %10
+});
+test('uydu sayısı: öğrenme eğrisi ve gelir payı', () => {
+  const f = { cntc: true, cntRef: 10, learn: 10, cntRev: 70, launch: 10, dev: 20, primary: 10, secondary: 0, gov: 0, data: 0, partner: 0 }, o = X.cntFin(f, 20);
+  near(o.launch, 20, 1e-9); near(o.dev, 10 + 10 * 2 * .9, 1e-9); near(o.primary, 17, 1e-9); assert.equal(X.cntFin(f, 10).dev, 20); assert.equal(X.cntFin({ ...f, cntc: false }, 20).launch, 10);
+});
+test('radyasyon: yayımlanmış değerlere yakın, levha kalınlaştıkça azalır', () => {
+  const D = (h, i, mm, y) => { const q = X.doseAt(h, i, mm); return ((q.trap + q.pole) * y + q.sun) / 1000; };
+  near(D(800, 98, 1, 10), 30, 3); near(D(800, 98, 4, 10), 3, 1); let p = 1e9; for (const mm of [.5, 1, 2, 4, 8]) { const v = D(600, 53, mm, 5); assert.ok(v < p); p = v; }
+  assert.ok(D(800, 53, 2, 5) > D(500, 53, 2, 5)); assert.equal(full(s => { s.m.alt = 1200; }).eng.dose.no, true);
+});
+test('geçiş saati: şafak–alacakaranlıkta gölge kısa, öğlen uzun', () => {
+  const e = t => { const R = full(s => { s.m.alt = 600; s.m.inc = 97.79; s.eng.ltan = t; }); return X.engCalc(X.S, R).sun; };
+  assert.equal(e(''), null); assert.ok(e('6').eclMin < 25 && e('12').eclMin > 34 && e('12').eclMin <= 36);
+});
+test('kamera ve bulut: elle hesap; Konya yazın açık, kışın bulutlu', () => {
+  const R = full(s => { s.m.alt = 500; Object.assign(s.img, { foc: 5, pix: 5, ap: 50, ang: 0, cloud: true, lat: 37.87, lon: 32.48 }); }), c = X.camCalc(X.S, R);
+  near(c.gsd, .5, 1e-9); near(c.dif, 1.22 * .55e-6 * 5e5 / .5, 1e-9); near(c.res, c.dif, 1e-12);
+  const q = X.cloudCalc(37.87, 32.48); assert.ok(q.m.every(v => v >= 0 && v <= 1) && [6, 7].includes(q.best) && [11, 0, 1].includes(q.worst)); assert.ok(X.cloudCalc(22, 25).avg < .35 && X.cloudCalc(-57, 20).avg > .8);
+});
+test('yere düşme riski ve fırlatma karbonu', () => {
+  const R = full(s => { s.m.mass = 5668; s.m.inc = 57; s.m.alt = 570; }), c = X.casCalc(X.S, R); near(1 / c.lo, 3200, 900, 'UARS'); assert.ok(c.hi > c.lo && c.st !== 'good');
+  assert.equal(X.casCalc(X.S, full(s => { s.m.mass = 10; })).st, 'good'); near(X.co2Of('Falcon 9'), 488.4 * .934, 1e-9);
+});
+test('ABD ve Fransa: maddeler ve çıkış süresi', () => {
+  const k = f => { const R = full(f); return R.reg.items.map(x => x.k); }, a = k(() => {}), b = k(s => { s.reg.us = s.reg.fr = true; }); assert.ok(!a.includes('fcc') && ['fcc', 'faa', 'los'].every(x => b.includes(x)));
+  const r = n => { const R = full(s => { s.reg.fr = true; s.m.count = n; s.m.life = 5; }); return X.dispRules(X.S, R)[0].lim; }; assert.deepEqual([r(10), r(100), r(1000)], [15, 5, 2]);
+});
+test('yörünge dosyaları: OMM geri okunur, OEM hızı konumla tutarlı', () => {
+  const R = full(s => { s.m.alt = 550; s.m.count = 3; s.eng.planes = 1; }), x = X.ommXml(R, 'A&B'), z = X.oemKvn(R, 'Çağrı'); assert.equal(x.split('</omm>').length - 1, 3); assert.ok(x.includes('A&amp;B-1')); near(+/<MEAN_MOTION>([\d.]+)/.exec(x)[1], 86400 / (R.o.period * 60), 1e-4);
+  const L = z.split('\n').filter(l => /^20\d\d-/.test(l)).map(l => l.split(' ').map(Number)), v = L[0].slice(4, 7); near(Math.hypot(...v), R.o.v, .01); near(Math.hypot(...L[0].slice(1, 4)), 6378.137 + 550, .01); assert.equal(L.length, 3 * 1441); assert.ok(!/[^\x00-\x7f]/.test(z));
+});
+test('takvim dosyası: kurallara uygun satırlar', () => {
+  const t = Date.UTC(2026, 11, 24, 3, 4, 5), s = X.icsOf([{ t0: t, t1: t + 6e5 }], { id: '1', place: 'Konya, Türkiye', title: () => 'ISS; en çok 45°, uzun ' + 'ş'.repeat(60), desc: () => 'a\nb' });
+  assert.ok(s.includes('DTSTART:20261224T030405Z') && s.includes('LOCATION:Konya\\, Türkiye') && s.includes('a\\nb')); for (const l of s.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l); assert.ok(s.replace(/\r\n /g, '').includes('ş'.repeat(60)));
+});
+test('en iyi tasarımı arama: listede geçilemeyen seçenekler kalır, bekleme uyduyla kısalır', () => {
+  const Q = X.scanRun(X.defaults()); assert.ok(Q.all.length >= 40 && Q.front.length >= 1); Q.front.forEach((a, i) => { assert.ok(!Q.all.some(b => b.s > a.s + .05 && b.x < a.x - 1e-6)); if (i) assert.ok(a.s > Q.front[i - 1].s && a.x >= Q.front[i - 1].x); });
+  assert.ok(X.waitSim(550, 97.6, 24, 6, 38, 10) < X.waitSim(550, 97.6, 4, 2, 38, 10)); assert.equal(X.waitSim(550, 10, 4, 1, 60, 10), 24);
+});
+test('geri al ve yinele', () => {
+  const st = X.defaults(); X.setS(st); Object.assign(X.UNDO, { past: [], next: [], cur: '', key: '', sh: null }); X.histTrack(); st.m.alt = 600; X.histTrack(); st.m.alt = 700; X.histTrack(); assert.equal(X.UNDO.past.length, 2); assert.equal(JSON.parse(X.UNDO.past[1]).m.alt, 600);
+  for (let i = 0; i < 100; i++) { st.m.alt = 700 + i + 1; X.histTrack(); } assert.equal(X.UNDO.past.length, 80); X.setS(X.S);
 });

@@ -14,7 +14,7 @@ const put = (f, s) => { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p
 const hashed = (f, s) => { const n = f.replace(/(\.\w+)$/, '.' + crypto.createHash('sha256').update(s).digest('hex').slice(0, 10) + '$1'); put(n, s); return n; };
 
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'LICENSE', 'NOTICE']) fs.cpSync(path.join(ROOT, f), path.join(OUT, f));
+for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml', '404.html', 'LICENSE', 'NOTICE']) fs.cpSync(path.join(ROOT, f), path.join(OUT, f));
 for (const d of ['data', 'docs/img', 'fonts', 'dist']) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
 // Adıyla sonradan istenen dosyalar yerinde kalır
 for (const f of ['js/data/history.js', ...fs.readdirSync(path.join(ROOT, 'js/i18n')).map(f => 'js/i18n/' + f)]) put(f, await min(read(f)));

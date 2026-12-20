@@ -114,6 +114,7 @@ flowchart TB
 | `js/data/land.js` | Coastlines for the globe and the ground track map |
 | `js/data/stars.js` | 5,044 stars, constellation lines and country borders (made by `tools/gokyuzu.mjs`) |
 | `js/data/history.js` | Timeline data, loaded on demand (made by `tools/gecmis.mjs`) |
+| `js/data/clouds.js` | Average monthly cloud cover on a 5° grid, from NASA POWER |
 | `js/data/pdf-font.js` | Font embedded for PDFs |
 | `js/i18n/` | Dictionaries: `de`, `fr`, `es`, `pt`, `fi` |
 | `js/tle/tle.js` | Tracking data: download, file reading, cache |
@@ -129,6 +130,7 @@ flowchart TB
 | `util.js` | DOM helpers, language, number and currency formatting |
 | `state.js` | Default project, merging, localStorage |
 | `calc.js` | Orbit, cash flow, scores, engineering budgets, Monte Carlo, schedule |
+| `plus.js` | Crossing time, command link, data storage, radiation dose, camera, clouds, falling debris, launch carbon, disposal rules, orbit and calendar files |
 | `biz.js` | Customers and market, funding rounds, imaging plan |
 | `spaceweather.js` | NOAA F10.7 solar flux: monthly measurements since 2007, cycle forecast, lifetime scaling |
 | `storm.js` | Density rise, altitude loss and position drift in a solar storm |
@@ -149,6 +151,10 @@ flowchart TB
 | `biz.js` | Market, funding and imaging cards |
 | `risks.js` | Risk register, matrix, CSV |
 | `budgets.js` | Mass, pointing, heat and data-delay cards, tax and loan table, uncertainty ranges, weight trial |
+| `extra.js` | Cards for the calculations in `plus.js`, and the notice that explains a limited score |
+| `scan.js` | Search for the best designs |
+| `undo.js` | Undo and redo |
+| `news.js` | What's new and the feedback link |
 | `fold.js` | Cards that open and close on phones |
 | `passes.js` | Pass prediction and your own ground stations |
 | `sky.js` | Sky map |
@@ -170,6 +176,7 @@ flowchart TB
 | File | Contents |
 |---|---|
 | `globe.js` | Three.js globe: SGP4 worker, layers, search, follow, time speed |
+| `links.js` | Links between your satellites and the data path to the ground |
 | `tiles.js` | Earth up close: ground imagery and night lights |
 | `space.js` | Stars, Milky Way, Sun, Moon, clouds, aurora, borders, constellations |
 | `touch.js` | Phone, tablet and keyboard control |
@@ -223,6 +230,8 @@ flowchart TB
 | `tests/browser.mjs` | Opens the built site in a real browser |
 | `sw.js` | Service worker for offline use |
 | `manifest.webmanifest` | App manifest |
+| `404.html` | Page for addresses that do not exist |
+| `CHANGELOG.md`, `.github/ISSUE_TEMPLATE/` | Release notes and the feedback form |
 | `vercel.json` | Vercel settings and security headers |
 | `.github/workflows/` | `test.yml` runs the tests, `veri.yml` refreshes the data |
 
@@ -303,6 +312,8 @@ $`F`$ is kept between 60 and 320. By default it is the average NOAA forecast fro
 
 The option **NOAA forecast, month by month** follows the flux through time instead. Past months use the measurements, later ones the forecast, and after it ends the month 11 years earlier. Each month uses up a part of the lifetime in proportion to that month's density. Fragments of real past events always use the measured months.
 
+**Crossing time.** For a circular Sun-synchronous orbit you can choose the local time at which the satellite crosses the equator northbound. The angle between the Sun and the orbital plane is followed through the year in 5° steps, and the longest eclipse of the year is used for power and heat. Imaging light follows the same time. If no time is chosen, the Sun is taken to lie in the orbital plane, which gives the longest possible eclipse.
+
 **Range.** The Risk step shows a low and a high value beside lifetime and collision odds. They combine these assumptions as independent factors: the band of the NOAA forecast (±20% without data), 1.5 for the area-to-mass ratio and 1.2 for the atmosphere model; and for collisions ±25% in body size, ±20% in the number of objects and ±25% in traffic. The shares are chosen, not measured.
 
 Values the code gives at a few altitudes (53° inclination where it matters):
@@ -334,6 +345,12 @@ Figures are yearly, over a horizon of 3 to 15 years.
 | Loan (optional) | Covers part of the investment; equal yearly payments. NPV and IRR are then on the owners' money |
 | Altitude and cost (optional) | Launch cost is divided by the relative lift capacity, $`1-0.00025\,(h-500)`$, and revenue moves by the percentage you enter per 100 km |
 | Replacement (optional) | Launch + half the development cost each time the design life ends |
+| Development years (optional) | Development and ground segment are spread evenly over 1 to 6 years, the last one being year 0. NPV is then discounted to the first year of spending |
+| Satellite count (optional) | The amounts are taken to be for a reference number of satellites. Launch cost is proportional to the count. Half of development is fixed; the other half is production and becomes cheaper by the percentage you enter at each doubling (Wright's learning curve). You choose the share of revenue that follows the count |
+| Failures (optional) | Each satellite is lost with the yearly probability you enter. Revenue follows the expected share of the planned satellites that still work, from the binomial distribution. Spares are in orbit from the start and age at the same rate |
+| Spares (optional) | Each costs one satellite's share of the launch and half its share of development |
+| Cost that grows (optional) | The chosen share of yearly cost moves with customer volume, without the effect of price changes |
+| Customer acquisition (optional) | New customers of each year × the acquisition cost in the market card |
 | NPV | Yearly cash flow at your discount rate |
 | IRR | Found by bisection |
 | Payback | The moment cumulative cash turns positive for good, interpolated within the year |
@@ -344,7 +361,7 @@ Figures are yearly, over a horizon of 3 to 15 years.
 | Base | × 1 | × 1 | as entered |
 | Optimistic | × 1.20 | × 0.95 | +5 points |
 
-All optional items start at zero, so older projects and share links give the same result as before. The Excel file repeats this table with cell formulas; a test recalculates them and compares the results with the site.
+All optional items start switched off, so older projects and share links give the same result as before. The Excel file repeats this table with cell formulas; a test recalculates them and compares the results with the site.
 
 The **sensitivity chart** moves one input at a time: revenue, investment and operating cost by ±20%, and growth by ±5 points.
 
@@ -360,6 +377,8 @@ The **market card** can fill in the revenue boxes: each source is reachable cust
 | Investment | +8% | 15% |
 | Operating cost | as entered | 12% |
 | Growth | as entered | 5 points |
+
+The four inputs are independent unless you enter a link between them. With a link of $`\rho`$, the deviations share one common factor, so low revenue tends to come together with cost overruns and slow growth.
 
 The launch can also fail. With the default 95% success rate, about one trial in twenty loses a year and pays for a new launch and half the development cost. The result gives the chance of a positive NPV and the 10th, 50th and 90th percentiles. The random seed is fixed, so the same project always gives the same answer.
 
@@ -407,9 +426,11 @@ m_p=m\left(1-e^{-\Delta v/(9.80665\,I_{sp})}\right)
 
 Specific impulse is 220 s for hydrazine, 250 s for green propellant and 1,500 s for electric propulsion.
 
+**Command link.** The same formula from the ground to the satellite, in the uplink part of the chosen band. You enter the station EIRP, the satellite G/T and the command rate. The 4.5 dB requirement is the same.
+
 ### Mass, pointing, heat and data delay
 
-These four cards do not change the scores. They raise a warning when the design does not add up.
+These four cards raise a warning when the design does not add up. Only the mass card can affect the score, through the [engineering limit](#scores).
 
 | Card | Method |
 |---|---|
@@ -418,11 +439,42 @@ These four cards do not change the scores. They raise a warning when the design 
 | **Heat** | The body is insulated and heat leaves through a radiator. Its area holds 35 °C in the hottest case; the temperature after the longest eclipse follows from the same area at 70% power, and a heater keeps 0 °C |
 | **Data delay** | Without links, the average wait until the next station pass. With links between satellites, data is passed from neighbour to neighbour to one that sees a station: 5 ms per relay, 8 kg and 40 W per terminal. Neighbours must see each other above 80 km |
 
+### Data, radiation, camera and clouds
+
+These cards do not change the scores. Data storage and the camera appear after you enter their values.
+
+| Card | Method |
+|---|---|
+| **Data storage** | Data rate while recording × recording time per orbit, compared with what the stations can receive in a day. The storage must hold the data from the longest gap between two contacts |
+| **Radiation dose** | Dose in silicon behind flat aluminium, from curves published by [NASA/MSFC](https://ntrs.nasa.gov/citations/20240008413) (trapped particles at solar maximum plus one large solar event). The trapped part, the outer-belt electrons near the poles and the solar protons are scaled separately with altitude and inclination. The growth of the polar part was set from a [published 800 km value](https://www.opensourcesatellite.org/downloads/KS-DOC-01250_SAMV71_Radiation_Test_Report.pdf) of about 30 krad in 10 years behind 1 mm; for 4 mm, where that report gives about 3 krad, the model gives 2.4. Take the result as right within a factor of 2 to 3. Nothing is computed above 1,000 km |
+| **Camera** | Ground pixel = altitude × pixel size ÷ focal length. Diffraction limit = 1.22 × 0.55 µm × altitude ÷ telescope diameter. The larger of the two counts, and it grows with the viewing angle |
+| **Clouds** | Average cloud cover of each month at the target, [NASA POWER](https://power.larc.nasa.gov/) 2001–2025, on a 5° grid. The average time to a clear image is the revisit time ÷ the clear share of the sky |
+
+### Falling debris and launch carbon
+
+**Falling debris.** The expected number of casualties is the area made dangerous by surviving pieces × the population density under the orbit ([NASA](https://ntrs.nasa.gov/api/citations/20170008876/downloads/20170008876.pdf)). That area is taken as proportional to mass and comes from two published re-entries: UARS (1 in 3,200) as the low value and ROSAT (1 in 2,000) as the high value. The result is compared with the usual limit of 1 in 10,000. Small satellites mostly burn up, so for them the value is too high.
+
+**Launch carbon.** Propellant mass × kilograms of CO₂ per kilogram: 0.934 for kerosene, 0.386 for solid propellant, 0.472 for N₂O₄/UDMH and 0 for hydrogen ([source](https://egusphere.copernicus.org/preprints/2026/egusphere-2026-3050/egusphere-2026-3050-supplement.pdf)). Propellant masses come from the rockets' Wikipedia pages. Production, soot and water vapour are not included.
+
+### Search for the best designs
+
+The search tries about eight altitudes in the range recommended for the business model and seven satellite counts, from a third to three times the current one. For each pair it picks the number of planes that gives the shortest daily wait without a satellite in view at the target latitude, up to 240 satellites. A design is listed if no other one has a higher score for the same or a smaller investment.
+
+### Files for other programs
+
+| File | Contents |
+|---|---|
+| OMM (XML) | Mean elements of up to 1,000 satellites, for programs that read SGP4 elements |
+| OEM | Position and speed each minute for one day, for up to 10 satellites |
+| ICS | The passes in the list as calendar events with a reminder 10 minutes before |
+
 ## Scores
 
 ```math
 \text{Overall}=0.40\,\text{Finance}+0.25\,\text{Compliance}+0.20\,\text{Sustainability}+0.15\,\text{Risk resilience}
 ```
+
+**Engineering limit.** The overall score cannot pass 49 if one of these is true, or 34 if two or more are: the link margin is negative, propellant takes more than half of the satellite mass, or the subsystems need more than 110% of it. The link counts only when a band is chosen. The four part scores stay as they are, and the site also shows the total without the limit. None of the nine ready-made business models reaches this limit.
 
 The verdict changes at 80, 65, 50 and 35 points.
 
@@ -441,7 +493,7 @@ The verdict changes at 80, 65, 50 and 35 points.
 | Solar cell efficiency (and water recycling if crewed) | 20 |
 | Carbon, reusable launch, propellant, brightness | 10, 10, 8, 7 |
 
-**Compliance (25%)** is 70 × the share of mandatory items done + 30 × the share of recommended items done. There are 8 mandatory and 7 recommended items. Earth observation adds a remote-sensing licence, and crewed missions add a safety certificate. **Operated from Türkiye** adds the roles of the Turkish Space Agency (TUA) and the telecom regulator (BTK) to the items, and two more mandatory items for satellite internet. It is information, not legal advice.
+**Compliance (25%)** is 70 × the share of mandatory items done + 30 × the share of recommended items done. There are 8 mandatory and 7 recommended items. Earth observation adds a remote-sensing licence, and crewed missions add a safety certificate. **Operated from Türkiye** adds the roles of the Turkish Space Agency (TUA) and the telecom regulator (BTK) to the items, and two more mandatory items for satellite internet. **Operated from the USA** adds the roles of the FCC and NOAA and two mandatory items: the FCC debris plan and the FAA payload review ([14 CFR 450.43](https://www.law.cornell.edu/cfr/text/14/450.43)). **Operated from France** adds the authorisation under the space operations act ([LOS](https://cnes.fr/en/projects/los)). Both also check the time limit for leaving orbit: 5 years for the [FCC](https://www.fcc.gov/space/faq-orbital-debris); in France 3 times the mission duration (1 to 25 years), 5 years from 100 satellites and 2 years from 1,000. It is information, not legal advice.
 
 **Trying other weights.** The Compare step lets you change the four weights and see whether the ranking of your saved designs changes. It also draws 1,000 random weightings (each 5–60%) and shows how often each design comes first. The project's own score always uses the weights above.
 
@@ -529,6 +581,19 @@ We ran the model on three real events and compared the share of fragments still 
 | Cosmos 1408 (2021) | 2.2 years | 19–22% | 3% | poor, far too high |
 
 The ranges come from five random seeds. Fragments fall according to the solar activity that was measured month by month after each event. The observed shares are counted from the re-entry dates in the CelesTrak catalogue. The interceptor masses and the Cosmos 1408 impact speed were never published, so those inputs are assumptions.
+
+**Could the atmosphere be the reason?** We compared the descent rates in the model with those of spent rocket bodies in the tracking data of 18 December 2026 (F10.7 of about 108). Their area-to-mass ratios are rough estimates from typical sizes and dry masses.
+
+| Rocket body | Altitude | Number | Measured (km a year) | Model (km a year) |
+|---|---:|---:|---:|---:|
+| SL-3 | 400 km | 5 | 13.9 | 10.3 |
+| SL-3 | 500 km | 7 | 5.0 | 3.6 |
+| SL-14 | 600 km | 48 | 0.44 | 0.69 |
+| SL-8 | 700 km | 10 | 0.36 | 0.67 |
+| SL-8 | 800 km | 45 | 0.21 | 0.32 |
+| SL-8 | 1,000 km | 149 | 0.08 | 0.04 |
+
+The model is within a factor of two at these altitudes, with no steady bias. Halving lifetimes at 400–500 km would bring Cosmos 1408 closer (11% instead of 22% after 2.2 years), but the model would then fall faster than the rocket bodies do. Changing the table at 700–900 km hardly moves the Fengyun-1C result. The gap therefore comes mostly from the shape and weight of the fragments, which differ from one event to another, and the model was left as it is.
 
 > [!WARNING]
 > Orbits are idealised circles, and masses are typical values for each class of object. The simulation is for education and illustration. It is not an operational conjunction analysis.
@@ -792,9 +857,9 @@ You need Node.js 18 or later. The site itself needs no packages. `npm install` b
 | Command | What it does |
 |---|---|
 | `npm run dev` | Serves the site at `localhost:5173` and reloads it when a file changes |
-| `npm test` | Runs the 70 unit tests |
+| `npm test` | Runs the 85 unit tests |
 | `npm run build` | Writes the single-file version to `dist/leo-imt.html` and the site to publish to `yayin/` |
-| `npm run test:site` | Opens `yayin/` in Chrome or Edge and runs the 6 browser tests |
+| `npm run test:site` | Opens `yayin/` in Chrome or Edge and runs the 8 browser tests |
 | `npm run veri` | Refreshes the tracking data in `data/` |
 | `node tools/gecmis.mjs satcat.csv` | Rebuilds the timeline from a CelesTrak `satcat.csv` you have downloaded |
 
@@ -802,9 +867,9 @@ Add `?nolive` to the address to switch off live reload.
 
 **What the tests cover**
 
-- *Calculations:* orbit, finance, file reading, breakup, cascade, sky, storms, disaster scenario and translations.
+- *Calculations:* orbit, finance, file reading, breakup, cascade, sky, storms, disaster scenario, radiation, failures, orbit files, undo and translations.
 - *Published files:* the security header matches the scripts, every outside address is allowed, local files exist, no global name is declared twice, the app can be installed, and the single-file build works.
-- *Browser:* every step on a computer and a phone, all seven languages, share links, the keyboard, the folding cards and the 3D globe, with the security headers switched on.
+- *Browser:* every step on a computer and a phone, all seven languages, share links, undo, the design search, the keyboard, the folding cards and the 3D globe, with the security headers switched on.
 
 **Automatic jobs on GitHub**
 

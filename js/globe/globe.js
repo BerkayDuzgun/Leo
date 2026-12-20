@@ -211,12 +211,12 @@ function disposeTree(g){g.traverse(o=>{o.geometry?.dispose?.();if(o.isInstancedM
 // Tasarlanan uyduların başlangıç anı sabittir (ekinoks, Görüntüleme hesabıyla aynı): aynı proje her açılışta aynı yerde ve aynı sonuçla çalışır
 const MINE_T0=Date.UTC(2026,2,20),MINE_N=600;
 function mineSats(R){ // takımuydunun dizilişi; afet senaryosu da aynı tanımı kullanır
-  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,big=R.count>MINE_N,nP=big?Math.min(planes,MINE_N):planes,spp=big?Math.min(Math.ceil(R.count/planes),Math.floor(MINE_N/nP)):Math.ceil(R.count/planes),n=Math.min(R.count,MINE_N),half=R.inc>80&&R.inc<100?2:1,out=[]; // büyük filoda her düzlemden eşit örnek alınır
-  for(let j=0,p=0;j<nP;j++,p=Math.floor(j*planes/nP))for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(20+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
+  const planes=R.count>1?clamp(R.eng?R.eng.con.planes:1,1,R.count):1,big=R.count>MINE_N,nP=big?Math.min(planes,MINE_N):planes,spp=big?Math.min(Math.ceil(R.count/planes),Math.floor(MINE_N/nP)):Math.ceil(R.count/planes),n=Math.min(R.count,MINE_N),half=R.inc>80&&R.inc<100?2:1,rn=raan0(S,R),out=[]; // büyük filoda her düzlemden eşit örnek alınır
+  for(let j=0,p=0;j<nP;j++,p=Math.floor(j*planes/nP))for(let s=0;s<spp&&out.length<n;s++)out.push({raan:(rn+p*360/planes/half)*D2R,u0:(s/spp*2*Math.PI)+p*.37,p});return {planes,half,sats:out}}
 function mineBuild(R){
   disposeTree(G.mine);G.mine.clear();const {planes,half,sats}=mineSats(R),a=RE+R.h;
   G.mineDef={a,e:R.o.e,inc:R.inc,t0:GL.t0??=MINE_T0,sats:sats.map((s,i)=>({...s,name:`${S.m.name||L('Uydu','Sat')}-${i+1}`}))};
-  for(let p=0;p<planes;p++){const raan=(20+p*360/planes/half)*D2R,pts=[];
+  for(let p=0;p<planes;p++){const raan=(raan0(S,R)+p*360/planes/half)*D2R,pts=[];
     for(let k=0;k<=180;k++){const q=ellPV(a,R.o.e,R.inc,raan,k/180*2*Math.PI,GL.t0,GL.t0);toS(q[0],q[1],q[2],G.tmp);pts.push(G.tmp.clone())}
     if(p<16)G.mine.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff7a4d,transparent:true,opacity:p?.45:.9})))}
   G.minePts.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(G.mineDef.sats.length*3),3));
@@ -315,7 +315,7 @@ function loop(now){
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
   G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
   G.camLight.position.copy(G.camera.position).sub(G.controls.target);G.camLight.intensity=GL.sim||G.kess?0:1.1; // gölgedeki yüzü de seçilsin
-  spaceFrame(now,sv);popFrame();mineFrame();
+  spaceFrame(now,sv);popFrame();mineFrame();linksFrame(now);
   if(G.kess)kessFrame(dtr);else if(GL.sim)simFrame(dtr);else if(G.insp)inspFrame(dtr);
   // seçili nesne ve takip
   if(G.sel&&Math.abs(CLK.t-G.selT)>Math.max(20e3,CLK.warp*1500))selLine(G.sel,hInfo(G.sel));
@@ -345,12 +345,14 @@ function globeSync(R){
   if(GL.lang!==S.lang){GL.lang=S.lang;const sq=$('#glSearch');sq.placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');sq.setAttribute('aria-label',sq.placeholder);$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
     G.canvas.setAttribute('aria-label',L('3B küre. Ok tuşları döndürür, artı ve eksi yaklaştırır, 0 genel görünüme döner, Enter ortadaki nesneyi seçer.','3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.'));fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
-  const key=[R.h,R.o.e,R.inc,R.count,S.eng.planes,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
-  if(key!==glKey){glKey=key;mineBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}
+  const key=[R.h,R.o.e,R.inc,R.count,S.eng.planes,S.eng.ltan,S.eng.isl,S.eng.elev,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
+  if(key!==glKey){glKey=key;mineBuild(R);linksBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}
   if(COARSE)$('#orbitLede').textContent=L('Yana kaydırınca döner, iki parmakla yaklaşırsınız. Rahat gezmek için tam ekranı açın; bir nesneye dokununca bilgisi çıkar.','Swipe sideways to rotate, pinch to zoom. Open full screen to explore freely; tap an object for details.')+' '+(TLE?L(`${fmt(tleAll().length,0)} nesne ${tleSrc()}.`,Tx`${fmt(tleAll().length,0)} objects ${tleSrc(1)}.`):L('Gerçek nesneler için Risk adımında takip verisini açın.','Turn on tracking data in the Risk step for real objects.'));
   else $('#orbitLede').textContent=TLE?L(`Sürükleyerek döndürün, tekerlekle imlecin olduğu yere yaklaşın. Bir nesneye tıklayın; çift tıklarsanız takip edilir. ${fmt(tleAll().length,0)} nesne ${tleSrc()}, SGP4 ile gerçek zamanlı yayılıyor.`,Tx`Drag to rotate, scroll to zoom where the cursor points. Click an object; double-click to follow it. ${fmt(tleAll().length,0)} objects ${tleSrc(1)}, propagated in real time with SGP4.`)
     :L('Sürükleyerek döndürün, tekerlekle yaklaşın. Gerçek nesneler için Risk adımında takip verisini açın.','Drag to rotate, scroll to zoom. Turn on tracking data in the Risk step for real objects.');
-  $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#f2c14e',L('Yüksek yörünge','High orbit')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')]].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+  $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#f2c14e',L('Yüksek yörünge','High orbit')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')],...(LNK.on?[['#7be0d6',L('Uydular arası bağlantı','Inter-satellite links')],['#ffd166',L('Verinin yere iniş yolu','Data path to the ground')]]:[])].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
 }
-addEventListener('libs-ready',globeInit);
+// Dar ekranda küre sayfanın altındadır: açılışı bekletmesin diye görünmeye yaklaşınca ya da sayfa boştayken kurulur
+addEventListener('libs-ready',()=>{if(!innerWidth||innerWidth>1020)return globeInit();let io,done=false;const go=()=>{if(done)return;done=true;io?.disconnect();globeInit()};try{io=new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:'500px'});io.observe($('#side'))}catch(e){return go()}
+  SPLASH.done.then(()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go(),1200))});
 addEventListener('libs-failed',()=>{GL.failed=true;if(LAST)plotOrbit(LAST)});

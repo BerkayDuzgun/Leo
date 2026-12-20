@@ -56,7 +56,7 @@ function plotOrbit(R){
     tr.push({type:'scatter3d',mode:'lines',x:X,y:Y,z:Z,line:{color:C[c][0],width:1.5},opacity:.55,hoverinfo:'skip'},
             {type:'scatter3d',mode:'markers',x:mx,y:my,z:mz,marker:{size:3,color:C[c][0]},text:tx,hoverinfo:'text'})});
   const planes=R.count>1?Math.min(12,R.eng?R.eng.con.planes:1):1,X=[],Y=[],Z=[],mx=[],my=[],mz=[];
-  for(let p=0;p<planes;p++){const raan=20+p*360/planes/(R.inc>80&&R.inc<100?2:1),[x,y,z]=orbPts(RE+R.h,R.inc,raan);X.push(...x,null);Y.push(...y,null);Z.push(...z,null);
+  for(let p=0;p<planes;p++){const raan=raan0(S,R)+p*360/planes/(R.inc>80&&R.inc<100?2:1),[x,y,z]=orbPts(RE+R.h,R.inc,raan);X.push(...x,null);Y.push(...y,null);Z.push(...z,null);
     const[px,py,pz]=orbPts(RE+R.h,R.inc,raan,1,.6+p*1.1);mx.push(px[0]);my.push(py[0]);mz.push(pz[0])}
   tr.push({type:'scatter3d',mode:'lines',x:X,y:Y,z:Z,line:{color:C.u[0],width:6},hoverinfo:'skip'},
           {type:'scatter3d',mode:'markers',x:mx,y:my,z:mz,marker:{size:6,color:C.u[0],symbol:'diamond'},text:`<b>${esc(C.u[1])}</b><br>${altS(R)} km · ${R.inc}°`,hoverinfo:'text'});
@@ -64,9 +64,9 @@ function plotOrbit(R){
   Plotly.react(el,tr,{scene:{xaxis:ax,yaxis:ax,zaxis:ax,aspectmode:'data',bgcolor:'rgba(0,0,0,0)',camera:{eye:{x:.82,y:.82,z:.52}},dragmode:'orbit'},showlegend:false,paper_bgcolor:'rgba(0,0,0,0)',margin:{l:0,r:0,t:0,b:0},hoverlabel:{font:{family:'IBM Plex Sans'}},uirevision:'keep'},{displayModeBar:false,responsive:true});
 }
 function finFig(R,pr){
-  const F=R.fin,k=CUR().r,ys=F.base.rows.map(r=>r.y),ink=pr?'#15223b':cssv('--ink'),mut=pr?'#5a667e':cssv('--muted'),line=pr?'#d6dde8':cssv('--line'),col=n=>pr?{bad:'#bf3a2b',good:'#1c8556',accent:'#e4572e'}[n]:cssv('--'+n);
-  const ln=(x,n,c,d)=>({type:'scatter',mode:'lines+markers',x:ys,y:x.rows.map(r=>+(r.cum*k).toFixed(2)),name:n,line:{color:c,width:d?1.5:3,dash:d||'solid'},marker:{size:d?4:6},hovertemplate:'%{y:.1f} '+cu()+'<extra>'+n+'</extra>'});
-  return {data:[{type:'bar',x:ys,y:F.base.rows.map(r=>+(r.net*k).toFixed(2)),name:L('Yıllık net (baz)','Annual net (base)'),marker:{color:mut,opacity:.35},hovertemplate:'%{y:.1f} '+cu()+'<extra></extra>'},
+  const F=R.fin,k=CUR().r,ys=F.base.all.map(r=>r.y),ink=pr?'#15223b':cssv('--ink'),mut=pr?'#5a667e':cssv('--muted'),line=pr?'#d6dde8':cssv('--line'),col=n=>pr?{bad:'#bf3a2b',good:'#1c8556',accent:'#e4572e'}[n]:cssv('--'+n);
+  const ln=(x,n,c,d)=>({type:'scatter',mode:'lines+markers',x:ys,y:x.all.map(r=>+(r.cum*k).toFixed(2)),name:n,line:{color:c,width:d?1.5:3,dash:d||'solid'},marker:{size:d?4:6},hovertemplate:'%{y:.1f} '+cu()+'<extra>'+n+'</extra>'});
+  return {data:[{type:'bar',x:ys,y:F.base.all.map(r=>+(r.net*k).toFixed(2)),name:L('Yıllık net (baz)','Annual net (base)'),marker:{color:mut,opacity:.35},hovertemplate:'%{y:.1f} '+cu()+'<extra></extra>'},
     ln(F.pess,L('Kötümser','Pessimistic'),col('bad'),'dot'),ln(F.opt,L('İyimser','Optimistic'),col('good'),'dot'),ln(F.base,L('Baz','Base'),col('accent'))],
    layout:{separators:{en:'.,',fr:', ',fi:', '}[S.lang]||',.',paper_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',plot_bgcolor:pr?'#ffffff':'rgba(0,0,0,0)',font:{color:ink,family:pr?'Arial':'IBM Plex Sans',size:12},margin:{l:64,r:10,t:8,b:36},
     xaxis:{title:{text:L('Yıl','Year'),font:{size:11,color:mut}},dtick:1,gridcolor:line,zeroline:false,fixedrange:true},yaxis:{ticksuffix:' '+cu(),gridcolor:line,zerolinecolor:ink,zerolinewidth:1.5,fixedrange:true},

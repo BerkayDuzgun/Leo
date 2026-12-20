@@ -1,0 +1,41 @@
+name: Problem or idea / Sorun ya da öneri
+description: Report a problem on the site or suggest an improvement. Sitedeki bir sorunu bildirin ya da öneri yazın.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Turkish. Anyone can read this page, so don't add personal or confidential information.
+        İngilizce ya da Türkçe yazabilirsiniz. Bu sayfayı herkes okuyabilir; kişisel ya da gizli bilgi eklemeyin.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about? / Konu nedir?
+      options:
+        - Something does not work / Bir şey çalışmıyor
+        - A result looks wrong / Bir sonuç yanlış görünüyor
+        - Text or translation / Metin ya da çeviri
+        - Idea / Öneri
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would you like? / Ne oldu ya da ne istersiniz?
+      description: For a problem, write the steps that lead to it. Sorun için, ona götüren adımları yazın.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Ne bekliyordunuz?
+      description: For a result that looks wrong, add the value you expected and its source. Yanlış görünen sonuçta beklediğiniz değeri ve kaynağını ekleyin.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser / Cihaz ve tarayıcı
+      placeholder: Windows 10, Chrome 143
+  - type: input
+    id: link
+    attributes:
+      label: Project link (optional) / Proje bağlantısı (isteğe bağlı)
+      description: The link from "Share with a link" contains your whole project. "Bağlantıyla paylaş" bağlantısı bütün projenizi içerir.

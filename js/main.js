@@ -10,7 +10,7 @@ function update(){
   stSync();mktSync(S);const R=LAST=compute(S);if(TLE)tleApply(R);R.eng=engCalc(S,R);R.plan=planCalc(S,R);R.x=extras(S,R);R.acts=actions(S,R);
   // score bar
   const tn=tone(R.overall);$('#ring').className='ring '+tn;$('#ringArc').setAttribute('stroke-dashoffset',157*(1-R.overall/100));countTo($('#ringVal'),R.overall);
-  $('#verdict').textContent=VERD()[R.verdict][0];
+  $('#verdict').textContent=VERD()[R.verdict][0]+(capOn(R)?' · '+L(`sınır ${R.gate.cap}`,Tx`limited to ${R.gate.cap}`):'');$('#verdict').title=capOn(R)?gateWhy(R).map(x=>x[0]).join('; '):'';
   const SB=[['sustainability',L('Sürdürülebilirlik','Sustainability'),R.sus.score],['finance',L('Finans','Finance'),R.fin.score],['compliance',L('Mevzuat','Compliance'),R.reg.score],['risk',L('Risk dayanıklılığı','Risk resilience'),R.risk.res]];
   if($('#subs').children.length!==SB.length)$('#subs').innerHTML=SB.map(([t])=>`<button class="sub" data-go="${t}"><span><small></small><b></b></span><div class="bar"><i style="width:0"></i></div></button>`).join('');
   SB.forEach(([,n,v],i)=>{const e=$('#subs').children[i];e.className='sub '+tone(v);e.querySelector('small').textContent=n;e.querySelector('b').textContent=fmt(v,0);e.querySelector('.bar i').style.width=clamp(v,0,100)+'%'}); // öğeler korunur ki çubuklar yumuşak kaysın
@@ -19,13 +19,15 @@ function update(){
   $('#facts').innerHTML=[...(R.ell?[[L('Yerberi – yeröte','Perigee – apogee'),altS(R)+' km'],[L('Dış merkezlik','Eccentricity'),fmt(o.e,4)]]:[]),[L('Periyot','Orbital period'),fmt(o.period,1)+L(' dk',' min')],[L('Hız','Velocity'),(R.ell?fmt(o.vA,2)+'–'+fmt(o.vP,2):fmt(o.v,2))+' km/s'],[L('Tur / gün','Revs / day'),fmt(o.revs,2)],[L('En uzun gölge','Max eclipse'),fmt(o.eclMin,1)+L(' dk',' min')],[L('Kapsama yarıçapı','Coverage radius'),fmt(o.cov,0)+' km'],[L('Enlem kapsaması','Latitude reach'),'±'+fmt(o.maxLat,1)+'°'],[L('SSO eğimi','SSO inclination'),fmt(o.sso,2)+'°'],[L('Düğüm kayması','Nodal drift'),fmt(o.prec,2)+L('°/gün','°/day')],[L('Doğal ömür','Natural lifetime'),'~'+fmtLife(o.decay)],[L('Güneş akısı F10.7','Solar flux F10.7'),fmt(R.F,0)+' sfu'],[L('İrtifa koruma','Station-keeping'),'~'+fmt(o.dvKeep,0)+L(' m/s/yıl',' m/s/yr')],[L('Yörüngeden çıkış Δv','De-orbit Δv'),'~'+fmt(o.dvDeorbit,0)+' m/s'],[TDENS?L('Nesne yoğunluğu (TLE)','Object density (TLE)'):L('Nesne yoğunluğu','Object density'),fmt(R.density,0)+' / 100']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $$('output[data-for]').forEach(e=>e.textContent=rngTxt(e.dataset.for,e.dataset.unit));
   const swi=$('#swInfo');if(swi)swi.textContent=swInfoText(S,R);
-  outMission(R);outSus(R);outFin(R);outReg(R);outRisk(R);outResults(R);outCompare();outEng(R);outEngX(R);outMap(R);outPlan(R);tleInfo(R);outFinX(R);outFinY(R);outUnc(R);outWeights();outMissionX(R);
-  outSoc();outConj(R);outAvoid(R);outDecay();outSky();outEvents();outGoal();outLaunch(R);outPasses();outMarket(R);outFund(R);outImaging();outKess();outRiskReg(R);outQuake();outStorm();checkFields();
-  if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});
+  TABS.forEach(t=>DIRTY.add(t));outConj(R);drawTab(S.tab);checkFields(); // karşılaşma hesabını küre ve raporlar da kullanır
   if(fs&&!fa.isConnected)($(fs)||$('#btnSnap'))?.focus({preventScroll:true});
   flashChanges();clearTimeout(plotT);plotT=setTimeout(()=>{if(GL.ready)globeSync(R);else if(GL.failed)plotOrbit(R)},GL.ready?60:0);
   scrollFocus();persist();
 }
+// Yalnızca açık olan adımın sonuçları çizilir; öbürleri açılınca çizilir (yavaş telefonlarda yazarken takılmayı önler)
+const DIRTY=new Set(),DRAW={mission:R=>{outMission(R);outMissionX(R)},engineering:R=>{outEng(R);outEngX(R);outMap(R);const g=$('#out-engineering>.gate');if(g)g.parentElement.prepend(g);outSky();outPasses();outImaging();outQuake()},sustainability:R=>outSus(R),
+  finance:R=>{outFin(R);outFinX(R);outFinY(R);outGoal();outLaunch(R);outMarket(R);outFund(R)},compliance:R=>outReg(R),risk:R=>{outRisk(R);tleInfo(R);outUnc(R);outSoc();outAvoid(R);outDecay();outEvents();outKess();outRiskReg(R);outStorm();if(AN.dirty)outAnalysis()},plan:R=>outPlan(R),results:R=>{outResults(R);outScan()},compare:()=>{outCompare();outWeights()}};
+function drawTab(t){if(!LAST||!DIRTY.delete(t))return false;DRAW[t](LAST);if(OPEN.size)$$('.panel details:not([open])').forEach(d=>{if(OPEN.has(dKey(d)))d.open=true});return true}
 // Yana kayan tablo ve cetveller klavyeyle de kaydırılabilsin (yalnızca taşanlar sekme sırasına girer)
 let sfT=0;function scrollFocus(){sfT=sfT||setTimeout(()=>{sfT=0;$$('.panel.on .tbl,.panel.on .rulerbox').forEach(e=>e.scrollWidth>e.clientWidth+1?e.tabIndex=0:e.removeAttribute('tabindex'))},300)}
 addEventListener('resize',scrollFocus);$$('.panel').forEach(e=>new MutationObserver(scrollFocus).observe(e,{childList:true,subtree:true}));document.addEventListener('toggle',scrollFocus,true);
@@ -49,7 +51,7 @@ document.addEventListener('change',e=>{if(e.target.matches('.lang'))setLang(e.ta
 function applyStatic(){
   document.documentElement.lang=S.lang;
   $$('[data-tr]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=L(e.dataset.tr,e.dataset.en)});
-  $('#langSel').innerHTML=langOpts();$('#langSel').setAttribute('aria-label',L('Dil','Language'));$('#btnHelp').title=L('Yardım','Help');$('#btnHelp').setAttribute('aria-label',L('Yardım','Help'));renderGloss();renderFaq();if(typeof rpRender==='function')rpRender();
+  $('#langSel').innerHTML=langOpts();$('#langSel').setAttribute('aria-label',L('Dil','Language'));$('#btnHelp').title=L('Yardım','Help');$('#btnHelp').setAttribute('aria-label',L('Yardım','Help'));renderGloss();renderFaq();renderNews();histBtn();if(typeof rpRender==='function')rpRender();
   document.title=L('Low Earth Orbit İ.M.T. · Uydu girişimleri için fizibilite aracı','Low Earth Orbit İ.M.T. · Feasibility tool for satellite ventures');
   $('#scorebar').setAttribute('aria-label',L('Skor özeti','Score summary'));stepNav();themeBtn();tabInk(true);const jb=$('#btnGlobeJump');if(jb)jb.textContent=jb.dataset.up?L('Yukarı ↑','Top ↑'):L('Küre ↓','Globe ↓');
 }
@@ -72,7 +74,7 @@ function showTab(t,fromHash){
   const tb=$(`#tab-${t}`),nv=$('#tabs');if(tb&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:tb.offsetLeft-nv.offsetLeft-(nv.clientWidth-tb.offsetWidth)/2,behavior:fromHash?'auto':'smooth'});
   tabInk();if(from)panelEnter(from,t);
   if(!fromHash&&!SHARED){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
-  if(t==='finance'&&LAST)plotFin(LAST);
+  const fresh=!!LAST&&DIRTY.has(t);if(fresh){drawTab(t);checkFields()}else if(t==='finance'&&LAST)plotFin(LAST);
   if(t==='risk'&&AN.dirty)outAnalysis();
   if(t==='risk'&&KES.dirty)outKess();
   if(t==='risk'&&SOC.dirty)outSoc();
@@ -89,7 +91,7 @@ let toastT;function toast(m,act){const t=$('#toast');t.textContent=m;if(act){con
 // Paylaşılan projeye bakarken ziyaretçinin kendi kaydı ve bağlantının kendisi de saklanır; yoksa geri alınca kaybolurdu.
 function undoable(msg,f){const prev=clone(S),sh=SHARED;let own=null,url='';if(sh)try{own=localStorage.getItem(KEY);url=location.href}catch(e){}
   f();toast(msg,[L('Geri al','Undo'),()=>{const lang=S.lang;S=prev;S.lang=lang;SHARED=sh;if(sh){clearTimeout(saveT);saveT=0;try{own==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,own);history.replaceState(null,'',url)}catch(e){}}renderAll();toast(L('Geri alındı.','Undone.'))}])}
-function renderAll(){stSync();shareBar();applyStatic();renderForms();showTab(S.tab,true);update()}
+function renderAll(){stSync();DIRTY.clear();shareBar();applyStatic();renderForms();showTab(S.tab,true);update()}
 
 /* ============ events ============ */
 function onInput(e){
@@ -98,9 +100,10 @@ function onInput(e){
   if(el.type==='radio'&&!el.checked)return;
   // Kutudaki sınırın dışındaki sayı hesaba sınır değeriyle girer; irtifa ve eğimin kendi uyarısı var
   if(el.type==='number'&&v!=null&&k!=='m.alt'&&k!=='m.inc'){if(el.min!==''&&v<+el.min)v=+el.min;if(el.max!==''&&v>+el.max)v=+el.max}
-  setP(k,v);if(k.startsWith('fin.fx.'))S.fin.fxDate='';S.example=false;
+  histIn(el,k);setP(k,v);if(k.startsWith('fin.fx.'))S.fin.fxDate='';S.example=false;
   if(k==='fin.altc'&&v)S.fin.altRef=Math.round(LAST.h); // maliyetler şu anki irtifa için girilmiş sayılır
-  if(['fin.cur','env.sw','m.ell','fin.altc','reg.tr'].includes(k)){if(k==='m.ell'&&v&&!(S.m.apo>S.m.alt))S.m.apo=Math.min(2000,nz(S.m.alt)+200);renderForms()}
+  if(k==='fin.cntc'&&v)S.fin.cntRef=LAST.count;
+  if(['fin.cur','env.sw','m.ell','fin.altc','fin.cntc','reg.tr','reg.us','reg.fr'].includes(k)){if(k==='m.ell'&&v&&!(S.m.apo>S.m.alt))S.m.apo=Math.min(2000,nz(S.m.alt)+200);renderForms()}
   if(k==='fin.lclass'&&LCL[v]){S.fin.ppk=LCL[v].ppk;renderForms()}
   if(k==='m.type'||k==='m.crewed'){if(e.type==='change'||el.type!=='radio')renderForms()}
   e.type==='change'?update():scheduleUpdate();
@@ -125,13 +128,15 @@ document.addEventListener('click',e=>{
   switch(b.id){
    
    case 'btnNew':undoable(L('Yeni proje açıldı. Kayıtlı senaryolar duruyor.','New project started. Saved scenarios are kept.'),()=>{if(SHARED){S.scenarios=mergeScenarios(keepOwn().list,S.scenarios).list;leaveShared()}newProject()});break;
-   case 'btnPreset':undoable(L('Tipik değerler dolduruldu.','Typical values filled in.'),()=>{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);if(S.mkt.on)mktSeed(S);S.example=false;renderForms();update();});break;
+   case 'btnPreset':undoable(L('Tipik değerler dolduruldu.','Typical values filled in.'),()=>{const t=TYPES[S.m.type];Object.assign(S.m,clone(t.p));['launch','dev','ground','opex','ins','primary','secondary','gov','data','partner'].forEach((k,i)=>S.fin[k]=t.f[i]);S.fin.cntRef=S.m.count;if(S.mkt.on)mktSeed(S);S.example=false;renderForms();update();});break;
    case 'btnSSO':S.m.inc=+LAST.o.sso.toFixed(2);S.example=false;renderForms();update();break;
-   case 'btnLaunch':S.fin.launch=+LAST.fin.launchEst.toFixed(1);S.example=false;renderForms();update();break;
+   case 'btnLaunch':S.fin.launch=launchIn(LAST.fin.launchEst,1);S.example=false;renderForms();update();break;
    case 'btnBestAlt':setAlt(S,LAST.x.best[0]);S.example=false;renderForms();update();break;
    case 'btnCanvas':canvasDraft();S.example=false;renderForms();update();toast(L('Boş kutular dolduruldu.','Empty boxes filled.'));break;
    case 'btnXlsx':saveFile(`leo-imt-${fileW('nakit','cash-flow')}-${slug()}.xlsx`,new Blob([cashXlsx(LAST)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));break;
    case 'btnCsv':saveFile(`leo-imt-${fileW('nakit','cash-flow')}-${slug()}.csv`,cashCsv(LAST),'text/csv');break;
+   case 'btnOmm':saveFile(`leo-imt-${fileW('yorunge','orbit')}-${slug()}-omm.xml`,ommXml(LAST,S.m.name||'SAT'),'application/xml');if(LAST.count>ORB_N)toast(L(`İlk ${fmt(ORB_N,0)} uydu yazıldı.`,Tx`The first ${fmt(ORB_N,0)} satellites were written.`));break;
+   case 'btnOem':saveFile(`leo-imt-${fileW('yorunge','orbit')}-${slug()}.oem`,oemKvn(LAST,S.m.name||'SAT'),'text/plain');if(LAST.count>OEM_N)toast(L(`İlk ${fmt(OEM_N,0)} uydu yazıldı.`,Tx`The first ${fmt(OEM_N,0)} satellites were written.`));break;
    case 'btnAi':askAi();break;
    case 'btnAiStop':aiCtl?.abort();break;
    case 'btnPdf':repMake('pdf');break;
@@ -152,7 +157,7 @@ $('#cmpIn').addEventListener('change',e=>readProject(e,p=>{const m=mergeScenario
 // Aynı proje iki sekmede açıksa arka plandaki sekme öndekinin kaydını izler (eski hâliyle üstüne yazmaz).
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||SHARED||document.hasFocus())return;try{const t=S.tab,l=S.lang;S=merge(defaults(),JSON.parse(e.newValue));S.tab=t;S.lang=l;renderAll();clearTimeout(saveT);saveT=0}catch(_){}});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t.startsWith('p='))return location.reload();if(TABS.includes(t)&&t!==S.tab)showTab(t,true)});
-const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis();outAvoid(LAST);outKess();outFund(LAST);outRiskReg(LAST);IMG.key='';outImaging()}};
+const reTheme=()=>{orbitKey='';if(LAST){if(!GL.ready)plotOrbit(LAST);if($('#gmap')){$('#gmap').closest('.card').remove();outMap(LAST)}if(S.tab==='finance')plotFin(LAST);outAnalysis();outAvoid(LAST);outKess();outFund(LAST);outRiskReg(LAST);IMG.key='';outImaging();if(S.tab==='results')outScan();else DIRTY.add('results')}};
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme);new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 
 /* ============ boot ============ */

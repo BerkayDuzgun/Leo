@@ -15,7 +15,7 @@ const heads = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(SITE, u === '/' ? 'index.html' : u); for (const h of heads) r.setHeader(h.key, h.value);
-  fs.readFile(f, (e, b) => e || !f.startsWith(SITE) ? r.writeHead(404).end() : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b));
+  fs.readFile(f, (e, b) => e || !f.startsWith(SITE) ? r.writeHead(404, { 'Content-Type': MIME['.html'] }).end(fs.readFileSync(path.join(SITE, '404.html'))) : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b));
 });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${srv.address().port}/`;
 const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
@@ -39,11 +39,19 @@ const tests = {
   'yedi dilin hepsi yüklenir; ?lang dili seçer ve temizlenir': async b => {
     const p = await page(b, { q: '?lang=tr' }); assert.equal(await p.evaluate(() => S.lang), 'tr');
     for (const l of ['de', 'fr', 'es', 'pt', 'fi', 'en']) { const o = await p.evaluate(async l => { Object.assign(S.fin, { tax: 25, loan: 10, altc: true }); S.m.ell = true; S.reg.tr = true; await setLang(l); for (let i = 0; i < 50 && S.lang !== l; i++) await new Promise(r => setTimeout(r, 50)); renderAll(); // dil geçişi canlandırmayla olur
-      return [S.lang, document.documentElement.lang, location.search, TABS.map(t => document.querySelector('#p-' + t).textContent).join(' ') + reportText(LAST)]; }, l); assert.deepEqual(o.slice(0, 3), [l, l, '']); assert.doesNotMatch(o[3], BAD, l); }
+      return [S.lang, document.documentElement.lang, location.search, TABS.map(t => { showTab(t); return document.querySelector('#p-' + t).textContent; }).join(' ') + reportText(LAST)]; }, l); assert.deepEqual(o.slice(0, 3), [l, l, '']); assert.doesNotMatch(o[3], BAD, l); }
     assert.deepEqual(p.errs, []); },
   'girdi hesabı değiştirir; paylaşım bağlantısı aynı projeyi açar': async b => {
     const p = await page(b), a = await p.evaluate(() => LAST.fin.base.npv); await p.evaluate(() => showTab('finance')); await p.click('#f-fin-launch', { clickCount: 3 }); await p.keyboard.type('30'); await p.keyboard.press('Tab'); await sleep(200);
     const [npv, hash] = await p.evaluate(async () => [LAST.fin.base.npv, await shareEncode(S)]); assert.ok(npv < a - 15); const q = await page(b, { q: '#p=' + hash }); assert.ok(Math.abs(await q.evaluate(() => LAST.fin.base.npv) - npv) < 1e-9); assert.deepEqual([...p.errs, ...q.errs], []); },
+  'geri al, yinele ve en iyi tasarımı arama': async b => {
+    const p = await page(b), alt = () => p.evaluate(() => S.m.alt), a = await alt(); await p.focus('#f-m-alt'); await p.$eval('#f-m-alt', e => e.select()); await p.keyboard.type('640'); await p.keyboard.press('Tab'); await sleep(200); assert.equal(await alt(), 640);
+    await p.click('#btnUndo'); assert.equal(await alt(), a); await p.click('#btnRedo'); assert.equal(await alt(), 640); await p.keyboard.down('Control'); await p.keyboard.press('z'); await p.keyboard.up('Control'); assert.equal(await alt(), a);
+    await p.evaluate(() => showTab('results')); await p.evaluate(() => document.querySelector('#scnRun').click()); await p.waitForSelector('[data-scn="0"]', { timeout: 30000 }); const h = await p.evaluate(() => { const q = SCN.rows.front.at(-1); document.querySelector(`[data-scn="${SCN.rows.front.length - 1}"]`).click(); return [q.h, q.n, q.s]; });
+    const o = await p.evaluate(() => [S.m.alt, S.m.count, LAST.overall]); assert.deepEqual(o.slice(0, 2), h.slice(0, 2)); assert.ok(Math.abs(o[2] - h[2]) < .5, `${o[2]} ${h[2]}`); await p.click('#btnUndo'); assert.equal(await alt(), a); assert.deepEqual(p.errs, []); },
+  'skor sınırı ekranda nedeniyle yazılır; olmayan adres 404 sayfasını gösterir': async b => {
+    const p = await page(b), o = await p.evaluate(() => { S.eng.rate = 1e5; renderForms(); update(); showTab('results'); return [LAST.overall, document.querySelector('#p-results .gate')?.innerText]; }); assert.equal(o[0], 49); assert.match(o[1], /link does not close/); assert.deepEqual(p.errs, []);
+    const q = await b.newPage(), r = await q.goto(BASE + 'yok/sayfa'); assert.equal(r.status(), 404); assert.match(await q.$eval('h1', e => e.textContent), /does not exist/); assert.ok(await q.$eval('a[href="/"]', e => e.getBoundingClientRect().height > 10)); },
   'klavye: içeriğe geç bağlantısı ve sekmeler': async b => {
     const p = await page(b); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.className), 'skip'); await p.keyboard.press('Enter'); assert.equal(await p.evaluate(() => document.activeElement.id), 'main');
     await p.focus('#tab-mission'); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => S.tab), 'engineering'); assert.deepEqual(p.errs, []); },
