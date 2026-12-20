@@ -14,7 +14,7 @@ function mktCalc(st,R){
   const M=st.mkt,f=st.fin,b=R.fin.base,seg=REVK.map(k=>{const q=M[k],n=nz(q.n),cust=n*clamp(nz(q.win),0,100)/100;return {k,n,win:nz(q.win),price:nz(q.price),cust,rev:mktRev(q),tam:n*nz(q.price)/1000}});
   const cust=seg.reduce((a,x)=>a+x.cust,0),rev=seg.reduce((a,x)=>a+x.rev,0),tam=seg.reduce((a,x)=>a+x.tam,0),churn=clamp(nz(M.churn),0,90)/100,cac=Math.max(0,nz(M.cac))/1000;
   const arpa=cust?rev/cust:0,gm=rev>0?clamp((rev-b.cost)/rev,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,pg=1+nz(f.pgrow)/100,ramp=clamp(nz(f.ramp),0,100)/100;
-  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam:0}});
+  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam/Math.pow(pg,i):0}});
   const be=R.x&&R.x.be;return {seg,cust,rev,tam,arpa,gm,ltv,cac,churn,ratio:cac?ltv/cac:null,back:arpa*gm>0?cac/(arpa*gm)*12:null,years,cacTot:years.reduce((a,y)=>a+y.cost,0),winBe:be!=null&&rev>0?be/rev:null,top:Math.max(0,...seg.map(x=>rev?x.rev/rev:0))}}
 
 /* ---------- yatırım turları ----------
@@ -62,8 +62,8 @@ let imgKey='',imgRes=null;
 function imgCalc(st,R){
   const q=st.img,lat=clamp(nz(q.lat),-90,90),lon=clamp(nz(q.lon),-180,180),size=clamp(nz(q.size),1,3000),sw=clamp(nz(q.swath),1,3000),ang=clamp(nz(q.ang),0,60),planes=clamp(Math.round(nz(st.eng.planes))||1,1,R.count),key=[lat,lon,size,sw,ang,q.day,R.h,R.inc,R.count,planes].join('|');
   if(key!==imgKey){imgRes=imgSim(st,R,{lat,lon,size,sw,ang,planes});imgKey=key}
-  const Q=imgRes,pd=R.eng?R.eng.st.reduce((s,x)=>s+x.passes,0):0,rev=Math.max(.1,nz(q.rev)); // pd: tek uydunun günlük yer istasyonu geçişi
-  return {...Q,latency:pd?24/pd/2:null,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
+  const Q=imgRes,I=R.eng&&R.eng.isl,wait=!I||I.wait==null?null:I.on&&I.ring?I.net+I.ms/6e4:I.wait,rev=Math.max(.1,nz(q.rev)); // wait: verinin yere iniş süresi (dk), mühendislik kartıyla aynı
+  return {...Q,latency:wait==null?null:wait/60,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
 function imgSim(st,R,{lat,lon,size,sw,ang,planes}){
   const q=st.img;
   const a=RE+R.h,n=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,reach=lookArc(R.h,ang)+sw/2/RE,spp=Math.ceil(R.count/planes),half=R.inc>80&&R.inc<100?2:1,sats=[];

@@ -609,7 +609,7 @@ On fragment growth, then, the model is somewhat pessimistic. The numbers of aban
 | Altitude loss | The normal daily loss multiplied by that rise |
 | Position drift | $`\tfrac34\,n\,\dot a\,t^2`$ |
 
-Once the drift passes 1 km, close-approach warnings are treated as unreliable and collision avoidance no longer lowers the debris risk on the card. The storm is assumed to stay at its peak the whole time, so results are near the upper limit.
+On an elliptical orbit the density rise is taken at perigee, where most of the drag acts. Once the drift passes 1 km, close-approach warnings are treated as unreliable and collision avoidance no longer lowers the debris risk on the card. The storm is assumed to stay at its peak the whole time, so results are near the upper limit.
 
 At 400 km the model gives a 4.9-fold rise in density for G5. In the May 2024 storm, the NRLMSISE-00 model showed up to a 6-fold rise at that altitude ([Parker and Linares](https://arxiv.org/abs/2406.08617)).
 
@@ -792,7 +792,7 @@ You need Node.js 18 or later. The site itself needs no packages. `npm install` b
 | Command | What it does |
 |---|---|
 | `npm run dev` | Serves the site at `localhost:5173` and reloads it when a file changes |
-| `npm test` | Runs the 67 unit tests |
+| `npm test` | Runs the 70 unit tests |
 | `npm run build` | Writes the single-file version to `dist/leo-imt.html` and the site to publish to `yayin/` |
 | `npm run test:site` | Opens `yayin/` in Chrome or Edge and runs the 6 browser tests |
 | `npm run veri` | Refreshes the tracking data in `data/` |

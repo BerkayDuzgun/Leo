@@ -132,7 +132,7 @@ function chDecay(R,W,th=TH_LIGHT,H=160){
   const T=R.T;it.push(['r',x(Math.max(200,T.r[0])),T0,x(Math.min(1200,T.r[1]))-x(Math.max(200,T.r[0])),B0-T0,{f:PAL.teal,o:.1}]);
   [[5,L('5 yıl (FCC 2024)','5 yr (FCC 2024)'),PAL.warn],[25,L('25 yıl (IADC)','25 yr (IADC)'),PAL.bad]].forEach(([v,t,c])=>it.push(['l',L0,y(v),R0,y(v),{s:c,lw:.9,d:[4,2]}],['t',R0,y(v)-3,t,{z:6.5,c,a:'r',b:1}]));
   const pts=[];for(let h=200;h<=1200;h+=10)pts.push([x(h),y(life(h))]);it.push(['pl',pts,{s:th.ink,lw:1.6}]);
-  const hh=clamp(R.h,200,1200);it.push(['c',x(hh),y(life(hh)),3.4,{f:PAL.accent}],['t',x(hh)-6,y(life(hh))-7,`${altS(R)} km · ${fmtLife(life(hh))}`,{z:7,c:PAL.accent,b:1,a:'r'}],['t',L0-30,8,L('yıl (log ölçek)','years (log scale)'),{z:6.3,c:th.muted}],['t',R0,B0+10,'km',{z:6.3,c:th.muted,a:'r'}]);
+  const hh=clamp(R.h,200,1200),lf=R.o.decay,off=Math.abs(Math.log(lf/life(hh)))>.2&&hh<900;it.push(['c',x(hh),y(lf),3.4,{f:PAL.accent}],['t',x(hh)+(off?7:-6),y(lf)+(off?2.5:-7),`${altS(R)} km · ${fmtLife(lf)}`,{z:7,c:PAL.accent,b:1,a:off?'l':'r'}],['t',L0-30,8,L('yıl (log ölçek)','years (log scale)'),{z:6.3,c:th.muted}],['t',R0,B0+10,'km',{z:6.3,c:th.muted,a:'r'}]);
   return {w:W,h:H,it}}
 // filo için birikimli çarpışma olasılığı (manevrasız)
 function chFleetP(R,W,th=TH_LIGHT,H=130){
@@ -224,7 +224,7 @@ function inputRows(R){const bl=v=>v==null||v===''?null:v,uu=(v,u)=>bl(v)==null?'
 function insights(R){
   const b=R.fin.base,F=R.fin,o=R.o,E=R.eng,X=R.x,cs=conjStats(R),A=R.acts||actions(S,R),nA=Math.min(5,A.length),g5=A.slice(0,nA).reduce((s,a)=>s+a.g,0),V=VERD()[R.verdict],nm=S.m.name||L('Proje','The project'),K=RISK(),G2=GRP();
   const rt=[...R.risk.list].sort((a,c)=>c.s-a.s)[0],yr=L('yıl','yr'),ys=L('yıl','yrs'),irr=b.irr==null?'–':pct(fmt(b.irr*100,1)),pb=b.payback==null?L(`${b.H} yıllık ufukta geri dönmüyor`,Tx`does not pay back within ${b.H} years`):L(`${fmt(b.payback,1)} yılda geri dönüyor`,Tx`pays back in ${fmt(b.payback,1)} years`);
-  const life=o.decay,rule=life<=5?L('görev sonrası 5 yıl kuralı itkisiz de sağlanıyor','the 5-year post-mission rule is met even without propulsion'):life<=25?L('25 yıl kuralı sağlanıyor; 5 yıl kuralı için aktif yörüngeden çıkış gerekiyor','the 25-year rule is met; the 5-year rule needs active de-orbit'):L('aktif yörüngeden çıkış zorunlu','active de-orbit is mandatory');
+  const life=R.sus.end,rule=life<=5?L('görev sonrası 5 yıl kuralı itkisiz de sağlanıyor','the 5-year post-mission rule is met even without propulsion'):life<=25?L('25 yıl kuralı sağlanıyor; 5 yıl kuralı için aktif yörüngeden çıkış gerekiyor','the 25-year rule is met; the 5-year rule needs active de-orbit'):L('aktif yörüngeden çıkış zorunlu','active de-orbit is mandatory');
   const sg=R.sus.groups.map(([k,arr,max])=>[k,arr.reduce((a,c)=>a+c[1],0),max]).sort((a,c)=>a[1]/a[2]-c[1]/c[2])[0];
   const rv=revParts(R),rt2=rv.reduce((a,p)=>a+p[1],0)||1,top=[...rv].sort((a,c)=>c[1]-a[1])[0],sens=[...F.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi)))[0],SN={rev:L('gelir','revenue'),capex:L('yatırım','capex'),opex:L('işletme gideri','operating cost'),growth:L('büyüme','growth')};
   const inBand=R.h>=R.T.r[0]&&R.h<=R.T.r[1],c=E.con,l=E.link,p=E.pow,pr=E.prop,Rg=R.reg,P=CJ.cur;
@@ -320,7 +320,7 @@ function repBlocks(R,imgs,app=true){
     {t:'bars',items:R.sus.groups.map(([k,arr,max])=>{const g=arr.reduce((a,c)=>a+c[1],0);return [G2[k],g,max,sTone(g/max*100),`${fmt(g,1)} / ${max}`]})},
     {t:'table',cols:[[L('Ölçüt','Criterion'),.56],[L('Grup','Group'),.24],[L('Puan','Points'),.2,'r']],rows:R.sus.groups.flatMap(([k,arr])=>arr.map(([i,g,m])=>[L(SL[i][0],SL[i][1]),G2[k],{v:`${fmt(g,1)} / ${m}`,t:g>=m?'good':g>0?'warn':'bad',b:1}]))},
     {t:'notes',items:R.flags.filter(x=>x.tab==='sustainability').map(x=>[x.t,L(x.tr,x.en)])},
-    {t:'h',x:L('Yörüngeden çıkış kuralları','De-orbit rules')},{t:'table',cols:[[L('Kural','Rule'),.4],[L('Sınır','Limit'),.15,'r'],[L('Doğal ömür','Natural lifetime'),.2,'r'],[L('İtkisiz durum','Without propulsion'),.25,'r']],rows:[['FCC (2024)',5],['IADC',25]].map(([n,y])=>[n,y+' '+ys,fmtLife(o.decay),o.decay<=y?{v:L('sağlanıyor','met'),t:'good',b:1}:{v:L('aktif çıkış gerekir','active de-orbit needed'),t:'warn',b:1}])},
+    {t:'h',x:L('Yörüngeden çıkış kuralları','De-orbit rules')},{t:'table',cols:[[L('Kural','Rule'),.4],[L('Sınır','Limit'),.15,'r'],[L('Doğal ömür','Natural lifetime'),.2,'r'],[L('İtkisiz durum','Without propulsion'),.25,'r']],rows:[['FCC (2024)',5],['IADC',25]].map(([n,y])=>[n,y+' '+ys,fmtLife(R.sus.end),R.sus.end<=y?{v:L('sağlanıyor','met'),t:'good',b:1}:{v:L('aktif çıkış gerekir','active de-orbit needed'),t:'warn',b:1}])},
     ...(()=>{const q=(R.acts||actions(S,R)).filter(a=>a.tab==='sustainability');return q.length?[{t:'h',x:L('İyileştirme fırsatları','Improvement opportunities')},{t:'table',cols:[[L('Adım','Action'),.75],[L('Genel skora katkı','Overall score gain'),.25,'r']],rows:q.map(a=>[L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}]:[]})());
   // 4 Finans
   const P3=FINP(),sc=[[L('Kötümser','Pessimistic'),F.pess,L('gelir −%25, yatırım +%20, büyüme −5 puan','revenue −25%, capex +20%, growth −5 pts')],[L('Baz','Base'),b,L('girilen değerler','your inputs')],[L('İyimser','Optimistic'),F.opt,L('gelir +%20, yatırım −%5, büyüme +5 puan','revenue +20%, capex −5%, growth +5 pts')]];

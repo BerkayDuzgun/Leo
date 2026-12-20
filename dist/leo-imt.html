@@ -1198,7 +1198,7 @@ function stmRho(h,T){ // göreli kütle yoğunluğu (g/cm³ ölçeğinde)
   for(const [n,m,al] of [[3.7e11,28.01,0],[4.7e10,32,0],[7.6e10,16,0],[3.4e7,4,-.38]]){const y=m*g*1000/(s*8.314*T);o+=n*m*Math.pow((1-a)/(1-a*Math.exp(-s*z)),1+al+y)*Math.exp(-s*y*z)}return o}
 const stmRatio=(h,kp,F=140)=>{const T=stmTinf(F);return stmRho(h,T+stmDT(kp))/stmRho(h,T)};
 function stormCalc(R,lv,days){
-  const o=R.o,k=stmRatio(R.h,STM_KP[lv],R.F),q=60/(o.decay*365.25)*1000,loss=q*k*days,extra=loss-q*days; // q: sakin günde alçalma (m/gün), dvKeep ile aynı 60 km ölçüsü
+  const o=R.o,k=stmRatio(R.ell?o.per:R.h,STM_KP[lv],R.F),q=60/(o.decay*365.25)*1000,loss=q*k*days,extra=loss-q*days; // q: sakin günde alçalma (m/gün), dvKeep ile aynı 60 km ölçüsü
   const n=2*Math.PI/(o.period*60),slip=.75*n*((q*(k-1)/1000)/86400)*(days*86400)**2; // beklenmeyen alçalmanın yol açtığı konum kayması (km)
   const dv=.5*o.v*1000*(extra/1000)/o.a,isp=ISP[S.sus.prop]||0,kg=isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null,cyc=STM_DAYS[lv]/11*R.life;
   return {lv,k,q,loss,extra,slip,dv,kg,isp,cyc,left:o.decay*365.25/k}}
@@ -1221,7 +1221,7 @@ function mktCalc(st,R){
   const M=st.mkt,f=st.fin,b=R.fin.base,seg=REVK.map(k=>{const q=M[k],n=nz(q.n),cust=n*clamp(nz(q.win),0,100)/100;return {k,n,win:nz(q.win),price:nz(q.price),cust,rev:mktRev(q),tam:n*nz(q.price)/1000}});
   const cust=seg.reduce((a,x)=>a+x.cust,0),rev=seg.reduce((a,x)=>a+x.rev,0),tam=seg.reduce((a,x)=>a+x.tam,0),churn=clamp(nz(M.churn),0,90)/100,cac=Math.max(0,nz(M.cac))/1000;
   const arpa=cust?rev/cust:0,gm=rev>0?clamp((rev-b.cost)/rev,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,pg=1+nz(f.pgrow)/100,ramp=clamp(nz(f.ramp),0,100)/100;
-  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam:0}});
+  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam/Math.pow(pg,i):0}});
   const be=R.x&&R.x.be;return {seg,cust,rev,tam,arpa,gm,ltv,cac,churn,ratio:cac?ltv/cac:null,back:arpa*gm>0?cac/(arpa*gm)*12:null,years,cacTot:years.reduce((a,y)=>a+y.cost,0),winBe:be!=null&&rev>0?be/rev:null,top:Math.max(0,...seg.map(x=>rev?x.rev/rev:0))}}
 
 /* ---------- yatırım turları ----------
@@ -1269,8 +1269,8 @@ let imgKey='',imgRes=null;
 function imgCalc(st,R){
   const q=st.img,lat=clamp(nz(q.lat),-90,90),lon=clamp(nz(q.lon),-180,180),size=clamp(nz(q.size),1,3000),sw=clamp(nz(q.swath),1,3000),ang=clamp(nz(q.ang),0,60),planes=clamp(Math.round(nz(st.eng.planes))||1,1,R.count),key=[lat,lon,size,sw,ang,q.day,R.h,R.inc,R.count,planes].join('|');
   if(key!==imgKey){imgRes=imgSim(st,R,{lat,lon,size,sw,ang,planes});imgKey=key}
-  const Q=imgRes,pd=R.eng?R.eng.st.reduce((s,x)=>s+x.passes,0):0,rev=Math.max(.1,nz(q.rev)); // pd: tek uydunun günlük yer istasyonu geçişi
-  return {...Q,latency:pd?24/pd/2:null,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
+  const Q=imgRes,I=R.eng&&R.eng.isl,wait=!I||I.wait==null?null:I.on&&I.ring?I.net+I.ms/6e4:I.wait,rev=Math.max(.1,nz(q.rev)); // wait: verinin yere iniş süresi (dk), mühendislik kartıyla aynı
+  return {...Q,latency:wait==null?null:wait/60,rev,want:Q.mean==null?null:Math.ceil(R.count*Q.mean/rev)}}
 function imgSim(st,R,{lat,lon,size,sw,ang,planes}){
   const q=st.img;
   const a=RE+R.h,n=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*n*ci,we=7.2921159e-5,reach=lookArc(R.h,ang)+sw/2/RE,spp=Math.ceil(R.count/planes),half=R.inc>80&&R.inc<100?2:1,sats=[];
@@ -1308,6 +1308,7 @@ function cleanProject(p){
   const pick=(o,k,set,def)=>{if(!set.includes(o[k]))o[k]=def};
   pick(s,'lang',Object.keys(LANGS),'en');pick(s,'tab',['mission','engineering','sustainability','finance','compliance','risk','plan','results','compare'],'mission');
   pick(s.m,'type',Object.keys(TYPES),'eo');if(s.m.count!=null)s.m.count=clamp(Math.round(s.m.count),1,MAXN);pick(s.sus,'prop',Object.keys(PROP),'none');pick(s.fin,'cur',['USD','EUR','TRY'],'USD');pick(s.fin,'lclass',Object.keys(LCL),'ride');pick(s.eng,'point',Object.keys(ADC),'std');pick(s.eng,'coat',Object.keys(COAT),'white');pick(s.reg,'band',['',...Object.keys(BANDS)],'');
+  for(const k of ['growth','pgrow','cgrow'])if(s.fin[k]!=null)s.fin[k]=clamp(s.fin[k],-50,500);
   for(const k in s.fin.fx)if(!(s.fin.fx[k]>0))s.fin.fx[k]=d.fin.fx[k];
   s.env.sw=s.env.sw.replace(/[^a-z0-9]/gi,'')||'auto';if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(s.plan.launch))s.plan.launch='';
   s.eng.cst=cst.slice(0,12).map(cleanStation).filter(Boolean);
@@ -6085,7 +6086,7 @@ function riskReg(R){ // → [{k,cat,n,l,i,p,loss,why,mit,trig}], öneme göre s�
   if(R.cas){A('small','space',L('İzlenemeyen parça isabeti (1–10 cm)','Hit by an untracked piece (1–10 cm)'),pL(R.cas.p1),one,R.cas.p1,R.cas.p1*sat,L(`Bu parçalar yerden izlenemez, manevrayla kaçınılamaz. Filonuzun görev boyunca isabet alma olasılığı ${sci(R.cas.p1)}.`,Tx`These pieces cannot be tracked or avoided. Probability of a hit on your fleet over the mission: ${sci(R.cas.p1)}.`),L('Kritik birimleri uydunun uçuş yönüne dönük olmayan yüzüne koyun, zırh ve yedekli kablolama kullanın.','Place critical units away from the direction of flight; use shielding and redundant wiring.'),L('Açıklanamayan ani yönelim ya da güç değişimi','An unexplained sudden attitude or power change'));
     env('cascade',4,L('İrtifanızın ±100 km yakınında yeni bir parçalanma','A new break-up within ±100 km of your altitude'));
     const pt=cs.pLife*(1-Math.exp(-R.cas.R));A('liab','space',L('Parçalarınızın başkasına çarpması','Your fragments hitting others'),pL(pt),5,pt,null,L(`Çarpışmanız olursa parçalarının yeni bir çarpışmaya yol açma olasılığı ${sci(1-Math.exp(-R.cas.R))}; görev boyu birleşik olasılık ${sci(pt)}. Uzayda kusur varsa fırlatan devlet sorumludur ve size döner.`,Tx`If you collide, your fragments cause another collision with probability ${sci(1-Math.exp(-R.cas.R))}; combined over the mission ${sci(pt)}. In space the launching state is liable when at fault and will turn to you.`),L('Üçüncü taraf sigortası alın, manevra kararlarını kaydedin, pasivasyon ve yörüngeden çıkışı taahhüt edin.','Carry third-party insurance, log manoeuvre decisions and commit to passivation and de-orbit.'),L('Sigorta teminatı lisans şartının altında kalır','Insurance cover falls below the licence condition'))}
-  const badD=!R.sus.act&&R.o.decay>5;A('disposal','space',L('Görev sonunda yörüngeden çıkamama','Failure to de-orbit'),badD?5:R.o.decay<=5?1:R.sus.hasProp?2:4,4,null,null,L(`Doğal ömür ${fmtLife(R.o.decay)}; kural 5 yıl. ${R.sus.act?'Çıkış planı var':S.sus.deorbit?'Çıkış planı uygulanamaz':'Çıkış planı yok'}${R.sus.hasProp?'':', itki yok'}.`,Tx`Natural lifetime ${fmtLife(R.o.decay)}; the rule is 5 years. ${R.sus.act?Tx('A de-orbit plan exists'):S.sus.deorbit?Tx('The de-orbit plan is not feasible'):Tx('No de-orbit plan')}${R.sus.hasProp?'':Tx(', no propulsion')}.`),L('Yakıtın çıkış payını kilitleyin, yedek olarak sürükleme yelkeni ekleyin.','Lock the propellant reserved for de-orbit and add a drag sail as backup.'),L('Kalan yakıt çıkış payının %120’sinin altına iner','Remaining propellant falls below 120% of the de-orbit reserve'));
+  const badD=!R.sus.act&&R.sus.end>5;A('disposal','space',L('Görev sonunda yörüngeden çıkamama','Failure to de-orbit'),badD?5:R.sus.end<=5?1:R.sus.hasProp?2:4,4,null,null,L(`Doğal ömür ${fmtLife(R.sus.end)}; kural 5 yıl. ${R.sus.act?'Çıkış planı var':S.sus.deorbit?'Çıkış planı uygulanamaz':'Çıkış planı yok'}${R.sus.hasProp?'':', itki yok'}.`,Tx`Natural lifetime ${fmtLife(R.sus.end)}; the rule is 5 years. ${R.sus.act?Tx('A de-orbit plan exists'):S.sus.deorbit?Tx('The de-orbit plan is not feasible'):Tx('No de-orbit plan')}${R.sus.hasProp?'':Tx(', no propulsion')}.`),L('Yakıtın çıkış payını kilitleyin, yedek olarak sürükleme yelkeni ekleyin.','Lock the propellant reserved for de-orbit and add a drag sail as backup.'),L('Kalan yakıt çıkış payının %120’sinin altına iner','Remaining propellant falls below 120% of the de-orbit reserve'));
   env('drag',R.sus.hasProp?2:4,L('F10.7 > 200 sfu ya da jeomanyetik fırtına','F10.7 > 200 sfu or a geomagnetic storm'));env('radiation',3,L('Bir haftada ikiden çok beklenmedik yeniden başlatma','More than two unexpected resets in a week'));env('ao',2,L('Panel gücünde yılda %4’ten çok düşüş','Array power falls by more than 4% a year'));env('thermal',3,L('Batarya sıcaklığı sınırına 5 °C yaklaşır','Battery temperature within 5 °C of its limit'));env('comms',4,L('Başka bir operatörden parazit bildirimi','Interference notice from another operator'));
   if(E.link)A('link','tech',L('Veri indirme bağlantısı','Data downlink'),E.link.margin<0?5:E.link.margin<3?3:1,3,null,null,L(`Bağlantı marjı ${fmt(E.link.margin,1)} dB (en az 3 dB önerilir).`,Tx`Link margin ${fmt(E.link.margin,1)} dB (3 dB or more is advised).`),L('Veri hızını düşürün, anteni büyütün ya da yer istasyonu ekleyin.','Lower the data rate, use a larger antenna or add ground stations.'),L('Aktarım hatası %1’i geçer','Transfer errors above 1%'));
   return o.map(r=>({...r,s:r.l*r.i,lv:rLv(r.l,r.i)})).sort((a,x)=>x.s-a.s||(x.loss||0)-(a.loss||0)).map((r,i)=>({...r,id:i+1}))}
@@ -6116,7 +6117,7 @@ document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;if
 /* ---------- ortak çizim ----------
    Bölüm: {h, lead, k:[[ad, değer, birim, ton]], cols, rows, n:[[ton, başlık, açıklama]], p} */
 const secWeb=s=>`<div class="card"><h3>${s.h}</h3>${s.lead?`<p class="lead">${s.lead}</p>`:''}${s.k?`<div class="kpis" style="margin-top:10px">${s.k.map(([a,b,u,t])=>kpi(a,t?`<span style="color:var(--${t})">${b}</span>`:b,u||'')).join('')}</div>`:''}${s.rows?`<div class="tbl"><table><thead><tr>${s.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}${s.n?.length?`<ul class="notes" style="margin-top:10px">${s.n.map(([t,b,d])=>li(t?'t-'+t:'',b,d)).join('')}</ul>`:''}${s.p?`<p class="muted small" style="margin-top:8px">${s.p}</p>`:''}</div>`;
-const secRep=s=>[{t:'h',x:s.h},...(s.k?[{t:'kpis',n:Math.min(5,s.k.length),items:s.k.map(([a,b,u,t])=>K4(a,String(b),u||'',t))}]:[]),...(s.rows?[{t:'table',cols:s.cols.map((c,i)=>i?[c,.6/(s.cols.length-1),'r']:[c,.4]),rows:s.rows.map(r=>r.map((c,i)=>i?c:{v:c,b:1}))}]:[]),...(s.n?.length?[{t:'notes',items:s.n.map(([t,b,d])=>[t||'',b,d])}]:[]),...(s.p?[{t:'p',z:7.8,c:PAL.muted,x:s.p}]:[])];
+const secRep=s=>[{t:'h',x:s.h},...(s.k?[{t:'kpis',n:s.k.length===6?3:Math.min(5,s.k.length),items:s.k.map(([a,b,u,t])=>K4(a,String(b),u||'',t))}]:[]),...(s.rows?[{t:'table',cols:s.cols.map((c,i)=>i?[c,.6/(s.cols.length-1),'r']:[c,.4]),rows:s.rows.map(r=>r.map((c,i)=>i?c:{v:c,b:1}))}]:[]),...(s.n?.length?[{t:'notes',items:s.n.map(([t,b,d])=>[t||'',b,d])}]:[]),...(s.p?[{t:'p',z:7.8,c:PAL.muted,x:s.p}]:[])];
 
 /* ---------- mühendislik ---------- */
 const mN=v=>fmt(v*1e6,v*1e6<10?1:0)+' µN·m'; // N·m → µN·m
@@ -6151,7 +6152,7 @@ function secFin(R){const f=R.fin.f;if(!finXon(S.fin))return null;const b=R.fin.b
   if(nz(f.tax))rows.push(row(L('+ vergi','+ tax'),C({loan:0})));if(nz(f.loan))rows.push(row(L('+ kredi','+ loan'),b));
   const n=[];if(b.loan){const own=C({loan:0}),low=b.rows.slice(1,b.term+1).reduce((m,r)=>Math.min(m,(r.rev-r.cost-r.tax)/r.debt),Infinity);
     n.push([low>=1.2?'good':low>=1?'warn':'bad',low>=1?L(`En zor yılda işletme nakdi taksidin ${fmt(low,1)} katı`,Tx`In the hardest year, operating cash is ${fmt(low,1)}× the payment`):L('Bazı yıllarda işletme nakdi taksidi karşılamıyor','In some years operating cash does not cover the payment'),L('Bankalar genellikle en az 1,2–1,3 kat ister.','Banks usually ask for at least 1.2–1.3 times.')]);
-    n.push(['',L(`Yılda ${M(b.pay)} taksit, toplam ${M(b.intT)} faiz`,Tx`${M(b.pay)} a year in payments, ${M(b.intT)} of interest in total`),b.npv>=own.npv?L('Kredi faizi iskonto oranından düşük olduğu için NPV’yi artırıyor.','The loan raises NPV because it costs less than the discount rate.'):L('Kredi NPV’yi düşürüyor.','The loan lowers NPV.')])}
+    n.push(['',L(`Yılda ${M(b.pay)} taksit, toplam ${M(b.intT)} faiz`,Tx`${M(b.pay)} a year in payments, ${M(b.intT)} of interest in total`),Math.abs(b.npv-own.npv)<.005?L('Kredi NPV’yi değiştirmiyor.','The loan leaves NPV unchanged.'):b.npv>own.npv?nz(f.rate)<nz(f.discount)?L('Kredi faizi iskonto oranından düşük olduğu için NPV’yi artırıyor.','The loan raises NPV because it costs less than the discount rate.'):L('Faiz vergiden düşüldüğü için kredi NPV’yi artırıyor.','The loan raises NPV because the interest lowers your tax.'):L('Kredi NPV’yi düşürüyor.','The loan lowers NPV.')])}
   if(nz(f.tax))n.push(['',L(`Ufuk boyunca toplam vergi ${M(b.taxT)}`,Tx`Total tax over the horizon: ${M(b.taxT)}`),'']);
   if(S.fin.altc)n.push(['',L(`Fırlatma maliyeti ${M(f.launch)} (girilen: ${M(nz(S.fin.launch))})`,Tx`Launch cost ${M(f.launch)} (entered: ${M(nz(S.fin.launch))})`),L(`${fmt(nz(S.fin.altRef),0)} km için girilen maliyet, ${fmt(R.h,0)} km’ye göre düzeltildi.`,Tx`The cost entered for ${fmt(nz(S.fin.altRef),0)} km was adjusted to ${fmt(R.h,0)} km.`)]);
   return {h:L('Vergi, kredi ve artışların etkisi','Effect of tax, loan and yearly changes'),lead:L('Her satır bir öncekinin üstüne bir etki ekler.','Each row adds one effect to the one above.'),cols:[L('Hesap','Case'),'NPV','IRR',L('Geri dönüş','Payback')],rows,n}}
@@ -6171,8 +6172,8 @@ let WT={...WEIGHTS};
 const wtScore=(s,w)=>{const t=w.sus+w.fin+w.reg+w.res||1;return (s.sus*w.sus+s.fin*w.fin+s.reg*w.reg+s.res*w.res)/t};
 const wtRank=(L,w)=>{const v=L.map(x=>wtScore(x,w));return v.map(a=>1+v.filter(b=>b>a+1e-9).length)};
 const WT_N=1000;
-function wtFirst(list){ // rastgele ağırlıklarda (toplam 100, her biri 5–60) her tasarımın birinci olma payı
-  const r=mulberry(11),n=list.map(()=>0);let k=0;for(let i=0;i<WT_N*20&&k<WT_N;i++){const u=[0,0,0,0].map(()=>-Math.log(1-r())),t=u[0]+u[1]+u[2]+u[3],w={sus:u[0]/t*100,fin:u[1]/t*100,reg:u[2]/t*100,res:u[3]/t*100};if(Object.values(w).some(x=>x<5||x>60))continue;k++;const v=list.map(x=>wtScore(x,w));n[v.indexOf(Math.max(...v))]++}return n.map(x=>x/k)}
+function wtFirst(list){ // rastgele ağırlıklarda (toplam 100, her biri 5–60) her tasarımın birinci olma payı; eşitlikte birincilik paylaşılır
+  const r=mulberry(11),n=list.map(()=>0);let k=0;for(let i=0;i<WT_N*20&&k<WT_N;i++){const u=[0,0,0,0].map(()=>-Math.log(1-r())),t=u[0]+u[1]+u[2]+u[3],w={sus:u[0]/t*100,fin:u[1]/t*100,reg:u[2]/t*100,res:u[3]/t*100};if(Object.values(w).some(x=>x<5||x>60))continue;k++;const v=list.map(x=>wtScore(x,w)),m=Math.max(...v)-1e-9,q=v.filter(x=>x>=m).length;v.forEach((x,j)=>{if(x>=m)n[j]+=1/q})}return n.map(x=>x/k)}
 function outWeights(){
   const el=$('#wtBox');if(!el||!LAST)return;const N={sus:L('Sürdürülebilirlik','Sustainability'),fin:L('Finans','Finance'),reg:L('Mevzuat','Compliance'),res:L('Risk dayanıklılığı','Risk resilience')},R=LAST;
   if(!el.firstElementChild||el.dataset.l!==S.lang){el.dataset.l=S.lang;el.innerHTML=`<div class="card"><h3>${L('Ağırlıkları değiştirirsek ne olur?','What if the weights were different?')}</h3><p class="lead">${L('Genel skorun ağırlıkları bir tercihtir. Burada başka ağırlıkları deneyin; sıralama değişiyorsa sonuç ağırlıklara bağlıdır. Projenizin skoru değişmez.','The weights of the overall score are a choice. Try others here; if the ranking changes, the result depends on the weights. Your project’s score stays the same.')}</p>
@@ -6319,7 +6320,7 @@ function cashXlsx(R){
       n2(y===1?'0':`MAX(0,-(B${q}-C${q}-E${q}-G${q}-I${q}))`,cin),n2(`MAX(0,B${n}-C${n}-E${n}-G${n}-I${n})*${I.tax}`,r.tax),n2(`B${n}-C${n}-D${n}-H${n}-J${n}`,r.net),n2(`L${q}+K${n}`,r.cum),n2(`M${q}+K${n}/(1+${I.discount})^A${n}`,r.dcum),
       n2(`IF(L${n}<0,"",IF(AND(A${n}>1,N${q}<>""),N${q},IF(K${n}>0,A${q}+MAX(0,-L${q})/K${n},"")))`,back??'')]);
     if(r.debt)bal=Math.max(0,bal+int-r.debt)});
-  const e=H+2,D=qn(B),sum=[[{v:S.m.name||L('Adsız proje','Untitled project'),s:7}],[{v:L('Baz senaryo, milyon USD','Base case, million USD'),s:8}],[],[{v:L('Sonuç','Result'),s:1},{v:L('Değer','Value'),s:1}],[L('Toplam yatırım','Total investment'),n2(cap,b.capex,6)],[L('Krediyle karşılanan','Paid by the loan'),n2(D+'F2',b.loan,6)],[L('Net bugünkü değer','Net present value'),n2(`${D}M${e}`,b.npv,6)],[L('İç verim oranı','IRR'),b.irr==null?'–':n2(`IRR(${D}K2:K${e})`,b.irr,3)],[L('Geri dönüş (yıl)','Payback (years)'),n2(`IF(${D}N${e}="","–",${D}N${e})`,b.payback??'–',6)],[L('Ufuk sonu nakit','Cash at horizon'),n2(`${D}L${e}`,b.cum,6)],[L('Toplam vergi','Total tax'),n2(`SUM(${D}J3:J${e})`,b.taxT,6)],[],[{v:L('Low Earth Orbit İ.M.T. ile hazırlandı','Made with Low Earth Orbit İ.M.T.')+' · '+SITE,s:8}],[{v:L('Analiz ufku bu dosyada sabittir; değiştirmek için siteden yeniden indirin.','The analysis horizon is fixed in this file; download it again from the site to change it.'),s:8}]];
+  const e=H+2,D=qn(B),sum=[[{v:S.m.name||L('Adsız proje','Untitled project'),s:7}],[{v:L('Baz senaryo, milyon USD','Base case, million USD'),s:8}],[],[{v:L('Sonuç','Result'),s:1},{v:L('Değer','Value'),s:1}],[L('Toplam yatırım','Total investment'),n2(cap,b.capex,6)],[L('Krediyle karşılanan','Paid by the loan'),n2(D+'F2',b.loan,6)],[L('Net bugünkü değer','Net present value'),n2(`${D}M${e}`,b.npv,6)],[L('İç verim oranı','IRR'),n2(`IFERROR(IRR(${D}K2:K${e}),IFERROR(IRR(${D}K2:K${e},-0.5),"–"))`,b.irr??'–',3)],[L('Geri dönüş (yıl)','Payback (years)'),n2(`IF(${D}N${e}="","–",${D}N${e})`,b.payback??'–',6)],[L('Ufuk sonu nakit','Cash at horizon'),n2(`${D}L${e}`,b.cum,6)],[L('Toplam vergi','Total tax'),n2(`SUM(${D}J3:J${e})`,b.taxT,6)],[],[{v:L('Low Earth Orbit İ.M.T. ile hazırlandı','Made with Low Earth Orbit İ.M.T.')+' · '+SITE,s:8}],[{v:L('Analiz ufku bu dosyada sabittir; değiştirmek için siteden yeniden indirin.','The analysis horizon is fixed in this file; download it again from the site to change it.'),s:8}]];
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',O='http://schemas.openxmlformats.org/',sh=[C,A,B];
   return zipStore([['[Content_Types].xml',`${X}<Types xmlns="${O}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sh.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
    ['_rels/.rels',`${X}<Relationships xmlns="${O}package/2006/relationships"><Relationship Id="rId1" Type="${O}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
@@ -6462,7 +6463,7 @@ function chDecay(R,W,th=TH_LIGHT,H=160){
   const T=R.T;it.push(['r',x(Math.max(200,T.r[0])),T0,x(Math.min(1200,T.r[1]))-x(Math.max(200,T.r[0])),B0-T0,{f:PAL.teal,o:.1}]);
   [[5,L('5 yıl (FCC 2024)','5 yr (FCC 2024)'),PAL.warn],[25,L('25 yıl (IADC)','25 yr (IADC)'),PAL.bad]].forEach(([v,t,c])=>it.push(['l',L0,y(v),R0,y(v),{s:c,lw:.9,d:[4,2]}],['t',R0,y(v)-3,t,{z:6.5,c,a:'r',b:1}]));
   const pts=[];for(let h=200;h<=1200;h+=10)pts.push([x(h),y(life(h))]);it.push(['pl',pts,{s:th.ink,lw:1.6}]);
-  const hh=clamp(R.h,200,1200);it.push(['c',x(hh),y(life(hh)),3.4,{f:PAL.accent}],['t',x(hh)-6,y(life(hh))-7,`${altS(R)} km · ${fmtLife(life(hh))}`,{z:7,c:PAL.accent,b:1,a:'r'}],['t',L0-30,8,L('yıl (log ölçek)','years (log scale)'),{z:6.3,c:th.muted}],['t',R0,B0+10,'km',{z:6.3,c:th.muted,a:'r'}]);
+  const hh=clamp(R.h,200,1200),lf=R.o.decay,off=Math.abs(Math.log(lf/life(hh)))>.2&&hh<900;it.push(['c',x(hh),y(lf),3.4,{f:PAL.accent}],['t',x(hh)+(off?7:-6),y(lf)+(off?2.5:-7),`${altS(R)} km · ${fmtLife(lf)}`,{z:7,c:PAL.accent,b:1,a:off?'l':'r'}],['t',L0-30,8,L('yıl (log ölçek)','years (log scale)'),{z:6.3,c:th.muted}],['t',R0,B0+10,'km',{z:6.3,c:th.muted,a:'r'}]);
   return {w:W,h:H,it}}
 // filo için birikimli çarpışma olasılığı (manevrasız)
 function chFleetP(R,W,th=TH_LIGHT,H=130){
@@ -6554,7 +6555,7 @@ function inputRows(R){const bl=v=>v==null||v===''?null:v,uu=(v,u)=>bl(v)==null?'
 function insights(R){
   const b=R.fin.base,F=R.fin,o=R.o,E=R.eng,X=R.x,cs=conjStats(R),A=R.acts||actions(S,R),nA=Math.min(5,A.length),g5=A.slice(0,nA).reduce((s,a)=>s+a.g,0),V=VERD()[R.verdict],nm=S.m.name||L('Proje','The project'),K=RISK(),G2=GRP();
   const rt=[...R.risk.list].sort((a,c)=>c.s-a.s)[0],yr=L('yıl','yr'),ys=L('yıl','yrs'),irr=b.irr==null?'–':pct(fmt(b.irr*100,1)),pb=b.payback==null?L(`${b.H} yıllık ufukta geri dönmüyor`,Tx`does not pay back within ${b.H} years`):L(`${fmt(b.payback,1)} yılda geri dönüyor`,Tx`pays back in ${fmt(b.payback,1)} years`);
-  const life=o.decay,rule=life<=5?L('görev sonrası 5 yıl kuralı itkisiz de sağlanıyor','the 5-year post-mission rule is met even without propulsion'):life<=25?L('25 yıl kuralı sağlanıyor; 5 yıl kuralı için aktif yörüngeden çıkış gerekiyor','the 25-year rule is met; the 5-year rule needs active de-orbit'):L('aktif yörüngeden çıkış zorunlu','active de-orbit is mandatory');
+  const life=R.sus.end,rule=life<=5?L('görev sonrası 5 yıl kuralı itkisiz de sağlanıyor','the 5-year post-mission rule is met even without propulsion'):life<=25?L('25 yıl kuralı sağlanıyor; 5 yıl kuralı için aktif yörüngeden çıkış gerekiyor','the 25-year rule is met; the 5-year rule needs active de-orbit'):L('aktif yörüngeden çıkış zorunlu','active de-orbit is mandatory');
   const sg=R.sus.groups.map(([k,arr,max])=>[k,arr.reduce((a,c)=>a+c[1],0),max]).sort((a,c)=>a[1]/a[2]-c[1]/c[2])[0];
   const rv=revParts(R),rt2=rv.reduce((a,p)=>a+p[1],0)||1,top=[...rv].sort((a,c)=>c[1]-a[1])[0],sens=[...F.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi)))[0],SN={rev:L('gelir','revenue'),capex:L('yatırım','capex'),opex:L('işletme gideri','operating cost'),growth:L('büyüme','growth')};
   const inBand=R.h>=R.T.r[0]&&R.h<=R.T.r[1],c=E.con,l=E.link,p=E.pow,pr=E.prop,Rg=R.reg,P=CJ.cur;
@@ -6650,7 +6651,7 @@ function repBlocks(R,imgs,app=true){
     {t:'bars',items:R.sus.groups.map(([k,arr,max])=>{const g=arr.reduce((a,c)=>a+c[1],0);return [G2[k],g,max,sTone(g/max*100),`${fmt(g,1)} / ${max}`]})},
     {t:'table',cols:[[L('Ölçüt','Criterion'),.56],[L('Grup','Group'),.24],[L('Puan','Points'),.2,'r']],rows:R.sus.groups.flatMap(([k,arr])=>arr.map(([i,g,m])=>[L(SL[i][0],SL[i][1]),G2[k],{v:`${fmt(g,1)} / ${m}`,t:g>=m?'good':g>0?'warn':'bad',b:1}]))},
     {t:'notes',items:R.flags.filter(x=>x.tab==='sustainability').map(x=>[x.t,L(x.tr,x.en)])},
-    {t:'h',x:L('Yörüngeden çıkış kuralları','De-orbit rules')},{t:'table',cols:[[L('Kural','Rule'),.4],[L('Sınır','Limit'),.15,'r'],[L('Doğal ömür','Natural lifetime'),.2,'r'],[L('İtkisiz durum','Without propulsion'),.25,'r']],rows:[['FCC (2024)',5],['IADC',25]].map(([n,y])=>[n,y+' '+ys,fmtLife(o.decay),o.decay<=y?{v:L('sağlanıyor','met'),t:'good',b:1}:{v:L('aktif çıkış gerekir','active de-orbit needed'),t:'warn',b:1}])},
+    {t:'h',x:L('Yörüngeden çıkış kuralları','De-orbit rules')},{t:'table',cols:[[L('Kural','Rule'),.4],[L('Sınır','Limit'),.15,'r'],[L('Doğal ömür','Natural lifetime'),.2,'r'],[L('İtkisiz durum','Without propulsion'),.25,'r']],rows:[['FCC (2024)',5],['IADC',25]].map(([n,y])=>[n,y+' '+ys,fmtLife(R.sus.end),R.sus.end<=y?{v:L('sağlanıyor','met'),t:'good',b:1}:{v:L('aktif çıkış gerekir','active de-orbit needed'),t:'warn',b:1}])},
     ...(()=>{const q=(R.acts||actions(S,R)).filter(a=>a.tab==='sustainability');return q.length?[{t:'h',x:L('İyileştirme fırsatları','Improvement opportunities')},{t:'table',cols:[[L('Adım','Action'),.75],[L('Genel skora katkı','Overall score gain'),.25,'r']],rows:q.map(a=>[L(a.tr,a.en),{v:'+'+fmt(a.g,1),t:'good',b:1}])}]:[]})());
   // 4 Finans
   const P3=FINP(),sc=[[L('Kötümser','Pessimistic'),F.pess,L('gelir −%25, yatırım +%20, büyüme −5 puan','revenue −25%, capex +20%, growth −5 pts')],[L('Baz','Base'),b,L('girilen değerler','your inputs')],[L('İyimser','Optimistic'),F.opt,L('gelir +%20, yatırım −%5, büyüme +5 puan','revenue +20%, capex −5%, growth +5 pts')]];
@@ -7145,7 +7146,7 @@ function fundBlocks(R){const F=fundCalc(S,R),N=FRN(),every=F.N>96?12:6,rows=[];l
    {t:'table',z:7.8,cols:[[L('Dönem','Period'),.2],[L('Bitiş','End'),.16,'r'],[L('Giren','In'),.15,'r'],[L('Çıkan','Out'),.15,'r'],[L('Kasa (yatırımsız)','Cash (no funding)'),.17,'r'],...(F.rounds.length?[[L('Kasa (turlarla)','Cash (with rounds)'),.17,'r']]:[])],rows},
    {t:'p',z:7.8,c:PAL.muted,x:L(`Tutarlar ${cu()}. Çıkış değeri son yıl gelirinin ${fmt(nz(S.fund.exit),1)} katı varsayılmıştır (${cm(F.exit)} ${cu()}). Vergi ve kredi, finans adımında girildiyse hesaba katılır; imtiyazlı hisse koşulları yoktur.`,Tx`Amounts in ${cu()}. Exit value assumes ${fmt(nz(S.fund.exit),1)}× last-year revenue (${cm(F.exit)} ${cu()}). Tax and loans count if entered in the Finance step; preference terms are not modelled.`)}]}
 function npvBlocks(R){const rv=[.7,.8,.9,1,1.1,1.2,1.3],cp=[.8,1,1.2,1.4];return [{t:'h',x:L('Gelir ve yatırım birlikte değişirse: NPV','NPV when revenue and investment change together')},
-   {t:'table',cols:[[L('Yatırım \\ Gelir','Investment \\ Revenue'),.23],...rv.map(q=>[(q>=1?'+':'−')+pct(fmt(Math.abs(q-1)*100,0)),.11,'r'])],rows:cp.map(c=>[{v:(c>=1?'+':'−')+pct(fmt(Math.abs(c-1)*100,0)),b:1},...rv.map(q=>{const v=cash(R.fin.f,{rev:q,capex:c,fast:1},R.life).npv;return {v:cm(v),t:v>0?'good':'bad',b:q===1&&c===1}})])},
+   {t:'table',cols:[[L('Yatırım \\ Gelir','Investment \\ Revenue'),.23],...rv.map(q=>[(q>1?'+':q<1?'−':'±')+pct(fmt(Math.abs(q-1)*100,0)),.11,'r'])],rows:cp.map(c=>[{v:(c>1?'+':c<1?'−':'±')+pct(fmt(Math.abs(c-1)*100,0)),b:1},...rv.map(q=>{const v=cash(R.fin.f,{rev:q,capex:c,fast:1},R.life).npv;return {v:cm(v),t:v>0?'good':'bad',b:q===1&&c===1}})])},
    {t:'p',z:7.8,c:PAL.muted,x:L(`Tutarlar ${cu()}. Yeşil hücrelerde proje değer yaratır.`,Tx`Amounts in ${cu()}. The project creates value in the green cells.`)}]}
 function goalBlocks(R){const t=nz(S.fin.target)||20,q=goalSolve(S,'irr',t);return [{t:'h',x:L(`IRR ${pct(t)} hedefine götüren yollar`,Tx`Ways to reach a ${pct(t)} IRR`)},q.length?{t:'table',cols:[[L('Uydu','Satellites'),.14,'r'],[L('İrtifa','Altitude'),.15,'r'],[L('Gelir fiyatı','Price'),.17,'r'],[L('Yatırım','Investment'),.18,'r'],['NPV',.18,'r'],[L('Skor','Score'),.18,'r']],rows:q.map(r=>[{v:String(r.n),b:1},fmt(r.h,0)+' km',{v:r.p===1?L('değişmez','unchanged'):(r.p>1?'+':'−')+pct(fmt(Math.abs(r.p-1)*100,0)),t:r.p>1.5?'bad':r.p>1.1?'warn':'good'},cm(r.b.capex)+' '+cu(),cm(r.b.npv)+' '+cu(),fmt(r.s,0)])}:{t:'p',x:L('Fiyat dört katına çıksa bile bu hedefe ulaşılmıyor.','Even four times the price does not reach this goal.')}]}
 function lvBlocks(R){return [{t:'h',x:L('Fırlatma aracı karşılaştırması','Launch vehicle comparison')},{t:'table',z:7.8,cols:[[L('Araç','Vehicle'),.28],[L('Kapasite','Capacity'),.18,'r'],[L('Fırlatma','Launches'),.14,'r'],[L('Toplam','Total'),.2,'r'],['$/kg',.2,'r']],rows:lvList(R).map(x=>x.no?[{v:x.v.n,b:1},x.no,'–','–','–']:[{v:x.v.n,b:1},x.v.share?L('paylaşımlı','shared'):fmt(x.cap,0)+' kg',x.n==null?'–':String(x.n),cm(x.cost)+' '+cu(),fmt(x.kg,0)])},{t:'p',z:7.8,c:PAL.muted,x:L('Aralık 2026 itibarıyla kamuya açık kaynaklardan kaba fiyatlar; gerçek teklif göreve göre değişir.','Rough prices from public sources as of December 2026; a real quote depends on the mission.')}]}
@@ -11005,6 +11006,8 @@ I18N.de={"Power draw":"Leistungsaufnahme",
 "In some years operating cash does not cover the payment":"In manchen Jahren deckt der operative Cashflow die Rate nicht",
 "Banks usually ask for at least 1.2–1.3 times.":"Banken verlangen meist mindestens das 1,2- bis 1,3-Fache.",
 "{0} a year in payments, {1} of interest in total":"{0} Rate pro Jahr, insgesamt {1} Zinsen",
+"The loan leaves NPV unchanged.":"Der Kredit lässt den NPV unverändert.",
+"The loan raises NPV because the interest lowers your tax.":"Der Kredit erhöht den NPV, weil die Zinsen Ihre Steuer senken.",
 "The loan raises NPV because it costs less than the discount rate.":"Der Kredit erhöht den NPV, weil er weniger kostet als der Diskontsatz.",
 "The loan lowers NPV.":"Der Kredit senkt den NPV.",
 "Total tax over the horizon: {0}":"Steuer über den gesamten Horizont: {0}",
@@ -14731,6 +14734,8 @@ I18N.es={"Power draw":"Consumo",
 "In some years operating cash does not cover the payment":"En algunos años la caja operativa no cubre la cuota",
 "Banks usually ask for at least 1.2–1.3 times.":"Los bancos suelen pedir al menos entre 1,2 y 1,3 veces.",
 "{0} a year in payments, {1} of interest in total":"{0} al año en cuotas, {1} de intereses en total",
+"The loan leaves NPV unchanged.":"El préstamo no cambia el NPV.",
+"The loan raises NPV because the interest lowers your tax.":"El préstamo sube el NPV porque los intereses reducen su impuesto.",
 "The loan raises NPV because it costs less than the discount rate.":"El préstamo sube el NPV porque cuesta menos que la tasa de descuento.",
 "The loan lowers NPV.":"El préstamo baja el NPV.",
 "Total tax over the horizon: {0}":"Impuesto total en el horizonte: {0}",
@@ -18475,6 +18480,8 @@ I18N.fi={"Power draw":"Tehonkulutus",
 "In some years operating cash does not cover the payment":"Joinakin vuosina liiketoiminnan kassavirta ei kata maksuerää",
 "Banks usually ask for at least 1.2–1.3 times.":"Pankit vaativat yleensä vähintään 1,2–1,3-kertaisen määrän.",
 "{0} a year in payments, {1} of interest in total":"{0} vuodessa maksueriä, korkoa yhteensä {1}",
+"The loan leaves NPV unchanged.":"Laina ei muuta NPV:tä.",
+"The loan raises NPV because the interest lowers your tax.":"Laina nostaa NPV:tä, koska korko pienentää veroa.",
 "The loan raises NPV because it costs less than the discount rate.":"Laina nostaa NPV:tä, koska se maksaa vähemmän kuin diskonttokorko.",
 "The loan lowers NPV.":"Laina laskee NPV:tä.",
 "Total tax over the horizon: {0}":"Verot yhteensä tarkasteluaikana: {0}",
@@ -22152,6 +22159,8 @@ I18N.fr={"Power draw":"Puissance consommée",
 "In some years operating cash does not cover the payment":"Certaines années, la trésorerie d’exploitation ne couvre pas l’échéance",
 "Banks usually ask for at least 1.2–1.3 times.":"Les banques demandent en général au moins 1,2 à 1,3 fois.",
 "{0} a year in payments, {1} of interest in total":"{0} d’échéances par an, {1} d’intérêts au total",
+"The loan leaves NPV unchanged.":"Le prêt ne change pas la NPV.",
+"The loan raises NPV because the interest lowers your tax.":"Le prêt augmente la NPV car les intérêts réduisent votre impôt.",
 "The loan raises NPV because it costs less than the discount rate.":"Le prêt augmente la NPV car il coûte moins que le taux d’actualisation.",
 "The loan lowers NPV.":"Le prêt réduit la NPV.",
 "Total tax over the horizon: {0}":"Impôt total sur l’horizon : {0}",
@@ -25869,6 +25878,8 @@ I18N.pt={"Power draw":"Consumo",
 "In some years operating cash does not cover the payment":"Em alguns anos o caixa operacional não cobre a parcela",
 "Banks usually ask for at least 1.2–1.3 times.":"Os bancos costumam pedir pelo menos 1,2 a 1,3 vez.",
 "{0} a year in payments, {1} of interest in total":"{0} por ano em parcelas, {1} de juros no total",
+"The loan leaves NPV unchanged.":"O empréstimo não altera o NPV.",
+"The loan raises NPV because the interest lowers your tax.":"O empréstimo aumenta o NPV porque os juros reduzem o seu imposto.",
 "The loan raises NPV because it costs less than the discount rate.":"O empréstimo aumenta o NPV porque custa menos que a taxa de desconto.",
 "The loan lowers NPV.":"O empréstimo reduz o NPV.",
 "Total tax over the horizon: {0}":"Imposto total no horizonte: {0}",

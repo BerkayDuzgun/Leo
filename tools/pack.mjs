@@ -14,7 +14,7 @@ const put = (f, s) => { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p
 const hashed = (f, s) => { const n = f.replace(/(\.\w+)$/, '.' + crypto.createHash('sha256').update(s).digest('hex').slice(0, 10) + '$1'); put(n, s); return n; };
 
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'sw.js', 'LICENSE', 'NOTICE']) fs.cpSync(path.join(ROOT, f), path.join(OUT, f));
+for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'LICENSE', 'NOTICE']) fs.cpSync(path.join(ROOT, f), path.join(OUT, f));
 for (const d of ['data', 'docs/img', 'fonts', 'dist']) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
 // Adıyla sonradan istenen dosyalar yerinde kalır
 for (const f of ['js/data/history.js', ...fs.readdirSync(path.join(ROOT, 'js/i18n')).map(f => 'js/i18n/' + f)]) put(f, await min(read(f)));
@@ -28,5 +28,7 @@ html = html.replace(tag, (m, f) => f === first ? `<script src="${splash}"></scri
 const css = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n?/g)].map(m => m[1]), style = hashed('css/site.css', await min(css.map(read).join('\n'), 'css'));
 let k = 0; html = html.replace(/<link rel="stylesheet" href="css\/[^"]+">\n?/g, () => k++ ? '' : `<link rel="stylesheet" href="${style}">\n`);
 put('index.html', html);
+// Sürüm damgası: sw.js her yayında değişir, tarayıcı yeniden kurar ve eski paketleri önbellekten siler
+put('sw.js', read('sw.js').trimEnd() + `\n// sürüm ${crypto.createHash('sha256').update(html).digest('hex').slice(0, 10)}\n`);
 const kb = f => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
 console.log(`${all.length} betik → ${app} (${kb(app)}), ${models} (${kb(models)}); ${style} (${kb(style)}) → yayin/`);

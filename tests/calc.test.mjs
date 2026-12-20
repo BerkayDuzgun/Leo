@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/ui/budgets.js'];
-const exportsList = 'Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,secFin,engSecs,secUnc,setAlt,WEIGHTS';
+const exportsList = 'Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -348,6 +348,17 @@ test('Türkiye seçilince TUA ve BTK maddeleri eklenir', () => {
 test('ağırlık denemesi: sıralama ağırlığa göre değişir', () => {
   const l = [{ sus: 90, fin: 10, reg: 50, res: 50 }, { sus: 10, fin: 90, reg: 50, res: 50 }]; assert.deepEqual([...X.wtRank(l, { sus: 60, fin: 10, reg: 15, res: 15 })], [1, 2]); assert.deepEqual([...X.wtRank(l, { sus: 10, fin: 60, reg: 15, res: 15 })], [2, 1]);
 });
+test('ağırlık denemesi: aynı iki tasarım birinciliği paylaşır', () => {
+  const a = { sus: 70, fin: 40, reg: 50, res: 50 }, p = X.wtFirst([a, { ...a }, { sus: 1, fin: 1, reg: 1, res: 1 }]); near(p[0], .5, 1e-9); near(p[1], .5, 1e-9); assert.equal(p[2], 0);
+});
+test('kredi açıklaması: faiz iskontodan yüksekken “düşük” demez', () => {
+  const t = (rate, tax) => { X.setS(X.S); const R = full(s => Object.assign(s.fin, { loan: 10, rate, tax, discount: 10 })); return JSON.stringify(X.secFin(R).n); };
+  assert.match(t(8, 0), /costs less than the discount/); assert.match(t(11, 30), /interest lowers your tax/); assert.match(t(10, 0), /unchanged/); assert.match(t(15, 0), /lowers NPV/);
+});
+test('raporlar tek ömür ve tek iniş süresi yazar', () => {
+  const R = full(s => { Object.assign(s.m, { ell: true, alt: 420, apo: 900 }); s.env.sw = 'month'; }), t = X.chDecay(R, 400).it.map(x => x[3]).find(x => /420–900 km/.test(x)); assert.ok(t.endsWith(X.fmtLife(R.o.decay)), t);
+  near(X.imgCalc(X.S, R).latency * 60, R.eng.isl.wait, 1e-9);
+});
 // Excel formüllerini bağımsız olarak yeniden hesaplar ve sitenin sonucuyla karşılaştırır
 function xlsxOpen(u8) { // sıkıştırmasız ZIP
   const b = Buffer.from(u8), out = {}; let o = 0;
@@ -359,7 +370,7 @@ function xlsxCalc(files) {
   const g = k => { if (k in V) return V[k]; const c = C[k]; if (!c) return 0; return V[k] = c.f ? ev(c.f, k.split('!')[0]) : c.v; };
   const rng = (s, a, b) => { const c = a.match(/[A-Z]+/)[0], r = []; for (let i = +a.match(/\d+/)[0]; i <= +b.match(/\d+/)[0]; i++) r.push(g(s + '!' + c + i)); return r; };
   const F = { MAX: Math.max, MIN: Math.min, MOD: (a, b) => a % b, AND: (...a) => a.every(Boolean), SUM: a => a.reduce((x, y) => x + (+y || 0), 0), PMT: (r, n, p) => -p * r / (1 - (1 + r) ** -n),
-    SUMIFS: (s, c, t) => s.reduce((a, x, i) => a + (c[i] >= +t.replace('>=', '') ? x : 0), 0), IRR: a => { let l = -0.99, h = 100; for (let i = 0; i < 300; i++) { const m = (l + h) / 2; a.reduce((s, v, k) => s + v / (1 + m) ** k, 0) > 0 ? l = m : h = m; } return l; } };
+    SUMIFS: (s, c, t) => s.reduce((a, x, i) => a + (c[i] >= +t.replace('>=', '') ? x : 0), 0), IFERROR: (a, b) => Number.isFinite(a) ? a : b, IRR: a => { let l = -0.95, h = 100; if (!(a[0] < 0) || a.reduce((s, v, k) => s + v / .05 ** k, 0) <= 0) return NaN; for (let i = 0; i < 300; i++) { const m = (l + h) / 2; a.reduce((s, v, k) => s + v / (1 + m) ** k, 0) > 0 ? l = m : h = m; } return l; } };
   const ev = (f, sh) => { let e = f.replace(/(?:'([^']+)'!)?\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?/g, (_, s, c, r, c2, r2) => c2 ? `R(${JSON.stringify(s || sh)},"${c + r}","${c2 + r2}")` : `G(${JSON.stringify((s || sh) + '!' + c + r)})`);
     e = e.replace(/<>/g, '!==').replace(/([^<>!=])=([^=])/g, '$1===$2').replace(/">==="/g, '">="').replace(/&/g, '+').replace(/\^/g, '**').replace(/\bIF\(/g, 'IFF(');
     // IF tembel değerlendirilmez; hücre başvuruları önbellekli olduğundan sonuç değişmez
@@ -367,7 +378,7 @@ function xlsxCalc(files) {
   return { C, g, names };
 }
 test('Excel dosyası: formüller sitenin hesabıyla aynı sonucu verir', () => {
-  const cases = [() => {}, s => Object.assign(s.fin, { tax: 25, loan: 20, rate: 8, term: 5, cgrow: 5, pgrow: -2, horizon: 12 }), s => Object.assign(s.fin, { tax: 25, loan: 900, rate: 0, term: 15, grant: 5, replace: false, altc: true }), s => { Object.assign(s.fin, { primary: 1, tax: 30, loan: 10, horizon: 20 }); s.m.life = 3; }];
+  const cases = [() => {}, s => Object.assign(s.fin, { tax: 25, loan: 20, rate: 8, term: 5, cgrow: 5, pgrow: -2, horizon: 12 }), s => Object.assign(s.fin, { tax: 25, loan: 900, rate: 0, term: 15, grant: 5, replace: false, altc: true }), s => { Object.assign(s.fin, { primary: 1, tax: 30, loan: 10, horizon: 20 }); s.m.life = 3; }, s => Object.assign(s.fin, { primary: .1, secondary: 0, gov: 0, data: 0, partner: 0 })];
   cases.forEach((f, i) => {
     const R = full(f), z = xlsxCalc(xlsxOpen(X.cashXlsx(R))); let n = 0;
     for (const [k, c] of Object.entries(z.C)) if (c.f) { const v = z.g(k); n++; if (typeof c.v === 'number') near(v, c.v, 1e-6 * Math.max(1, Math.abs(c.v)), `${i} ${k} ${c.f}`); else assert.equal(v, c.v, `${i} ${k}`); }
