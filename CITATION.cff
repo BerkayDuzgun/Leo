@@ -15,8 +15,8 @@ authors:
   - family-names: "Düzgün"
     given-names: "Berkay"
     orcid: "https://orcid.org/0009-0002-5147-9085"
-version: 3.0.0
-date-released: 2026-12-20
+version: 4.0.0
+date-released: 2026-12-22
 doi: 10.5281/zenodo.25447274
 license: Apache-2.0
 repository-code: "https://github.com/BerkayDuzgun/Leo"

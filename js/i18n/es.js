@@ -3549,6 +3549,7 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "No NOAA forecast yet; only the past cycle is used.":"Aún no hay pronóstico de la NOAA; solo se usa el ciclo pasado.",
 "Tax":"Impuesto",
 "Loan payment":"Cuota del préstamo",
+"Loan received":"Préstamo recibido",
 "3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.":"Globo 3D. Las flechas lo giran, más y menos acercan o alejan, 0 vuelve a la vista general, Intro selecciona el objeto del centro.",
 "Perigee – apogee":"Perigeo – apogeo",
 "Eccentricity":"Excentricidad",

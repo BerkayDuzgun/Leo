@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased (planned as 4.0.0)
+## 4.0.0 (December 2026)
 
 Scores can differ from version 3.0.0 in one case: when a design does not work physically. The published paper describes version 3.0.0. Everything else below is off until you turn it on, so other projects and shared links give the same numbers as before.
 
@@ -53,6 +53,14 @@ Scores can differ from version 3.0.0 in one case: when a design does not work ph
 
 ### Fixed
 
+- Chart text is at least 9 px on phones and on wide screens. Charts are drawn for the width of their box and again when you turn the phone.
+- On narrow screens the risk matrix labels use two lines and chart legends wrap; Finnish scenario names in the cascade charts are no longer cut off.
+- On phones, messages appear above the Globe button, use the width of the screen and keep clear of the notch and home bar.
+- The message shown when JavaScript is off is also in Turkish.
+- In Safari, **Copy link** copies the link, and the report preview is no longer stopped as a pop-up.
+- In Firefox, recording the collision video works.
+- On iPhones, tapping the language, video format and globe menus no longer zooms the page, and downloads still work if you confirm them late.
+- With a loan, the yearly cash tables on the site, in the reports and in the CSV show the loan received, so each row adds up to its net. The Excel file has live Investment and Loan received columns at the end.
 - The average wait until data reaches the ground now comes from the simulated gaps between contacts. It assumed evenly spaced passes and was too short: 48 minutes instead of about 2 hours for the default project. Scores do not change.
 - The search for the best designs counted the effect of the number of satellites twice when "costs follow the number of satellites" was on, so the list did not match the design you got after applying it.
 - The schedule now uses the same time to leave orbit as the Sustainability step when the solar forecast is month by month.
@@ -91,6 +99,7 @@ Scores can differ from version 3.0.0 in one case: when a design does not work ph
 
 ### Faster
 
+- On phones the form can be used about 2.5 seconds sooner on a slow connection: the large Earth photo is no longer downloaded at start-up on narrow screens.
 - Typing in the Engineering step takes about 32 ms per change instead of 211, and in the Risk step about 60 instead of 91. The pass, imaging and disaster cards are refreshed when you stop typing.
 - Only the open step is drawn, so typing is quicker.
 - On phones the 3D globe starts after the page is ready.

@@ -3541,6 +3541,7 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "No NOAA forecast yet; only the past cycle is used.":"Noch keine NOAA-Prognose; es wird nur der vergangene Zyklus verwendet.",
 "Tax":"Steuer",
 "Loan payment":"Kreditrate",
+"Loan received":"Erhaltener Kredit",
 "3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.":"3D-Globus. Pfeiltasten drehen, Plus und Minus zoomen, 0 zeigt die Gesamtansicht, Enter wählt das Objekt in der Mitte.",
 "Perigee – apogee":"Perigäum – Apogäum",
 "Eccentricity":"Exzentrizität",

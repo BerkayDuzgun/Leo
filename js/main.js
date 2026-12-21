@@ -82,8 +82,8 @@ function showTab(t,fromHash){
   if(!TABS.includes(t))t='mission';const from=$('.panel.on')?.id.slice(2);S.tab=t;
   $$('.tab').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
-  tabView(fromHash?'auto':soft());
-  tabInk();if(from)panelEnter(from,t);
+  // Açılışta ve yeniden çizimde çubuk sonraki karede ölçülür: sayfa çizilmeden önce bir kez fazladan yerleştirilmez
+  const ink=()=>{tabView(fromHash?'auto':soft());tabInk()};if(fromHash)requestAnimationFrame(ink);else ink();if(from)panelEnter(from,t);
   if(!fromHash&&!SHARED){try{history.replaceState(null,'','#'+t)}catch(e){try{location.hash=t}catch(_){}}}
   const fresh=!!LAST&&DIRTY.has(t);if(fresh){drawTab(t);checkFields()}else if(t==='finance'&&LAST)plotFin(LAST);
   if(t==='risk'&&AN.dirty)outAnalysis();

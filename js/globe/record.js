@@ -7,8 +7,9 @@ function recRun(P){
   if(!P||!GL.ready||REC.on)return;const mime=recMime();if(!mime||!HTMLCanvasElement.prototype.captureStream){toast(L('Bu tarayıcı video kaydını desteklemiyor.','This browser cannot record video.'));return}
   simStart(P);CLK.t=GL.sim.TCA-45e3;CLK.play=true;
   const v=REC.fmt==='9:16',c=document.createElement('canvas');c.width=v?720:1280;c.height=v?1280:720;
-  const st=c.captureStream(30),mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:9e6}),ch=[];
-  Object.assign(REC,{on:true,c,g:c.getContext('2d'),mr,v,t0:performance.now(),hit:0,ext:mime.includes('mp4')?'mp4':'webm',P,cancel:false});
+  const g=c.getContext('2d'),ch=[];let st,mr; // bağlam önce: Firefox bağlamı olmayan tuvalden akış vermez
+  try{st=c.captureStream(30);mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:9e6})}catch(e){st?.getTracks().forEach(t=>t.stop());toast(L('Bu tarayıcı video kaydını desteklemiyor.','This browser cannot record video.'));return}
+  Object.assign(REC,{on:true,c,g,mr,v,t0:performance.now(),hit:0,ext:mime.includes('mp4')?'mp4':'webm',P,cancel:false});
   mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mime.split(';')[0]});REC.last=b;if(!REC.cancel&&b.size)saveFile(`leo-imt-${fileW('carpisma','collision')}-${slug()}.${REC.ext}`,b,b.type)};
   mr.start(500);toast(L('Kayıt başladı; yaklaşık yarım dakika sürer ve kendiliğinden biter.','Recording started; it takes about half a minute and stops by itself.'));simHud(true)}

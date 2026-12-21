@@ -18,6 +18,12 @@ test('index.html içindeki her satır içi betiğin özeti güvenlik başlığı
     assert.ok(csp.includes(h), 'vercel.json içinde eksik: ' + h + '  ←  ' + m[1].trim().slice(0, 60));
   }
 });
+test('JavaScript kapalıyken uyarı Türkçe ve İngilizce, dili işaretli', () => {
+  const n = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1]; assert.match(n, /<p lang="tr">[^<]*JavaScript gerektirir/); assert.match(n, /<p lang="en">[^<]*needs JavaScript/);
+});
+test('video kaydı: tuvalin bağlamı akıştan önce açılır (Firefox bağlamsız tuvalden akış vermez)', () => {
+  const r = read('js/globe/record.js'); assert.ok(r.indexOf("c.getContext('2d')") < r.indexOf('c.captureStream('));
+});
 test('açık ve koyu temada yazı ve kutu sınırı karşıtlığı yeterli (WCAG AA)', () => {
   const css = read('css/app.css'), pick = re => Object.fromEntries([...css.match(re)[1].matchAll(/--([\w-]+):(#[0-9a-f]{3,6})/g)].map(m => [m[1], m[2].length === 4 ? '#' + [...m[2].slice(1)].map(c => c + c).join('') : m[2]]));
   const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };

@@ -42,6 +42,7 @@ function solarFlux(st){const e=st.env||{};if(e.sw==='manual')return clamp(nz(e.f
 
 async function swFetch(force){
   if(!force&&Date.now()-SW.fetched<SW_TTL&&SW.pred.length)return;
+  const p0=SW.pred;
   try{
     const [o,p]=await Promise.all([fetch(SW_URL_OBS,{cache:'no-store'}).then(r=>r.ok?r.json():null),fetch(SW_URL_PRED,{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
     if(Array.isArray(o)&&o.length){const last=o.filter(x=>x.flux>0).sort((a,b)=>a.time_tag<b.time_tag?1:-1)[0];if(last){SW.cur=+last.flux;SW.curT=last.time_tag}}
@@ -49,7 +50,8 @@ async function swFetch(force){
     SW.pred=p.map(x=>({t:x['time-tag'],f:+x['predicted_f10.7'],lo:+x['low_f10.7']||0,hi:+x['high_f10.7']||0})).filter(x=>/^\d{4}-\d{2}$/.test(x.t)&&isFinite(x.f));
     SW.fetched=Date.now();SW.err=false;try{localStorage.setItem(SWKEY,JSON.stringify(SW))}catch(e){}
   }catch(e){SW.err=true}
-  swV++;if(typeof LAST!=='undefined'&&LAST)update();
+  if(SW.pred!==p0)swV++; // hesap yalnız tahmini okur: veri gelmediyse önbellekteki irtifa taraması geçerli kalır, yalnız yazı yenilenir
+  if(typeof LAST!=='undefined'&&LAST)update();
 }
 function swInfoText(st,R){
   const e=st.env||{},F=R.F,fac=solarFactor(F,R.h);

@@ -22,13 +22,13 @@ const launch = () => puppeteer.launch({ executablePath: exe, headless: true, pro
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // globe: 3B kütüphaneleri de iner; kapalıyken dış sunucuların hepsi engellenir
 async function page(b, { q = '', w = 1280, h = 860, lang, globe = false } = {}) {
-  const p = await b.newPage(), errs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
+  const p = await b.newPage(), errs = [], reqs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
   await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
   await p.setRequestInterception(true);
-  p.on('request', r => { const u = new URL(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
+  p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   p.on('console', m => { if (/Content Security Policy/.test(m.text())) errs.push(m.text()); });
-  await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 }); p.errs = errs; return p;
+  await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 }); p.errs = errs; p.reqs = reqs; return p;
 }
 const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
 const tests = {
@@ -36,6 +36,10 @@ const tests = {
     for (const w of [1280, 390]) { const p = await page(b, { w });
       for (const t of await p.evaluate(() => TABS)) { const o = await p.evaluate(async t => { showTab(t); await new Promise(r => setTimeout(r, 150)); const d = document.documentElement; return [d.scrollWidth - d.clientWidth, document.querySelector('#p-' + t).innerText]; }, t); assert.ok(o[0] <= 1, `${w} ${t}: ${o[0]} px taşma`); assert.ok(o[1].length > 200, t); assert.doesNotMatch(o[1], BAD, t); }
       assert.deepEqual(p.errs, []); await p.close(); } },
+  'grafik yazıları telefonda en az 9 px': async b => {
+    const p = await page(b, { w: 360 }), o = await p.evaluate(async () => { const bad = [], z = () => new Promise(r => setTimeout(r, 300)); for (const t of ['mission', 'finance', 'engineering', 'risk']) { showTab(t); await z(); document.querySelectorAll(`#p-${t} .card.fold .fold-b`).forEach(e => e.click()); await z();
+      document.querySelectorAll(`#p-${t} svg text`).forEach(e => { const s = parseFloat(getComputedStyle(e).fontSize) * e.getScreenCTM().a; if (e.getBoundingClientRect().width && s < 8.9) bad.push(`${t} ${e.textContent} ${s.toFixed(1)}`); }); } return [bad, document.querySelectorAll('.fit svg').length]; });
+    assert.deepEqual(o[0], []); assert.ok(o[1] >= 3, String(o[1])); assert.deepEqual(p.errs, []); },
   'yedi dilin hepsi yüklenir; ?lang dili seçer ve temizlenir': async b => {
     const p = await page(b, { q: '?lang=tr' }); assert.equal(await p.evaluate(() => S.lang), 'tr');
     for (const l of ['de', 'fr', 'es', 'pt', 'fi', 'en']) { const o = await p.evaluate(async l => { Object.assign(S.fin, { tax: 25, loan: 10, altc: true }); S.m.ell = true; S.reg.tr = true; await setLang(l); for (let i = 0; i < 50 && S.lang !== l; i++) await new Promise(r => setTimeout(r, 50)); renderAll(); // dil geçişi canlandırmayla olur
@@ -54,10 +58,10 @@ const tests = {
     const q = await b.newPage(), r = await q.goto(BASE + 'yok/sayfa'); assert.equal(r.status(), 404); assert.match(await q.$eval('h1', e => e.textContent), /does not exist/); assert.ok(await q.$eval('a[href="/"]', e => e.getBoundingClientRect().height > 10)); },
   'klavye: içeriğe geç bağlantısı ve sekmeler': async b => {
     const p = await page(b); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.className), 'skip'); await p.keyboard.press('Enter'); assert.equal(await p.evaluate(() => document.activeElement.id), 'main');
-    await p.focus('#tab-mission'); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => S.tab), 'engineering'); assert.deepEqual(p.errs, []); },
+    await p.focus('#tab-mission'); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => S.tab), 'engineering'); assert.ok(p.reqs.some(u => /earth-blue-marble/.test(u)), 'bilgisayarda Dünya fotoğrafı önceden istenmedi'); assert.deepEqual(p.errs, []); },
   'telefonda kartlar kapanır, açılan kart açık kalır': async b => {
     const p = await page(b, { w: 390 }), o = await p.evaluate(async () => { showTab('finance'); const q = s => [...document.querySelectorAll(`#p-finance .fold-b[aria-expanded=${s}]`)]; await new Promise(r => setTimeout(r, 200)); const n = [q('true').length, q('false').length], b = q('false')[0], t = b.textContent; b.click(); renderForms(); update(); await new Promise(r => setTimeout(r, 200)); return [...n, q('true').some(x => x.textContent === t)]; });
-    assert.ok(o[0] >= 2 && o[1] >= 4 && o[2], String(o)); assert.deepEqual(p.errs, []); },
+    assert.ok(o[0] >= 2 && o[1] >= 4 && o[2], String(o)); assert.ok(!p.reqs.some(u => /earth-blue-marble/.test(u)), 'telefonda Dünya fotoğrafı açılışta indi'); assert.deepEqual(p.errs, []); },
   'sitede arama: her sonuç kartı bulunur, klavyeyle seçilen kutuya gidilir': async b => {
     const p = await page(b); for (const l of ['en', 'tr', 'fi']) { const o = await p.evaluate(async l => { S.lang = 'en'; await langLoad(l); S.lang = l; renderAll(); const bad = []; for (const [tab, box, t] of FIND_CARDS()) { showTab(tab); let n = 0; while (!findTarget({ tab, box, t }) && n++ < 60) await new Promise(r => setTimeout(r, 50)); if (n > 60) bad.push(t); } return bad; }, l); assert.deepEqual(o, [], l); }
     await p.evaluate(() => { S.lang = 'en'; renderAll(); showTab('mission'); });
@@ -73,6 +77,19 @@ const tests = {
     await p.click('[data-w=ex]'); for (let i = 0; i < 5; i++) { await sleep(500); const o = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return [r('#tourHole').top, r('#scorebar').bottom, TOUR()[tourI][0], !!document.activeElement.closest('#tourPop')]; }); assert.ok(o[2].startsWith('.scorebar') || o[0] >= o[1] - 8, String(o)); assert.ok(o[3]); await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('#tourPop')), 'odak turdan kaçtı'); if (i < 4) await p.click('#tourPop [data-w=next]'); }
     await p.keyboard.press('Escape'); await sleep(200); assert.ok(await p.evaluate(() => document.querySelector('#tab-mission').getBoundingClientRect().left >= 0), 'açık adım çubukta görünmüyor');
     await p.evaluate(() => document.querySelector('#p-mission .stepnav .pri').click()); await sleep(900); const o = await p.evaluate(() => [document.activeElement.textContent, document.activeElement.getBoundingClientRect().top, document.querySelector('#scorebar').getBoundingClientRect().bottom]); assert.equal(o[0], 'Mühendislik bütçeleri'); assert.ok(o[1] > o[2] && o[1] < 420, String(o)); assert.deepEqual(p.errs, []); },
+  'telefon: bildirim Küre düğmesini örtmez, yazı kutuları iOS yakınlaştırmasına yol açmaz': async b => {
+    const p = await page(b, { w: 390, h: 700 }); assert.ok(await p.evaluate(() => matchMedia('(pointer:coarse)').matches));
+    for (const l of ['de', 'fi', 'tr']) { const o = await p.evaluate(async l => { await setLang(l); for (let i = 0; i < 50 && S.lang !== l; i++) await new Promise(r => setTimeout(r, 50)); scrollTo(0, 0);
+      toast(L('Proje yüklendi. Karşılaştır adımındaki kayıtlarınız duruyor.', 'Project loaded. Your saved designs in the Compare step are kept.') + lostTxt(3), [L('Geri al', 'Undo'), () => {}]); await new Promise(r => setTimeout(r, 450));
+      const t = document.querySelector('#toast').getBoundingClientRect(), g = document.querySelector('#btnGlobeJump').getBoundingClientRect(); return [t.bottom <= g.top || t.top >= g.bottom || t.right <= g.left || t.left >= g.right, t.left >= 0 && t.right <= innerWidth && t.top >= 0 && t.width > innerWidth * .7, g.height > 20]; }, l); assert.deepEqual(o, [true, true, true], l); }
+    const z = await p.evaluate(async () => { const bad = new Set(); for (const t of TABS) { showTab(t); await new Promise(r => setTimeout(r, 150)); for (const e of document.querySelectorAll('input:not([type=range],[type=checkbox],[type=radio],[type=file],[hidden]),select,textarea')) if (e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16) bad.add(e.id || e.className); } return [...bad]; }); assert.deepEqual(z, []); assert.deepEqual(p.errs, []); },
+  'Safari: pano ve önizleme penceresi tıklama anında başlar': async b => {
+    const p = await page(b), o = await p.evaluate(async () => { const c = { n: 0, t: '' }, w = { closed: false, close() { w.closed = true; }, location: { href: '' } }; let n = 0; window.open = () => (n++, w);
+      Object.defineProperty(navigator, 'clipboard', { value: { write: a => (c.n++, a[0].getType('text/plain').then(x => x.text()).then(x => { c.t = x; })), writeText: () => Promise.reject(0) } });
+      showTab('results'); document.querySelector('#btnShare').click(); document.querySelector('#btnRepHtmlPrev').click(); const sync = [c.n, n]; // Safari ancak tıklamanın içinde izin verir
+      for (let i = 0; i < 100 && !(w.location.href && /copied/.test(document.querySelector('#toast').textContent)); i++) await new Promise(r => setTimeout(r, 50));
+      return [...sync, c.t === document.querySelector('#shareUrl').value && c.t.includes('#p='), w.location.href.slice(0, 5), w.closed]; });
+    assert.deepEqual(o, [1, 1, true, 'blob:', false]); assert.deepEqual(p.errs, []); },
   '3B küre açılır, ok tuşları döndürür': async b => {
     const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 45000 }); await p.focus('#glWrap canvas'); const c = () => p.evaluate(() => G.camera.position.x), a = await c(); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
     await p.waitForFunction(x => Math.abs(G.camera.position.x - x) > .5, { timeout: 30000 }, a); assert.ok(await p.evaluate(() => Object.keys(FLEET).length) > 190); assert.deepEqual(p.errs, []); },

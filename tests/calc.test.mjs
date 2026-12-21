@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/forms.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/export.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js', 'js/ui/welcome.js', 'js/ui/compare.js', 'js/ui/find.js'];
-const exportsList = 'shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
+const exportsList = 'swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -33,6 +33,7 @@ test('yörünge: 700 km güneş eşzamanlı eğim ≈ 98,19°', () => near(X.orb
 test('yörünge ömrü irtifayla artar', () => {
   let prev = 0; for (let h = 200; h <= 1500; h += 100) { const y = X.decayYears(h); assert.ok(y > prev, `${h} km`); prev = y }
 });
+test('uzay havası: NOAA yanıt vermezse hesap sürümü değişmez (açılışta irtifa taraması yinelenmez)', async () => { const v = X.swV(); await X.swFetch(true); assert.equal(X.swV(), v); });
 test('uzay havası: ortalama aktivitede ölçek 1, minimumda yoğunluk düşer', () => {
   near(X.solarFactor(140, 500), 1, 1e-12);
   assert.ok(X.solarFactor(70, 500) < 0.2 && X.solarFactor(220, 500) > 2);
@@ -384,6 +385,22 @@ test('Excel dosyası: formüller sitenin hesabıyla aynı sonucu verir', () => {
     for (const [k, c] of Object.entries(z.C)) if (c.f) { const v = z.g(k); n++; if (typeof c.v === 'number') near(v, c.v, 1e-6 * Math.max(1, Math.abs(c.v)), `${i} ${k} ${c.f}`); else assert.equal(v, c.v, `${i} ${k}`); }
     assert.ok(n > 80); near(z.g(z.names[0] + '!B7'), R.fin.base.npv, 1e-6, i + ' NPV');
   });
+});
+test('yıllık nakit tabloları toplanır: gelir − gider − vergi + alınan kredi − taksit = net', () => {
+  const N = s => +s.replace(/,/g, ''), num = R => X.cashCsv(R).replace('\uFEFF', '').split('\r\n').map(l => l.split(',')), sg = { Revenue: 1, Cost: -1, Tax: -1, 'Loan received': 1, 'Loan payment': -1 };
+  for (const loan of [0, 20, 900]) for (const tax of [0, 25]) for (const pre of [1, 4]) for (const [grant, x] of [[0, { replace: false }], [tax ? 5 : 999, { replace: true, horizon: 12, cgrow: 6, pgrow: -2, vopex: 40 }]]) {
+    const R = full(s => { Object.assign(s.fin, { loan, rate: 8, tax, pre, grant, ...x }); if (x.cgrow) { s.m.life = 4; s.m.spare = 2; s.m.fail = 6; } }), b = R.fin.base, id = JSON.stringify({ loan, tax, pre, grant, ...x }), [h, ...rows] = num(R), H = h.map(t => t.replace(/ \(.*/, '')), k = H.indexOf('Net');
+    assert.equal(H.includes('Loan received'), b.loan > 0, id); assert.equal(rows.length, b.all.length);
+    rows.forEach(r => near(H.slice(1, k).reduce((a, t, i) => a + sg[t] * r[i + 1], 0), +r[k], .0031, id + ' CSV ' + r[0]));
+    if (b.loan) near(rows.reduce((a, r) => a + +r[H.indexOf('Loan received')], 0), b.loan, .0031, id);
+    const txt = X.reportText(R).split('\n'), i = txt.findIndex(l => /^Year +Revenue/.test(l)), th = txt[i].trim().split(/ {2,}|(?<=Revenue|Cost|Tax|received|payment|Net) +/), tk = th.indexOf('Net');
+    b.all.forEach((_, j) => { const c = txt[i + 1 + j].trim().split(/\s+/).map(N); assert.equal(c.length, th.length, txt[i]); near(th.slice(1, tk).reduce((a, t, q) => a + sg[t] * c[q + 1], 0), c[tk], .301, id + ' TXT ' + c[0]); });
+    const z = xlsxCalc(xlsxOpen(X.cashXlsx(R))), sh = z.names[2] + '!', col = {}; for (const c in z.C) if (/![A-Z]+1$/.test(c) && c.startsWith(sh)) col[z.g(c)] = c.slice(sh.length, -1);
+    assert.equal('Loan received' in col, b.loan > 0, id);
+    b.all.forEach((r, j) => { const g = t => col[t] ? +z.g(sh + col[t] + (j + 2)) || 0 : 0; near(g('Revenue') - g('Operating cost') - g('Renewal') - g('Payment') - g('Tax') - g('Investment') + g('Loan received'), g('Net'), 1e-6, id + ' XLSX ' + r.y); near(g('Net'), r.net, 1e-6, id); });
+  }
+  const f = xlsxOpen(X.cashXlsx(full(s => { s.fin.pre = 3; }))), k = Object.keys(f).find(k => /sheet2/.test(k)); f[k] = f[k].replace(/(Loan amount<.*?<v>)0(<)/, '$150$2'); // kredisiz indirilen dosyaya sonradan kredi girilir
+  const z = xlsxCalc(f), sh = z.names[2] + '!'; assert.equal(z.g(sh + 'P1'), 'Loan received'); near(z.g(sh + 'P2') + z.g(sh + 'P3') + z.g(sh + 'P4'), z.g(z.names[0] + '!B6'), 1e-9); for (const r of [2, 3, 4]) near(z.g(sh + 'P' + r) - z.g(sh + 'O' + r), z.g(sh + 'K' + r), 1e-9);
 });
 test('README’deki Planet Labs sınaması: gelir %88,1, gider %51,8', () => { // M$; mali yıl 2022–2026
   const rev = [131.209, 191.256, 220.696, 244.352, 307.727], eb = [-41.052, -56.801, -55.284, -10.627, 15.495], r0 = 113.168, g = r0 / 95.736 - 1;

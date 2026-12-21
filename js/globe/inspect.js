@@ -71,4 +71,4 @@ function mdlFrame(){
   const s=GL.sim;if(s&&!s.fx&&s.mA.visible&&s.mB.visible){const a=s.mA,b=s.mB,r=Math.max(a.userData.len,b.userData.len),d=a.position.distanceTo(b.position)/MK,t=G.controls.target,near=a.position.distanceTo(t)<b.position.distanceTo(t)?a:b;
     if(G.camera.position.distanceTo(near.position)<r*40*MK){const j=d<r*1.6;mdlShadow(j?G.tmp.copy(a.position).add(b.position).multiplyScalar(.5):near.position,j?r*.6+d/2:near.userData.len*.56);return}}
   mdlShadow(null,0,false)}
-function inspShot(){INSP.shot=false;G.canvas.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`leo-imt-model-${G.insp?.kind||fileW('uydu','satellite')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},'image/png')}
+function inspShot(){INSP.shot=false;G.canvas.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`leo-imt-model-${G.insp?.kind||fileW('uydu','satellite')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e4)},'image/png')}

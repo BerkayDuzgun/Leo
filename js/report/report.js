@@ -17,6 +17,8 @@ const sTone=v=>v>=70?'good':v>=45?'warn':'bad';
 const tKey=t=>(t||'').replace('t-','')||'muted';
 const rgb=c=>{const n=parseInt(c.slice(1),16);return [n>>16&255,n>>8&255,n&255]};
 const twApprox=(s,z)=>String(s).length*z*.5;
+// açıklama öğelerinin [x, satır] yeri: sığmayan alt satıra geçer (w0: simge payı, gap: ara)
+const legRows=(ts,x0,W,z=8,w0=12,gap=20)=>{let x=x0,r=0;return ts.map(t=>{const w=w0+twApprox(t,z);if(x>x0&&x+w>W){x=x0;r++}const o=[x,r];x+=w+gap;return o})};
 const repDate=()=>new Date().toLocaleDateString(dLoc(),{year:'numeric',month:'long',day:'numeric'});
 
 /* ---------------- grafikler (çizim listesi) ---------------- */
@@ -189,6 +191,12 @@ function svgOf(ch,cls='',name=''){
     else if(k==='c'){const [x,y,r,o]=a;s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw||.5}"`:''}/>`}
     else if(k==='t'){const [x,y,t,o]=a;s+=`<text x="${f(x)}" y="${f(y)}" font-size="${o.z||8}" fill="${o.c||PAL.ink}" text-anchor="${o.a==='r'?'end':o.a==='c'?'middle':'start'}"${o.b?' font-weight="600"':''}>${esc(t)}</text>`}}
   return s+'</svg>'}
+// Ekrandaki grafik kutusuna göre yeniden çizilir: viewBox genişliği kutunun piksel genişliğinin 8/9'u (en çok mx),
+// böylece 8 birimlik yazı ekranda 9 px olur. f: W => {w,h,it}
+const FIT={q:new Map(),n:0};
+function svgFit(f,mx){const ch=f(mx);if(!ch)return '';const id=String(++FIT.n);FIT.q.set(id,[f,mx]);if(FIT.q.size>200)FIT.q.delete(FIT.q.keys().next().value);return `<div class="fit" data-fit="${id}">${svgOf(ch)}</div>`}
+function fitDraw(el){const w=el.clientWidth;if(!w||!el.fit)return;const W=Math.round(clamp(w*8/9,240,el.fit[1]));if(Math.abs(W-(el.fitW||el.fit[1]))<2)return;el.fitW=W;const ch=el.fit[0](W);if(ch)el.innerHTML=svgOf(ch)}
+$$('.panel').forEach(p=>new MutationObserver(()=>p.querySelectorAll('.fit[data-fit]').forEach(e=>{e.fit=FIT.q.get(e.dataset.fit);FIT.q.delete(e.dataset.fit);e.removeAttribute('data-fit');(FIT.ro||=new ResizeObserver(es=>es.forEach(q=>fitDraw(q.target)))).observe(e)})).observe(p,{childList:true,subtree:true}));
 
 /* ---------------- görseller ---------------- */
 function globeShot(){ // takımuydunun üstünden, gündüz tarafından bakan sabit kadraj; sahne durumu geri yüklenir
@@ -769,17 +777,18 @@ function rpRender(){const box=$('#rpTpls');if(!box)return;const T=RP_TPL();
 // Web raporu yalnızca detaylı rapor ve risk raporu için var
 const rpState=()=>['btnRepHtml','btnRepHtmlPrev'].forEach(i=>{const b=$('#'+i),no=RP.tpl==='brief'||RP.tpl==='deck';b.disabled=no;b.title=no?L('Web sürümü detaylı rapor ve risk raporu için var.','The web version exists for the detailed and risk reports.'):''});
 async function repMake(kind,preview,tpl=RP.tpl){
-  if(RP.busy||!LAST)return;if(kind==='pdf'&&!window.jspdf){RP.busy=true;try{await extLib('jspdf')}catch(e){}RP.busy=false}
-  if(kind==='pdf'&&!window.jspdf){toast(L('PDF bileşeni yüklenemedi. HTML raporu kullanın.','The PDF component could not load. Use the HTML report.'));return}
+  if(RP.busy||!LAST)return;const win=preview?window.open('','_blank'):null,show=u=>{if(win&&!win.closed)win.location.href=u;else window.open(u,'_blank')}; // Safari ve Firefox, beklemeden sonra açılan pencereyi engeller: sekme tıklamada açılır, rapor hazır olunca içine yüklenir
+  if(kind==='pdf'&&!window.jspdf){RP.busy=true;try{await extLib('jspdf')}catch(e){}RP.busy=false}
+  if(kind==='pdf'&&!window.jspdf){win?.close();toast(L('PDF bileşeni yüklenemedi. HTML raporu kullanın.','The PDF component could not load. Use the HTML report.'));return}
   RP.busy=true;const st=$('#rpStat'),btns=$$('#repCard .btn,#regBox .row .btn'),risk=tpl==='risk',rl=L('Risk raporu','Risk report');btns.forEach(b=>b.disabled=true);if(st)st.textContent=L('Rapor hazırlanıyor…','Preparing the report…');
   await new Promise(r=>setTimeout(r,30)); // durum yazısı görünsün
   try{const R=LAST,imgs=RP.img?{globe:globeShot(),map:mapShot()}:{};
-    if(kind==='html'){const html=risk?htmlReport(R,imgs,riskBlocks(R),rl):htmlReport(R,imgs);if(preview){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${risk?fileW('risk-raporu','risk-report'):fileW('rapor','report')}-${slug()}.html`,html,'text/html')}
+    if(kind==='html'){const html=risk?htmlReport(R,imgs,riskBlocks(R),rl):htmlReport(R,imgs);if(preview){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));show(u);setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${risk?fileW('risk-raporu','risk-report'):fileW('rapor','report')}-${slug()}.html`,html,'text/html')}
     else{const doc=await (risk?pdfFull(R,imgs,riskBlocks(R),rl):(tpl==='brief'?pdfBrief:tpl==='deck'?pdfDeck:pdfFull)(R,imgs)),name=fileW(...{full:['rapor','report'],brief:['ozet','investor-brief'],deck:['sunum','slides'],risk:['risk-raporu','risk-report']}[tpl]);
-      if(preview){const u=URL.createObjectURL(doc.output('blob'));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${name}-${slug()}.pdf`,doc.output('blob'),'application/pdf');
+      if(preview){const u=URL.createObjectURL(doc.output('blob'));show(u);setTimeout(()=>URL.revokeObjectURL(u),60000)}else await saveFile(`leo-imt-${name}-${slug()}.pdf`,doc.output('blob'),'application/pdf');
       if(RPF_MONO)toast(L('Yazı tipi indirilemedi; PDF yedek yazı tipiyle oluşturuldu.','The font could not be downloaded; the PDF used the fallback font.'))}
     if(st)st.textContent='';
-  }catch(e){console.error(e);if(st)st.textContent='';toast(L('Rapor oluşturulamadı.','Could not create the report.'))}
+  }catch(e){console.error(e);win?.close();if(st)st.textContent='';toast(L('Rapor oluşturulamadı.','Could not create the report.'))}
   finally{RP.busy=false;btns.forEach(b=>b.disabled=false);rpState()}}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='rptpl'){RP.tpl=t.value;$$('.rp-t').forEach(l=>l.classList.toggle('on',l.contains(t)));rpState()}else if(t.id==='rpImg')RP.img=t.checked;else if(t.id==='rpApp')RP.app=t.checked});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='btnRepPdf')repMake('pdf');else if(b.id==='btnRepHtml')repMake('html');else if(b.id==='btnRepPrev')repMake(RP.tpl==='full'&&e.shiftKey?'html':'pdf',true);else if(b.id==='btnRepHtmlPrev')repMake('html',true)});

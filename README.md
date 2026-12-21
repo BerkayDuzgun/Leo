@@ -432,14 +432,14 @@ The [release notes](CHANGELOG.md) list what changed in each version. To report a
 
 If you use Low Earth Orbit İ.M.T. in a paper, a thesis or a report, please cite it. **Cite this repository** on the GitHub page gives the reference in APA and BibTeX, taken from [CITATION.cff](CITATION.cff).
 
-The DOI [10.5281/zenodo.25447274](https://doi.org/10.5281/zenodo.25447274) always leads to the latest version. Each release also has its own DOI on Zenodo; version 3.0.0 is [10.5281/zenodo.25447275](https://doi.org/10.5281/zenodo.25447275).
+The DOI [10.5281/zenodo.25447274](https://doi.org/10.5281/zenodo.25447274) always leads to the latest version. Each release also has its own DOI on Zenodo; version 3.0.0, which the paper describes, is [10.5281/zenodo.25447275](https://doi.org/10.5281/zenodo.25447275).
 
 ```bibtex
 @software{duzgun_leo_imt_2026,
   author  = {Düzgün, Berkay},
   title   = {{Low Earth Orbit İ.M.T.: an open-source feasibility tool for satellite ventures}},
   year    = {2026},
-  version = {3.0.0},
+  version = {4.0.0},
   doi     = {10.5281/zenodo.25447274},
   url     = {https://github.com/BerkayDuzgun/Leo}
 }

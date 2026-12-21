@@ -42,9 +42,11 @@ async function shareDecode(s){
   return cleanProject({...JSON.parse(new TextDecoder().decode(j)),scenarios:[]})}
 const SITE='https://leo-pied-delta.vercel.app/';
 async function shareLink(){
-  const web=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname),url=(web?location.origin+location.pathname:SITE)+'#p='+await shareEncode(S),box=$('#shareOut');
+  const web=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname),p=shareEncode(S).then(h=>(web?location.origin+location.pathname:SITE)+'#p='+h),cp=clipLater(p),box=$('#shareOut');cp.catch(()=>{});const url=await p;
   if(box){box.hidden=false;$('#shareUrl').value=url;$('#btnShareSys').hidden=!navigator.share}
-  try{await navigator.clipboard.writeText(url);toast(L('Bağlantı kopyalandı.','Link copied.'))}catch(e){toast(L('Bağlantı hazır; kutudan kopyalayın.','The link is ready; copy it from the box.'));$('#shareUrl')?.select()}}
+  try{await cp;toast(L('Bağlantı kopyalandı.','Link copied.'))}catch(e){toast(L('Bağlantı hazır; kutudan kopyalayın.','The link is ready; copy it from the box.'));$('#shareUrl')?.select()}}
+// Safari panoya yazmayı yalnız tıklama anında başlarsa kabul eder: metin hazırlanırken söz (ClipboardItem) verilir, olmazsa düz yazılır
+const clipLater=p=>{try{if(window.ClipboardItem&&navigator.clipboard?.write)return navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(t=>new Blob([t],{type:'text/plain'}))})]).catch(()=>p.then(t=>navigator.clipboard.writeText(t)))}catch(e){}return p.then(t=>navigator.clipboard.writeText(t))};
 function shareBar(){
   let b=$('#shareBar');if(!SHARED){b?.remove();return}if(!b){b=document.createElement('div');b.id='shareBar';b.className='sharebar';document.body.prepend(b)}
   b.innerHTML=`<div class="wrap"><span><b>${L('Paylaşılan bir projeye bakıyorsunuz','You are viewing a shared project')}:</b> ${esc(S.m.name||L('Adsız proje','Untitled project'))}. ${L('Değişiklikler kaydedilmez.','Changes are not saved.')}</span><button class="btn sm pri" id="shKeep">${L('Kendi projem yap','Make it my project')}</button><button class="btn sm" id="shBack">${L('Kendi projeme dön','Back to my project')}</button></div>`}

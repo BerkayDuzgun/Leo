@@ -3567,6 +3567,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "No NOAA forecast yet; only the past cycle is used.":"NOAA:n ennustetta ei vielä ole; käytössä on vain mennyt jakso.",
 "Tax":"Vero",
 "Loan payment":"Lainan maksuerä",
+"Loan received":"Saatu laina",
 "3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.":"3D-maapallo. Nuolinäppäimet kääntävät, plus ja miinus zoomaavat, 0 palaa yleisnäkymään, Enter valitsee keskellä olevan kohteen.",
 "Perigee – apogee":"Perigeum – apogeum",
 "Eccentricity":"Eksentrisyys",
