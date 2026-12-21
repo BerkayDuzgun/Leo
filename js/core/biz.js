@@ -10,31 +10,41 @@ const mktRev=q=>nz(q.n)*clamp(nz(q.win),0,100)/100*Math.max(0,nz(q.price))/1000;
 function mktSync(st){if(st.mkt.on)for(const k of REVK)st.fin[k]=+mktRev(st.mkt[k]).toFixed(4)}
 function mktSeed(st){ // bugünkü gelir kutularını karşılayan müşteri varsayımı üretir (pay %10)
   for(const k of REVK){const v=nz(st.fin[k]),q=st.mkt[k];let price=MKT_P[k];const c=Math.max(1,Math.round(v*1000/price));if(v>0)price=Math.round(v*1000/c);Object.assign(q,v>0?{n:c*10,win:10,price}:{n:0,win:10,price})}}
+// adj: irtifa ve uydu sayısı seçeneklerinin gelire etkisi; tablodaki satırlar girilen, oranlar hesaba giren gelirledir
 function mktCalc(st,R){
   const M=st.mkt,f=st.fin,b=R.fin.base,seg=REVK.map(k=>{const q=M[k],n=nz(q.n),cust=n*clamp(nz(q.win),0,100)/100;return {k,n,win:nz(q.win),price:nz(q.price),cust,rev:mktRev(q),tam:n*nz(q.price)/1000}});
-  const cust=seg.reduce((a,x)=>a+x.cust,0),rev=seg.reduce((a,x)=>a+x.rev,0),tam=seg.reduce((a,x)=>a+x.tam,0),churn=clamp(nz(M.churn),0,90)/100,cac=Math.max(0,nz(M.cac))/1000;
-  const arpa=cust?rev/cust:0,gm=rev>0?clamp((rev-b.cost)/rev,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,pg=1+nz(f.pgrow)/100,ramp=clamp(nz(f.ramp),0,100)/100;
-  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/tam/Math.pow(pg,i):0}});
-  const be=R.x&&R.x.be;return {seg,cust,rev,tam,arpa,gm,ltv,cac,churn,ratio:cac?ltv/cac:null,back:arpa*gm>0?cac/(arpa*gm)*12:null,years,cacTot:years.reduce((a,y)=>a+y.cost,0),winBe:be!=null&&rev>0?be/rev:null,top:Math.max(0,...seg.map(x=>rev?x.rev/rev:0))}}
+  const cust=seg.reduce((a,x)=>a+x.cust,0),rev=seg.reduce((a,x)=>a+x.rev,0),adj=(f.altc||f.cntc)&&rev>0?b.rev0/rev:1,rv=rev*adj,tam=seg.reduce((a,x)=>a+x.tam,0),churn=clamp(nz(M.churn),0,90)/100,cac=Math.max(0,nz(M.cac))/1000;
+  const arpa=cust?rv/cust:0,gm=rv>0?clamp((rv-b.cost)/rv,0,1):0,ltv=churn>0?arpa*gm/churn:arpa*gm*b.H,g=1+nz(f.growth)/100,pg=1+nz(f.pgrow)/100,ramp=clamp(nz(f.ramp),0,100)/100;
+  let prev=0;const years=Array.from({length:b.H},(_,i)=>{const c=cust*Math.pow(g,i)*(i?1:ramp),add=Math.max(0,c-prev*(1-churn));prev=c;return {y:i+1,cust:c,add,cost:add*cac,rev:b.rows[i+1].rev,share:tam?b.rows[i+1].rev/adj/tam/Math.pow(pg,i):0}});
+  const be=R.x&&R.x.be;return {seg,cust,rev,tam,arpa,gm,ltv,cac,churn,ratio:cac?ltv/cac:null,back:arpa*gm>0?cac/(arpa*gm)*12:null,years,cacTot:years.reduce((a,y)=>a+y.cost,0),winBe:be!=null&&rv>0?be/rv:null,top:Math.max(0,...seg.map(x=>rev?x.rev/rev:0))}}
 
 /* ---------- yatırım turları ----------
    Aylık nakit: geliştirme fırlatmadan önceki geliştirme süresine, fırlatma bedelinin %40'ı 12 ay önceye, %60'ı fırlatma ayına,
-   yer segmenti son 12 aya yayılır. İşletme gideri fırlatmayla, gelir 3 aylık devreye almadan sonra başlar. */
+   yer segmenti son 12 aya yayılır. İşletme gideri fırlatmayla, gelir 3 aylık devreye almadan sonra başlar.
+   slip: fırlatmanın kayacağı ay. Ön ödeme ve geliştirme planlandığı aylarda yapılır; ekip, aylık geliştirme harcamasının fund.slip kadarını yeni tarihe kadar sürdürür. */
 const FR=['seed','a','b'];
-function fundFlows(st,R){
-  const f=R.fin.f,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),toL=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,toL-dev);
+function fundFlows(st,R,slip=0){
+  const f=R.fin.f,b=R.fin.base,dev=clamp(Math.round(nz(st.plan.dev))||12,1,180),p0=R.plan&&R.plan.ok&&R.plan.toL>0?R.plan.toL:dev,toL=p0+slip,N=toL+2+b.H*12,out=new Float64Array(N+1),inn=new Float64Array(N+1),d0=Math.max(0,p0-dev);
   const spread=(a,i0,i1)=>{const n=Math.max(1,i1-i0);for(let i=i0;i<i0+n;i++)out[i]+=a/n};
   let gr=Math.max(0,nz(f.grant));const net=x=>{const u=Math.min(gr,Math.max(0,x));gr-=u;return x-u},dv=net(nz(f.dev)),gd=net(nz(f.ground)),lc=net(nz(f.launch)+nz(f.spareCost)); // hibe önce geliştirmeyi, artanı yer segmentini ve fırlatmayı karşılar
-  spread(dv,d0,toL);const l0=Math.max(0,toL-12);out[l0]+=.4*lc;out[toL]+=.6*lc;spread(gd,l0,toL);
+  spread(dv,d0,p0);const l0=Math.max(0,p0-12);out[l0]+=.4*lc;out[toL]+=.6*lc;spread(gd,l0,p0);
   // Kredi, yatırım harcamasıyla aynı oranda çekilir; taksit işletme yıllarına, vergi yıl sonuna yazılır
   if(b.loan)for(let t=0;t<=toL;t++)inn[t]+=out[t]*b.loan/b.capex;
+  for(let t=p0;t<toL;t++)out[t]+=nz(f.dev)/(p0-d0)*clamp(nz(st.fund.slip),0,100)/100;
   for(let t=toL;t<=N;t++)out[t]+=b.rows[Math.min(b.H,Math.floor((t-toL)/12)+1)].op/12;
   for(let y=1;y<=b.H;y++){const r=b.rows[y],e=toL+2+y*12;if(r.debt)for(let m=0;m<12;m++)out[e-m]+=r.debt/12;if(r.tax)out[e]+=r.tax}
   for(let y=1;y<=b.H;y++)for(let m=0;m<12;m++)inn[toL+3+(y-1)*12+m]+=b.rows[y].rev/12;
   if(b.repl)for(let y=R.life;y<b.H;y+=R.life)spread(b.rows[y].rp,toL+(y-1)*12,toL+y*12); // yenileme, ömür bitmeden önceki yıla yayılır
   return {N,toL,out,inn}}
-function fundCalc(st,R){
-  const U=st.fund,X=fundFlows(st,R),{N,toL,out,inn}=X,own=Math.max(0,nz(U.cash)),rounds=FR.map(k=>({k,amt:Math.max(0,nz(U[k].amt)),pre:Math.max(0,nz(U[k].pre)),m:clamp(Math.round(nz(U[k].m)),0,N)})).filter(r=>r.amt>0).sort((a,b)=>a.m-b.m);
+/* Çıkış bedelinin paylaşımı. pref kapalıyken herkes hissesi kadar alır. Açıkken 1 kat, katılımsız öncelik: her yatırımcı koyduğu para ile hissesinin
+   değerinden büyük olanı alır; bedel yetmezse yatırılan tutarla orantılı bölünür. Hisse fiyatı düşük olan tur önce hisseye döner. */
+function exitSplit(exit,cap,rounds,pref){
+  const o={};if(!pref){for(const k in cap)o[k]=exit*cap[k]/100;return o}
+  let units=cap.founders+cap.pool,due=rounds.reduce((s,r)=>s+r.amt,0);const wait=[...rounds].sort((a,b)=>a.amt/cap[a.k]-b.amt/cap[b.k]);
+  while(wait.length){const r=wait[0],q=cap[r.k];if((exit-due+r.amt)/(units+q)*q<r.amt)break;units+=q;due-=r.amt;wait.shift()}
+  const per=units?Math.max(0,exit-due)/units:0;for(const k in cap)o[k]=cap[k]*per;for(const r of wait)o[r.k]=r.amt*Math.min(1,exit/due);return o}
+function fundCalc(st,R,slip=0){
+  const U=st.fund,X=fundFlows(st,R,slip),{N,toL,out,inn}=X,own=Math.max(0,nz(U.cash)),rounds=FR.map(k=>({k,amt:Math.max(0,nz(U[k].amt)),pre:Math.max(0,nz(U[k].pre)),m:clamp(Math.round(nz(U[k].m)),0,N)})).filter(r=>r.amt>0).sort((a,b)=>a.m-b.m);
   const noR=new Float64Array(N+1),bal=new Float64Array(N+1);let a=own,c=own,low=0,need=0,runout=null,noRun=null,be=null;
   for(let t=0;t<=N;t++){const net=inn[t]-out[t];a+=net;c+=net+rounds.filter(r=>r.m===t).reduce((s,r)=>s+r.amt,0);noR[t]=a;bal[t]=c;if(a<need){need=a;low=t}if(a<-1e-6&&noRun==null)noRun=t;if(c<-1e-6&&runout==null)runout=t}
   for(let t=toL+3,k=0;t<=N&&be==null;t++){k=inn[t]>=out[t]?k+1:0;if(k===12)be=t-11} // en az 12 ay üst üste artıda
@@ -42,9 +52,9 @@ function fundCalc(st,R){
   let cap={founders:100,pool:0},post=0;const steps=[];const pool=clamp(nz(U.pool),0,40);
   rounds.forEach((r,i)=>{if(!i&&pool){cap.founders*=1-pool/100;cap.pool=pool}const pre=r.pre||r.amt*4,q=r.amt/(pre+r.amt);for(const k in cap)cap[k]*=1-q;cap[r.k]=q*100;steps.push({...r,pre,post:pre+r.amt,share:q*100,down:pre<post-1e-9,cap:{...cap},bal:bal[r.m]});post=pre+r.amt});
   const last=R.fin.base.rows[R.fin.base.H],mult=Math.max(0,nz(U.exit)),exit=last.rev*mult,yrs=r=>(N-r.m)/12;
-  steps.forEach(r=>{r.out=exit*cap[r.k]/100;r.moic=r.out/r.amt;r.irr=r.moic>0?Math.pow(r.moic,1/yrs(r))-1:-1});
+  const pay=exitSplit(exit,cap,rounds,U.pref);steps.forEach(r=>{r.out=pay[r.k];r.moic=r.out/r.amt;r.irr=r.moic>0?Math.pow(r.moic,1/yrs(r))-1:-1});
   const raised=rounds.reduce((s,r)=>s+r.amt,0);
-  return {...X,own,rounds:steps,noR,bal,need:Math.max(0,-need),needM:low,noRun,runout,be,cap,raised,min:Math.min(...bal),exit,founderOut:exit*cap.founders/100,ends:noR[N]<=noR[Math.max(0,N-12)]}}
+  return {...X,own,rounds:steps,noR,bal,need:Math.max(0,-need),needM:low,noRun,runout,be,cap,raised,min:Math.min(...bal),exit,pay,founderOut:pay.founders,ends:noR[N]<=noR[Math.max(0,N-12)]}}
 function fundFill(st,R){ // ihtiyacı karşılayan turlar: tohum bugün, A geliştirmenin ortasında, B fırlatma ödemelerinden önce
   const F=fundCalc({...st,fund:{...st.fund,seed:{amt:0},a:{amt:0},b:{amt:0}}},R),tot=F.need*1.15,r1=x=>Math.ceil(x*10)/10,U=st.fund,set=(k,amt,pre,m)=>{U[k]={amt:r1(amt),pre:r1(pre),m}};
   for(const k of FR)set(k,0,0,0);if(F.need<.05)return F.need;

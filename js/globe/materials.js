@@ -73,6 +73,7 @@ function mdlShader(sh){
   vDirectionalShadowCoord[0]=mdlSh*vec4(mvPosition.xyz,1.);
 #endif`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`{vec3 c=gl_FragColor.rgb*.82;gl_FragColor.rgb=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);}`)}
+function mdlRestore(){if(!MDL)return;const env=envTex(G.renderer);for(const m of Object.values(MDL.mat))if(m.envMap){m.envMap.dispose();m.envMap=env}}
 function mdlInit(){
   if(MDL)return MDL;MDL_SH.value=new THREE.Matrix4();
   const env=envTex(G.renderer),bump=cTex(512,512,foilDraw('#808080','#ffffff','#1a1a1a'),false);

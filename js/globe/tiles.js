@@ -145,6 +145,9 @@ function tilesFrame(now){
   if(TL.frame%30===0)tilesTrim()}
 // Ayrıntılı görüntü ekrandayken kaynağı yazılır (lisans koşulu)
 function tileCredit(on){if(!on&&!TL.cr)return;if(!TL.cr){TL.cr=document.createElement('a');TL.cr.className='gl-src';TL.cr.target='_blank';TL.cr.rel='noopener';G.wrap.appendChild(TL.cr)}if(on&&TL.cr.on!==on){const E=on>1;TL.cr.href=E?'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9':'https://s2maps.eu';TL.cr.textContent=E?'Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Sentinel-2 cloudless © EOX';TL.cr.title=E?'World Imagery':'Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)'}TL.cr.on=on;TL.cr.hidden=!on}
+// Ekran kartı belleği silinince: bütün karolar bırakılır, görünenler sonraki karede yeniden istenir
+function tilesReset(){for(const [,o] of TL.load)o.stop?.();TL.ready.forEach(([,b])=>b.close?.());TL.ready=[];TL.want=[];TL.vis=[];
+  for(const n of TL.node.values()){for(const k of ['d','n'])n[k]?.t?.dispose();if(n.mesh){TL.grp.remove(n.mesh);n.mesh.geometry.dispose();n.mesh.material.dispose()}}TL.node.clear()}
 // En uzun süredir kullanılmayan karolar bellekten atılır
 function tilesTrim(){const has=n=>(n.d?.st===2)+(n.n?.st===2);let c=0;const L=[];for(const n of TL.node.values()){c+=has(n);if(n.used<TL.frame-60)L.push(n)}
   L.sort((a,b)=>a.used-b.used);for(const n of L){if(c<=TL.max&&TL.node.size<900)break;if(n.d?.st===1||n.n?.st===1)continue;c-=has(n);for(const k of ['d','n'])n[k]?.t?.dispose();if(n.mesh){TL.grp.remove(n.mesh);n.mesh.geometry.dispose();n.mesh.material.dispose()}TL.node.delete(tileKey(n.z,n.x,n.y))}}

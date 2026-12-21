@@ -18,12 +18,17 @@ Scores can differ from version 3.0.0 in one case: when a design does not work ph
 - Customer acquisition cost in the cash flow
 - Monte Carlo trials in which bad outcomes come together
 - All of these also work in the Excel file
+- What a late launch does to the funding need and to the month the money runs out, for 6, 12 and 24 months
+- What founders and each investor get at different exit values, with an optional 1× preference for investors
 
 **Engineering and imaging**
 - Crossing time of Sun-synchronous orbits, with its effect on eclipse, power, heat and imaging
 - Command link from the ground to the satellite
 - Data produced, downlink capacity and storage
 - Radiation dose behind aluminium shielding up to 1,000 km
+- Ground station antennas shared by the whole fleet: usable contact time, daily downlink and antennas needed
+- Time and propellant to fill all orbital planes from one launch
+- Size of a drag sail, when there is no active de-orbit
 - Camera sharpness from focal length, pixel size and telescope diameter
 - Monthly cloud cover at the target, from NASA POWER
 
@@ -38,10 +43,55 @@ Scores can differ from version 3.0.0 in one case: when a design does not work ph
 - Orbit files (CCSDS OMM and OEM) for programs such as GMAT and STK
 - Satellite passes as a calendar file
 - Links between satellites and the data path to the ground, drawn on the globe
+- Highlight on the globe: Starlink, OneWeb, Kuiper, Qianfan and Guowang, navigation or Turkish satellites, or everything within 25 km of your altitude (☰ menu)
+- Choose the date and time of the globe by clicking its clock
 - A page for addresses that do not exist, these notes and a feedback form
+- A search for every setting and result card in the nine steps: the magnifier at the top or Ctrl+K
+- In the Compare step, a list of the inputs that differ between two designs and what they do to the results
+- Saved designs can be named; a repeated name gets a number
+- On the first visit the welcome screen offers your browser’s language with one button
+
+### Fixed
+
+- The average wait until data reaches the ground now comes from the simulated gaps between contacts. It assumed evenly spaced passes and was too short: 48 minutes instead of about 2 hours for the default project. Scores do not change.
+- The search for the best designs counted the effect of the number of satellites twice when "costs follow the number of satellites" was on, so the list did not match the design you got after applying it.
+- The schedule now uses the same time to leave orbit as the Sustainability step when the solar forecast is month by month.
+- Search and goal results are cleared when the solar activity, launch date or tracking data changes.
+- With "costs follow the number of satellites" on, applying the launch estimate made from mass wrote the wrong cost.
+- The launch estimate no longer rounds to zero for very small satellites.
+- With the market calculation on, a goal suggestion gave slightly different numbers after you applied it.
+- The market card's break-even share, margin and revenue per customer now use the revenue that enters the cash flow when altitude or the number of satellites changes it.
+- The market section of the reports said the acquisition cost was left out of the cash flow even when it was included.
+- The investment chart in the reports now includes the spare satellites.
+- The cash table in the reports showed each balance one month too late and could leave out the last months.
+- Expected losses in the risk register now follow the altitude and satellite count options, and include spares in a launch failure.
+- The text report now gives every amount in USD, as the site says. Some sections used the selected currency.
+- The replacement cost under the analysis horizon is shown in the selected currency.
+- "Fill with typical values" now also resets the altitude your costs refer to.
+- The Excel file shows no IRR when a loan covers the whole investment, like the site.
+- With a chosen crossing time, the power section of the report used the longest eclipse of any orbit, not the one at that time. Its chart broke when the satellite never enters shadow, and charge cycles were counted anyway. The longest eclipse is now the same number everywhere.
+- The pass list and the disaster scenario are recomputed when the crossing time changes.
+- **Load JSON**, **Add from JSON** and the tracking data file button can be used from the keyboard.
+- Items reached with Tab, the tour and **Globe** no longer end up under the score bar.
+- After the tour, the step bar on phones shows the open step again. Tab stays inside the tour while it is open.
+- The previous and next step buttons move the keyboard focus to the new step, and on phones the step is shown at once instead of the page header.
+- Changing the language in the welcome screen no longer loses the keyboard focus.
+- Box outlines and switches that are off, highlighted buttons and the message in the globe area have enough contrast.
+- On touch screens sliders and small buttons are taller, and iPhones no longer zoom in when you tap a box.
+- Page scrolling follows the system’s reduced motion setting.
+- The page description for search engines and link previews follows the language, and a slider at 1 shows “1 yr”.
+- The Earth no longer turns black after the graphics card resets, for example when a computer wakes up.
+- The satellite's view closes if the satellite is missing from refreshed data. Before, it silently moved to another satellite.
+- The timeline no longer opens by itself after you leave a presentation while its data is loading.
+- **Download the video** now says why it cannot start when the 3D view is not available, and the message no longer blames the connection when WebGL is off.
+- Tracking data loads even if the browser never answers a request to open its database.
+- After a first visit in German, French, Spanish, Portuguese or Finnish, the site now opens offline in that language.
+- An update that is cut off halfway no longer stops the site from opening offline.
+- In full screen, the space bar presses the button that has the focus instead of always pausing.
 
 ### Faster
 
+- Typing in the Engineering step takes about 32 ms per change instead of 211, and in the Risk step about 60 instead of 91. The pass, imaging and disaster cards are refreshed when you stop typing.
 - Only the open step is drawn, so typing is quicker.
 - On phones the 3D globe starts after the page is ready.
 

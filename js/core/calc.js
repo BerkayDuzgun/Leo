@@ -146,7 +146,7 @@ function compute(st){
     ['robust',pess.npv>0?15:pess.payback!=null?8:0,15],
     ['diverse',tot>0?Math.min(10,(1-hhi)/.8*10):0,10]];
   const sv=(k,lo,hi)=>({k,lo:C(lo).npv-base.npv,hi:C(hi).npv-base.npv});
-  R.fin={f,score:sum(fp),parts:fp,base,pess,opt,hhi,tot,launchEst:mass*(f.cntc===false&&st.fin.cntc?Math.max(1,Math.round(nz(st.fin.cntRef))||count):count)*(nz(f.ppk)||6500)/1e6,
+  R.fin={f,score:sum(fp),parts:fp,base,pess,opt,hhi,tot,launchEst:mass*count*(nz(f.ppk)||6500)/1e6,
     sens:[sv('rev',{rev:.8},{rev:1.2}),sv('capex',{capex:1.2},{capex:.8}),sv('opex',{opex:1.2},{opex:.8}),sv('growth',{g:-5},{g:5})]};
   if(pess.npv<=0&&base.npv>0)R.flags.push({t:'warn',tab:'finance',tr:'Kötümser senaryoda NPV negatife dönüyor. Gelir tarafında güvenlik payı az.',en:'NPV turns negative in the pessimistic scenario. There is little margin on the revenue side.'});
   if(base.payback==null)R.flags.push({t:'bad',tab:'finance',tr:`Yatırım ${base.H} yıllık ufukta geri dönmüyor.`,en:Tx`The investment does not pay back within the ${base.H}-year horizon.`});
@@ -206,6 +206,15 @@ function passSim(h,inc,elev,sel=[]){ // sel: seçili istasyonlar; birkaçı uydu
       if(v){q.secs+=dt;if(!q.vis)q.passes++;q.gap=0}else{q.gap+=dt;if(q.gap>q.maxGap)q.maxGap=q.gap}q.vis=v;if(v&&q.on)hit=true}if(hit){any+=dt;gap=0}else if((gap+=dt)>maxGap)maxGap=gap}
   simRes={};s.forEach(q=>simRes[q.k]={passes:q.passes/days,min:q.secs/60/days,gap:q.maxGap/3600});simRes._any=any/60/days;simRes._gap=maxGap/60;simKey=key;return simRes;
 }
+/* Rastgele bir andan ilk yer temasına ortalama süre (dk): Σ boşluk² / 2T. Geçişler kümelendiği için eşit aralık varsayımı kısa kalır.
+   14 gün: üç günlük benzetimde sonuç başlangıç anına göre %30 oynar, 14 günde %3'ün altına iner. Yörünge passSim ile aynıdır. */
+let waKey='',waRes=null;
+function waitAvg(h,inc,elev,sel){
+  const key=[h,inc,elev,JSON.stringify(sel.map(k=>ST[k]))].join('|');if(key===waKey)return waRes;const a=RE+h,n=Math.sqrt(MU/a**3),ci=Math.cos(inc*D2R),si=Math.sin(inc*D2R),el=elev*D2R,cl=Math.cos(Math.acos(RE*Math.cos(el)/a)-el),w=-1.5*J2*(RE/a)**2*n*ci-7.2921159e-5,dt=30,N=14*2880;
+  const s=sel.map(k=>{const [,lat,lon]=ST[k];return [Math.cos(lat*D2R)*Math.cos(lon*D2R),Math.cos(lat*D2R)*Math.sin(lon*D2R),Math.sin(lat*D2R)]});let gap=0,sq=0,any=false; // Dünya'ya bağlı eksenlerde
+  for(let i=0;i<N;i++){const t=i*dt,cu=Math.cos(n*t),su=Math.sin(n*t),cO=Math.cos(w*t),sO=Math.sin(w*t),x=cu*cO-su*ci*sO,y=cu*sO+su*ci*cO,z=su*si;let hit=false;for(const q of s)if(q[0]*x+q[1]*y+q[2]*z>=cl){hit=true;break}
+    if(hit){sq+=gap*gap;gap=0;any=true}else gap+=dt}
+  waKey=key;return waRes=any?(sq+gap*gap)/2/(N*dt)/60:null}
 function engCalc(st,R){
   const e=st.eng,o=R.o,h=R.h,a=RE+h,aP=RE+o.per,aA=RE+o.apo,elev=clamp(nz(e.elev)||10,0,60),el=elev*D2R,lam=Math.acos(RE*Math.cos(el)/aP)-el,E={elev,lam},F=(t,tr,en)=>R.flags.push({t,tab:'engineering',tr,en});
   const planes=clamp(Math.round(nz(e.planes))||1,1,R.count),spp=Math.ceil(R.count/planes),sppF=Math.floor(R.count/planes),polar=Math.abs(R.inc-90)<=10,smin=Math.ceil(Math.PI/lam);
@@ -216,7 +225,7 @@ function engCalc(st,R){
   E.con={planes,spp,sppF,smin,est:full&&!polar,pneed,reqP:preq,reqS:smin+1,reqTotal:(smin+1)*preq,cont:full&&polar,cov:clamp(1-Math.exp(-R.count*fcap/bandF),0,1),foot:RE*lam};
   const sel=Object.keys(ST).filter(k=>e.st[k]),sim=passSim(h,R.inc,elev,sel);
   E.st=sel.map(k=>({k,n:ST[k][0],...sim[k]}));
-  E.contact=sim._any;E.gap=sim._gap;E.over=E.st.reduce((s,x)=>s+x.min,0)-E.contact; // over: örtüşen dakikalar
+  E.contact=sim._any;E.gap=sim._gap;E.wait=waitAvg(h,R.inc,elev,sel);E.over=E.st.reduce((s,x)=>s+x.min,0)-E.contact; // over: örtüşen dakikalar
   if(!E.st.length)F('warn','Hiç yer istasyonu seçilmedi; veri indirme kapasitesi hesaplanamıyor.','No ground station selected; downlink capacity cannot be computed.');
   else if(E.contact<1)F('bad','Seçilen yer istasyonları bu yörüngeyi görmüyor.','The selected ground stations never see this orbit.');
   engBase(st,R,E,F);E.up=upCalc(st,R,E);E.data=dataCalc(st,R,E);E.dose=doseCalc(st,R);
@@ -232,10 +241,11 @@ function engBase(st,R,E,F,quick){
     if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,Tx`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
     else if(E.link.margin<3)F('warn',`Bağlantı marjı düşük (${fmt(E.link.margin,1)} dB); en az 3 dB hedefleyin.`,Tx`Link margin is thin (${fmt(E.link.margin,1)} dB); aim for at least 3 dB.`);}
   const P=Math.max(1,nz(e.power)),eta=clamp(nz(st.sus.solar),5,45)/100,Te=E.sun?E.sun.eclMin:o.eclMin,Td=o.period-Te,psa=P*(Te/.6+Td/.8)/Td,area=psa/(1361*eta*.85*Math.pow(.975,R.life)),batt=P*Te/60/(.3*.9);
-  E.pow={P,psa,area,batt,battKg:batt/150,arrKg:area*2.8,cycles:o.revs*365*R.life};E.pow.frac=(E.pow.battKg+E.pow.arrKg)/R.mass;
+  E.pow={P,psa,area,batt,battKg:batt/150,arrKg:area*2.8,cycles:Te>0?o.revs*365*R.life:0,Te,dod:Te>0?.3:0}; // Te: hesaba giren en uzun gölge (dk); geçiş saati seçiliyse o saate göre
+  E.pow.frac=(E.pow.battKg+E.pow.arrKg)/R.mass;
   if(E.pow.frac>.35)F('warn',`Güç sistemi (panel + batarya) uydu kütlesinin yaklaşık %${fmt(E.pow.frac*100,0)} kadarı. Güç tüketimi bu kütle için yüksek.`,Tx`The power system (array + battery) is about ${fmt(E.pow.frac*100,0)}% of satellite mass. Power draw is high for this mass.`);
-  const isp=ISP[st.sus.prop]||0,dvK=o.dvKeep*R.life,dvD=st.sus.deorbit?o.dvDeorbit:0,dvC=st.sus.cola?1.5*R.life:0,dv=(dvK+dvD+dvC)*1.1;
-  E.prop={isp,dvK,dvD,dvC,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
+  const isp=ISP[st.sus.prop]||0,dvK=o.dvKeep*R.life,dvD=st.sus.deorbit?o.dvDeorbit:0,dvC=st.sus.cola?1.5*R.life:0,ph=E.ph=phaseCalc(st,R,E),dvR=ph?ph.dv+ph.dvH:0,dv=(dvK+dvD+dvC+dvR)*1.1;
+  E.prop={isp,dvK,dvD,dvC,dvR,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
   if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)} kadarı. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,Tx`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
   E.adc=adcCalc(st,R,E);E.th=thermCalc(st,R,E,quick);E.isl=islCalc(st,R,E);E.mass=massCalc(st,R,E);
   if(E.mass.left<0)F('warn',`Kütle bütçesi tutmuyor: alt sistemlerin toplamı %10 payla ${fmt(E.mass.tot,0)} kg, girilen uydu kütlesi ${fmt(R.mass,0)} kg.`,Tx`The mass budget does not close: subsystems add up to ${fmt(E.mass.tot,0)} kg with a 10% margin, against the satellite mass of ${fmt(R.mass,0)} kg you entered.`);
@@ -268,7 +278,7 @@ function thermCalc(st,R,E,quick){
    varken veri, o an istasyon gören uyduya komşudan komşuya aktarılır. */
 const ISL_KG=8,ISL_W=40,ISL_MS=5; // uç başına kütle ve güç, atlama başına işlem gecikmesi (varsayım)
 function islCalc(st,R,E){
-  const c=E.con,a=RE+R.h,los=Math.acos((RE+80)/(RE+R.o.per)),s=c.spp,pass=E.st.reduce((q,x)=>q+x.passes,0),p=clamp(E.contact/1440,0,1),wait=pass?1440/pass/2*(1-p):null; // dk; geçişler arası ortalama bekleme
+  const c=E.con,a=RE+R.h,los=Math.acos((RE+80)/(RE+R.o.per)),s=c.spp,p=clamp(E.contact/1440,0,1),wait=E.wait??null; // dk
   const half=R.inc>80&&R.inc<100?2:1,dO=2*Math.PI/c.planes/half,ring=s>1&&Math.PI/s<los,cross=c.planes>1&&Math.acos(clamp(1-Math.sin(R.inc*D2R)**2*(1-Math.cos(dO)),-1,1))/2<los&&ring,n=ring?(cross?R.count:s):1;
   const d=2*a*Math.sin(Math.PI/Math.max(2,s)),hops=ring?s/4+(cross?c.planes/4:0):0,q=1-Math.pow(1-p,n),ms=hops*(d/299.792458+ISL_MS)+(E.link?E.link.d:R.h)/299.792458,net=wait==null?null:(1-q)*wait/n;
   const ends=ring?(cross?4:2):0;return {on:!!st.eng.isl,ring,cross,n,d,hops,q,ms,wait,net,ends,kg:ends*ISL_KG,pw:ends*ISL_W,smin:Math.floor(Math.PI/los)+1}}
@@ -305,7 +315,7 @@ function finExtras(f,life,rev0){
 function planCalc(st,R){
   const p=st.plan,now=new Date(),m=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(p.launch||''),P={ok:!!m,now},F=(t,tr,en)=>R.flags.push({t,tab:'plan',tr,en});
   if(!m)return P;
-  const toL=(+m[1]-now.getFullYear())*12+(+m[2]-1-now.getMonth()),dev=clamp(Math.round(nz(p.dev))||12,1,180),life=R.life*12,disp=Math.max(3,Math.round((R.sus.act?1:Math.min(R.o.decay,25))*12));
+  const toL=(+m[1]-now.getFullYear())*12+(+m[2]-1-now.getMonth()),dev=clamp(Math.round(nz(p.dev))||12,1,180),life=R.life*12,disp=Math.max(3,Math.round((R.sus.act?1:Math.min(R.sus.end,25))*12));
   Object.assign(P,{toL,dev,bars:[['permit',0,R.reg.months],['dev',toL-dev,toL],['launch',toL,toL+3],['ops',toL+3,toL+3+life],['disp',toL+3+life,toL+3+life+disp]],t0:Math.min(0,toL-dev),t1:toL+3+life+disp});
   if(toL<=0)F('bad','Planlanan fırlatma tarihi geçmişte.','The planned launch date is in the past.');
   else{if(toL<dev)F('warn',`Geliştirme ${dev} ay sürüyor, fırlatmaya ${toL} ay var: takvim ${dev-toL} ay açık veriyor.`,Tx`Development takes ${dev} months but launch is ${toL} months away: the schedule is ${dev-toL} months short.`);

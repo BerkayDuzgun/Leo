@@ -63,6 +63,7 @@
     <button class="btn" id="btnUndo" disabled>↶</button>
     <button class="btn" id="btnRedo" disabled>↷</button>
     <button class="btn" id="btnNew" data-tr="Yeni proje">New project</button>
+    <button class="btn" id="btnFind" aria-label="Search the site"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></button>
     <button class="btn" id="btnHelp" aria-label="Help" title="Help">?</button>
     <button class="btn" id="btnTheme" aria-label="Theme">◐</button>
     <select class="btn lang" id="langSel" aria-label="Language"><option value="en">English</option></select>
@@ -154,7 +155,7 @@
         <label><input type="checkbox" id="rpApp" checked> <span data-tr="Yöntem ve sözlük eklerini ekle">Add method and glossary appendices</span></label>
       </div>
       <div class="row">
-        <button class="btn pri" id="btnRepPdf">PDF indir</button>
+        <button class="btn pri" id="btnRepPdf">Download PDF</button>
         <button class="btn" id="btnPptx" data-tr="PowerPoint sunumu (PPTX)">PowerPoint deck (PPTX)</button>
         <button class="btn" id="btnRepPrev" data-tr="PDF önizle">Preview PDF</button>
         <button class="btn" id="btnRepHtml" data-tr="Web raporu (HTML)">Web report (HTML)</button>
@@ -166,7 +167,7 @@
       <h3 data-tr="Bağlantıyla paylaş">Share with a link</h3>
       <p class="lead" data-tr="Açık proje bağlantının içinde saklanır, hiçbir yere yüklenmez; Karşılaştır adımındaki kayıtlar bağlantıya girmez. Bağlantıyı alan herkes finans dahil tüm girdileri görebilir.">The open project is stored inside the link and nothing is uploaded; designs saved in the Compare step are not included. Anyone who has the link can see every input, including your financials.</p>
       <div class="row"><button class="btn pri" id="btnShare" data-tr="Bağlantıyı kopyala">Copy link</button><button class="btn" id="btnShareSys" hidden data-tr="Gönder…">Send…</button></div>
-      <div id="shareOut" hidden><div class="inp" style="margin-top:10px"><input id="shareUrl" readonly aria-label="Paylaşım bağlantısı / Share link"></div></div>
+      <div id="shareOut" hidden><div class="inp" style="margin-top:10px"><input id="shareUrl" readonly aria-label="Share link"></div></div>
     </div>
     <div class="card">
       <h3 data-tr="Veri dışa ve içe aktarma">Data export and import</h3>
@@ -179,7 +180,7 @@
         <button class="btn" id="btnOmm" data-tr="Yörünge elemanları (OMM)">Orbital elements (OMM)</button>
         <button class="btn" id="btnOem" data-tr="Yörünge konumları (OEM)">Orbit positions (OEM)</button>
         <button class="btn" id="btnCopy" data-tr="Raporu kopyala">Copy report</button>
-        <label class="btn" for="fileIn" data-tr="JSON yükle">Load JSON</label>
+        <button class="btn" data-pick="fileIn" data-tr="JSON yükle">Load JSON</button>
         <input type="file" id="fileIn" accept=".json,application/json" hidden>
       </div>
       <details><summary data-tr="Rapor metnini önizle">Preview report text</summary><pre class="report" id="reportPre" tabindex="0"></pre></details>
@@ -189,7 +190,7 @@
   </section>
   <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare">
     <header><h2 data-tr="Senaryoları karşılaştır">Compare scenarios</h2><p data-tr="Mevcut tasarımı anlık görüntü olarak kaydedin, girdileri değiştirin, yeniden kaydedin ve yan yana karşılaştırın.">Save the current design as a snapshot, change the inputs, save again, and compare them side by side.</p></header>
-    <div class="card"><div class="row"><button class="btn pri" id="btnSnap" data-tr="Mevcut tasarımı kaydet">Save current design</button><label class="btn" for="cmpIn" data-tr="JSON’dan ekle">Add from JSON</label><input type="file" id="cmpIn" accept=".json,application/json" hidden><span class="muted small" id="snapHint"></span></div></div>
+    <div class="card"><div class="row"><div class="fld snapn"><label for="snapName" data-tr="Kaydın adı (isteğe bağlı)">Name for this version (optional)</label><div class="inp"><input type="text" id="snapName" maxlength="60" autocomplete="off"></div></div><button class="btn pri" id="btnSnap" data-tr="Mevcut tasarımı kaydet">Save current design</button><button class="btn" data-pick="cmpIn" data-tr="JSON’dan ekle">Add from JSON</button><input type="file" id="cmpIn" accept=".json,application/json" hidden><span class="muted small" id="snapHint"></span></div></div>
     <div id="wtBox"></div>
     <div id="out-compare"></div>
   </section>
@@ -211,7 +212,7 @@
   <div class="card" style="margin:0"><details><summary><b data-tr="Sözlük">Glossary</b></summary><dl id="gloss"></dl></details></div>
 </aside>
 </div>
-<button class="btn globe-jump" id="btnGlobeJump">Küre ↓</button>
+<button class="btn globe-jump" id="btnGlobeJump">Globe ↓</button>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/data/land.js"></script>
@@ -263,6 +264,7 @@
 <script src="js/globe/kessview.js"></script>
 <script src="js/globe/history.js"></script>
 <script src="js/globe/socrates.js"></script>
+<script src="js/globe/highlight.js"></script>
 <script src="js/globe/avoid.js"></script>
 <script src="js/ui/passes.js"></script>
 <script src="js/ui/sky.js"></script>
@@ -275,6 +277,7 @@
 <script src="js/ui/budgets.js"></script>
 <script src="js/ui/extra.js"></script>
 <script src="js/ui/scan.js"></script>
+<script src="js/ui/compare.js"></script>
 <script src="js/ui/welcome.js"></script>
 <script src="js/export.js"></script>
 <script src="js/report/xlsx.js"></script>
@@ -287,6 +290,7 @@
 <script src="js/ui/motion.js"></script>
 <script src="js/ui/show.js"></script>
 <script src="js/ui/fold.js"></script>
+<script src="js/ui/find.js"></script>
 <script src="js/main.js"></script>
 <script src="js/ui/app.js"></script>
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->

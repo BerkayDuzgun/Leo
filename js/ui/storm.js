@@ -27,5 +27,5 @@ function outStorm(){
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='stlv')STM.lv=+t.value;else if(t.name==='stdy')STM.days=+t.value;else return;outStorm();$(`input[name="${t.name}"]:checked`)?.focus({preventScroll:true})});
 document.addEventListener('click',e=>{if(e.target.closest('button')?.id!=='btnStm')return;STM.show=!STM.show;outStorm();$('#btnStm').focus({preventScroll:true});if(STM.show)whenGlobe(()=>stormView())});
 function stormView(){ // kuzey kutbuna yandan bakış: kutup ışığı halkası fırtınada güneye iner
-  if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();quakeEnd();if(G.insp)inspEnd();select(null);G.follow=null;if(innerWidth<900)toggleFull(true);else $('#orbit3d').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();quakeEnd();if(G.insp)inspEnd();select(null);G.follow=null;if(innerWidth<900)toggleFull(true);else $('#orbit3d').scrollIntoView({behavior:soft(),block:'nearest'});
   const s=G.earthMat.uniforms.sun.value,d=new THREE.Vector3(-s.x,0,-s.z).normalize().multiplyScalar(.75);d.y=1;flyTo(new THREE.Vector3(),d.normalize().multiplyScalar(17*Math.max(1,fitK())))}

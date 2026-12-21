@@ -8,9 +8,8 @@ const EXTRA = ['manifest.webmanifest', 'js/data/history.js', 'data/manifest.json
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(SITE), r = await fetch('./', { cache: 'reload' }); if (!r.ok) throw new Error('index');
-  const html = await r.clone().text(); await c.put(SCOPE, r);
-  const own = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]), cdn = [...html.matchAll(/src="(https:\/\/cdnjs[^"]+)"/g)].map(m => m[1]);
-  await c.addAll(own); // sayfanın dosyaları eksiksiz olmalı; biri inmezse kurulum sonra yeniden denenir
+  const html = await r.clone().text(), own = ownOf(html), cdn = [...html.matchAll(/src="(https:\/\/cdnjs[^"]+)"/g)].map(m => m[1]);
+  await c.addAll(own); await c.put(SCOPE, r); // sayfa en son: biri inmezse kurulum sonra yeniden denenir, çevrimdışı eski sürüm bozulmadan açılır
   // Önceki sürümün adında özet olan paketleri silinir
   for (const q of await c.keys()) { const f = q.url.slice(SCOPE.length); if (/^(js|css)\/\w+\.[0-9a-f]{10}\.\w+$/.test(f) && !own.includes(f)) await c.delete(q); }
   await Promise.allSettled(EXTRA.map(u => c.add(u))); await keep(cdn);
@@ -20,16 +19,24 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('leo-') && k !== SITE && k !== CDN) await caches.delete(k);
   await self.clients.claim();
 })()));
+const ownOf = html => [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]);
+// Yeni sayfa, kullandığı bütün dosyalar saklandıktan sonra eskisinin yerine geçer: bağlantı arada koparsa çevrimdışı açılış yarım kalmaz
+async function savePage(r) {
+  const c = await caches.open(SITE), miss = []; for (const u of ownOf(await r.clone().text())) if (!await c.match(u)) miss.push(u);
+  await c.addAll(miss); await c.put(SCOPE, r);
+}
 async function keep(urls) {
   const c = await caches.open(CDN);
   await Promise.allSettled(urls.filter(u => CDN_HOST.test(new URL(u).hostname)).slice(0, 80).map(async u => { if (await c.match(u, { ignoreVary: true })) return; const r = await fetch(u, { mode: 'cors', credentials: 'omit' }); if (r.ok) await c.put(u, r); }));
 }
-self.addEventListener('message', e => { if (e.data?.type === 'keep' && Array.isArray(e.data.urls)) e.waitUntil(keep(e.data.urls)); });
+// Sayfanın ilk ziyarette, sw.js devreye girmeden indirdiği kendi dosyaları (ör. seçilen dilin sözlüğü)
+const keepOwn = async urls => { const c = await caches.open(SITE); await Promise.allSettled(urls.filter(u => u.startsWith(SCOPE)).slice(0, 40).map(async u => { if (!await c.match(u, { ignoreSearch: true })) await c.add(u); })); };
+self.addEventListener('message', e => { if (e.data?.type === 'keep' && Array.isArray(e.data.urls)) e.waitUntil(Promise.all([keep(e.data.urls), keepOwn(e.data.urls)])); });
 
-async function siteFirst(req) {
+async function siteFirst(req, e) {
   const c = await caches.open(SITE), key = req.mode === 'navigate' ? SCOPE : req, old = () => c.match(key, { ignoreSearch: true });
-  let to; const net = fetch(req).then(r => { if (r.ok && r.type === 'basic') c.put(key, r.clone()).catch(() => {}); return r; });
-  net.catch(() => {});
+  let to; const net = fetch(req);
+  e.waitUntil(net.then(r => r.ok && r.type === 'basic' && (req.mode === 'navigate' ? savePage(r.clone()) : c.put(key, r.clone()))).catch(() => {}));
   try { return await Promise.race([net, new Promise((_, no) => { to = setTimeout(no, 4000, new Error('yavaş')); })]); }
   catch { return (await old()) || net; } finally { clearTimeout(to); }
 }
@@ -39,6 +46,6 @@ async function cdnFirst(req) {
 }
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || q.headers.has('range')) return;
-  if (u.origin === self.location.origin) { if (!u.pathname.startsWith('/__') && (q.mode !== 'navigate' || q.url.split(/[?#]/)[0] === SCOPE || u.pathname.endsWith('/index.html'))) e.respondWith(siteFirst(q)); }
+  if (u.origin === self.location.origin) { if (!u.pathname.startsWith('/__') && (q.mode !== 'navigate' || q.url.split(/[?#]/)[0] === SCOPE || u.pathname.endsWith('/index.html'))) e.respondWith(siteFirst(q, e)); }
   else if (CDN_HOST.test(u.hostname)) e.respondWith(cdnFirst(q));
 });

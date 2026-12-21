@@ -29,7 +29,8 @@ const TBACK='leo-tle-backoff-v1',backoff={get:g=>{try{return (JSON.parse(localSt
 
 /* ---------- IndexedDB (önbellek) ---------- */
 const idb=(()=>{let p=null;const mem=new Map(); // IndexedDB kapalı ya da doluysa veri bu oturum için bellekte tutulur
-  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('leo-designer',1);r.onupgradeneeded=()=>r.result.createObjectStore('tle');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const open=()=>p||(p=new Promise((res,rej)=>{setTimeout(rej,5000,new Error('idb')); // bazı tarayıcılarda açma isteği hiç yanıtlanmaz: beklemeden hazır kopya iner
+    const r=indexedDB.open('leo-designer',1);r.onupgradeneeded=()=>r.result.createObjectStore('tle');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('tle',mode),q=fn(t.objectStore('tle'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)}));
   return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>null).then(v=>mem.get(k)??v??null),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).then(()=>{mem.delete(k)},()=>{mem.set(k,v)}),del:k=>{mem.delete(k);return tx('readwrite',s=>s.delete(k)).catch(()=>null)}}})();
 
@@ -169,7 +170,7 @@ function renderTleCtl(){
    ${m==='auto'?`<div class="types" style="margin-top:12px">${CT_GROUPS.map(([k,tr,en,ntr,nen])=>`<label class="chk"><input type="checkbox" data-tg="${k}" ${tleCfg.groups.includes(k)?'checked':''}><span><b>${L(tr,en)}</b><small>${L(ntr,nen)} ${L('nesne','objects')} · <code>${k}</code></small></span></label>`).join('')}</div>`:''}
    <div class="row" style="margin-top:12px">
     ${m==='auto'?`<button class="btn pri" id="btnTleFetch" ${tleSt.busy?'disabled':''}>${tleSt.busy?L('İndiriliyor…','Downloading…'):L('Şimdi güncelle','Update now')}</button>`:''}
-    ${m==='file'?`<label class="btn pri" for="tleIn">${L('Dosya yükle (TLE / OMM)','Load file (TLE / OMM)')}</label>`:''}
+    ${m==='file'?`<button class="btn pri" data-pick="tleIn">${L('Dosya yükle (TLE / OMM)','Load file (TLE / OMM)')}</button>`:''}
     ${TLE?`<button class="btn" id="btnTleClear">${L('Önbelleği temizle','Clear cache')}</button>`:''}
     <a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener" class="small">celestrak.org</a></div>`;
 }

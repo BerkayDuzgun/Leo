@@ -14,7 +14,7 @@ function scnPlanes(h,inc,n,lat,elev,cur){if(n>SCN_MAX)return {p:clamp(cur,1,n),w
   for(const p of [1,2,3,4,5,6,8,10,12,16,20,24])if(p<=n&&n%p===0){const w=waitSim(h,inc,n,p,lat,elev);if(!b||w<b.w*.97)b={p,w}}return b} // eşite yakınsa az düzlem: her düzlem ayrı fırlatma isteyebilir
 function scanRun(st){
   const R=compute(st),T=R.T,lat=Math.min(Math.abs(nz(st.img.lat)),R.o.maxLat),elev=clamp(nz(st.eng.elev)||10,0,60),sso=R.o.isSSO,counts=[...new Set([.33,.5,.75,1,1.5,2,3].map(q=>Math.max(1,Math.round(R.count*q))))],alts=[...new Set([Math.round(R.h),...Array.from({length:8},(_,i)=>Math.round((T.r[0]+(T.r[1]-T.r[0])*i/7)/10)*10)])],all=[];
-  for(const h of alts)for(const n of counts){const c=setAlt(clone(st),h),q=n/R.count;if(sso)c.m.inc=+orbitCalc(h,90).sso.toFixed(2);c.m.count=n;c.fin=goalFin(c.fin,q,1);c.eng.planes=Math.max(1,Math.round(nz(c.eng.planes)*Math.sqrt(q)));const b=scnPlanes(h,c.m.inc,n,lat,elev,c.eng.planes);c.eng.planes=b.p;
+  for(const h of alts)for(const n of counts){const c=setAlt(clone(st),h),q=n/R.count;if(sso)c.m.inc=+orbitCalc(h,90).sso.toFixed(2);goalTo(c,n,q,1);c.eng.planes=Math.max(1,Math.round(nz(c.eng.planes)*Math.sqrt(q)));const b=scnPlanes(h,c.m.inc,n,lat,elev,c.eng.planes);c.eng.planes=b.p;
     const X=compute(c);all.push({h,n,q,p:b.p,w:b.w,inc:c.m.inc,s:X.overall,x:X.fin.base.capex,npv:X.fin.base.npv,cap:X.gate.cap<100})}
   const front=all.filter(a=>!all.some(b=>b!==a&&(b.s>=a.s+.05&&b.x<=a.x+1e-9||b.s>=a.s&&b.x<a.x-1e-6))).sort((a,b)=>a.x-b.x).filter((a,i,l)=>!i||a.s>l[i-1].s+.05);
   return {all,front,cur:{s:R.overall,x:R.fin.base.capex}}}
@@ -24,7 +24,7 @@ function chScan2(Q,W,th,H=240){const k=CUR().r,L0=36,R0=W-10,T0=20,B0=H-32,c=ser
   Q.front.forEach((a,i)=>it.push(['c',x(a.x*k),y(a.s),5,{f:c[0],s:th.bg,lw:1.5}],['t',x(a.x*k),y(a.s)-9,String(i+1),{z:9,c:th.ink,b:1,a:'c'}]));
   it.push(['c',x(Q.cur.x*k),y(Q.cur.s),5,{f:th.bg,s:PAL.accent,lw:2}],['t',(L0+R0)/2,H-6,L('Toplam yatırım','Total investment')+` (${cu()})`,{z:8,c:th.muted,a:'c'}]);
   let lx=L0;[[c[0],L('geçilemeyen seçenek','best trade-offs')],[th.muted,L('denenen','tried')],[null,L('şimdiki tasarım','current design')]].forEach(([f,t])=>{it.push(['c',lx+4,8,4,f?{f}:{f:th.bg,s:PAL.accent,lw:2}],['t',lx+12,11,t,{z:8,c:th.ink}]);lx+=twApprox(t,8)+32});return {w:W,h:H,it}}
-const scnSig=()=>JSON.stringify([S.m,S.fin,S.reg,S.sus,S.eng,S.mkt,S.img.lat]);
+const scnSig=()=>goalSig()+S.img.lat;
 function outScan(){const el=$('#scanBox');if(!el||!LAST)return;if(SCN.sig!==scnSig())SCN.rows=null;const Q=SCN.rows;
   el.innerHTML=`<div class="card"><h3>${L('En iyi tasarımı ara','Search for the best design')}</h3><p class="lead">${L('İrtifa, uydu sayısı ve düzlem sayısı birlikte taranır. Daha az yatırımla daha yüksek skor veren başka seçenek yoksa o tasarım listeye girer.','Altitude, satellite count and planes are searched together. A design is listed when no other option gives a higher score for less investment.')}</p>
    <div class="row"><button class="btn pri" id="scnRun">${L('Ara','Search')}</button><span class="muted small" id="scnSt" aria-live="polite">${Q?L(`${Q.all.length} tasarım denendi.`,Tx`${Q.all.length} designs tried.`):''}</span></div>

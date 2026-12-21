@@ -25,7 +25,9 @@ const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=n
 const EXT={Plotly:['plotly.js/2.27.0/plotly.min.js','sha384-Hl48Kq2HifOWdXEjMsKo6qxqvRLTYqIGbvlENBmkHAxZKIGCXv43H6W1jA671RzC'],jspdf:['jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk']},extLoads={};
 const extLib=k=>window[k]?Promise.resolve():extLoads[k]??=new Promise((ok,no)=>{const s=document.createElement('script'),bad=()=>{delete extLoads[k];s.remove();no(Error(k))};s.src='https://cdnjs.cloudflare.com/ajax/libs/'+EXT[k][0];s.integrity=EXT[k][1];s.crossOrigin='anonymous';s.onload=()=>window[k]?ok():bad();s.onerror=bad;document.head.appendChild(s)});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(n,d=1)=>n!=null&&isFinite(n)?n.toLocaleString(nLoc(),{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+// Biçimleyici kurmak pahalıdır (yazarken yüzlerce sayı çizilir): dil ve basamak başına bir kez kurulur
+const NFS={},nfOf=(lo,a,b)=>NFS[lo+a+'|'+b]??=new Intl.NumberFormat(lo,{minimumFractionDigits:a,maximumFractionDigits:b});
+const fmt=(n,d=1)=>n!=null&&isFinite(n)?typeof n==='number'?nfOf(nLoc(),d,d).format(n):n.toLocaleString(nLoc()):'–';
 const short=(s,n)=>(s=String(s),s.length>n?s.slice(0,n-1).trimEnd()+'…':s);
 const nz=x=>typeof x==='number'&&isFinite(x)?x:0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));

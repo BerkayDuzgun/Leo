@@ -25,7 +25,8 @@ function histLoad(){ // tek dosya sürümünde veri sayfanın içindedir; sitede
       const d=histUnpack(r,q.n);d.date=q.date;d.last=(+q.date.slice(0,4)-1957)*12+ +q.date.slice(5,7)-1;d.cnt=histCount(d,d.last);q.z='';return HIST.d=d}).catch(e=>{HIST.t=null;throw e})}
 async function histStart(opt={}){
   if(!GL.ready)return toast(L('3B küre bu tarayıcıda açılamadı.','The 3D globe could not start in this browser.'));
-  let d;try{if(!HIST.d)toast(L('Zaman çizgisi yükleniyor…','Loading the timeline…'));d=await histLoad()}catch(e){toast(L('Zaman çizgisi verisi yüklenemedi.','The timeline data could not be loaded.'));return}
+  const at=SHOW.i;let d;try{if(!HIST.d)toast(L('Zaman çizgisi yükleniyor…','Loading the timeline…'));d=await histLoad()}catch(e){toast(L('Zaman çizgisi verisi yüklenemedi.','The timeline data could not be loaded.'));return}
+  if(opt.show&&(!SHOW.on||SHOW.i!==at))return; // veri inerken sunumda başka sahneye geçildi ya da sunum kapatıldı
   if(G.kess)kessEnd(true);if(GL.sim){recAbort();simEnd(true)}if(G.insp)inspEnd();select(null);
   const n=d.n,A=new Float32Array(n*4),B=new Float32Array(n*4),C=new Float32Array(n*2),rnd=mulberry(1957);
   for(let i=0;i<n;i++){const rp=RE+d.per[i],ra=RE+d.apo[i];A.set([(rp+ra)/2,(ra-rp)/(ra+rp),d.inc[i]*D2R,d.inc[i]<1&&d.per[i]>30000?0:rnd()*6.2832],4*i);B.set([rnd()*6.2832,rnd()*6.2832,d.born[i],d.end[i]],4*i);C[2*i]=d.ty[i];C[2*i+1]=rnd()}

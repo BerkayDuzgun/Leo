@@ -17,8 +17,8 @@ const ctx = {
   localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } },
 };
 vm.createContext(ctx);
-const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js'];
-const exportsList = 'scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone';
+const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/forms.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/export.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js', 'js/ui/welcome.js', 'js/ui/compare.js', 'js/ui/find.js'];
+const exportsList = 'shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -458,4 +458,128 @@ test('en iyi tasarımı arama: listede geçilemeyen seçenekler kalır, bekleme 
 test('geri al ve yinele', () => {
   const st = X.defaults(); X.setS(st); Object.assign(X.UNDO, { past: [], next: [], cur: '', key: '', sh: null }); X.histTrack(); st.m.alt = 600; X.histTrack(); st.m.alt = 700; X.histTrack(); assert.equal(X.UNDO.past.length, 2); assert.equal(JSON.parse(X.UNDO.past[1]).m.alt, 600);
   for (let i = 0; i < 100; i++) { st.m.alt = 700 + i + 1; X.histTrack(); } assert.equal(X.UNDO.past.length, 80); X.setS(X.S);
+});
+test('en iyi tasarımı arama: listedeki sayılar, uygulanınca çıkan sayılarla aynı', () => {
+  for (const on of [false, true]) { const mk = () => { const st = X.defaults(); st.fin.cntc = on; st.fin.cntRef = st.m.count; return st; }, Q = X.scanRun(mk()); assert.ok(Q.front.some(a => a.q !== 1));
+    for (const a of Q.front) { const st = mk(); X.setS(st); X.scaleCount(a.q, 1, a.n); st.m.inc = a.inc; st.m.alt = a.h; st.eng.planes = a.p; const R = X.compute(st); near(R.overall, a.s, .01, `skor ${on} ${a.n}`); near(R.fin.base.capex, a.x, .01, `yatırım ${on} ${a.n}`); near(R.fin.base.npv, a.npv, .02, `NPV ${on} ${a.n}`); } }
+  X.setS(X.S);
+});
+test('arama ve hedef sonuçları güneş ayarı ya da fırlatma tarihi değişince eskir', () => {
+  for (const f of [X.goalSig, X.scnSig]) for (const mut of [s => { s.env.sw = 'manual'; }, s => { s.env.f107 = 250; }, s => { s.plan.launch = '2031-01'; }]) { const st = X.defaults(); X.setS(st); const a = f(); assert.equal(f(), a); mut(st); assert.notEqual(f(), a); }
+  X.setS(X.S);
+});
+test('takvim: yörüngeden çıkış süresi sürdürülebilirlik hesabındaki ömürle aynı', () => {
+  const st = X.defaults(); st.env.sw = 'month'; st.sus.deorbit = false; st.m.alt = 450; const R = X.compute(st), d = X.planCalc(st, R).bars.find(b => b[0] === 'disp'); assert.ok(Math.abs(R.sus.end - R.o.decay) > 1); near(d[2] - d[1], Math.max(3, R.sus.end * 12), .51);
+});
+test('güç: gölgeye girmeyen yörüngede çevrim yok, rapor grafiği bozulmaz, gölge süresi her yerde aynı', () => {
+  const R = full(s => { s.m.type = 'internet'; s.m.alt = 1450; s.m.inc = +X.orbitCalc(1450, 90).sso.toFixed(2); s.eng.ltan = '6'; }), p = R.eng.pow; assert.equal(R.eng.sun.eclMin, 0); assert.equal(p.cycles, 0); assert.equal(X.eclM(R), 0);
+  const nums = v => Array.isArray(v) ? v.every(nums) : typeof v !== 'number' || Number.isFinite(v); assert.ok(nums(X.chPower(R, 400).it));
+  const Q = full(s => { s.eng.ltan = '6'; }); assert.ok(Q.eng.sun.eclMin < Q.o.eclMin - 5); assert.equal(Q.eng.pow.Te, X.eclM(Q)); near(Q.eng.pow.dod, Q.eng.pow.P * Q.eng.pow.Te / 60 / .9 / Q.eng.pow.batt, 1e-9); { const D = full(() => {}); assert.equal(X.eclM(D), D.o.eclMin); }
+});
+test('geçiş saati değişince geçiş listesi ve afet senaryosu eskir', () => {
+  const st = X.defaults(); X.setS(st); const mk = t => { st.eng.ltan = t; const R = X.compute(st); R.eng = X.engCalc(st, R); return R; }, a = X.quakeSig(mk('')), b = X.quakeSig(mk('6')); assert.notEqual(a, b); assert.equal(b, X.quakeSig(mk('6')));
+  const pas = t => { ctx.__R = mk(t); vm.runInContext('LAST=__R', ctx); return X.passSig(['Ankara', 39.9, 32.9]); }; assert.notEqual(pas(''), pas('6')); vm.runInContext('LAST=null', ctx); X.setS(X.S);
+});
+test('istasyon paylaşımı: anten arttıkça kayıp azalır, sınırlar aşılmaz, tek geçişle uyumlu', () => {
+  const R = full(s => { s.m.count = 24; s.eng.planes = 4; s.m.inc = 53; }), q = X.shareSim(X.S, R); q.rows.forEach((r, i) => { assert.ok(r.min <= r.m * R.eng.st.length * 1440 + 1e-6 && r.use <= 1 + 1e-9); if (i) assert.ok(r.use >= q.rows[i - 1].use); });
+  near(q.uni / 24, R.eng.contact, R.eng.contact * .12); assert.ok(q.need <= Math.max(...q.peak.map(p => p.n))); near(q.rows.at(-1).use, 1, 1e-9);
+  assert.equal(X.shareSim(X.S, full(s => { s.m.count = 1; })), null); const T = full(s => { s.m.count = 2; s.eng.planes = 1; }); near(X.shareSim(X.S, T).cur.use, 1, .02, 'karşı fazdaki iki uydu');
+  const B = full(s => { s.m.count = 5000; s.eng.planes = 50; }); assert.ok(X.shareSim(X.S, B).cur.use < .1); assert.ok(X.secShare(B).rows.length <= 7);
+});
+test('düzlemlere yayılma: J2 kayması ve Hohmann elle hesapla aynı, kapalıyken yakıt değişmez', () => {
+  const f = d => full(s => { s.m.alt = 550; s.m.inc = 53; s.eng.planes = 3; s.eng.drop = d; }), R0 = f(0), R = f(350), p = R.eng.ph; assert.equal(R0.eng.ph, null); assert.equal(R0.eng.prop.dvR, 0);
+  near(p.rate, Math.abs(X.orbitCalc(350, 53).prec - X.orbitCalc(550, 53).prec), 1e-9); near(p.total, 240 / p.rate, 1e-6); near(p.dv, (X.orbitCalc(350, 53).v - X.orbitCalc(550, 53).v) * 1000, .5); near(R.eng.prop.dv - R0.eng.prop.dv, 1.1 * (p.dv + p.dvH), 1e-9);
+  assert.equal(full(s => { s.m.inc = 90; s.eng.drop = 400; }).eng.ph.ok, false); assert.equal(full(s => { s.m.ell = true; s.eng.drop = 400; }).eng.ph, null); assert.equal(f(550).eng.ph.ok, false); assert.equal(full(s => { s.eng.planes = 1; s.eng.drop = 400; }).eng.ph.total, 0);
+  assert.equal(X.secPhase(f(350)).n.length, 0); assert.equal(X.secPhase(full(s => { s.m.inc = 53; s.eng.drop = 400; s.sus.prop = 'none'; })).n[0][0], 'bad');
+});
+test('sürükleme yelkeni: bulunan alan ömrü hedefe indirir, aktif çıkışta gösterilmez', () => {
+  const R = full(s => { s.sus.deorbit = false; s.m.alt = 600; }), q = X.sailCalc(X.S, R); assert.equal(q.rows.map(r => r.t).join(), '5,1'); for (const r of q.rows) near(X.dragLife(600, 600, X.SBM_AM0, R.F, 0, 1e6) / X.dragLife(600, 600, X.SBM_AM0 * (1 + r.a / 2 / (X.SBM_AM0 * R.mass)), R.F, 0, 1e6), q.y / r.t, .05);
+  assert.equal(X.sailCalc(X.S, full(() => {})), null); assert.equal(X.sailCalc(X.S, full(s => { s.sus.deorbit = false; s.m.alt = 400; })), null);
+});
+test('yeni mühendislik metinleri beş sözlükte de var', () => {
+  const L = {}; for (const l of ['de', 'fr', 'es', 'pt', 'fi']) vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/i18n', l + '.js'), 'utf8'), { I18N: L });
+  const R = full(s => { s.eng.drop = 400; s.m.inc = 53; s.sus.deorbit = false; s.m.alt = 600; }); for (const l in L) for (const s of [X.secShare(R), X.secPhase(R), X.secSail(R)]) for (const t of [s.h, s.lead, s.p].filter(t => !/\d/.test(t))) assert.ok(L[l][t], l + ': ' + t);
+});
+
+/* ---------- finans denetimi ---------- */
+test('fırlatma tahmini uygulanınca hesaba aynen girer (irtifa ve uydu sayısı seçenekleri açıkken de)', () => {
+  const R = full(s => { Object.assign(s.fin, { cntc: true, cntRef: 6, altc: true, altRef: 400 }); s.m.count = 24; s.m.alt = 800; }), e = R.fin.launchEst; near(e, 24 * R.mass * X.S.fin.ppk / 1e6, 1e-9);
+  X.setS(X.S); X.setLAST(R); X.S.fin.launch = X.launchIn(e, 6); near(X.compute(X.S).fin.f.launch, e, 1e-4);
+  X.S.fin.launch = 0; X.setLAST(X.compute(X.S)); X.S.fin.launch = X.launchIn(e, 6); near(X.compute(X.S).fin.f.launch, e, 1e-4, 'fırlatma 0 iken');
+});
+test('hedef önerisi: pazar hesabı açıkken de uygulanan seçenek listedekiyle aynı', () => {
+  const mk = () => { const st = X.defaults(); st.mkt.on = st.mkt.cash = true; X.mktSeed(st); st.mkt.cac = 2000; X.mktSync(st); return st; }, rows = X.goalSolve(mk(), 'irr', 30); assert.ok(rows.some(r => r.q !== 1));
+  for (const r of rows) { const st = mk(); X.setS(st); X.scaleCount(r.q, r.p, r.n); X.setAlt(st, r.h); X.mktSync(st); const R = X.compute(st); near(R.fin.base.npv, r.b.npv, .01, String(r.n)); near(R.overall, r.s, .01); assert.ok(X.goalOk(R.fin.base, 'irr', 30)); }
+  X.setS(X.S);
+});
+test('pazar: başabaş oranı, irtifa ve uydu sayısı geliri değiştirse de birim ekonomisiyle aynı', () => {
+  const R = full(s => { s.mkt.on = true; X.mktSeed(s); Object.assign(s.fin, { cntc: true, cntRef: 6, cntRev: 100, altc: true, altRef: 400, altRev: 5 }); s.m.count = 12; s.m.alt = 600; }), M = X.mktCalc(X.S, R), b = R.fin.base; near(b.rev0 / M.rev, 2.2, .001);
+  near(M.winBe, R.x.be / b.rev0, 1e-9); near(M.gm, (b.rev0 - b.cost) / b.rev0, 1e-9); near(M.arpa, b.rev0 / M.cust, 1e-9);
+});
+test('raporlar: yatırım dağılımı yedekleri de sayar; kasa tablosu giren ve çıkanla tutar; kazanma maliyeti notu doğru', () => {
+  const R = full(s => { s.m.spare = 2; s.mkt.on = s.mkt.cash = true; X.mktSeed(s); }); near(X.capexParts(R).reduce((a, p) => a + p[1], 0), R.fin.base.capex, 1e-9);
+  const t = JSON.stringify(X.mktBlocks(R)); assert.match(t, /included in the cash flow/); assert.doesNotMatch(t, /not added/); full(s => { s.mkt.on = true; X.mktSeed(s); }); assert.match(JSON.stringify(X.mktBlocks(R)), /not added/);
+  const Q = full(() => {}), F = X.fundCalc(X.S, Q), rows = X.fundBlocks(Q).filter(b => b.t === 'table').find(b => b.cols[2]?.[0] === 'In').rows; let c = F.own; for (const r of rows) { c += parseFloat(r[2]) - parseFloat(r[3]); near(parseFloat(r[4].v), c, .06 * rows.length); } near(c, F.noR[F.N], .06 * rows.length, 'son ay da tabloda');
+});
+test('metin raporu her zaman USD yazar, seçili para birimi değişmez', () => {
+  const a = X.reportText(full(() => {})), b = X.reportText(full(s => { s.fin.cur = 'EUR'; })); assert.equal(X.S.fin.cur, 'EUR'); assert.doesNotMatch(b, /M€/); assert.match(b, /M\$/); assert.equal(b.length, a.length);
+});
+test('risk listesi: beklenen kayıp hesaba giren fırlatma ve geliştirme bedelinden', () => {
+  const R = full(s => { Object.assign(s.fin, { cntc: true, cntRef: 6, succ: 90 }); s.m.count = 24; s.m.spare = 2; }), f = R.fin.f; near(X.riskReg(R).find(r => r.k === 'launch').loss, .1 * (f.launch + .5 * f.dev + f.spareCost), 1e-9);
+});
+test('fırlatma gecikmesi: ek harcama ay sayısı × aylık geliştirme, sıfır gecikme planla aynı', () => {
+  const R = full(s => { s.fund.slip = 50; s.plan.launch = ''; s.plan.dev = 24; s.fin.loan = 10; }), sum = a => a.reduce((x, y) => x + y, 0), a = X.fundCalc(X.S, R), b = X.fundCalc(X.S, R, 12); assert.equal(b.toL, a.toL + 12);
+  near(sum(b.out) - sum(a.out), R.fin.f.dev / 24 * 12 * .5, 1e-9); near(sum(b.inn), sum(a.inn), 1e-9); assert.ok(b.need > a.need); X.S.fund.slip = 0; near(sum(X.fundCalc(X.S, R, 12).out), sum(a.out), 1e-9);
+});
+test('çıkış önceliği: yatırımcı parası ile hissesinden büyüğünü alır, toplam hep çıkış bedeline eşit', () => {
+  const r = [{ k: 'a', amt: 8 }], c = { founders: 40, pool: 10, a: 50 }, p = (x, on = true) => X.exitSplit(x, c, r, on);
+  near(p(10).a, 8, 1e-12); near(p(10).founders, 1.6, 1e-12); near(p(4).a, 4, 1e-12); assert.equal(p(4).founders, 0); near(p(20).a, 10, 1e-12); near(p(10, false).a, 5, 1e-12);
+  const cap = { founders: 30, pool: 10, seed: 15, a: 20, b: 25 }, q = [{ k: 'seed', amt: 1 }, { k: 'a', amt: 6 }, { k: 'b', amt: 15 }]; // hisse başına 0,067 / 0,3 / 0,6
+  for (const x of [0, 5, 22, 30, 45, 59, 61, 200]) { const o = X.exitSplit(x, cap, q, true); near(Object.values(o).reduce((s, v) => s + v, 0), x, 1e-9, String(x)); for (const t of q) if (x >= 22) assert.ok(o[t.k] >= t.amt - 1e-9); }
+  const o = X.exitSplit(45, cap, q, true); near(o.b, 15, 1e-9); near(o.a, 30 * 20 / 75, 1e-9); near(X.exitSplit(61, cap, q, true).b, 61 * .25, 1e-9);
+  assert.equal(X.defaults().fund.pref, false); const R = full(s => { Object.assign(s.fund.seed, { amt: 5, pre: 20 }); }), F = X.fundCalc(X.S, R); near(F.founderOut, F.exit * F.cap.founders / 100, 1e-12);
+});
+test('veri bekleme süresi: benzetimdeki boşluklardan, eşit aralık varsayımından uzun', () => {
+  const only = (h, i) => full(s => { s.m.alt = h; s.m.inc = i; for (const k in s.eng.st) s.eng.st[k] = k === 'ankara'; }), D = full(() => {}); near(D.eng.isl.wait, 120, 5, 'varsayılan'); near(only(550, 53).eng.isl.wait, 297, 9, '550 km / 53°, Ankara');
+  for (const R of [D, only(550, 53), only(520, 97.5)]) { const ps = R.eng.st.reduce((a, s) => a + s.passes, 0); assert.ok(R.eng.isl.wait > 1440 / ps / 2 * (1 - R.eng.contact / 1440)); }
+  assert.equal(full(s => { for (const k in s.eng.st) s.eng.st[k] = false; }).eng.isl.wait, null);
+});
+test('neler değişti: yalnız farklı girdiler, sonuç farkları hesapla aynı; açık proje bozulmaz', () => {
+  const a = X.defaults(), b = X.defaults(), s0 = X.defaults(); s0.fin.cur = 'EUR'; X.setS(s0); assert.equal(X.cmpDiff(a, b).diff.length, 0);
+  b.m.alt = 700; b.fin.dev = 40; b.fin.tax = 25; b.reg.license = true; b.plan.notes = 'yeni'; b.fin.cur = 'TRY'; const D = X.cmpDiff(a, b), k = D.diff.map(d => d[1]);
+  assert.deepEqual([...k].sort(), ['Altitude', 'Corporate tax', 'Development, build', 'National licence / authorisation', 'Notes'].sort()); assert.equal(D.diff.find(d => d[1] === 'Corporate tax')[2], '–');
+  const A = X.compute(a), B = X.compute(b), r = n => D.out.find(o => o[0] === n); near(r('Overall score')[1], A.overall, 1e-9); near(r('Overall score')[2], B.overall, 1e-9); near(r('NPV')[2], B.fin.base.npv * s0.fin.fx.EUR, 1e-9); assert.equal(X.L('a', 'b'), 'b'); assert.equal(s0.m.alt, X.defaults().m.alt); X.setS(X.S);
+});
+test('kayıt adları: aynı ad numaralanır', () => {
+  X.setS(X.defaults()); const l = [{ name: 'A' }, { name: 'A (2)' }]; assert.equal(X.scName(' B ', l), 'B'); assert.equal(X.scName('A', l), 'A (3)'); assert.equal(X.scName('A (2)', l), 'A (3)'); assert.equal(X.scName('', l), 'Untitled'); assert.ok(X.scName('x'.repeat(80), [{ name: 'x'.repeat(60) }]).length <= 60); X.setS(X.S);
+});
+test('sitede arama sırası, dil önerisi ve tekil yıl', () => {
+  const l = [{ t: 'Payload mass', d: '' }, { t: 'Mass budget' }, { t: 'Power', d: 'adds mass' }, { t: 'Işık İzi Größe' }]; assert.deepEqual(Array.from(X.findRank(l, 'mass'), x => x.t), ['Mass budget', 'Payload mass', 'Power']);
+  assert.equal(X.findRank(l, 'isik IZI').length, 1); assert.equal(X.findRank(l, 'grosse').length, 1); assert.equal(X.findRank(l, ' ').length, 0); assert.equal(X.findRank(l, 'mass yok').length, 0);
+  assert.equal(X.langTip(['ja', 'tr-TR', 'en'], null, 'en'), 'tr'); assert.equal(X.langTip(['en-US', 'tr'], null, 'en'), null); assert.equal(X.langTip(['tr'], 'en', 'en'), null); assert.equal(X.langTip(undefined, null, 'en'), null);
+  const st = X.defaults(); X.setS(st); st.fin.pre = 1; assert.equal(X.rngTxt('fin.pre', ' yrs'), '1 yr'); st.fin.pre = 2; assert.equal(X.rngTxt('fin.pre', ' yrs'), '2 yrs'); X.setS(X.S);
+});
+// Küre, takip verisi ve hız (betikler aynı bağlamı paylaşır; küreye özgü dosya burada eklenir)
+const KR = vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/globe/highlight.js'), 'utf8') + ';({hlPick,hlText,HL,clockFix,popPos,POP,nfOf,nf})', ctx);
+test('küre: öne çıkarma filoyu ada, yakınları ±25 km kuralına göre seçer', () => {
+  const o = (n, per, apo, cls = 'a') => ({ n, per, apo, alt: (per + apo) / 2, cls }), R = { o: { per: 550, apo: 550 } };
+  const L = [o('STARLINK-1', 540, 545), o('STARLINK-2', 480, 485), o('STARLINK-3 DEB', 540, 545, 'd'), o('SL-8 R/B', 300, 900, 'p'), o('GSAT0101 (GALILEO-PFM)', 23200, 23240), o('GSAT-30', 35780, 35790), o('TURKMENALEM52E/MONACOSAT', 35780, 35790), o('TURKSAT 6A', 35780, 35790), o('ONEWEB-1', 575, 580), o('ONEWEB-2', 575.1, 580)];
+  const s = KR.hlPick(L, 'shell', R); assert.deepEqual([...s.idx], [0, 2, 3, 8]); assert.deepEqual({ ...s.n }, { a: 2, p: 1, d: 1 });
+  const k = KR.hlPick(L, 'star', R); assert.deepEqual([...k.idx], [0, 1]); assert.equal(k.near, 1); assert.equal(k.med, 542.5);
+  assert.deepEqual([...KR.hlPick(L, 'nav', R).idx], [4]); assert.deepEqual([...KR.hlPick(L, 'tr', R).idx], [7]);
+  KR.HL.k = 'kuip'; assert.match(KR.hlText(KR.hlPick(L, 'kuip', R)), /not in the tracking|takip verisinde yok/); KR.HL.k = '';
+});
+test('küre saati: UTC okunur, veriden en çok 60 gün uzağa gider', () => {
+  const ep = Date.UTC(2026, 11, 18); assert.equal(KR.clockFix('2026-12-25T03:00', ep), Date.UTC(2026, 11, 25, 3)); assert.equal(KR.clockFix('2026-12-25T03:00:07', ep), Date.UTC(2026, 11, 25, 3, 0, 7));
+  assert.equal(KR.clockFix('2030-01-01T00:00', ep), ep + 60 * 864e5); assert.equal(KR.clockFix('', ep), null);
+});
+test('küre: listede olmayan nesnenin konumu boş döner', () => { KR.POP.W = new Float32Array(1); KR.POP.P = new Float32Array(3); KR.POP.Q = new Float32Array(3); assert.equal(KR.popPos(-1), null); assert.equal(KR.popPos(7), null); });
+test('sayı biçimi: saklanan biçimleyici toLocaleString ile aynı yazar', () => {
+  const l0 = X.S.lang; for (const l of Object.keys(X.LANGS)) { X.S.lang = l; const lo = X.LANGS[l][2]; for (const v of [0, -0.04, 12.345, 1234567.891, -99.5, 1e-7]) { for (const d of [0, 1, 3]) assert.equal(X.fmt(v, d), v.toLocaleString(lo, { minimumFractionDigits: d, maximumFractionDigits: d })); assert.equal(KR.nf(v), v.toLocaleString(lo, { maximumFractionDigits: 4 })); } }
+  X.S.lang = l0; assert.equal(X.fmt(null), '–'); assert.equal(X.fmt(Infinity), '–');
+});
+test('takip verisi: IndexedDB yanıt vermezse bellekle sürer', async () => {
+  const src = /const idb=\(\(\)=>\{[\s\S]*?\}\)\(\);/.exec(fs.readFileSync(path.join(ROOT, 'js/tle/tle.js'), 'utf8'))[0];
+  const idb = new Function('indexedDB', 'setTimeout', src + 'return idb')({ open: () => ({}) }, (f, ms, ...a) => setTimeout(f, ms / 500, ...a)); // istek hep askıda
+  assert.equal(await idb.get('x'), null); await idb.set('x', 5); assert.equal(await idb.get('x'), 5); await idb.del('x'); assert.equal(await idb.get('x'), null);
 });

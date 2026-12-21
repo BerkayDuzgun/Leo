@@ -12,6 +12,8 @@ function sunCalc(st,R){
   for(let k=0;k<72;k++){const l=k*5*D2R,O=l+(t-12)*15*D2R,s=[Math.cos(l),Math.sin(l)*Math.cos(ep),Math.sin(l)*Math.sin(ep)],b=Math.abs(Math.asin(clamp(Math.sin(O)*si*s[0]-Math.cos(O)*si*s[1]+ci*s[2],-1,1)))/D2R;lo=Math.min(lo,b);hi=Math.max(hi,b)}
   const x=Math.sqrt(a*a-RE*RE)/a/Math.cos(lo*D2R),ecl=x>=1?0:Math.acos(x)/Math.PI;return {t,lo,hi,ecl,eclMin:ecl*R.o.period}}
 
+const eclM=R=>R.eng?.sun?R.eng.sun.eclMin:R.o.eclMin; // gösterilen en uzun gölge: geçiş saati seçiliyse o saate göre (güç ve ısı hesabıyla aynı)
+
 /* ---------- komut bağlantısı (yerden uyduya) ---------- */
 const UPF={L:1.64,S:2.07,C:6.2,X:7.2,Ku:14.25,Ka:29}; // GHz, her bandın yerden uzaya bölümü (yaklaşık)
 function upCalc(st,R,E){const b=st.reg.band;if(!b||!UPF[b]||!E.link)return null;const e=st.eng,f=UPF[b],fspl=92.45+20*Math.log10(E.link.d)+20*Math.log10(f),k=Math.max(.01,nz(e.urate)),cn0=nz(e.geirp)-fspl-ATM[b]-1+nz(e.sgt)+228.6,ebn0=cn0-10*Math.log10(k*1e3);
@@ -20,6 +22,34 @@ function upCalc(st,R,E){const b=st.reg.band;if(!b||!UPF[b]||!E.link)return null;
 /* ---------- veri üretimi ve depolama ---------- */
 function dataCalc(st,R,E){const e=st.eng,r=nz(e.drate);if(!(r>0))return null;const made=r*clamp(nz(e.duty),0,R.o.period)*R.o.revs*60/8/1000,down=E.link?E.link.gb:0,need=made*Math.max(nz(E.gap),R.o.period)/1440,store=Math.max(0,nz(e.store));
   return {made,down,need,store,fill:made>down&&store?store/(made-down):null,duty:made>0?clamp(down/made,0,1):1}}
+
+/* ---------- düzlemlere yayılma ----------
+   Bütün uydular tek düzlemde bırakılır; düğüm kayması irtifaya bağlı olduğu için bekleme irtifasındaki uydular çalışma yörüngesindekilere göre kayar (J2).
+   Sıradaki düzlemin açısı dolunca o düzlemin uyduları yükseltilir (Hohmann). dvH: son düzlemin beklerken harcadığı irtifa koruma, dvKeep ile aynı ölçü. */
+function phaseCalc(st,R,E){
+  const d=nz(st.eng.drop);if(!(d>0)||R.ell)return null;const h=clamp(d,160,2000),r1=RE+h,r2=RE+R.h,s=r1+r2,dv=(Math.sqrt(MU/r1)*Math.abs(Math.sqrt(2*r2/s)-1)+Math.sqrt(MU/r2)*Math.abs(1-Math.sqrt(2*r1/s)))*1000;
+  const pr=a=>-1.5*J2*(RE/a)**2*Math.sqrt(MU/a**3)*Math.cos(R.inc*D2R)*86400/D2R,planes=E.con.planes,step=360/planes/(R.inc>80&&R.inc<100?2:1),rate=Math.abs(pr(r1)-pr(r2)),each=planes>1?rate>0?step/rate:Infinity:0,total=planes>1?each*(planes-1):0,life=decayYears(h)/solarFactor(R.F,h),ok=total<=R.life*365.25;
+  return {h,dv,dvH:ok?.5*Math.sqrt(MU/r1)*1000*60/r1/life*total/365.25:0,step,rate,each,total,ok,planes}} // each, total: gün
+
+/* ---------- yelken ----------
+   Ömür, alan/kütle oranıyla ters orantılıdır (dragLife ile aynı). Takla atan ince bir levhanın ortalama kesiti alanının yarısıdır. */
+function sailCalc(st,R){const y=R.sus.end;if(R.sus.act||!(y>5))return null;return {y,rows:[25,5,1].filter(t=>t<y).map(t=>{const a=2*SBM_AM0*R.mass*(y/t-1);return {t,a,side:Math.sqrt(a)}})}}
+
+/* ---------- istasyonları paylaşma ----------
+   Bir anten aynı anda tek uyduyla konuşur. Filonun tamamı (en çok 600 örnek, her biri f uyduyu temsil eder) 1–3 gün, 30 s (kalabalık filoda 60 s) adımla yayılır; her anda en az uydu gören
+   istasyondan başlanarak antenler dağıtılır ve iki istasyonun gördüğü uydu bir kez sayılır. Yörünge passSim ile aynıdır (daire + J2). */
+let shKey='',shRes=null;
+function shareSim(st,R){
+  const ks=R.eng.st.map(s=>s.k),nS=ks.length;if(R.count<2||!nS)return null;const A=clamp(Math.round(nz(st.eng.ant))||1,1,99),el=R.eng.elev,key=[R.h,R.inc,R.count,R.eng.con.planes,el,A,JSON.stringify(ks.map(k=>ST[k]))].join('|');if(key===shKey)return shRes;
+  const D=mineSats(R).sats,n=D.length,f=R.count/n,a=RE+R.h,w=Math.sqrt(MU/a**3),ci=Math.cos(R.inc*D2R),si=Math.sin(R.inc*D2R),od=-1.5*J2*(RE/a)**2*w*ci,we=7.2921159e-5,cl=Math.cos(Math.acos(RE*Math.cos(el*D2R)/a)-el*D2R),dt=n*nS>1000?60:30,days=clamp(Math.floor(5e6*dt/(86400*n*nS)),1,3),N=days*86400/dt;
+  const PL=[];D.forEach((s,i)=>{const q=PL[s.p]??=[];q.push([i,Math.cos(s.u0),Math.sin(s.u0),s.raan])});const G=ks.map(k=>[Math.cos(ST[k][1]*D2R),Math.sin(ST[k][1]*D2R),ST[k][2]*D2R]);
+  const opt=[...new Set([1,2,3,4,6,8,12,16,24,32,48,64,96,128,A])].sort((x,y)=>x-y),got=opt.map(()=>0),peak=ks.map(()=>0),rem=new Float64Array(n);let uni=0;
+  for(let i=0;i<N;i++){const t=i*dt,cw=Math.cos(w*t),sw=Math.sin(w*t),V=G.map(()=>[]),seen=new Set();
+    for(const q of PL)if(q)G.forEach(([cp,sp,lo],j)=>{const O=q[0][3]+od*t-lo-we*t,c1=cp*Math.cos(O),s1=sp*si-cp*ci*Math.sin(O);if(c1*c1+s1*s1<cl*cl)return;const X=c1*cw+s1*sw,Y=s1*cw-c1*sw;for(const [id,cu,su] of q)if(X*cu+Y*su>=cl){V[j].push(id);seen.add(id)}});
+    if(!seen.size)continue;uni+=seen.size*f;V.forEach((v,j)=>peak[j]=Math.max(peak[j],v.length));const ord=V.filter(v=>v.length).sort((x,y)=>x.length-y.length);
+    opt.forEach((m,k)=>{for(const id of seen)rem[id]=f;for(const v of ord){let c=m;for(const id of v){if(c<=0)break;const x=Math.min(c,rem[id]);rem[id]-=x;c-=x;got[k]+=x}}})}
+  const q=dt/60/days,rows=opt.map((m,k)=>({m,min:got[k]*q,use:uni?got[k]/uni:1})),need=rows.find(r=>r.use>=.99)?.m??null;
+  shKey=key;return shRes={A,days,uni:uni*q,rows,need,cur:rows.find(r=>r.m===A),peak:peak.map((p,j)=>({k:ks[j],n:Math.round(p*f)}))}}
 
 /* ---------- radyasyon dozu ----------
    10 yıllık doz grafiği (AE8/AP8 güneş maksimumu + SAPPHIRE 1/100 yıl olayı, SHIELDOSE-2 düz levha, alüminyum) NASA/MSFC, J. Minow, COSPAR 2024

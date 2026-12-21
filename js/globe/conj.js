@@ -84,8 +84,8 @@ document.addEventListener('change',e=>{const k=e.target.dataset?.cj;if(!k||!LAST
   if(k==='obj'){CJ.sel=CJ.list[+v];CJ.m2=null}else if(k==='mode')CJ.mode=v;else if(k==='dO')CJ.dO=+v;else if(k==='m2')CJ.m2=+v>0?+v:null;outConj(LAST);outAvoid(LAST)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='btnConjSeed'){CJ.seed++;outConj(LAST);outAvoid(LAST)}
-  if(b.id==='btnRec'&&GL.ready)recRun(CJ.cur);
-  if(b.id==='btnConj'){AN.ev='';outAnalysis();if(!GL.ready){toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));return}simStart(CJ.cur)}});
+  if(b.id==='btnRec')whenGlobe(()=>recRun(CJ.cur));
+  if(b.id==='btnConj'){AN.ev='';outAnalysis();whenGlobe(()=>simStart(CJ.cur))}});
 function conjStartFromGlobe(o){AN.ev='';CJ.sel={n:o.n,id:o.id,alt:o.alt,inc:o.inc,raan:o.raan,cls:o.cls,o};CJ.m2=null;outConj(LAST);outAvoid(LAST);simStart(CJ.cur)}
 
 /* ---------------- 3B animasyon ---------------- */

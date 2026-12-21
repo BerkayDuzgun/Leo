@@ -29,12 +29,13 @@ function passList(F,pv,t0,hours,elMin){
       const tm=(a+b)/2,q=lookAng(F,pv,tm),su=sunEci(tm),se=Math.asin(dot(toEcef(su,gmstAt(tm)),F.u))/D2R,p=pv(tm),k=dot(p,su),lit=k>0||Math.hypot(...add(p,su,-k))>RE;
       out.push({t0:rise,t1:set,tm,el:q.el,r:q.r,a0:lookAng(F,pv,rise).az,a1:lookAng(F,pv,set).az,eye:se<-6&&lit&&q.el>20,night:se<-6});rise=null}}
   return out}
+const passSig=C=>[PASS.sat,C.join(),PASS.el,S.lang,tleV,PASS.sat==='mine'?[LAST.h,LAST.o.e,LAST.inc,raan0(S,LAST)].join('|'):'',S.m.name,Math.floor(Date.now()/6e5),!!window.satellite].join('|'); // liste bu değişince yeniden hesaplanır
 const AZN={tr:'K KD D GD G GB B KB',en:'N NE E SE S SW W NW',de:'N NO O SO S SW W NW',fr:'N NE E SE S SO O NO',es:'N NE E SE S SO O NO',pt:'N NE L SE S SO O NO',fi:'P KO I KA E LO L LU'};
 const azN=a=>AZN[S.lang].split(' ')[Math.round(a/45)%8];
 function outPasses(){
   const el=$('#passBox');if(!el||!LAST)return;if(S.tab!=='engineering'){PASS.dirty=true;return}PASS.dirty=false;
   const sats=passSats();if(!sats.some(x=>x[0]===PASS.sat))PASS.sat='mine';const sel=sats.find(x=>x[0]===PASS.sat),C=PASS.city==='me'&&PASS.me?[L('Konumum','My location'),...PASS.me]:CITIES[PASS.city]||CITIES[0];
-  const key=[PASS.sat,C.join(),PASS.el,S.lang,tleV,PASS.sat==='mine'?LAST.h+'|'+LAST.o.e+'|'+LAST.inc:'',S.m.name,Math.floor(Date.now()/6e5),!!window.satellite].join('|');if(key===PASS.key&&el.innerHTML)return;PASS.key=key;
+  const key=passSig(C);if(key===PASS.key&&el.innerHTML)return;PASS.key=key;
   const P=passList(obsFrame(C[1],C[2]),passPV(sel[2]),Date.now(),48,PASS.el),dt=t=>new Date(t).toLocaleString(dLoc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),next=(PASS.list=P,PASS.info=[sel[1],C[0]],P[0]),min0=PASS.next=P[0]?P[0].t1:0,min=p=>fmt((p.t1-p.t0)/60e3,1);
   const rows=P.slice(0,12).map(p=>`<tr><td>${dt(p.t0)}</td><td class="n">${min(p)} ${L('dk','min')}</td><td class="n">${fmt(p.el,0)}°</td><td class="n">${azN(p.a0)} → ${azN(p.a1)}</td><td class="n">${fmt(p.r,0)} km</td><td>${p.eye?`<b class="t-good" style="color:var(--tone)">${L('gözle görülür','visible to the eye')}</b>`:p.night?L('gece','night'):L('gündüz','day')}</td></tr>`).join('');
   el.innerHTML=`<div class="card"><h3>${L('Uydu üstümden ne zaman geçecek?','When will the satellite pass over?')}</h3><p class="lead">${L('Önümüzdeki 48 saatte seçtiğiniz yerden görülebilecek geçişler. Saatler cihazınızın saat dilimindedir.','Passes over your chosen place in the next 48 hours, in your device’s time zone.')}</p>
@@ -45,7 +46,7 @@ function outPasses(){
     <div class="tbl"><table class="ps"><thead><tr><th>${L('Başlangıç','Start')}</th><th>${L('Süre','Duration')}</th><th>${L('En yüksek','Highest')}</th><th>${L('Yön','Direction')}</th><th>${L('Uzaklık','Distance')}</th><th>${L('Koşul','Conditions')}</th></tr></thead><tbody>${rows}</tbody></table></div><p><button class="btn sm" id="psIcs">${L('Takvime ekle (.ics)','Add to calendar (.ics)')}</button></p>${P.length>12?`<p class="muted small">${L(`${P.length} geçişin ilk 12’si.`,Tx`First 12 of ${P.length} passes.`)}</p>`:''}`
     :`<ul class="notes">${li('t-warn',L('Bu yerden 48 saat içinde geçiş yok.','No pass over this place in 48 hours.'),L('Yörünge eğimi bu enlem için çok düşük olabilir.','The inclination may be too low for this latitude.'))}</ul>`}
    ${PASS.sat==='mine'?`<p class="muted small">${L('Uydunuz henüz yörüngede olmadığı için saatler temsilidir; günlük geçiş sayısı ve süreleri gerçekçidir.','Your satellite is not in orbit yet, so the times are illustrative; the number and length of passes are realistic.')}</p>`:''}</div>`}
-function passFromGlobe(o){PASS.pick=o;PASS.sat=o.id;PASS.key='';toggleFull(false);showTab('engineering');outPasses();foldOpen($('#passBox .card'));$('#passBox')?.scrollIntoView({behavior:'smooth',block:'start'})}
+function passFromGlobe(o){PASS.pick=o;PASS.sat=o.id;PASS.key='';toggleFull(false);showTab('engineering');outPasses();foldOpen($('#passBox .card'));$('#passBox')?.scrollIntoView({behavior:soft(),block:'start'})}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='psSat')PASS.sat=t.value;else if(t.id==='psEl')PASS.el=+t.value;
   else if(t.id==='psCity'){if(t.value==='me'&&!PASS.me){const no=()=>{toast(L('Konum alınamadı; listeden bir şehir seçin.','Location is not available; pick a city.'));PASS.key='';outPasses()};if(!navigator.geolocation)return no();
@@ -71,7 +72,7 @@ const cstForm=()=>`<details class="cst" ${S.eng.cst.length?'open':''}><summary>$
 document.addEventListener('click',e=>{const t=e.target,b=t.closest('button');
   if(t.id==='gmap'){if(IMG.pick)return imgPick(e,t);const d=$('.cst');if(!d)return;const r=t.getBoundingClientRect(),la=90-(e.clientY-r.top)/r.height*180,lo=(e.clientX-r.left)/r.width*360-180;
     d.open=true;$('#csLa').value=la.toFixed(2);$('#csLo').value=lo.toFixed(2);if(!$('#csN').value)$('#csN').value=`${L('İstasyon','Station')} ${S.eng.cst.length+1}`;
-    toast(L('Nokta seçildi. Adını yazıp “Ekle”ye basın.','Point selected. Name it and press “Add”.'));foldOpen(d);d.scrollIntoView({behavior:'smooth',block:'center'});$('#csN').focus({preventScroll:true});$('#csN').select();return}
+    toast(L('Nokta seçildi. Adını yazıp “Ekle”ye basın.','Point selected. Name it and press “Add”.'));foldOpen(d);d.scrollIntoView({behavior:soft(),block:'center'});$('#csN').focus({preventScroll:true});$('#csN').select();return}
   if(!b)return;
   if(b.dataset.csdel){S.eng.cst=S.eng.cst.filter(c=>c.id!==b.dataset.csdel);stSync();renderForms();update()}
   else if(b.id==='csAdd'){const la=$('#csLa').value,lo=$('#csLo').value,c=la!==''&&lo!==''?cleanStation({id:Date.now().toString(36),n:$('#csN').value||L('İstasyon','Station'),lat:la,lon:lo}):null;

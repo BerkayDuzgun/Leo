@@ -90,7 +90,7 @@ flowchart TB
   MAPS --> G
 ```
 
-**One update loop.** Every change to an input calls `update()` in `js/main.js`. It runs `compute(S)` on the whole project, adds the engineering budgets, the schedule and the Monte Carlo results, then redraws the panels, the globe and the saved state. The slow parts are cached and only run again when their own inputs change.
+**One update loop.** Every change to an input calls `update()` in `js/main.js`. It runs `compute(S)` on the whole project, adds the engineering budgets, the schedule and the Monte Carlo results, then redraws the panels, the globe and the saved state. The slow parts are cached and only run again when their own inputs change. In the Engineering step the pass, imaging and disaster cards wait until typing has stopped for 180 ms.
 
 **Calculations don't touch the page.** `calc.js`, `biz.js`, `storm.js`, `breakup.js` and `kessler.js` take numbers and return numbers. This is what lets the tests run in Node without a browser.
 
@@ -153,6 +153,8 @@ flowchart TB
 | `budgets.js` | Mass, pointing, heat and data-delay cards, tax and loan table, uncertainty ranges, weight trial |
 | `extra.js` | Cards for the calculations in `plus.js`, and the notice that explains a limited score |
 | `scan.js` | Search for the best designs |
+| `compare.js` | Differences between two designs, names of saved designs |
+| `find.js` | Search for settings and result cards |
 | `undo.js` | Undo and redo |
 | `news.js` | What's new and the feedback link |
 | `fold.js` | Cards that open and close on phones |
@@ -205,6 +207,7 @@ flowchart TB
 | `kessview.js` | Cascade card, charts and year-by-year view |
 | `socrates.js` | This week's close approaches |
 | `avoid.js` | Avoidance manoeuvre |
+| `highlight.js` | Highlight a fleet or the objects near your altitude |
 | `history.js` | Timeline from 1957 to today |
 | `record.js` | Collision video recording |
 
@@ -367,6 +370,10 @@ The **sensitivity chart** moves one input at a time: revenue, investment and ope
 
 The **market card** can fill in the revenue boxes: each source is reachable customers × share won × yearly price. The **funding card** works month by month. Development is spread over the time before launch, 40% of the launch price falls 12 months before launch and 60% in the launch month, and the ground segment over the last 12 months. Revenue starts after three months of commissioning.
 
+**Late launch.** The funding card repeats this month by month for a launch 6, 12 and 24 months later. Development, the ground segment and the first launch payment stay on their planned dates. The last launch payment, yearly costs and revenue move with the launch. Until then a share of the average monthly development spending goes on; you choose it, and it starts at 100%. The rounds keep their dates.
+
+**Exit value.** By default everyone is paid by ownership. With the 1× non-participating preference on, each investor takes the larger of the money put in and the value of its shares. Rounds with the lowest price per share convert first. If the exit value does not cover the preferences, it is split in proportion to the amounts invested.
+
 ### Monte Carlo
 
 1,500 trials vary the inputs at random (normal distributions) and record the NPV of each one.
@@ -437,7 +444,7 @@ These four cards raise a warning when the design does not add up. Only the mass 
 | **Mass** | Power, propellant, pointing and link terminals are calculated. The rest are typical shares of the satellite mass: payload 25% (or your own value), structure 20%, cabling 5%, computer 4%, thermal 3%, radio 3%. A 10% margin is added |
 | **Pointing** | Four disturbing torques (gravity gradient, sunlight, air, magnetic field) and the time for a 30° turn give the size of four reaction wheels and the magnetic rods. The body is a cube. Component masses come from rough power laws |
 | **Heat** | The body is insulated and heat leaves through a radiator. Its area holds 35 °C in the hottest case; the temperature after the longest eclipse follows from the same area at 70% power, and a heater keeps 0 °C |
-| **Data delay** | Without links, the average wait until the next station pass. With links between satellites, data is passed from neighbour to neighbour to one that sees a station: 5 ms per relay, 8 kg and 40 W per terminal. Neighbours must see each other above 80 km |
+| **Data delay** | Without links, the average wait until the next station contact, from the gaps in a 14-day simulation (sum of squared gaps ÷ twice the total time). With links between satellites, data is passed from neighbour to neighbour to one that sees a station: 5 ms per relay, 8 kg and 40 W per terminal. Neighbours must see each other above 80 km |
 
 ### Data, radiation, camera and clouds
 
@@ -449,6 +456,16 @@ These cards do not change the scores. Data storage and the camera appear after y
 | **Radiation dose** | Dose in silicon behind flat aluminium, from curves published by [NASA/MSFC](https://ntrs.nasa.gov/citations/20240008413) (trapped particles at solar maximum plus one large solar event). The trapped part, the outer-belt electrons near the poles and the solar protons are scaled separately with altitude and inclination. The growth of the polar part was set from a [published 800 km value](https://www.opensourcesatellite.org/downloads/KS-DOC-01250_SAMV71_Radiation_Test_Report.pdf) of about 30 krad in 10 years behind 1 mm; for 4 mm, where that report gives about 3 krad, the model gives 2.4. Take the result as right within a factor of 2 to 3. Nothing is computed above 1,000 km |
 | **Camera** | Ground pixel = altitude × pixel size ÷ focal length. Diffraction limit = 1.22 × 0.55 µm × altitude ÷ telescope diameter. The larger of the two counts, and it grows with the viewing angle |
 | **Clouds** | Average cloud cover of each month at the target, [NASA POWER](https://power.larc.nasa.gov/) 2001–2025, on a 5° grid. The average time to a clear image is the revisit time ÷ the clear share of the sky |
+
+### Station sharing, plane spreading and drag sail
+
+These cards do not change the scores by themselves. The Δv of plane spreading goes into the propellant budget and appears only after you enter a release altitude.
+
+| Card | Method |
+|---|---|
+| **Station sharing** | One antenna talks to one satellite at a time. The fleet (up to 600 satellites; larger fleets are sampled) is propagated for 1 to 3 days in 30 or 60 second steps. At each step the antennas are handed out, starting with the station that sees the fewest satellites. The share is served time ÷ time in view of any station. "Needed" is the smallest tried number of antennas that serves 99%. Shown for two satellites or more |
+| **Plane spreading** | All satellites are released into one plane and drift at the difference between the J2 nodal rates of the release and working altitudes. Each plane is raised by a Hohmann transfer when it reaches its place: time to the last plane = (planes − 1) × spacing ÷ drift rate. Station keeping while waiting uses the same rule as the working orbit. Circular orbits only |
+| **Drag sail** | Lifetime is inversely proportional to area ÷ mass, starting from the typical satellite of the lifetime table (0.013 m²/kg). A tumbling flat sheet has half its area as average cross-section: sail area = 2 × 0.013 × mass × (lifetime ÷ target − 1). Shown when there is no active de-orbit and the natural lifetime is above 5 years |
 
 ### Falling debris and launch carbon
 
@@ -736,6 +753,8 @@ Three.js (r170) and satellite.js load from a CDN. Plotly (charts) and jsPDF (rep
 - **Keyboard.** When the globe has the focus, the arrow keys turn it, `+` and `−` zoom, `0` returns to the overview and `Enter` selects the object in the centre.
 - **Close to the surface,** turning and zooming slow down. On a tall screen the overview moves back so the Earth isn't cut off at the sides.
 - **Tools.** Search by name or NORAD number, choose layers, go full screen, and set the time speed from 1× to 21,600×.
+- **Highlight.** At the bottom of the layer menu (☰), choose a fleet or **Your altitude**. The chosen objects turn bright, the others fade, and a line above the clock gives the numbers. Fleets are recognised by catalogue name, without rocket bodies and debris. **Your altitude** counts every object whose range from perigee to apogee comes within 25 km of yours. It also includes rocket bodies and high orbits that cross your altitude, so the total is higher than in the Risk step. No calculation uses it.
+- **Clock.** Click the clock to enter a date and time in UTC. It can go up to 60 days from the date of the tracking data; beyond 14 days a message warns that positions are only approximate. **Now** returns to real time.
 
 ### Ground imagery
 
@@ -762,6 +781,7 @@ From far away the Earth is a single texture of about 10 km per pixel. Below 9,00
 - Esri has no building-level images for some places. The site asks Esri's tile map and stays one level up there.
 - If Esri fails, Sentinel-2 takes over and Esri is tried again after 90 seconds. Errors are tracked separately for each source.
 - If nothing can be reached, the single texture stays. If even that fails, the globe is drawn from coastline data.
+- If the graphics card resets, Three.js restores most things itself. Tiles, clouds, the Milky Way and the reflections on models have no copy in memory, so `glRestored()` prepares them again.
 
 **At night** only city lights show from far away. As you zoom in, the archive image brightens so that you can still find a place.
 
@@ -805,6 +825,12 @@ PDFs use Noto Sans, downloaded from jsDelivr on first use (about 1.2 MB) and kep
 
 The site opens in the light theme, and your choice of theme is remembered. The neighbouring objects table shows eight rows until you open the rest. On phones the active step is scrolled into view, and in long steps only the main input and the main result start open; press a heading to open another card. The first press of `Tab` offers a link that skips to the content.
 
+**Search.** The magnifier and Ctrl+K search the labels, hints and card headings of all nine steps; accents and capitals don't matter. Inputs are read from the page. Result cards are drawn only when their step opens, so their headings are also listed in `FIND_CARDS` in `js/ui/find.js`. If you add or rename a result card, update that list; a browser test checks that every entry exists.
+
+**What changed.** The Compare step runs the calculation for two designs with the current language and currency, compares the rows of the report's input appendix plus the compliance items and notes, and lists only the differences.
+
+**Score bar.** `js/ui/motion.js` keeps the height of the sticky score bar in the CSS variable `--bar`. `scroll-padding-top` uses it, so `scrollIntoView()` and keyboard focus stop below the bar. Use `soft()` as the scroll behaviour; it respects reduced motion. A button that opens a hidden file input has `data-pick="input id"`.
+
 ### Languages
 
 The site speaks English (default), Turkish, German, French, Spanish, Brazilian Portuguese and Finnish.
@@ -821,6 +847,7 @@ L(`${n} uydu`, Tx`${n} satellites`)   // dictionary key: "{0} satellites"
 - `{1?plural:single}` writes the first form if value 1 is set, otherwise the second.
 - If you change an English text, change its key in all five dictionaries too.
 - A dictionary is downloaded only when its language is chosen. The single-file build contains them all.
+- On the first visit the page is in English. If the browser asks for another supported language, the welcome screen offers it with a button and doesn't switch by itself.
 - `?lang=tr` in the address chooses the language, and `sitemap.xml` and the `hreflang` links list one address per language.
 - The choice is stored as `leo-lang`, apart from the project. Opening a file or a shared link doesn't change the language.
 - `nLoc()` and `dLoc()` format numbers and dates, and `pcW()` places the percent sign.
@@ -846,7 +873,7 @@ Where `<input type="month">` is missing (desktop Firefox, Safari), separate year
 
 ## Offline use
 
-`sw.js` asks the network first for the site's own files and uses the saved copy if there is no answer within 4 seconds. Libraries with a version number and textures are downloaded once. Satellite data stays in IndexedDB. A Web Worker cannot download satellite.js while offline, so the page passes its own copy to the worker.
+`sw.js` asks the network first for the site's own files and uses the saved copy if there is no answer within 4 seconds. A new version of the page replaces the saved one only after all of its scripts and styles are saved, so an interrupted update cannot break offline use. The dictionary of the chosen language is saved too. Libraries with a version number and textures are downloaded once. Satellite data stays in IndexedDB; if the browser does not open the database within 5 seconds, the data is kept in memory for that visit. A Web Worker cannot download satellite.js while offline, so the page passes its own copy to the worker.
 
 The service worker is off on localhost, so that you don't see old files while developing. Add `?sw` to the address to test it.
 
@@ -857,9 +884,9 @@ You need Node.js 18 or later. The site itself needs no packages. `npm install` b
 | Command | What it does |
 |---|---|
 | `npm run dev` | Serves the site at `localhost:5173` and reloads it when a file changes |
-| `npm test` | Runs the 85 unit tests |
+| `npm test` | Runs the 114 unit tests |
 | `npm run build` | Writes the single-file version to `dist/leo-imt.html` and the site to publish to `yayin/` |
-| `npm run test:site` | Opens `yayin/` in Chrome or Edge and runs the 8 browser tests |
+| `npm run test:site` | Opens `yayin/` in Chrome or Edge and runs the 13 browser tests |
 | `npm run veri` | Refreshes the tracking data in `data/` |
 | `node tools/gecmis.mjs satcat.csv` | Rebuilds the timeline from a CelesTrak `satcat.csv` you have downloaded |
 
@@ -869,7 +896,7 @@ Add `?nolive` to the address to switch off live reload.
 
 - *Calculations:* orbit, finance, file reading, breakup, cascade, sky, storms, disaster scenario, radiation, failures, orbit files, undo and translations.
 - *Published files:* the security header matches the scripts, every outside address is allowed, local files exist, no global name is declared twice, the app can be installed, and the single-file build works.
-- *Browser:* every step on a computer and a phone, all seven languages, share links, undo, the design search, the keyboard, the folding cards and the 3D globe, with the security headers switched on.
+- *Browser:* every step on a computer and a phone, all seven languages, share links, undo, the design search, the site search, the comparison of two designs, the keyboard, the folding cards and the 3D globe, with the security headers switched on.
 
 **Automatic jobs on GitHub**
 

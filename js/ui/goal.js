@@ -7,9 +7,10 @@ const GOAL_K=()=>({irr:[L('İç verim oranı (IRR) en az','Internal rate of retu
 // Uydu sayısı q kat, gelir fiyatı p kat olunca tutarların ölçeklenmesi (kaba ama açık varsayımlar; kartta yazılıdır)
 const goalFin=(f,q,p)=>{const o={...f,launch:nz(f.launch)*q,dev:nz(f.dev)*(.5+.5*q**.85),opex:nz(f.opex)*q**.6,ins:nz(f.ins)*q};REVK.forEach(k=>o[k]=nz(f[k])*q**.7*p);return o};
 // Tasarımı n uyduya ve p fiyat katına taşır. "Uydu sayısı maliyeti etkilesin" açıksa sayının etkisini kullanıcının kendi ayarları verir.
-const goalTo=(c,n,q,p)=>{c.m.count=n;if(c.fin.cntc){c.fin={...c.fin};REVK.forEach(k=>c.fin[k]=nz(c.fin[k])*p)}else{c.fin=goalFin(c.fin,q,p);if(c.mkt.on)REVK.forEach(k=>c.mkt[k].n=nz(c.mkt[k].n)*q**.7)}return c};
+const goalTo=(c,n,q,p)=>{c.m.count=n;if(c.fin.cntc){c.fin={...c.fin};REVK.forEach(k=>c.fin[k]=nz(c.fin[k])*p)}else{c.fin=goalFin(c.fin,q,p);if(c.mkt.on)REVK.forEach(k=>c.mkt[k].n=custN(nz(c.mkt[k].n)*q**.7))}return c};
+const custN=a=>a>0?Math.max(1,Math.round(a)):0; // müşteri sayısı tam sayıdır; öneri de uygulama da aynı yuvarlamayı kullanır
 function scaleCount(q,p,n){const c=S.fin.cntc,f=c?null:goalFin(S.fin,q,p);if(c)for(const k of REVK)S.fin[k]=+(nz(S.fin[k])*p).toFixed(4);else for(const k of ['launch','dev','opex','ins',...REVK])S.fin[k]=+f[k].toFixed(4);
-  if(S.mkt.on)for(const k of REVK){const x=S.mkt[k],a=nz(x.n)*(c?1:q**.7),m=a>0?Math.max(1,Math.round(a)):0;x.price=+(nz(x.price)*p*(m?a/m:1)).toPrecision(6);x.n=m}S.m.count=n} // müşteri yuvarlaması fiyata yansır
+  if(S.mkt.on)for(const k of REVK){const x=S.mkt[k],a=nz(x.n)*(c?1:q**.7),m=custN(a);x.price=+(nz(x.price)*p*(m?a/m:1)).toPrecision(6);x.n=m}S.m.count=n} // müşteri yuvarlaması fiyata yansır
 const goalOk=(b,k,v)=>k==='irr'?b.irr!=null&&b.irr*100>=v:k==='npv'?b.npv>=v:b.payback!=null&&b.payback<=v;
 function goalSolve(st,k,v){
   const R=compute(st),T=R.T,out=[],counts=[...new Set([.33,.5,.75,1,1.5,2,3].map(q=>Math.max(1,Math.round(R.count*q))))];
@@ -20,9 +21,9 @@ function goalSolve(st,k,v){
     let best=null;for(const h of alts){const c=goalTo(setAlt(clone(st),h),n,q,p);const X=compute(c);if(st.fin.altc&&h!==R.h&&!goalOk(X.fin.base,k,v))continue;if(!best||X.overall>best.s+.01)best={s:X.overall,h,b:X.fin.base}}
     out.push({n,q,p,h:best.h,s:best.s,b:best.b})}
   return out.sort((a,b)=>Math.max(a.p,1)-Math.max(b.p,1)||b.s-a.s).slice(0,5)}
-const goalSig=()=>JSON.stringify([S.m,S.fin,S.reg,S.sus,S.mkt,S.eng]);
+const goalSig=()=>JSON.stringify([S.m,S.fin,S.reg,S.sus,S.mkt,S.eng,S.env,S.plan.launch,tleV,swV]); // compute() bunları okur; biri değişince bulunan seçenekler eskir
 // Bugünkü tasarım için bulunan fırlatma bedelini, girdinin dayandığı irtifa ve uydu sayısına çevirir
-const launchIn=(v,d)=>{const a=nz(S.fin.launch),b=nz(LAST.fin.f.launch);return +(a>0&&b>0?v*a/b:v).toFixed(d)};
+const launchIn=(v,d)=>+(v/cntFin(finAt({...S.fin,launch:1},LAST.h),LAST.count).launch).toFixed(d);
 function outGoal(force){
   const el=$('#goalBox');if(!el)return;const K=GOAL_K();if(GOAL.sig!==goalSig())GOAL.rows=null;const met=goalOk(LAST.fin.base,GOAL.k,GOAL.v[GOAL.k]);
   if(!force&&document.activeElement?.id==='goalV')return;

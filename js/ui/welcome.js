@@ -2,18 +2,22 @@
 /* İlk ziyaret: üç seçenekli karşılama ve kısa tanıtım turu. Sağ üstteki "?" ile yeniden açılır. */
 const SEEN='leo-seen';
 const wasSeen=()=>{try{return !!localStorage.getItem(SEEN)}catch(e){return true}},markSeen=()=>{try{localStorage.setItem(SEEN,'1')}catch(e){}};
+const WTXT={q:['Uydu girişiminiz tutar mı?','Will your satellite venture work?'],d:['Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını ve raporu anında görün. Hesap gerekmez, veriler tarayıcınızda kalır.','Enter the orbit, costs and risks; see the score, cash flow and report at once. No account needed, and your data stays in your browser.']};
+// Dil henüz seçilmediyse ve tarayıcı, desteklenen başka bir dildeyse o dil önerilir (kendiliğinden değiştirilmez)
+const LANG_GO={en:'Continue in English',tr:'Türkçe devam et',de:'Auf Deutsch fortfahren',fr:'Continuer en français',es:'Continuar en español',pt:'Continuar em português',fi:'Jatka suomeksi'};
+function langTip(list,saved,now){if(saved)return null;const l=[...list||[]].map(x=>String(x).slice(0,2).toLowerCase()).find(x=>Object.hasOwn(LANGS,x));return l&&l!==now?l:null}
 function welcomeOpen(){
   let d=$('#welcome');if(!d){d=document.createElement('dialog');d.id='welcome';document.body.appendChild(d);d.addEventListener('close',markSeen);d.addEventListener('click',e=>{if(e.target===d)d.close()})}
   d.setAttribute('aria-labelledby','wT');
-  d.innerHTML=`<button class="wx" data-w="x" aria-label="${L('Kapat','Close')}">✕</button><h2 id="wT">${L('Uydu girişiminiz tutar mı?','Will your satellite venture work?')}</h2>
-   <p>${L('Yörüngeyi, maliyetleri ve riskleri girin; skoru, nakit akışını ve raporu anında görün. Hesap gerekmez, veriler tarayıcınızda kalır.','Enter the orbit, costs and risks; see the score, cash flow and report at once. No account needed, and your data stays in your browser.')}</p>
+  let sv=null;try{sv=localStorage.getItem(LANGKEY)}catch(e){}const tip=langTip(navigator.languages,sv,S.lang);
+  d.innerHTML=`<div class="wlang"><select class="btn sm lang" aria-label="${L('Dil','Language')}">${langOpts()}</select>${tip?`<button class="btn sm pri" data-wl="${tip}" lang="${tip}">${LANG_GO[tip]}</button>`:''}</div><button class="wx" data-w="x" aria-label="${L('Kapat','Close')}">✕</button><h2 id="wT">${L(...WTXT.q)}</h2>
+   <p>${L(...WTXT.d)}</p>
    <div class="wopts"><button data-w="ex" autofocus><b>${L('Örnek projeyi incele','Explore the sample project')}</b><span>${L('12 uyduluk bir yer gözlem girişimi, kısa bir turla','A 12-satellite Earth-observation venture, with a short tour')}</span></button>
     <button data-w="show"><b>${L('Sunumu izle','Watch the presentation')}</b><span>${L('Uydular, çarpışma ve sonuç: kendi kendine ilerler','Satellites, a collision and the result: it runs by itself')}</span></button>
     <button data-w="new"><b>${L('Sıfırdan başla','Start from scratch')}</b><span>${L('Boş bir proje açın, adım adım doldurun','Open an empty project and fill it in step by step')}</span></button>
     <button data-w="sim"><b>${L('Çarpışmayı izle','Watch the collision')}</b><span>${L('2009’daki Iridium–Cosmos çarpışmasını 3B canlandırın','Replay the 2009 Iridium–Cosmos collision in 3D')}</span></button></div>
-   <h3>${L('Hazır örnekler','Ready-made examples')}</h3><div class="wsam">${SAMPLES().map(([k,n,d])=>`<button data-w="s:${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
-   <select class="btn sm lang" aria-label="${L('Dil','Language')}">${langOpts()}</select>`;
-  if(!d.open)d.showModal()}
+   <h3>${L('Hazır örnekler','Ready-made examples')}</h3><div class="wsam">${SAMPLES().map(([k,n,d])=>`<button data-w="s:${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>`;
+  if(d.open)d.querySelector('.lang').focus();else d.showModal()} // açıkken yeniden yazılması dil değişti demektir: odak dil kutusunda kalır
 // Hazır örnekler. Tutarlar gerçek şirket verisi değildir; siteyi denemek için seçilmiş makul değerlerdir.
 const SAMPLES=()=>[
   ['gor',L('Yerli görüntüleme uydusu','National imaging satellite'),L('İMECE boyutunda tek uydu, 680 km, Türkiye izinleriyle','One satellite the size of İMECE, 680 km, with Turkish permits')],
@@ -38,20 +42,21 @@ const TOUR=()=>[
   ['#tab-results',L('Rapor ve paylaşım','Report and sharing'),L('Sonuç adımında PDF, PowerPoint ve paylaşım bağlantısı var.','The Results step has the PDF, PowerPoint and a link to share.')]];
 let tourI=-1;
 function tourStep(i){
-  $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;$('#btnHelp')?.focus({preventScroll:true});return}
-  const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:i?'center':'nearest'});
+  $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;tabView('auto');$('#btnHelp')?.focus({preventScroll:true});return}
+  const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:!i?'nearest':el.offsetHeight>innerHeight*.5?'start':'center'});
   requestAnimationFrame(()=>{if(tourI!==i)return;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
-    o.id='tourHole';Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);
-    p.innerHTML=`<small>${i+1} / ${T.length}</small><b>${h}</b><p>${t}</p><div class="row"><button class="btn sm" data-w="end">${L('Bitir','Finish')}</button>${i<T.length-1?`<button class="btn sm pri" data-w="next">${L('Sonraki','Next')}</button>`:''}</div>`;document.body.append(o,p);
+    o.id='tourHole';Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);p.setAttribute('aria-describedby','tourTx');
+    p.innerHTML=`<small>${i+1} / ${T.length}</small><b>${h}</b><p id="tourTx">${t}</p><div class="row"><button class="btn sm" data-w="end">${L('Bitir','Finish')}</button>${i<T.length-1?`<button class="btn sm pri" data-w="next">${L('Sonraki','Next')}</button>`:''}</div>`;document.body.append(o,p);
     const ph=p.offsetHeight,y=r.top+H+16+ph<innerHeight?r.top+H+16:Math.max(10,r.top-ph-16);p.style.left=clamp(r.left,10,innerWidth-p.offsetWidth-10)+'px';p.style.top=y+'px';(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true})})}
-function whenGlobe(f,n=0){if(GL.ready)return f();if(GL.failed||n>60)return toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));if(!n)toast(L('3B görünüm yükleniyor…','Loading the 3D view…'));setTimeout(()=>whenGlobe(f,n+1),300)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-w],#btnHelp');if(!b)return;if(b.id==='btnHelp')return welcomeOpen();const w=b.dataset.w;
+function whenGlobe(f,n=0){if(GL.ready)return f();if(GL.nogl)return toast(L('3B küre bu tarayıcıda açılamadı.','The 3D globe could not start in this browser.'));if(GL.failed||n>60)return toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));if(!n)toast(L('3B görünüm yükleniyor…','Loading the 3D view…'));setTimeout(()=>whenGlobe(f,n+1),300)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-wl],#btnHelp');if(!b)return;if(b.dataset.wl)return setLang(b.dataset.wl);if(b.id==='btnHelp')return welcomeOpen();const w=b.dataset.w;
   if(w==='next')return tourStep(tourI+1);if(w==='end')return tourStep(-1);
   $('#welcome')?.close();if(w.startsWith('s:'))return sampleLoad(w.slice(2));if(w==='ex'){showTab('mission');tourStep(0)}
   else if(w==='new'){showTab('mission');if(!S.example)return toast(L('Açık bir projeniz var. Sıfırlamak için “Yeni proje” düğmesini kullanın.','You have a project open. Use “New project” to reset it.'));newProject();$('#f-m-name')?.focus()}
   else if(w==='show')whenGlobe(showStart);
   else if(w==='sim'){showTab('risk');whenGlobe(()=>evRun('irid'))}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)tourStep(-1)});
+// Tur açıkken Tab karartılmış sayfaya kaçmaz
+document.addEventListener('keydown',e=>{if(tourI<0)return;if(e.key==='Escape')return tourStep(-1);const q=$$('#tourPop button');if(e.key!=='Tab'||!q.length)return;e.preventDefault();q[(q.indexOf(document.activeElement)+(e.shiftKey?-1:1)+q.length)%q.length].focus()});
 addEventListener('resize',()=>{if(tourI>=0)tourStep(tourI)});
 // Tur açıkken sayfa kayarsa çerçeve ve kutu hedefle birlikte kayar
 let tourY=0;addEventListener('scroll',()=>{const y=scrollY,d=y-tourY;tourY=y;if(tourI<0||TOUR()[tourI][0]==='.scorebar .wrap')return;['#tourHole','#tourPop'].forEach(s=>{const e=$(s);if(e)e.style.top=parseFloat(e.style.top)-d+'px'})},{passive:true});

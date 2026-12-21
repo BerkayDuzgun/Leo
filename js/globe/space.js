@@ -25,7 +25,7 @@ varying vec3 vC;void main(){
 #include <logdepthbuf_fragment>
 float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*smoothstep(1.,.15,r),1.);}`}))}
 
-function milkyWay(){ // bir kez küçük bir dokuya çizilir, sonra yalnız okunur
+function milkyTex(){ // bir kez küçük bir dokuya çizilir, sonra yalnız okunur
   const rt=new THREE.WebGLRenderTarget(1024,512,{type:THREE.HalfFloatType,depthBuffer:false}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`varying vec2 u;${SPC_NOISE}
 float n3(vec3 p,float s){vec3 w=abs(p);w/=w.x+w.y+w.z;return fbm(p.yz*s)*w.x+fbm(p.zx*s+9.)*w.y+fbm(p.xy*s+23.)*w.z;}
@@ -35,8 +35,9 @@ float n=n3(p,3.2),f=n3(p,9.),w=.13+.07*smoothstep(.2,1.,cl),b=exp(-pow((sb+(n-.5
 float rift=smoothstep(.1,.0,abs(sb-.012+(f-.5)*.1))*smoothstep(-.1,.75,cl)*smoothstep(.36,.6,n);
 float g=b*(.4+.75*smoothstep(-.3,1.,cl))*(.35+1.1*f)*(1.-.78*rift)+exp(-pow(sb/.16,2.))*pow(max(cl,0.),14.)*.5;
 gl_FragColor=vec4(mix(vec3(.46,.6,1.),vec3(1.,.88,.74),smoothstep(.5,1.,cl)*b)*g*.07,1.);}`}));
-  const s=new THREE.Scene();s.add(q);const r=G.renderer;r.setRenderTarget(rt);r.render(s,new THREE.Camera());r.setRenderTarget(null);q.geometry.dispose();q.material.dispose();
-  const m=new THREE.Mesh(new THREE.SphereGeometry(1900,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:rt.texture}},
+  const s=new THREE.Scene();s.add(q);const r=G.renderer;r.setRenderTarget(rt);r.render(s,new THREE.Camera());r.setRenderTarget(null);q.geometry.dispose();q.material.dispose();return rt.texture}
+function milkyWay(){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1900,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:milkyTex()}},
     vertexShader:`#include <common>
 ${DEPTH_V}
 varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
@@ -100,7 +101,7 @@ float r=.45+.55*fbm(vec2(a*34.,t*.12+ml*.12));b*=r*r*1.7*smoothstep(.06,-.28,d);
 float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*(.17+sh*.012)*op,1.);}`}));m.renderOrder=-1;return m}
 
 function spaceInit(){
-  SPC.sky=new THREE.Group();SPC.sky.add(milkyWay());SPC.stars=starField();SPC.stars.renderOrder=-8;G.scene.add(SPC.sky,SPC.stars);
+  SPC.sky=new THREE.Group();SPC.sky.add(SPC.milky=milkyWay());SPC.stars=starField();SPC.stars.renderOrder=-8;G.scene.add(SPC.sky,SPC.stars);
   SPC.cons=new THREE.LineSegments(skyLines(SKY_DATA.c,10,1790,skyDir),new THREE.LineBasicMaterial({color:0x7f9ad0,transparent:true,opacity:.26,depthWrite:false}));SPC.cons.renderOrder=-7;SPC.sky.add(SPC.cons);
   // Güneş: gerçek boyunda disk (0,53°) ve yumuşak parıltı
   const glow=cTex(256,256,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);for(const [k,a] of [[0,1],[.045,1],[.07,.62],[.13,.3],[.26,.12],[.5,.035],[1,0]])q.addColorStop(k,`rgba(255,${Math.round(246-k*40)},${Math.round(226-k*90)},${a})`);g.fillStyle=q;g.fillRect(0,0,w,w)});
@@ -124,6 +125,7 @@ varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=proj
   SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),new THREE.LineBasicMaterial({color:0xffe9b8,transparent:true,opacity:.4,depthWrite:false}));
   G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>cloudLoad(),{timeout:5000})}
 
+function spaceRestore(){SPC.milky.material.uniforms.t.value=milkyTex();const c=SPC.cloud.material.uniforms.cT;if(c.value){c.value.dispose();c.value=null;cloudLoad()}} // bkz. globe.js → glRestored
 let _spi,_spc;
 function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   _spi=_spi||new THREE.Quaternion();_spc=_spc||new THREE.Vector3();const C=G.camera.position,alt=C.length()-RE*KM,e=moonEci(CLK.t),d=CLK.t/864e5+2440587.5-2451545,M=(134.963+13.064993*d)*D2R,D=(297.85+12.190749*d)*D2R,km=385001-20905*Math.cos(M)-3699*Math.cos(2*D-M)-2956*Math.cos(2*D);
