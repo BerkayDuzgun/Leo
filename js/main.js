@@ -159,7 +159,7 @@ document.addEventListener('click',e=>{
    case 'btnJson':{const d=clone(S);delete d.tab;saveFile(`leo-imt-${fileW('proje','project')}-${slug()}.json`,JSON.stringify({app:'leo-designer',version:2,project:d,scores:{overall:LAST.overall,sustainability:LAST.sus.score,finance:LAST.fin.score,compliance:LAST.reg.score,resilience:LAST.risk.res}},null,2),'application/json');break}
    case 'btnCopy':try{navigator.clipboard.writeText(reportText(LAST)).then(()=>toast(L('Rapor panoya kopyalandı.','Report copied to the clipboard.')),()=>toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.')))}catch(_){toast(L('Kopyalanamadı. Önizlemeden elle seçin.','Could not copy. Select it from the preview.'))}break;
    case 'btnSnap':{if(S.scenarios.length>=MAXSC){toast(L(`En çok ${MAXSC} kayıt tutulur. Önce birini silin.`,Tx`Up to ${MAXSC} snapshots. Delete one first.`));break}
-     S.scenarios.push(scenarioOf(S,LAST,scName($('#snapName').value.trim()||S.m.name,S.scenarios)));$('#snapName').value='';CMPD={a:S.scenarios.length-1,b:-1};update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
+     S.scenarios.push(scenarioOf(S,LAST,scName($('#snapName').value.trim()||S.m.name,S.scenarios)));$('#snapName').value='';CMPD={a:Math.max(0,S.scenarios.length-2),b:-1};/* ikinci kayıttan sonra bir önceki kayıt açık projeyle karşılaştırılır: fark kayıt anında da görünür */update();toast(L('Tasarım kaydedildi.','Design saved.'));break}
   }
 });
 function readProject(e,ok){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onerror=()=>toast(L('Dosya okunamadı.','Could not read the file.'));

@@ -13,6 +13,9 @@ function susLabels(){return {
  solar:['Güneş hücresi verimi','Solar cell efficiency'],water:['Su geri kazanımı','Water recovery'],prop:['İtki sistemi','Propulsion system']
 }}
 const GRP=()=>({debris:L('Enkaz yönetimi','Debris management'),energy:L('Enerji ve kaynak','Energy and resources'),env:L('Çevresel etki','Environmental impact')});
+// Duyarlılık satırı: adın içindeki iki yön, yanındaki iki sayıyla aynı sırada (önce kötü yön, sonra iyi yön)
+const SENSN=()=>({rev:L('Gelir −%20 / +%20','Revenue −20% / +20%'),capex:L('Yatırım +%20 / −%20','Capex +20% / −20%'),opex:L('Gider +%20 / −%20','Costs +20% / −20%'),growth:L('Büyüme −5 / +5 puan','Growth −5 / +5 pts')});
+const sensV=e=>[e.lo,e.hi].map(v=>(v>0?'+':'')+cm(v)).join(' / ');
 const FINP=()=>({payback:L('Geri dönüş süresi','Payback period'),npv:L('Net bugünkü değer','Net present value'),irr:L('İç verim oranı','Internal rate of return'),robust:L('Kötümser senaryoya dayanıklılık','Resilience to the pessimistic case'),diverse:L('Gelir çeşitliliği','Revenue diversity')});
 const RISK=()=>({
  drag:[L('Atmosfer sürüklemesi','Atmospheric drag'),R=>L(`Doğal yörünge ömrü yaklaşık ${fmtLife(R.o.decay)}. İrtifayı korumak için yılda ~${fmt(R.o.dvKeep,0)} m/s gerekir; güneş fırtınalarında sürükleme birkaç katına çıkar.`,Tx`Natural orbit lifetime is about ${fmtLife(R.o.decay)}. Holding altitude takes ~${fmt(R.o.dvKeep,0)} m/s per year; drag multiplies during solar storms.`),R=>R.sus.hasProp?L('İtki mevcut: yakıt bütçesine irtifa koruma payı ekleyin, uzay havasını izleyin.','Propulsion on board: budget propellant for station-keeping and monitor space weather.'):L('İtki yok: irtifa korunamaz. Daha yüksek yörünge ya da itki sistemi değerlendirin.','No propulsion: altitude cannot be held. Consider a higher orbit or adding propulsion.')],

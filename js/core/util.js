@@ -27,7 +27,8 @@ const extLib=k=>window[k]?Promise.resolve():extLoads[k]??=new Promise((ok,no)=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Biçimleyici kurmak pahalıdır (yazarken yüzlerce sayı çizilir): dil ve basamak başına bir kez kurulur
 const NFS={},nfOf=(lo,a,b)=>NFS[lo+a+'|'+b]??=new Intl.NumberFormat(lo,{minimumFractionDigits:a,maximumFractionDigits:b});
-const fmt=(n,d=1)=>n!=null&&isFinite(n)?typeof n==='number'?nfOf(nLoc(),d,d).format(n):n.toLocaleString(nLoc()):'–';
+// Sıfıra yuvarlanan eksi değer "-0,0" yazılmaz
+const fmt=(n,d=1)=>n!=null&&isFinite(n)?typeof n==='number'?nfOf(nLoc(),d,d).format(Math.abs(n)<5*10**(-d-1)?0:n):n.toLocaleString(nLoc()):'–';
 const short=(s,n)=>(s=String(s),s.length>n?s.slice(0,n-1).trimEnd()+'…':s);
 const nz=x=>typeof x==='number'&&isFinite(x)?x:0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));

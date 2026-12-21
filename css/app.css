@@ -111,6 +111,7 @@ td.wrapc{white-space:normal;text-align:left}
 .sens .track{position:relative;height:14px;background:var(--sunk);border-radius:3px}
 .sens .track i{position:absolute;top:0;bottom:0;border-radius:2px}
 .sens .track u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+.sens+p{margin-top:10px}@media(max-width:640px){.sens{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.sens>span:not(.num){grid-column:1/-1;margin-top:6px}} /* telefonda ad çubuğun üstünde: çubuk daralmasın */
 details summary{cursor:pointer;font-weight:500;padding:4px 0}
 .rulerbox svg{display:block;width:100%;height:auto}
 .rulerbox text{font:10.5px var(--mono);fill:var(--muted)}
@@ -262,6 +263,8 @@ button.num{border:0;cursor:pointer}button.num:hover{color:#fff;text-decoration:u
 .gl-marks i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#e7ecf5;box-shadow:0 0 0 2px rgba(13,20,32,.6)}.gl-marks i.far{opacity:.4}.gl-marks i.on{background:#4dbccb}
 .gl-marks.on{opacity:1;visibility:visible}
 .gl-marks button{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;background:rgba(13,20,32,.72);border:1px solid rgba(148,161,185,.3);border-radius:4px;color:#e7ecf5;font:500 12px var(--body);padding:2px 7px;line-height:16px}
+.gl-marks button b{font-weight:600;color:#9be4ee}.gl-info .insp-w{background:rgba(242,193,78,.1);border-left:2px solid #f2c14e;font-size:12px;color:#f3dfa8;padding:5px 8px}.gl-info .insp-w summary{cursor:pointer;font-weight:600}.gl-info .insp-w ul{margin:4px 0 0;padding-left:14px;list-style:'⚠ ' outside}.gl-info .insp-w li+li{margin-top:4px}
+.gl-dims{position:absolute;inset:0;pointer-events:none;z-index:1}.gl-dims svg{position:absolute;inset:0;width:100%;height:100%}.gl-dims line{stroke:#f2c14e;stroke-width:1.5}.gl-dims text{fill:#f8d77a;font:600 13px var(--body);paint-order:stroke;stroke:rgba(6,10,18,.85);stroke-width:4px;text-anchor:middle;dominant-baseline:middle}
 .gl-marks button:hover,.gl-marks button.on{border-color:#4dbccb;color:#9be4ee}.gl-marks button.dot{font-size:0;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;background:none;border-color:transparent}
 
 /* paylaşım çubuğu, karşılama, tur, hedef, istasyon, geçişler */

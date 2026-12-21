@@ -57,7 +57,7 @@ function outFin(R){
   const sc=[[L('Kötümser','Pessimistic'),F.pess,L('gelir −%25, yatırım +%20, büyüme −5 puan','revenue −25%, capex +20%, growth −5 pts')],[L('Baz','Base'),b,L('girdiğiniz değerler','the values you entered')],[L('İyimser','Optimistic'),F.opt,L('gelir +%20, yatırım −%5, büyüme +5 puan','revenue +20%, capex −5%, growth +5 pts')]];
   const pbt=x=>x.payback==null?L('yok','none'):fmt(x.payback,1)+L(' yıl',' yrs');
   const mx=Math.max(1,...F.sens.flatMap(s=>[Math.abs(s.lo),Math.abs(s.hi)]));
-  const SN={rev:L('Gelir ±%20','Revenue ±20%'),capex:L('Yatırım ±%20','Capex ±20%'),opex:L('Gider ±%20','Costs ±20%'),growth:L('Büyüme ±5 puan','Growth ±5 pts')};
+  const SN=SENSN();
   const seg=v=>{const w=Math.abs(v)/mx*50;return `<i style="${v<0?`right:50%`:`left:50%`};width:${w}%;background:var(--${v<0?'bad':'good'})"></i>`};
   $('#out-finance').innerHTML=`<div class="card"><h3>${L('Sonuç','Outcome')} · <span class="num">${fmt(F.score,1)} / 100</span></h3>
    <div class="kpis" style="margin-top:10px">
@@ -72,7 +72,7 @@ function outFin(R){
   <div class="card"><h3>${L('Senaryo analizi','Scenario analysis')}</h3><div class="tbl"><table><thead><tr><th>${L('Senaryo','Scenario')}</th><th>NPV</th><th>IRR</th><th>${L('Geri dönüş','Payback')}</th><th>${L('Ufuk sonu nakit','Cash at horizon')}</th></tr></thead><tbody>
    ${sc.map(([n,x,d])=>`<tr><td><b>${n}</b><br><span class="muted small">${d}</span></td><td class="n" style="color:var(--${x.npv>0?'good':'bad'})">${M(x.npv)}</td><td class="n">${x.irr==null?'–':pct(fmt(x.irr*100,1))}</td><td class="n">${pbt(x)}</td><td class="n">${M(x.cum)}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h3>${L('Duyarlılık','Sensitivity')}</h3><p class="lead">${L('Tek bir varsayım değiştiğinde NPV ne kadar oynar. En uzun çubuk en çok dikkat isteyen kalemdir.','How far NPV moves when one assumption changes. The longest bar deserves the most attention.')}</p>
-   <div class="sens">${[...F.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi))).map(s=>`<span>${SN[s.k]}</span><div class="track">${seg(s.lo)}${seg(s.hi)}<u></u></div><span class="num">${cm(s.lo)} / +${cm(s.hi)}</span>`).join('')}</div></div>
+   <div class="sens">${[...F.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi))).map(s=>`<span>${SN[s.k]}</span><div class="track">${seg(s.lo)}${seg(s.hi)}<u></u></div><span class="num">${sensV(s)}</span>`).join('')}</div><p class="muted small">${L('Kırmızı çubuk ve ilk sayı kötü yönü, yeşil çubuk ve ikinci sayı iyi yönü gösterir.','The red bar and the first number show the adverse case, the green bar and the second number the favourable case.')}</p></div>
   <div class="card"><h3>${L('Skor dökümü','Score breakdown')}</h3><div class="brk" style="margin-top:10px">${F.parts.map(([k,g,m])=>brk(P[k],g,m)).join('')}</div>
    <details style="margin-top:12px"><summary>${L('Yıllık nakit akışı tablosu','Year-by-year cash flow table')}</summary><div class="tbl"><table><thead><tr><th>${L('Yıl','Year')}</th><th>${L('Gelir','Revenue')}</th><th>${L('Gider','Cost')}</th>${taxCols(R).map(c=>`<th>${c[0]}</th>`).join('')}<th>${L('Net','Net')}</th><th>${L('Kümülatif','Cumulative')}</th><th>${L('İskontolu küm.','Discounted cum.')}</th></tr></thead><tbody>
    ${b.all.map(r=>`<tr><td class="n">${r.y}</td><td class="n">${cm(r.rev)}</td><td class="n">${cm(r.cost)}</td>${taxCols(R).map(c=>`<td class="n">${cm(c[1](r))}</td>`).join('')}<td class="n">${cm(r.net)}</td><td class="n" style="color:var(--${r.cum>=0?'good':'bad'})">${cm(r.cum)}</td><td class="n">${cm(r.dcum)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
@@ -152,7 +152,8 @@ function reportTxt(R){
   x.push('',sb,L('3. FİNANS (milyon USD)','3. FINANCE (million USD)'),sb,
    `${L('Toplam yatırım','Total investment')}: ${fmt(b.capex,1)} | ${L('Yıllık gelir (tam kapasite)','Annual revenue (full capacity)')}: ${fmt(b.rev0,1)} | ${L('Yıllık gider','Annual cost')}: ${fmt(b.cost,1)}`,
    `NPV (${pct(S.fin.discount)}): ${fmt(b.npv,1)} | IRR: ${b.irr==null?'-':pct(fmt(b.irr*100,1))} | ${L('Geri dönüş','Payback')}: ${b.payback==null?L('ufuk içinde yok','none within horizon'):fmt(b.payback,1)+L(' yıl',' yrs')} | ROI (${b.H} ${L('yıl','yr')}): ${b.roi==null?'-':pct(fmt(b.roi,0))}`,
-   `${L('Kötümser NPV','Pessimistic NPV')}: ${fmt(R.fin.pess.npv,1)} | ${L('İyimser NPV','Optimistic NPV')}: ${fmt(R.fin.opt.npv,1)}`,'',
+   `${L('Kötümser NPV','Pessimistic NPV')}: ${fmt(R.fin.pess.npv,1)} | ${L('İyimser NPV','Optimistic NPV')}: ${fmt(R.fin.opt.npv,1)}`,
+   `${L('Duyarlılık, NPV değişimi (kötü / iyi yön)','Sensitivity, change in NPV (adverse / favourable)')}: ${R.fin.sens.map(e=>`${SENSN()[e.k]}: ${sensV(e)}`).join(' | ')}`,'',
    `${L('Yıl','Year')}   ${L('Gelir','Revenue').padStart(9)} ${L('Gider','Cost').padStart(9)} ${tc.map(c=>c[0].padStart(c[2])+' ').join('')}${L('Net','Net').padStart(9)} ${L('Kümülatif','Cumul.').padStart(10)}`);
   b.all.forEach(r=>x.push(`${String(r.y).padStart(3)}   ${fmt(r.rev,1).padStart(9)} ${fmt(r.cost,1).padStart(9)} ${tc.map(c=>fmt(c[1](r),1).padStart(c[2])+' ').join('')}${fmt(r.net,1).padStart(9)} ${fmt(r.cum,1).padStart(10)}`));
   x.push('',sb,L('4. MEVZUAT','4. COMPLIANCE'),sb,`${L('Durum','Status')}: ${STAT()[R.reg.status][0]} (${L('zorunlu','mandatory')} ${R.reg.md}/${R.reg.man}, ${L('önerilen','recommended')} ${R.reg.rd}/${R.reg.rec})`);

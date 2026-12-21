@@ -43,12 +43,12 @@ function chMC(R,W,th=TH_LIGHT,H=140){
   it.push(['t',L0,B0+11,cm(mc.lo,0)+' '+cu(),{z:6.5,c:th.muted}],['t',R0,B0+11,cm(mc.hi,0)+' '+cu(),{z:6.5,c:th.muted,a:'r'}]);
   return {w:W,h:H,it}}
 function chTornado(R,W,th=TH_LIGHT){
-  const SN={rev:L('Gelir ±%20','Revenue ±20%'),capex:L('Yatırım ±%20','Capex ±20%'),opex:L('Gider ±%20','Costs ±20%'),growth:L('Büyüme ±5 puan','Growth ±5 pts')};
+  const SN=SENSN();
   const s=[...R.fin.sens].sort((a,c)=>Math.max(Math.abs(c.lo),Math.abs(c.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi))),mx=Math.max(1,...s.flatMap(e=>[Math.abs(e.lo),Math.abs(e.hi)]));
   const rh=20,H=s.length*rh+12,Lc=Math.min(120,W*.26),R0=W-80,cx=(Lc+R0)/2,half=(R0-Lc)/2,it=[];
   s.forEach((e,i)=>{const yy=6+i*rh;it.push(['t',0,yy+9,SN[e.k],{z:7.5,c:th.ink}],['r',Lc,yy+2,R0-Lc,10,{f:th.grid}]);
     [e.lo,e.hi].forEach(v=>{const w=Math.abs(v)/mx*half;if(w>.3)it.push(['r',v<0?cx-w:cx,yy+2,w,10,{f:v<0?PAL.bad:PAL.good,o:.88}])});
-    it.push(['t',W,yy+9,`${cm(e.lo)} / +${cm(e.hi)}`,{z:7,c:th.muted,a:'r'}])});
+    it.push(['t',W,yy+9,sensV(e),{z:7,c:th.muted,a:'r'}])});
   it.push(['l',cx,2,cx,H-4,{s:th.ink,lw:.8}]);return {w:W,h:H,it}}
 function chScan(R,W,th=TH_LIGHT,H=130){
   const X=R.x,T=R.T,ys=X.scan.map(s=>s[1]),lo=Math.min(...ys)-2,hi=Math.max(...ys)+2,L0=24,R0=W-4,T0=8,B0=H-16,x=h=>L0+(h-200)/1300*(R0-L0),y=v=>B0-(v-lo)/(hi-lo)*(B0-T0),it=[];
@@ -256,7 +256,7 @@ function insights(R){
       ...R.flags.filter(x=>x.tab==='sustainability').slice(0,2).map(x=>L(x.tr,x.en))],
     fin:[L(`NPV ${cm(b.npv)} ${cu()}, IRR ${irr} (hedef ${pct(S.fin.target)}); ${pb}.`,Tx`NPV ${cm(b.npv)} ${cu()}, IRR ${irr} (target ${pct(S.fin.target)}); ${pb}.`),
       L(`Değer yaratma olasılığı %${fmt(X.mc.prob*100,0)}; P10–P90 aralığı ${cm(X.mc.p10)} … ${cm(X.mc.p90)} ${cu()}.`,Tx`Probability of creating value ${fmt(X.mc.prob*100,0)}%; P10–P90 range ${cm(X.mc.p10)} … ${cm(X.mc.p90)} ${cu()}.`),
-      L(`NPV en çok ${SN[sens.k]} varsayımına duyarlı (${cm(sens.lo)} / +${cm(sens.hi)} ${cu()}).`,Tx`NPV is most sensitive to ${SN[sens.k]} (${cm(sens.lo)} / +${cm(sens.hi)} ${cu()}).`),
+      L(`NPV en çok ${SN[sens.k]} varsayımına duyarlı (${sensV(sens)} ${cu()}).`,Tx`NPV is most sensitive to ${SN[sens.k]} (${sensV(sens)} ${cu()}).`),
       L(`Gelirin tek kalemden (${top[0].toLocaleLowerCase('tr')}) gelen payı %${fmt(top[1]/rt2*100,0)}.`,Tx`${fmt(top[1]/rt2*100,0)}% of revenue comes from one stream (${lcN(top[0])}).`)],
     reg:[L(`Durum: ${STAT()[Rg.status][0]} · zorunlu ${Rg.md}/${Rg.man}, önerilen ${Rg.rd}/${Rg.rec}.`,Tx`Status: ${STAT()[Rg.status][0]} · mandatory ${Rg.md}/${Rg.man}, recommended ${Rg.rd}/${Rg.rec}.`),
       Rg.miss?L(`Lisansı engelleyen ${Rg.miss} eksik var; en az ${Rg.months} ay sürer.`,Tx`${Rg.miss} gaps block the licence; they take at least ${Rg.months} months.`):L('Lisansı engelleyen eksik yok.','Nothing blocks the licence.')],
@@ -342,7 +342,7 @@ function repBlocks(R,imgs,app=true){
     {t:'h',x:L('Senaryo analizi','Scenario analysis')},
     {t:'table',cols:[[L('Senaryo','Scenario'),.34],['NPV',.17,'r'],['IRR',.13,'r'],[L('Geri dönüş','Payback'),.16,'r'],[L('Ufuk sonu nakit','Cash at horizon'),.2,'r']],rows:sc.map(([n,x,d])=>[{v:n+'\n'+d,b:0},{v:M2(x.npv),t:x.npv>0?'good':'bad',b:1},x.irr==null?'–':pct(fmt(x.irr*100,1)),pbt(x),M2(x.cum)])},
     {t:'h',x:L('Duyarlılık (NPV değişimi)','Sensitivity (change in NPV)')},{t:'chart',f:chTornado},
-    {t:'table',cols:[[L('Varsayım','Assumption'),.34],[L('Kötü yönde NPV','NPV, adverse'),.22,'r'],[L('İyi yönde NPV','NPV, favourable'),.22,'r'],[L('Aralık','Swing'),.22,'r']],rows:[...F.sens].map(e=>[{rev:L('Gelir ±%20','Revenue ±20%'),capex:L('Yatırım ±%20','Capex ±20%'),opex:L('Gider ±%20','Costs ±20%'),growth:L('Büyüme ±5 puan','Growth ±5 pts')}[e.k],{v:M2(b.npv+e.lo),t:b.npv+e.lo>0?'good':'bad'},{v:M2(b.npv+e.hi),t:b.npv+e.hi>0?'good':'bad'},M2(e.hi-e.lo)])},
+    {t:'table',cols:[[L('Varsayım','Assumption'),.34],[L('Kötü yönde NPV','NPV, adverse'),.22,'r'],[L('İyi yönde NPV','NPV, favourable'),.22,'r'],[L('Aralık','Swing'),.22,'r']],rows:[...F.sens].map(e=>[SENSN()[e.k],{v:M2(b.npv+e.lo),t:b.npv+e.lo>0?'good':'bad'},{v:M2(b.npv+e.hi),t:b.npv+e.hi>0?'good':'bad'},M2(e.hi-e.lo)])},
     {t:'h',x:L('Monte Carlo benzetimi','Monte Carlo simulation')},
     {t:'kpis',items:[K4(L('NPV > 0 olasılığı','P(NPV > 0)'),fmt(X.mc.prob*100,0),'%',sTone(X.mc.prob*100)),K4('P10',cm(X.mc.p10),cu()),K4('P50',cm(X.mc.p50),cu()),K4('P90',cm(X.mc.p90),cu())]},
     {t:'chart',f:chMC,cap:L(`${fmt(X.mc.N,0)} deneme: gelir, yatırım, gider ve büyüme rastgele; yatırım ortalama %8 aşar. Fırlatma başarısızlığı (denemelerdeki payı %${fmt(X.mc.fail*100,0)}) bir yıl gecikme ve yeniden üretim getirir.`,Tx`${fmt(X.mc.N,0)} trials: revenue, capex, costs and growth vary; capex overruns 8% on average. Launch failure (${fmt(X.mc.fail*100,0)}% of trials) costs a year and a rebuild.`)},
@@ -406,7 +406,7 @@ function repBlocks(R,imgs,app=true){
   const A=(R.acts||actions(S,R)).slice(0,10),tabN={sustainability:L('Sürdürülebilirlik','Sustainability'),compliance:L('Mevzuat','Compliance'),finance:L('Finans','Finance'),mission:L('Görev','Mission'),engineering:L('Mühendislik','Engineering'),plan:L('Plan','Plan'),risk:L('Risk','Risk')};
   B.push({t:'sec',n:8,title:L('Sonuç ve öneriler','Conclusions and recommendations'),sub:`${VERD()[R.verdict][0]} · ${fmt(R.overall,1)} / 100`},
     {t:'p',x:VERD()[R.verdict][1]},
-    ...(R.flags.length?[{t:'h',x:L('Tutarlılık uyarıları','Consistency warnings')},{t:'notes',items:R.flags.map(x=>[x.t,L(x.tr,x.en),tabN[x.tab]])}]:[]),
+    ...(R.flags.length?[{t:'h',x:L('Tutarlılık uyarıları','Consistency warnings')},{t:'notes',items:R.flags.map(x=>[x.t,tabN[x.tab],L(x.tr,x.en)])}]:[]),
     {t:'h',x:L('Öncelikli adımlar ve skor etkisi','Priority actions and score impact')},
     ...(A.length?[{t:'chart',f:chWaterfall,cap:L('Her sütun bir adımın genel skora katkısıdır (numaralar aşağıdaki tabloyla eşleşir). Katkılar tek tek hesaplanmıştır; birlikte uygulandıklarında toplam yaklaşık olarak geçerlidir.','Each bar is one action’s contribution to the overall score (numbers match the table below). Gains are computed one at a time; together they add up approximately.')}]:[]),
     A.length?{t:'table',cols:[['#',.06],[L('Adım','Action'),.6],[L('Bölüm','Section'),.18],[L('Kazanç','Gain'),.16,'r']],rows:A.map((a,i)=>[String(i+1),L(a.tr,a.en),tabN[a.tab],{v:'+'+fmt(a.g,1),t:'good',b:1}])}:{t:'p',x:L('İşaretlenecek açık madde kalmadı.','No open checklist items left.')});
@@ -727,7 +727,7 @@ function htmlBlocks(blocks,R){
 // Blokları düz metne çevirir (TXT raporundaki pazar, yatırım, zincirleme etki ve girdi bölümleri)
 function textBlocks(blocks){const x=[],t=s=>strip(String(s??'')).replace(/\s*\n\s*/g,' / ');
   for(const B of blocks){if(!B)continue;switch(B.t){case 'sec':x.push('',t(B.title).toLocaleUpperCase(nLoc()));break;case 'h':x.push('','- '+t(B.x));break;case 'p':x.push('  '+t(B.x));break;
-    case 'kpis':B.items.forEach(([l,v,u])=>x.push(`  ${t(l)}: ${t(v)}${u?' '+t(u):''}`));break;case 'key':B.items.forEach(i=>x.push('  * '+t(i)));break;case 'notes':B.items.forEach(([,a,c])=>x.push('  * '+t(a)+(c?': '+t(c):'')));break;
+    case 'kpis':B.items.forEach(([l,v,u])=>x.push(`  ${t(l)}: ${t(v)}${u?' '+t(u):''}`));break;case 'key':B.items.forEach(i=>x.push('  * '+t(i)));break;case 'notes':B.items.forEach(([,a,c])=>x.push('  * '+t(a)+(c?(/[.!?]$/.test(t(a))?' ':': ')+t(c):'')));break;
     case 'bars':B.items.forEach(([l,v,,,r])=>x.push(`  ${t(l)}: ${t(r??fmt(v,1))}`));break;
     case 'table':{const c=r=>r.map(q=>t(q!==null&&typeof q==='object'?q.v:q)).join(' | ');x.push('  '+B.cols.map(q=>t(q[0])).join(' | '));B.rows.forEach(r=>x.push('  '+c(r)))}}}
   return x}

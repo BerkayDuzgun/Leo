@@ -52,7 +52,9 @@ function chFund(F,W,th=TH_LIGHT,H=220){ // aylık kasa: turlarla ve turlar olmad
   const st=F.N>120?24:12;for(let m=0;m<=F.N;m+=st)it.push(['t',x(m),B0+12,fmt(m,0),{z:8,c:th.muted,a:'c'}]);it.push(['t',(L0+R0)/2,H-5,L('Bugünden sonra ay','Months from today'),{z:8,c:th.muted,a:'c'}]);
   it.push(['l',x(F.toL),T0,x(F.toL),B0,{s:th.muted,lw:.8,d:[3,3]}],['t',x(F.toL)+4,T0+8,L('fırlatma','launch'),{z:8,c:th.muted}]);
   const ln=(a,o)=>it.push(['pl',[...a].map((v,m)=>[x(m),y(v*k)]),o]);ln(F.noR,{s:th.muted,lw:1.4,d:[4,3]});
-  if(F.rounds.length){ln(F.bal,{s:c[0],lw:2});F.rounds.forEach((r,i)=>it.push(['c',x(r.m),y(F.bal[r.m]*k),4,{f:c[0],s:th.bg,lw:1.5}],['t',x(r.m)+(r.m<F.N*.08?6:0),y(F.bal[r.m]*k)-(W<450&&r.k==='seed'?30:8),{seed:L('Tohum','Seed'),a:'A',b:'B'}[r.k],{z:8,c:th.ink,b:1,a:r.m<F.N*.08?'l':'c'}]))}
+  if(F.rounds.length){ln(F.bal,{s:c[0],lw:2});const P=F.rounds.map(r=>[x(r.m),y(F.bal[r.m]*k)]),bx=[];P.forEach(([px,py])=>it.push(['c',px,py,4,{f:c[0],s:th.bg,lw:1.5}]));
+    // tur adları noktaların ve birbirlerinin üstüne binmesin: önce noktanın üstü, sonra altı, sonra daha yukarısı denenir
+    F.rounds.forEach((r,i)=>{const t={seed:L('Tohum','Seed'),a:'A',b:'B'}[r.k],w=twApprox(t,8)*1.2+2,lf=r.m<F.N*.08,x0=lf?P[i][0]+6:P[i][0]-w/2,hit=v=>bx.some(b=>x0<b[1]&&x0+w>b[0]&&Math.abs(v-b[2])<10)||P.some(([px,py])=>px+5>x0&&px-5<x0+w&&py+5>v-9&&py-5<v+2);const v=[-8,13,-19,-30,24,-41].map(d=>P[i][1]+d).find(v=>!hit(v))??P[i][1]-8;bx.push([x0,x0+w,v]);it.push(['r',x0-1,v-8,w,10,{f:th.bg,o:.85,rx:2}],['t',lf?x0:P[i][0],v,t,{z:8,c:th.ink,b:1,a:lf?'l':'c'}])})}
   let lx=L0;[...(F.rounds.length?[[L('Yatırım turlarıyla','With funding rounds'),c[0]]]:[]),[L('Yatırım almadan','Without funding'),th.muted,[4,3]]].forEach(([t,s,d])=>{it.push(['l',lx,8,lx+14,8,{s,lw:2,d}],['t',lx+19,11,t,{z:8,c:th.ink}]);lx+=twApprox(t,8)+38});it.push(['t',W-8,11,cu(),{z:8,c:th.muted,a:'r'}]);return {w:W,h:H,it}}
 function fundNotes(F,R){
   const o=[],mo=m=>L(`${m}. ay (${moDate(m)})`,Tx`month ${m} (${moDate(m)})`);

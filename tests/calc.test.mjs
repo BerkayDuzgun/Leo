@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/forms.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/export.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js', 'js/ui/welcome.js', 'js/ui/compare.js', 'js/ui/find.js'];
-const exportsList = 'swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
+const exportsList = 'chFund,GOAL,goalV,SENSN,sensV,swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -536,7 +536,27 @@ test('pazar: başabaş oranı, irtifa ve uydu sayısı geliri değiştirse de bi
 test('raporlar: yatırım dağılımı yedekleri de sayar; kasa tablosu giren ve çıkanla tutar; kazanma maliyeti notu doğru', () => {
   const R = full(s => { s.m.spare = 2; s.mkt.on = s.mkt.cash = true; X.mktSeed(s); }); near(X.capexParts(R).reduce((a, p) => a + p[1], 0), R.fin.base.capex, 1e-9);
   const t = JSON.stringify(X.mktBlocks(R)); assert.match(t, /included in the cash flow/); assert.doesNotMatch(t, /not added/); full(s => { s.mkt.on = true; X.mktSeed(s); }); assert.match(JSON.stringify(X.mktBlocks(R)), /not added/);
-  const Q = full(() => {}), F = X.fundCalc(X.S, Q), rows = X.fundBlocks(Q).filter(b => b.t === 'table').find(b => b.cols[2]?.[0] === 'In').rows; let c = F.own; for (const r of rows) { c += parseFloat(r[2]) - parseFloat(r[3]); near(parseFloat(r[4].v), c, .06 * rows.length); } near(c, F.noR[F.N], .06 * rows.length, 'son ay da tabloda');
+  const Q = full(() => {}), F = X.fundCalc(X.S, Q), rows = X.fundBlocks(Q).filter(b => b.t === 'table').find(b => b.cols[2]?.[0] === 'In').rows; let c = F.own; assert.equal(rows[0][0].v, 'Opening cash'); for (const r of rows.slice(1)) { c += parseFloat(r[2]) - parseFloat(r[3]); near(parseFloat(r[4].v), c, .06 * rows.length); } near(c, F.noR[F.N], .06 * rows.length, 'son ay da tabloda');
+});
+test('kasa tablosu açılış kasasıyla başlar; turlar varsa not düşülür', () => {
+  const R = full(s => { s.fund.cash = 3; s.fund.seed = { amt: 5, pre: 15, m: 0 }; }), B = X.fundBlocks(R), t = B.filter(b => b.t === 'table').find(b => b.cols[2]?.[0] === 'In'), o = t.rows[0];
+  assert.equal(o[0].v, 'Opening cash'); near(parseFloat(o[4]), 3, 1e-9); near(parseFloat(o[5]), 3, 1e-9); assert.equal(t.cols.length, 6); assert.match(JSON.stringify(B), /appears only in the last column/);
+});
+test('duyarlılık: adındaki yönler sayıların sırasıyla aynı (önce kötü, sonra iyi)', () => {
+  const R = full(() => {}), N = X.SENSN(), dir = { rev: /^Revenue −20% \/ \+20%$/, capex: /^Capex \+20% \/ −20%$/, opex: /^Costs \+20% \/ −20%$/, growth: /^Growth −5 \/ \+5 pts$/ };
+  for (const e of R.fin.sens) { assert.match(N[e.k], dir[e.k]); assert.ok(e.lo < 0 && e.hi > 0, e.k); const [a, b] = X.sensV(e).split(' / '); assert.doesNotMatch(a, /^\+/); assert.match(b, /^\+/); }
+  assert.match(X.reportText(R), /^Sensitivity, change in NPV \(adverse \/ favourable\): Revenue −20% \/ \+20%: -[\d.]+ \/ \+[\d.]+ \| /m);
+});
+test('kasa grafiği: tur adları noktaların ve birbirinin üstüne binmez (dar ekranda da)', () => {
+  const R = full(s => { s.fund.seed = { amt: 8, pre: 30, m: 0 }; s.fund.a = { amt: 13, pre: 50, m: 8 }; s.fund.b = { amt: 25, pre: 80, m: 14 }; }), F = X.fundCalc(X.S, R);
+  const l0 = X.S.lang; for (const [W, lang] of [[350, 'en'], [350, 'tr'], [620, 'tr']]) { X.S.lang = lang; const it = X.chFund(F, W).it, dots = it.filter(i => i[0] === 'c'), tx = it.filter(i => i[0] === 't' && /^(Seed|Tohum|A|B)$/.test(i[3])); assert.equal(tx.length, 3);
+    const box = t => { const w = t[3].length * 4.8 + 2, x0 = t[4].a === 'l' ? t[1] : t[1] - w / 2; return [x0, x0 + w, t[2] - 8, t[2]]; };
+    tx.forEach((t, i) => { const [a, b, c, d] = box(t); for (const [, px, py] of dots) assert.ok(!(px + 4 > a && px - 4 < b && py + 4 > c && py - 4 < d), W + ' ' + t[3] + ' nokta');
+      tx.slice(i + 1).forEach(u => { const [e, f, g, h] = box(u); assert.ok(!(a < f && e < b && c < h && g < d), W + ' ' + t[3] + '/' + u[3]); }); }); }
+  X.S.lang = l0;
+});
+test('hedefe göre öneri: IRR hedefi, elle değiştirilene kadar projenin hedef getirisi', () => {
+  const st = X.defaults(); st.fin.target = 17; X.setS(st); assert.equal(X.goalV(), 17); X.GOAL.v.irr = 30; assert.equal(X.goalV(), 30); X.GOAL.v.irr = null; X.setS(X.S);
 });
 test('metin raporu her zaman USD yazar, seçili para birimi değişmez', () => {
   const a = X.reportText(full(() => {})), b = X.reportText(full(s => { s.fin.cur = 'EUR'; })); assert.equal(X.S.fin.cur, 'EUR'); assert.doesNotMatch(b, /M€/); assert.match(b, /M\$/); assert.equal(b.length, a.length);
@@ -592,11 +612,36 @@ test('küre saati: UTC okunur, veriden en çok 60 gün uzağa gider', () => {
 });
 test('küre: listede olmayan nesnenin konumu boş döner', () => { KR.POP.W = new Float32Array(1); KR.POP.P = new Float32Array(3); KR.POP.Q = new Float32Array(3); assert.equal(KR.popPos(-1), null); assert.equal(KR.popPos(7), null); });
 test('sayı biçimi: saklanan biçimleyici toLocaleString ile aynı yazar', () => {
-  const l0 = X.S.lang; for (const l of Object.keys(X.LANGS)) { X.S.lang = l; const lo = X.LANGS[l][2]; for (const v of [0, -0.04, 12.345, 1234567.891, -99.5, 1e-7]) { for (const d of [0, 1, 3]) assert.equal(X.fmt(v, d), v.toLocaleString(lo, { minimumFractionDigits: d, maximumFractionDigits: d })); assert.equal(KR.nf(v), v.toLocaleString(lo, { maximumFractionDigits: 4 })); } }
-  X.S.lang = l0; assert.equal(X.fmt(null), '–'); assert.equal(X.fmt(Infinity), '–');
+  const l0 = X.S.lang; for (const l of Object.keys(X.LANGS)) { X.S.lang = l; const lo = X.LANGS[l][2]; for (const v of [0, -0.04, 12.345, 1234567.891, -99.5, 1e-7]) { for (const d of [0, 1, 3]) assert.equal(X.fmt(v, d), (Math.abs(v) < 5 * 10 ** (-d - 1) ? 0 : v).toLocaleString(lo, { minimumFractionDigits: d, maximumFractionDigits: d })); assert.equal(KR.nf(v), v.toLocaleString(lo, { maximumFractionDigits: 4 })); } }
+  X.S.lang = l0; assert.equal(X.fmt(null), '–'); assert.equal(X.fmt(Infinity), '–'); assert.equal(X.fmt(-0.04), '0.0', 'sıfıra yuvarlanan eksi değer işaretsiz'); assert.equal(X.fmt(-0.05), '-0.1');
 });
 test('takip verisi: IndexedDB yanıt vermezse bellekle sürer', async () => {
   const src = /const idb=\(\(\)=>\{[\s\S]*?\}\)\(\);/.exec(fs.readFileSync(path.join(ROOT, 'js/tle/tle.js'), 'utf8'))[0];
   const idb = new Function('indexedDB', 'setTimeout', src + 'return idb')({ open: () => ({}) }, (f, ms, ...a) => setTimeout(f, ms / 500, ...a)); // istek hep askıda
   assert.equal(await idb.get('x'), null); await idb.set('x', 5); assert.equal(await idb.get('x'), 5); await idb.del('x'); assert.equal(await idb.get('x'), null);
+});
+// Sizin uydunuzun 3B modeli: ölçüler hesabın ürettiği değerlerden gelir (THREE gerekmez; yalnız ölçü yardımcıları)
+const MD = vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/globe/models.js'), 'utf8') + ';({ourDims,ourWarn,ourKind,arr,cubeArr,flatArr,setDZ:d=>DZ=d})', ctx);
+const design = mut => { const st = X.defaults(); mut?.(st); const R = X.compute(st); R.eng = X.engCalc(st, R); return [st, R, MD.ourDims(st, R)]; };
+test('model: panel alanı, radyatör, anten çapı ve tank tasarımdan gelir', () => {
+  const [st, R, d] = design(s => { s.sus.prop = 'chem'; s.eng.txg = 30; s.reg.band = 'Ku'; s.m.mass = 500; });
+  near(d.A, R.eng.pow.area, 1e-12); near(d.rad, R.eng.th.rad, 1e-12); near(d.b, X.sizeOf(500), 1e-12);
+  const lam = 0.299792458 / R.eng.link.f; near(10 * Math.log10(0.55 * (Math.PI * d.antD / lam) ** 2), 30, 1e-9, 'kazanç');
+  near(4 / 3 * Math.PI * d.tankR ** 3 * 1010, R.eng.prop.m, 1e-6, 'tank'); assert.equal(st.sus.prop, 'chem');
+  const [, , d2] = design(s => { s.sus.prop = 'chem'; s.eng.txg = 30; s.reg.band = 'Ku'; s.m.mass = 500; s.eng.power *= 2; });
+  assert.ok(d2.A > d.A * 1.9 && d2.rad > d.rad * 1.9, 'güç iki katına çıkınca panel ve radyatör büyür');
+  const [s3, R3] = design(), k = JSON.stringify([s3, R3]); MD.ourDims(s3, R3); MD.ourWarn(MD.ourDims(s3, R3)); assert.equal(JSON.stringify([s3, R3]), k, 'model hesabı değiştirmez');
+});
+test('model: kanat panelleri tasarım alanını tutturur, panel sayısı sınırlı', () => {
+  for (const A of [0.05, 0.6, 4.2, 21, 140]) { MD.setDZ({ A }); for (const [nW, nP, pw, ph] of [[2, 2, .9, 1.15], [2, 3, .85, 1.25], [4, 2, 1.1, .95]]) { const [n, w, h] = MD.arr(nW, nP, pw, ph); near(nW * n * w * h, A, A * 1e-9, `${A} m²`); assert.ok(n >= 1 && n <= 6 && w > 0 && h <= ph * 1.6 + 1e-12); } }
+  MD.setDZ({ A: 36 }); const [L, H] = MD.flatArr(2); near(L * H * 0.97, 36, 1e-9); MD.setDZ({ A: 0.15 }); const [n, ph] = MD.cubeArr(0.2, 0.6); near(2 * n * 0.2 * 0.98 * ph, 0.15, 1e-9);
+  MD.setDZ(null); assert.deepEqual([...MD.arr(2, 3, .85, 1.25)], [3, .85, 1.25], 'tasarım yokken ölçüler değişmez');
+});
+test('model: uyarılar yalnız akla aykırı tasarımda, görev iç donanımı ve radar gövdesi', () => {
+  const l0 = X.S.lang; X.S.lang = 'en';
+  assert.deepEqual([...MD.ourWarn(design()[2])], []);
+  const w = MD.ourWarn(design(s => { s.m.mass = 20; s.eng.power = 900; s.eng.txg = 40; })[2]).join(' '); assert.match(w, /solar arrays need/); assert.match(w, /folding antenna/); assert.doesNotMatch(w, /undefined|NaN/);
+  const [st, R, d] = design(s => { s.img.day = false; s.m.mass = 300; }); assert.equal(d.kit, 'sar'); Object.assign(X.S, st); assert.equal(MD.ourKind(R), 'sar');
+  assert.equal(design(s => { s.m.type = 'servicing'; })[2].kit, 'srv'); assert.equal(design(s => { s.sus.prop = 'none'; s.m.alt = 750; })[2].sail?.t, 5);
+  Object.assign(X.S, X.defaults()); X.S.lang = l0;
 });

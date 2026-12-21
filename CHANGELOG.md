@@ -1,5 +1,31 @@
 # Release notes
 
+## Unreleased
+
+### Added
+
+- The close-up 3D model of your own satellite follows your design: solar arrays, radiators, antenna, propellant tank, telescope, drag sail and the X-ray interior are sized from the engineering budgets and mission, and part labels show the real numbers.
+- Close-up view: design warnings, a span and length overlay, an **Open the sail** view and photos with a caption.
+- The text report includes the sensitivity of NPV.
+- Globe: twilight colours on the Earth: a red-orange sunset limb, a faint night airglow, and city lights that come on through civil and nautical twilight.
+- Globe: the aurora follows NOAA's live Kp index (shown in the layer list) and keeps the representative oval offline.
+- Starlink V1.0, V1.5 and Direct to Cell satellites (about 3,700 objects) have their own 3D models instead of the generic flat-panel model; TÜRKSAT 5A, Sentinel-2 and Landsat 8/9 have their own entries.
+
+### Faster
+
+- Phones load half-size day and night textures, about 67 MB less graphics memory, and the globe does no position work while the clock is paused.
+
+### Fixed
+
+- Sensitivity chart labels name both directions in the order of the numbers (for example “Capex +20% / −20%”), and the favourable value keeps its sign.
+- The funding table in the reports starts with the opening cash and says that funding rounds appear only in the last column.
+- Compare: after a second snapshot, “What changed?” shows the previous snapshot against the open project instead of two identical designs.
+- The IRR goal suggestion starts at the project’s target return.
+- Values that round to zero no longer show as “-0.0”; the mass warning shows decimals for light satellites; “1 spare adds”.
+- The falling-debris verdict says the 1:10,000 limit applies to each satellite; the risk register explains why its levels can differ from the environment scores.
+- Phones: sensitivity bars keep their width, round names in the cash chart no longer hide behind the dots, and the close-up view no longer hides the model under its card.
+- Galileo solar wings (2 × 2 panels, 14.7 m span) and the Falcon 9 second stage (length and colour) match published figures.
+
 ## 4.0.0 (December 2026)
 
 Scores can differ from version 3.0.0 in one case: when a design does not work physically. The published paper describes version 3.0.0. Everything else below is off until you turn it on, so other projects and shared links give the same numbers as before.

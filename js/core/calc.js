@@ -248,7 +248,7 @@ function engBase(st,R,E,F,quick){
   E.prop={isp,dvK,dvD,dvC,dvR,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
   if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)} kadarı. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,Tx`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
   E.adc=adcCalc(st,R,E);E.th=thermCalc(st,R,E,quick);E.isl=islCalc(st,R,E);E.mass=massCalc(st,R,E);
-  if(E.mass.left<0)F('warn',`Kütle bütçesi tutmuyor: alt sistemlerin toplamı %10 payla ${fmt(E.mass.tot,0)} kg, girilen uydu kütlesi ${fmt(R.mass,0)} kg.`,Tx`The mass budget does not close: subsystems add up to ${fmt(E.mass.tot,0)} kg with a 10% margin, against the satellite mass of ${fmt(R.mass,0)} kg you entered.`);
+  if(E.mass.left<0)F('warn',`Kütle bütçesi tutmuyor: alt sistemlerin toplamı %10 payla ${fmt(E.mass.tot,R.mass<50?1:0)} kg, girilen uydu kütlesi ${fmt(R.mass,R.mass<50?1:0)} kg.`,Tx`The mass budget does not close: subsystems add up to ${fmt(E.mass.tot,R.mass<50?1:0)} kg with a 10% margin, against the satellite mass of ${fmt(R.mass,R.mass<50?1:0)} kg you entered.`);
   return E;
 }
 /* Yönelim kontrolü. Bozucu torklar (kütle çekimi farkı, güneş basıncı, hava, manyetik) ve dönüş hızı tepki tekerini boyutlandırır;

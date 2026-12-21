@@ -44,10 +44,17 @@ let tourI=-1;
 function tourStep(i){
   $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;tabView('auto');$('#btnHelp')?.focus({preventScroll:true});return}
   const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:!i?'nearest':el.offsetHeight>innerHeight*.5?'start':'center'});
-  requestAnimationFrame(()=>{if(tourI!==i)return;tourY=scrollY;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
-    o.id='tourHole';Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);p.setAttribute('aria-describedby','tourTx');
+  requestAnimationFrame(()=>{if(tourI!==i)return;const o=document.createElement('div'),p=document.createElement('div');
+    o.id='tourHole';p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);p.setAttribute('aria-describedby','tourTx');
     p.innerHTML=`<small>${i+1} / ${T.length}</small><b>${h}</b><p id="tourTx">${t}</p><div class="row"><button class="btn sm" data-w="end">${L('Bitir','Finish')}</button>${i<T.length-1?`<button class="btn sm pri" data-w="next">${L('Sonraki','Next')}</button>`:''}</div>`;document.body.append(o,p);
-    const ph=p.offsetHeight,y=r.top+H+16+ph<innerHeight?r.top+H+16:Math.max(10,r.top-ph-16);p.style.left=clamp(r.left,10,innerWidth-p.offsetWidth-10)+'px';p.style.top=y+'px';(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true})})}
+    tourPlace(el,sel);(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true});cancelAnimationFrame(tourRaf);const tick=()=>{if(tourI!==i||!o.isConnected)return;tourPlace(el,sel);tourRaf=requestAnimationFrame(tick)};tourRaf=requestAnimationFrame(tick)})}
+/* Çerçeve ve kutu her karede hedefin gerçek yerine konur: sayfa kayınca, yazı tipi geç yüklenip düzen değişince ya da skor şeridi büyüyünce kaymaz.
+   Hedef yapışık skor şeridinin altına girmişse sayfa o kadar kaydırılır. */
+let tourRaf=0;
+function tourPlace(el,sel){const o=$('#tourHole'),p=$('#tourPop');if(!o||!p)return;let r=el.getBoundingClientRect();
+  if(sel!=='.scorebar .wrap'&&r.height<innerHeight*.5){const bar=$('#scorebar')?.getBoundingClientRect().bottom||0;if(r.top<bar+8){scrollBy(0,r.top-bar-14);r=el.getBoundingClientRect()}}
+  const H=Math.min(r.height,innerHeight*.5),ph=p.offsetHeight,y=r.top+H+16+ph<innerHeight?r.top+H+16:Math.max(10,r.top-ph-16);
+  Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.style.left=clamp(r.left,10,innerWidth-p.offsetWidth-10)+'px';p.style.top=y+'px'}
 function whenGlobe(f,n=0){if(GL.ready)return f();if(GL.nogl)return toast(L('3B küre bu tarayıcıda açılamadı.','The 3D globe could not start in this browser.'));if(GL.failed||n>60)return toast(L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz).','The 3D view could not load (you may be offline).'));if(!n)toast(L('3B görünüm yükleniyor…','Loading the 3D view…'));setTimeout(()=>whenGlobe(f,n+1),300)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-wl],#btnHelp');if(!b)return;if(b.dataset.wl)return setLang(b.dataset.wl);if(b.id==='btnHelp')return welcomeOpen();const w=b.dataset.w;
   if(w==='next')return tourStep(tourI+1);if(w==='end')return tourStep(-1);
@@ -58,5 +65,3 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-w
 // Tur açıkken Tab karartılmış sayfaya kaçmaz
 document.addEventListener('keydown',e=>{if(tourI<0)return;if(e.key==='Escape')return tourStep(-1);const q=$$('#tourPop button');if(e.key!=='Tab'||!q.length)return;e.preventDefault();q[(q.indexOf(document.activeElement)+(e.shiftKey?-1:1)+q.length)%q.length].focus()});
 addEventListener('resize',()=>{if(tourI>=0)tourStep(tourI)});
-// Tur açıkken sayfa kayarsa çerçeve ve kutu hedefle birlikte kayar
-let tourY=0;addEventListener('scroll',()=>{const y=scrollY,d=y-tourY;tourY=y;if(tourI<0||TOUR()[tourI][0]==='.scorebar .wrap')return;['#tourHole','#tourPop'].forEach(s=>{const e=$(s);if(e)e.style.top=parseFloat(e.style.top)-d+'px'})},{passive:true});

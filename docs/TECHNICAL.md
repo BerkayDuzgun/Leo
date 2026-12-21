@@ -366,7 +366,7 @@ Figures are yearly, over a horizon of 3 to 15 years.
 
 All optional items start switched off, so older projects and share links give the same result as before. The Excel file repeats this table with cell formulas; a test recalculates them and compares the results with the site.
 
-The **sensitivity chart** moves one input at a time: revenue, investment and operating cost by ±20%, and growth by ±5 points.
+The **sensitivity chart** moves one input at a time: revenue, investment and operating cost by ±20%, and growth by ±5 points. Each label names the adverse change first (for investment, +20%), in the same order as the two numbers beside the bar.
 
 The **market card** can fill in the revenue boxes: each source is reachable customers × share won × yearly price. The **funding card** works month by month. Development is spread over the time before launch, 40% of the launch price falls 12 months before launch and 60% in the launch month, and the ground segment over the last 12 months. Revenue starts after three months of commissioning.
 

@@ -89,7 +89,9 @@ gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,texture2D(
 }`});
   G.earthMesh=new THREE.Mesh(new THREE.SphereGeometry(RE*KM,160,80),G.earthMat);G.earth.add(G.earthMesh);
   const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');
-  const loadT=(f,cb)=>tl.load(TEX+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();cb(t)},undefined,()=>{});
+  // Telefonda 4096 piksellik dokular 2048'e indirilir: ekran kartında 45 yerine 11 MB tutar (bellek darlığında bağlam kaybı seyrekleşir), yaklaşınca zaten karolar devralır
+  const half=im=>{const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);return c};
+  const loadT=(f,cb)=>tl.load(TEX+f,t=>{if(Math.min(innerWidth,innerHeight)<700&&t.image?.width>2048){t.dispose();t=new THREE.CanvasTexture(half(t.image))}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();cb(t)},undefined,()=>{});
   loadT('earth-blue-marble.jpg',t=>G.earthMat.uniforms.dayT.value=t);
   loadT('earth-night.jpg',t=>{G.earthMat.uniforms.nightT.value=t;G.earthMat.uniforms.hasNight.value=1});
   tl.load(TEX+'earth-water.png',t=>G.earthMat.uniforms.waterT.value=t,undefined,()=>{});
@@ -103,9 +105,13 @@ varying vec3 vN;varying vec3 vW;void main(){vN=normalize(mat3(modelMatrix)*norma
     fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform vec3 sun;varying vec3 vN;varying vec3 vW;void main(){
 #include <logdepthbuf_fragment>
-vec3 v=normalize(vW-cameraPosition),q=cameraPosition-v*dot(cameraPosition,v); // ışının Dünya merkezine en yakın noktası
-float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},e=exp(-h*4.2)*(1.-smoothstep(.55,1.,h)),l=.06+.94*smoothstep(-.22,.3,dot(normalize(q),normalize(sun)));
-vec3 c=mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.));gl_FragColor=vec4(c*e*l*1.15,e*l);}`}));
+vec3 v=normalize(vW-cameraPosition),q=cameraPosition-v*dot(cameraPosition,v),s=normalize(sun); // q: ışının Dünya merkezine en yakın noktası
+float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},e=exp(-h*4.2)*(1.-smoothstep(.55,1.,h)),d=dot(normalize(q),s),l=.06+.94*smoothstep(-.22,.3,d);
+// Rayleigh: gün batımı kuşağında ışık havada uzun yol alır, mavisi saçılıp gider; alt katman kızıl kalır. Mie: Güneş'e doğru bakınca kenar parlar
+float tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.38,d))*exp(-h*2.5),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
+vec3 c=mix(mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.)),vec3(1.,.4,.14),tw*.85),A=c*e*l*1.15*ph*e*l;
+A+=vec3(.25,.7,.38)*exp(-pow((h-.8)/.07,2.))*.05*(1.-smoothstep(-.12,.08,d)); // gece hava ışıması: ~95 km'de ince yeşil çizgi (oksijen, 557,7 nm)
+gl_FragColor=vec4(A,1.);}`}));
   scene.add(G.atmo);
   G.coast=coastLines();G.earth.add(G.coast);spaceInit();
   G.stations=new THREE.Group();G.earth.add(G.stations);
@@ -200,13 +206,15 @@ function setSamples(P,V,t){ // p' = p cosθ + q sinθ, q = ĥ×p, θ = ω·dt (y
 }
 function popFrame(){
   if(!POP.P||!POP.objs.length)return;
-  const dt=(CLK.t-POP.tw)/1000,{P,Q,W}=POP;
+  const dt=(CLK.t-POP.tw)/1000,{P,Q,W}=POP,vis=POPC.reduce((m,c,k)=>m|(POP.pts[c].visible?1<<k:0),0);
+  if(Math.abs(CLK.t-POP.tw)>Math.max(1500,Math.min(CLK.warp*400,240e3)))requestProp();
+  if(CLK.t===POP.ft&&P===POP.fp&&vis===POP.fv)return; // saat durmuşsa konumlar aynıdır: yeniden hesaplanmaz
+  POP.ft=CLK.t;POP.fp=P;POP.fv=vis;
   for(const c of POPC){const idx=POP.cls[c],arr=POP.geo[c].attributes.position.array;if(!POP.pts[c].visible)continue;
     for(let j=0;j<idx.length;j++){const i=idx[j],w=W[i];if(!(w===w)){arr[3*j]=arr[3*j+1]=arr[3*j+2]=1e5;continue}
       const a=w*dt,ca=Math.cos(a),sa=Math.sin(a),x=P[3*i]*ca+Q[3*i]*sa,y=P[3*i+1]*ca+Q[3*i+1]*sa,z=P[3*i+2]*ca+Q[3*i+2]*sa;
       arr[3*j]=x*KM;arr[3*j+1]=z*KM;arr[3*j+2]=-y*KM}
     POP.geo[c].attributes.position.needsUpdate=true}
-  if(Math.abs(CLK.t-POP.tw)>Math.max(1500,Math.min(CLK.warp*400,240e3)))requestProp();
 }
 function popPos(i){const w=POP.W[i];if(!(w===w)||w==null)return null;const a=w*(CLK.t-POP.tw)/1000,ca=Math.cos(a),sa=Math.sin(a),{P,Q}=POP;return [P[3*i]*ca+Q[3*i]*sa,P[3*i+1]*ca+Q[3*i+1]*sa,P[3*i+2]*ca+Q[3*i+2]*sa]}
 
@@ -300,7 +308,7 @@ const CLK_MAX=60*864e5,clockFix=(v,ep)=>{if(!v)return null;const t=Date.parse(v+
 function clockOpen(){if(GL.sim||G.kess)return;const d=$('#glDate');d.value=d.dataset.v=new Date(CLK.t).toISOString().slice(0,19);d.hidden=false;$('#glClock').hidden=true;d.focus()}
 function clockSet(ok){const d=$('#glDate');if(d.hidden)return;const f=document.activeElement===d;d.hidden=true;$('#glClock').hidden=false;if(f)$('#glClock').focus({preventScroll:true});if(!ok||d.value===d.dataset.v||GL.sim||G.kess)return;const ep=TLE?TLE.epMed:Date.now(),t=clockFix(d.value,ep);if(t==null)return;
   CLK.t=t;CLK.live=false;CLK.warp=1;$('#glWarp').value='1';requestProp();if(Math.abs(t-ep)>14*864e5)toast(L('Takip verisinin tarihinden iki haftadan uzak bir an seçtiniz; konumlar yalnız yaklaşıktır.','This moment is more than two weeks from the tracking data; positions are only approximate.'))}
-function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (GPS, TÜRKSAT…)','High orbit (GPS, GEO…)'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines'),bord:L('Ülke sınırları','Country borders'),cloud:L('Bulutlar','Clouds')+cloudNote(),aur:L('Kutup ışıkları','Aurora'),cons:L('Takımyıldızlar','Constellations')};
+function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (GPS, TÜRKSAT…)','High orbit (GPS, GEO…)'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines'),bord:L('Ülke sınırları','Country borders'),cloud:L('Bulutlar','Clouds')+cloudNote(),aur:L('Kutup ışıkları','Aurora')+aurNote(),cons:L('Takımyıldızlar','Constellations')};
   $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')+hlSelect()}
 function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev&&!s.P.ev.now)&&!(k&&(k.all||c==='d'));G.mine.visible=G.minePts.visible=LAY.mine&&!s&&!k?.all;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
@@ -343,8 +351,8 @@ function loop(now){
   const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.eye)eyeFrame();footFrame();
   if(G.hoverEv&&!G.eye){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
-  $('#glClock').textContent=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':'');
-  $('#glPlay').textContent=CLK.play?'❚❚':'▶';
+  {const c=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':''),p=CLK.play?'❚❚':'▶'; // yazı değişmedikçe sayfaya dokunulmaz: her karede yeniden yerleşim hesaplanmasın
+    if(c!==G.clkTxt)$('#glClock').textContent=G.clkTxt=c;if(p!==G.playTxt)$('#glPlay').textContent=G.playTxt=p}
   if(GL.sim)simLabels();
   tilesFrame(now);mdlFrame();G.renderer.render(G.scene,G.camera);if(INSP.shot)inspShot();
   if(REC.on)recFrame();

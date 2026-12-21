@@ -83,8 +83,14 @@ function cloudLoad(back=1){ // son tam gün; görüntü işlenmemişse bir önce
 const cloudFail=()=>{SPC.day='';if(!$('#glLayers').hidden)layersUI()};
 const cloudNote=()=>/^\d/.test(SPC.day)?` <small>NASA, ${new Date(SPC.day+'T12:00Z').toLocaleDateString(dLoc(),{day:'numeric',month:'short',timeZone:'UTC'})}</small>`:'';
 
-function aurora(){ // manyetik kutupların çevresindeki halka, yalnız gece tarafında
-  const m=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0172,128,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},t:{value:0},op:{value:1},sh:{value:0}},
+/* Kp: NOAA'nın üç saatlik gezegensel indeksi (son 7 gün). Küre saati bu aralıktaysa halkanın yeri ve parlaklığı o anki Kp'ye göredir;
+   veri yoksa ya da saat aralığın dışındaysa orta düzey (Kp ≈ 3) temsilî halka çizilir. Fırtına gösterimi (storm.js) ikisinin de önüne geçer. */
+const KP_URL='https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json';
+function kpLoad(){fetch(KP_URL,{credentials:'omit'}).then(r=>r.ok?r.json():null).then(j=>{const a=(Array.isArray(j)?j:[]).map(o=>[Date.parse((o.time_tag||'')+'Z'),+o.Kp]).filter(([t,k])=>isFinite(t)&&k>=0&&k<=9);if(a.length){SPC.kp=a;if(!$('#glLayers').hidden)layersUI()}}).catch(()=>{})}
+const kpAt=t=>{if(!SPC.kp)return null;let b=null;for(const q of SPC.kp)if(q[0]<=t)b=q;return b&&t-b[0]<6*36e5?b[1]:null}; // indeks, başlangıç anından sonraki üç saati anlatır; içinde bulunulan aralık henüz yayımlanmamışsa bir öncekiyle sürer
+const aurNote=()=>{const k=kpAt(CLK.t);return k==null||STM.show?'':` <small>Kp ${fmt(k,1)}</small>`};
+function aurora(){ // manyetik kutupların çevresindeki halka, yalnız gece tarafında. Kp 9'da bile halka coğrafi 32°'nin altına inmez: yalnız iki kutup kapağı çizilir
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},t:{value:0},op:{value:1},sh:{value:0}},
     vertexShader:`#include <common>
 ${DEPTH_V}
 varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
@@ -98,7 +104,8 @@ vec3 n=normalize(vP),m=vec3(.0481,.9868,.1543),x=normalize(cross(m,vec3(1.,0.,0.
 float ml=degrees(asin(clamp(abs(dot(n,m)),0.,1.)));if(ml<55.-sh)discard;float a=atan(dot(n,y),dot(n,x)),d=dot(n,normalize(sunL));
 float w=fbm(vec2(a*3.,t*.04))*5.-2.5,c=67.-sh+2.*d+w,q=(ml-c)/(2.2+sh*.12),b=exp(-q*q)*(q>0.?1.:.75);
 float r=.45+.55*fbm(vec2(a*34.,t*.12+ml*.12));b*=r*r*1.7*smoothstep(.06,-.28,d);
-float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*(.17+sh*.012)*op,1.);}`}));m.renderOrder=-1;return m}
+float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*max(.17+sh*.012,.07)*op,1.);}`}),g=new THREE.Group(),r=RE*KM*1.0172,T=1.08;
+  for(const t0 of [0,Math.PI-T]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,128,36,0,2*Math.PI,t0,T),mat);m.renderOrder=-1;g.add(m)}g.userData.mat=mat;return g}
 
 function spaceInit(){
   SPC.sky=new THREE.Group();SPC.sky.add(SPC.milky=milkyWay());SPC.stars=starField();SPC.stars.renderOrder=-8;G.scene.add(SPC.sky,SPC.stars);
@@ -123,7 +130,7 @@ varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=proj
 #include <logdepthbuf_vertex>
 }`,fragmentShader:CLOUD_FRAG}));SPC.cloud.renderOrder=-2;SPC.cloud.visible=false;
   SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),new THREE.LineBasicMaterial({color:0xffe9b8,transparent:true,opacity:.4,depthWrite:false}));
-  G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>cloudLoad(),{timeout:5000})}
+  G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{cloudLoad();kpLoad()},{timeout:5000});setInterval(kpLoad,3*36e5)}
 
 function spaceRestore(){SPC.milky.material.uniforms.t.value=milkyTex();const c=SPC.cloud.material.uniforms.cT;if(c.value){c.value.dispose();c.value=null;cloudLoad()}} // bkz. globe.js → glRestored
 let _spi,_spc;
@@ -133,5 +140,5 @@ function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
   _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
   const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*clamp(.12+(alt-.15)/1.1,.12,1)*(G.eye?clamp((G.eye.fov-10)/40,0,1):1)} // alçaktan bakınca yeryüzü görünsün
-  SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.material.uniforms;a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((STM.show?STM_KP[STM.lv]*2.35-7.5:0)-a.sh.value)*.04}
+  SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.userData.mat.uniforms,k=STM.show?STM_KP[STM.lv]:kpAt(CLK.t);a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((k==null?0:k*2.35-7.5)-a.sh.value)*.04}
   SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}

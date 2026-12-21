@@ -19,12 +19,13 @@ const TL={node:new Map(),ready:[],want:[],busy:[0,0],frame:0,err:[0,0],pause:[0,
 /* Işıklandırma tek parça doku ile karolarda aynıdır, geçiş belli olmasın.
    x: yakından bakışta gece aydınlatması (0–1). Uzayda gece yüzey görünmez; yaklaşınca yer seçilsin diye arşiv görüntüsü ay ışığı tonunda açılır. */
 const EARTH_LIT=`vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s,float x){
-float d=dot(n,s),k=smoothstep(-.12,.18,d),nv=clamp(dot(n,v),0.,1.);
-night=vec3(1.,.76,.44)*(1.-exp(-1.9*max(night.r-night.b*.5-.004,0.)))*mix(1.,min(.3,.02+.4*dot(day,vec3(.3,.59,.11))),x)+day*mix(vec3(.016,.024,.046),vec3(.5,.58,.72),x); // yalnız şehir ışıkları; kara ay ışığında belli belirsiz
+float d=dot(n,s),k=smoothstep(-.12,.18,d),nv=clamp(dot(n,v),0.,1.),lw=smoothstep(.04,-.2,d); // d: Güneş'in yüksekliğinin sinüsü; −0,10 sivil, −0,21 denizci, −0,31 astronomik alacakaranlığın sonu
+night=vec3(1.,.76,.44)*(1.-exp(-2.2*max(night.r-night.b*.5-.004,0.)))*lw*mix(1.,min(.3,.02+.4*dot(day,vec3(.3,.59,.11))),x)+day*mix(vec3(.016,.024,.046),vec3(.5,.58,.72),x); // yalnız şehir ışıkları, alacakaranlık koyulaştıkça yanar; kara ay ışığında belli belirsiz
 vec3 lit=day*max(.3+.85*max(d,0.),.72*x);lit=mix(lit,lit*vec3(1.12,.84,.66),(1.-smoothstep(.02,.32,d))*.55); // gün doğumu ve batımı kuşağı
 vec3 col=mix(mix(day*mix(.07,.66,x),night,hasN),lit,k),r=reflect(-s,n);float rv=max(dot(r,v),0.);
-col+=vec3(1.,.95,.85)*(pow(rv,140.)*.45+pow(rv,18.)*.07)*w*k; // denizde güneş parıltısı
-float hz=pow(1.-nv,4.5);col=mix(col,vec3(.42,.66,1.)*(.08+.92*k),hz*.8); // ufka doğru hava pusu
+col+=day*vec3(.3,.3,.48)*.3*smoothstep(-.31,0.,d)*(1.-k); // alacakaranlıkta gök yeri mavimsi aydınlatır; astronomik alacakaranlıkla söner
+col+=mix(vec3(1.,.5,.22),vec3(1.,.95,.85),smoothstep(.02,.3,d))*(pow(rv,140.)*.45+pow(rv,18.)*.07)*w*k; // denizde güneş parıltısı; alçak Güneş'te kızıl
+float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.08+.92*k),hz*.8); // ufka doğru hava pusu; gün batımı kuşağında turuncu
 return col;}`;
 const EARTH_VERT=`#include <common>
 #include <logdepthbuf_pars_vertex>
