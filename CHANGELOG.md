@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+### Fixed
+
+- A browser too old to open a share link now says so instead of calling the link broken.
+- In the Excel file, the customer acquisition column says it is already included in the operating cost.
+- With tax or a loan, the caption of the report's yearly revenue and cost chart says that net cash is after tax and loan payments.
+
 ## 4.0.0 (December 2026)
 
 Scores can differ from version 3.0.0 in one case: when a design does not work physically. The published paper describes version 3.0.0. Everything else below is off until you turn it on, so other projects and shared links give the same numbers as before.

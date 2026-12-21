@@ -177,13 +177,13 @@ try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme)
 /* ============ boot ============ */
 async function start(d){
   S=defaults();const own=loadLocal();let h='',bad=false;try{h=location.hash.slice(1)}catch(e){}
-  if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
+  if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=typeof DecompressionStream==='function'||h[2]!=='1'?1:2;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   if(!SHARED)S=merge(defaults(),d&&d.m?d:own);
   if(TABS.includes(h))S.tab=h;
   S.lang='en';const lg=langSaved(),lu=langUrl();if(lu)$('link[rel=canonical]')?.setAttribute('href',SITE+'?lang='+lu);try{await langLoad(lg);S.lang=lg}catch(e){}
   renderAll();
   tleBoot();swFetch(false);
-  if(bad)toast(L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));
+  if(bad)toast(bad===2?L('Bu tarayıcı paylaşım bağlantısını açamıyor. Tarayıcınızı güncelleyin ya da başka bir tarayıcı deneyin.','This browser cannot open the share link. Update it or try another browser.'):L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));
   else if(!SHARED&&!own&&!wasSeen())SPLASH.done.then(welcomeOpen); // pencere açılış ekranının üstüne binmesin
 }
 // Güncel döviz kuru: önce ECB verisi (frankfurter.dev), ulaşılamazsa open.er-api.com. İkisi de anahtarsız ve CORS açık.

@@ -3996,4 +3996,7 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Remover destaque",
 "Highlight":"Destacar",
 "Choose a date and time (UTC)":"Escolher data e hora (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Este momento está a mais de duas semanas dos dados de rastreamento; as posições são apenas aproximadas."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Este momento está a mais de duas semanas dos dados de rastreamento; as posições são apenas aproximadas.",
+"This browser cannot open the share link. Update it or try another browser.":"Este navegador não consegue abrir o link compartilhado. Atualize-o ou tente outro navegador.",
+"Customer acquisition (in operating cost)":"Aquisição de clientes (incluída no custo operacional)",
+" Net cash is after tax and loan payments.":" O caixa líquido é após impostos e parcelas do empréstimo."};

@@ -21,9 +21,10 @@ await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = `http://12
 const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // globe: 3B kütüphaneleri de iner; kapalıyken dış sunucuların hepsi engellenir
-async function page(b, { q = '', w = 1280, h = 860, lang, globe = false } = {}) {
+async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre } = {}) {
   const p = await b.newPage(), errs = [], reqs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
   await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
+  if (pre) await p.evaluateOnNewDocument(pre);
   await p.setRequestInterception(true);
   p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
@@ -36,6 +37,10 @@ const tests = {
     for (const w of [1280, 390]) { const p = await page(b, { w });
       for (const t of await p.evaluate(() => TABS)) { const o = await p.evaluate(async t => { showTab(t); await new Promise(r => setTimeout(r, 150)); const d = document.documentElement; return [d.scrollWidth - d.clientWidth, document.querySelector('#p-' + t).innerText]; }, t); assert.ok(o[0] <= 1, `${w} ${t}: ${o[0]} px taşma`); assert.ok(o[1].length > 200, t); assert.doesNotMatch(o[1], BAD, t); }
       assert.deepEqual(p.errs, []); await p.close(); } },
+  'eski tarayıcı paylaşım bağlantısını açamazsa bunu söyler; bozuk bağlantı ayrı uyarı verir': async b => {
+    const p = await page(b, { lang: 'en' }), hash = await p.evaluate(async () => { S.m.alt = 777; return shareEncode(S); }); await p.close(); const said = async o => { const q = await page(b, { lang: 'en', ...o }); await q.waitForFunction('/link/.test(document.querySelector("#toast").textContent)', { timeout: 5000 }); const r = await q.evaluate(() => [document.querySelector('#toast').textContent, S.m.alt, location.hash]); assert.deepEqual(q.errs, []); await q.close(); return r; };
+    const [t1, a1, h1] = await said({ q: '#p=' + hash, pre: () => { delete window.DecompressionStream; } }); assert.match(t1, /browser cannot open/); assert.notEqual(a1, 777); assert.equal(h1, '');
+    const [t2] = await said({ q: '#p=1abc' }); assert.match(t2, /broken/); },
   'grafik yazıları telefonda en az 9 px': async b => {
     const p = await page(b, { w: 360 }), o = await p.evaluate(async () => { const bad = [], z = () => new Promise(r => setTimeout(r, 300)); for (const t of ['mission', 'finance', 'engineering', 'risk']) { showTab(t); await z(); document.querySelectorAll(`#p-${t} .card.fold .fold-b`).forEach(e => e.click()); await z();
       document.querySelectorAll(`#p-${t} svg text`).forEach(e => { const s = parseFloat(getComputedStyle(e).fontSize) * e.getScreenCTM().a; if (e.getBoundingClientRect().width && s < 8.9) bad.push(`${t} ${e.textContent} ${s.toFixed(1)}`); }); } return [bad, document.querySelectorAll('.fit svg').length]; });

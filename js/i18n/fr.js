@@ -3956,4 +3956,7 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Retirer la mise en évidence",
 "Highlight":"Mettre en évidence",
 "Choose a date and time (UTC)":"Choisir une date et une heure (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ce moment est à plus de deux semaines des données de suivi ; les positions ne sont qu’approximatives."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ce moment est à plus de deux semaines des données de suivi ; les positions ne sont qu’approximatives.",
+"This browser cannot open the share link. Update it or try another browser.":"Ce navigateur ne peut pas ouvrir le lien de partage. Mettez-le à jour ou essayez un autre navigateur.",
+"Customer acquisition (in operating cost)":"Acquisition de clients (incluse dans les coûts d’exploitation)",
+" Net cash is after tax and loan payments.":" La trésorerie nette s’entend après impôts et remboursements du prêt."};

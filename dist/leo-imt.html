@@ -1557,7 +1557,7 @@ async function shareEncode(st){
   const p=clone(st);delete p.scenarios;delete p.tab;delete p.lang;delete p.example;const d=diffObj(p,defaults());d.v=2;const j=new TextEncoder().encode(JSON.stringify(d));
   return window.CompressionStream?'1'+b64u.enc(await pipeBytes(j,new CompressionStream('deflate-raw'))):'0'+b64u.enc(j)}
 async function shareDecode(s){
-  if(s.length>60000)throw new Error('çok uzun');const b=b64u.dec(s.slice(1)),j=s[0]==='1'?await pipeBytes(b,new DecompressionStream('deflate-raw')):b;
+  if(s.length>60000)throw new Error('çok uzun');if(s[0]==='1'&&typeof DecompressionStream!=='function')throw new Error('eski tarayıcı');const b=b64u.dec(s.slice(1)),j=s[0]==='1'?await pipeBytes(b,new DecompressionStream('deflate-raw')):b;
   return cleanProject({...JSON.parse(new TextDecoder().decode(j)),scenarios:[]})}
 const SITE='https://leo-pied-delta.vercel.app/';
 async function shareLink(){
@@ -6832,7 +6832,7 @@ function cashXlsx(R){
   const P=b.P,z=2+P,SP=f.spareCost?'+'+I.spare:'',cO=f.avail?'O':'',cQ=f.acq?(cO?'P':'O'):'',gap=[...(cO?[null]:[]),...(cQ?[null]:[])],cI=colN(14+gap.length); // z: 0. yılın satırı; cO, cQ: yalnız kullanılırsa eklenen sütunlar; cI: yatırım, sağında alınan kredi (en sonda, öteki başvurular kaymasın)
   inp.push([],[{v:L('Sarı hücreleri değiştirin; diğer sayfalar yeniden hesaplanır. Tutarlar milyon USD.','Change the yellow cells and the other sheets recalculate. Amounts are in million USD.'),s:8}]);
   // Nakit akışı: sütunlar A yıl … N geri dönüş yılı. Net = gelir − işletme − yenileme − taksit − vergi − yatırım + alınan kredi
-  const hd=[L('Yıl','Year'),L('Gelir','Revenue'),L('İşletme gideri','Operating cost'),L('Yenileme','Renewal'),L('Amortisman','Depreciation'),L('Kredi bakiyesi (yıl başı)','Loan balance (start)'),L('Faiz','Interest'),L('Taksit','Payment'),L('Devreden zarar (yıl başı)','Loss carried in'),L('Vergi','Tax'),L('Net','Net'),L('Kümülatif','Cumulative'),L('İskontolu kümülatif','Discounted cumulative'),L('Geri dönüş yılı','Payback year'),...(cO?[L('Çalışan uydu payı','Share of satellites working')]:[]),...(cQ?[L('Müşteri kazanma gideri','Customer acquisition cost')]:[]),L('Yatırım','Investment')];
+  const hd=[L('Yıl','Year'),L('Gelir','Revenue'),L('İşletme gideri','Operating cost'),L('Yenileme','Renewal'),L('Amortisman','Depreciation'),L('Kredi bakiyesi (yıl başı)','Loan balance (start)'),L('Faiz','Interest'),L('Taksit','Payment'),L('Devreden zarar (yıl başı)','Loss carried in'),L('Vergi','Tax'),L('Net','Net'),L('Kümülatif','Cumulative'),L('İskontolu kümülatif','Discounted cumulative'),L('Geri dönüş yılı','Payback year'),...(cO?[L('Çalışan uydu payı','Share of satellites working')]:[]),...(cQ?[L('Müşteri kazanma (işletme giderine dahil)','Customer acquisition (in operating cost)')]:[]),L('Yatırım','Investment')];
   const cap=`MAX(0,${I.launch}+${I.dev}+${I.ground}${SP}-${I.grant})`,ln=`MIN(${I.loan},${cap})`,trm=`MIN(${I.term},${H})`,n2=(fx,v,s=2)=>({f:fx,v,s}),pc=`${cap}*(${I.dev}+${I.ground})/(${I.launch}+${I.dev}+${I.ground}${SP})/${P+1}`,own=`(1-F$${z}/${cap})`,r0=b.rows[0],
     // Kredi sütunu, Girdiler'de kredi yokken başlığıyla birlikte boş görünür; dosyada sonradan girilirse dolar
     lc=(n,r)=>n2(`IF(F$${z}>0,${cI}${n}*F$${z}/${cap},"")`,b.loan?loanIn(b,r):''),
@@ -7197,7 +7197,7 @@ function repBlocks(R,imgs,app=true){
   B.push({t:'sec',n:4,title:L('Finansal fizibilite','Financial feasibility'),sub:L(`Skor ${fmt(F.score,1)} / 100 · tutarlar ${cu()}`,Tx`Score ${fmt(F.score,1)} / 100 · amounts in ${cu()}`)},{t:'key',items:I.fin},
     {t:'kpis',n:5,items:[K4(L('Net bugünkü değer','Net present value'),cm(b.npv),cu(),b.npv>0?'good':'bad'),K4(L('İç verim oranı','IRR'),b.irr==null?'–':pct(fmt(b.irr*100,1)),L('hedef','target')+' '+pct(f.target),b.irr!=null&&b.irr*100>=f.target?'good':'warn'),K4(L('Geri dönüş','Payback'),b.payback==null?'–':fmt(b.payback,1),ys),K4(`ROI (${b.H} ${yr})`,b.roi==null?'–':fmt(b.roi,0),'%'),K4(L('Toplam yatırım','Total investment'),cm(b.capex),cu())]},
     {t:'chart',f:chCash,cap:L('Çizgiler: kümülatif nakit (üç senaryo). Sütunlar: baz senaryoda yıllık net nakit.','Lines: cumulative cash (three scenarios). Bars: annual net cash in the base case.')},
-    {t:'h',x:L('Yıllık gelir ve gider','Annual revenue and cost')},{t:'chart',f:chRevCost,cap:L(`Baz senaryo. Gider, işletme ve sigortayı${f.replace?' ve tasarım ömrü sonunda yenileme yatırımını':''} içerir; ${cm(b.capex)} ${cu()} başlangıç yatırımı gösterilmemiştir.`,Tx`Base case. Cost covers operations and insurance${f.replace?Tx(' plus the renewal investment at end of design life'):''}; the initial investment of ${cm(b.capex)} ${cu()} is not shown.`)},
+    {t:'h',x:L('Yıllık gelir ve gider','Annual revenue and cost')},{t:'chart',f:chRevCost,cap:L(`Baz senaryo. Gider, işletme ve sigortayı${f.replace?' ve tasarım ömrü sonunda yenileme yatırımını':''} içerir; ${cm(b.capex)} ${cu()} başlangıç yatırımı gösterilmemiştir.${b.taxT>0||b.loan>0?' Net nakit, vergi ve kredi taksitleri düşüldükten sonraki tutardır.':''}`,Tx`Base case. Cost covers operations and insurance${f.replace?Tx(' plus the renewal investment at end of design life'):''}; the initial investment of ${cm(b.capex)} ${cu()} is not shown.`+(b.taxT>0||b.loan>0?Tx(' Net cash is after tax and loan payments.'):''))},
     {t:'h',x:L('Senaryo analizi','Scenario analysis')},
     {t:'table',cols:[[L('Senaryo','Scenario'),.34],['NPV',.17,'r'],['IRR',.13,'r'],[L('Geri dönüş','Payback'),.16,'r'],[L('Ufuk sonu nakit','Cash at horizon'),.2,'r']],rows:sc.map(([n,x,d])=>[{v:n+'\n'+d,b:0},{v:M2(x.npv),t:x.npv>0?'good':'bad',b:1},x.irr==null?'–':pct(fmt(x.irr*100,1)),pbt(x),M2(x.cum)])},
     {t:'h',x:L('Duyarlılık (NPV değişimi)','Sensitivity (change in NPV)')},{t:'chart',f:chTornado},
@@ -12007,7 +12007,10 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Hervorhebung aufheben",
 "Highlight":"Hervorheben",
 "Choose a date and time (UTC)":"Datum und Uhrzeit wählen (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Dieser Zeitpunkt liegt mehr als zwei Wochen vom Stand der Bahndaten entfernt; die Positionen sind nur Näherungen."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Dieser Zeitpunkt liegt mehr als zwei Wochen vom Stand der Bahndaten entfernt; die Positionen sind nur Näherungen.",
+"This browser cannot open the share link. Update it or try another browser.":"Dieser Browser kann den geteilten Link nicht öffnen. Aktualisieren Sie ihn oder verwenden Sie einen anderen Browser.",
+"Customer acquisition (in operating cost)":"Kundengewinnung (in den Betriebskosten enthalten)",
+" Net cash is after tax and loan payments.":" Der Netto-Cashflow versteht sich nach Steuern und Kreditraten."};
 </script>
 <script>
 'use strict';
@@ -16017,7 +16020,10 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Quitar el resaltado",
 "Highlight":"Resaltar",
 "Choose a date and time (UTC)":"Elegir fecha y hora (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Este momento está a más de dos semanas de los datos de seguimiento; las posiciones son solo aproximadas."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Este momento está a más de dos semanas de los datos de seguimiento; las posiciones son solo aproximadas.",
+"This browser cannot open the share link. Update it or try another browser.":"Este navegador no puede abrir el enlace compartido. Actualícelo o pruebe con otro navegador.",
+"Customer acquisition (in operating cost)":"Captación de clientes (incluida en los costos operativos)",
+" Net cash is after tax and loan payments.":" El flujo neto es después de impuestos y cuotas del préstamo."};
 </script>
 <script>
 'use strict';
@@ -20045,7 +20051,10 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Poista korostus",
 "Highlight":"Korosta",
 "Choose a date and time (UTC)":"Valitse päivä ja kellonaika (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ajankohta on yli kahden viikon päässä seurantatiedoista; sijainnit ovat vain likimääräisiä."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ajankohta on yli kahden viikon päässä seurantatiedoista; sijainnit ovat vain likimääräisiä.",
+"This browser cannot open the share link. Update it or try another browser.":"Tämä selain ei pysty avaamaan jakolinkkiä. Päivitä selain tai kokeile toista selainta.",
+"Customer acquisition (in operating cost)":"Asiakashankinta (sisältyy käyttökuluihin)",
+" Net cash is after tax and loan payments.":" Nettokassavirta on verojen ja lainanlyhennysten jälkeen."};
 </script>
 <script>
 'use strict';
@@ -24006,7 +24015,10 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Retirer la mise en évidence",
 "Highlight":"Mettre en évidence",
 "Choose a date and time (UTC)":"Choisir une date et une heure (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ce moment est à plus de deux semaines des données de suivi ; les positions ne sont qu’approximatives."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ce moment est à plus de deux semaines des données de suivi ; les positions ne sont qu’approximatives.",
+"This browser cannot open the share link. Update it or try another browser.":"Ce navigateur ne peut pas ouvrir le lien de partage. Mettez-le à jour ou essayez un autre navigateur.",
+"Customer acquisition (in operating cost)":"Acquisition de clients (incluse dans les coûts d’exploitation)",
+" Net cash is after tax and loan payments.":" La trésorerie nette s’entend après impôts et remboursements du prêt."};
 </script>
 <script>
 'use strict';
@@ -28007,7 +28019,10 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Remover destaque",
 "Highlight":"Destacar",
 "Choose a date and time (UTC)":"Escolher data e hora (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Este momento está a mais de duas semanas dos dados de rastreamento; as posições são apenas aproximadas."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Este momento está a mais de duas semanas dos dados de rastreamento; as posições são apenas aproximadas.",
+"This browser cannot open the share link. Update it or try another browser.":"Este navegador não consegue abrir o link compartilhado. Atualize-o ou tente outro navegador.",
+"Customer acquisition (in operating cost)":"Aquisição de clientes (incluída no custo operacional)",
+" Net cash is after tax and loan payments.":" O caixa líquido é após impostos e parcelas do empréstimo."};
 </script>
 <script>
 'use strict';
@@ -28189,13 +28204,13 @@ try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reTheme)
 /* ============ boot ============ */
 async function start(d){
   S=defaults();const own=loadLocal();let h='',bad=false;try{h=location.hash.slice(1)}catch(e){}
-  if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
+  if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=typeof DecompressionStream==='function'||h[2]!=='1'?1:2;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   if(!SHARED)S=merge(defaults(),d&&d.m?d:own);
   if(TABS.includes(h))S.tab=h;
   S.lang='en';const lg=langSaved(),lu=langUrl();if(lu)$('link[rel=canonical]')?.setAttribute('href',SITE+'?lang='+lu);try{await langLoad(lg);S.lang=lg}catch(e){}
   renderAll();
   tleBoot();swFetch(false);
-  if(bad)toast(L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));
+  if(bad)toast(bad===2?L('Bu tarayıcı paylaşım bağlantısını açamıyor. Tarayıcınızı güncelleyin ya da başka bir tarayıcı deneyin.','This browser cannot open the share link. Update it or try another browser.'):L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));
   else if(!SHARED&&!own&&!wasSeen())SPLASH.done.then(welcomeOpen); // pencere açılış ekranının üstüne binmesin
 }
 // Güncel döviz kuru: önce ECB verisi (frankfurter.dev), ulaşılamazsa open.er-api.com. İkisi de anahtarsız ve CORS açık.

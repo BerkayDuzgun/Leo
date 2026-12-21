@@ -38,7 +38,7 @@ async function shareEncode(st){
   const p=clone(st);delete p.scenarios;delete p.tab;delete p.lang;delete p.example;const d=diffObj(p,defaults());d.v=2;const j=new TextEncoder().encode(JSON.stringify(d));
   return window.CompressionStream?'1'+b64u.enc(await pipeBytes(j,new CompressionStream('deflate-raw'))):'0'+b64u.enc(j)}
 async function shareDecode(s){
-  if(s.length>60000)throw new Error('çok uzun');const b=b64u.dec(s.slice(1)),j=s[0]==='1'?await pipeBytes(b,new DecompressionStream('deflate-raw')):b;
+  if(s.length>60000)throw new Error('çok uzun');if(s[0]==='1'&&typeof DecompressionStream!=='function')throw new Error('eski tarayıcı');const b=b64u.dec(s.slice(1)),j=s[0]==='1'?await pipeBytes(b,new DecompressionStream('deflate-raw')):b;
   return cleanProject({...JSON.parse(new TextDecoder().decode(j)),scenarios:[]})}
 const SITE='https://leo-pied-delta.vercel.app/';
 async function shareLink(){

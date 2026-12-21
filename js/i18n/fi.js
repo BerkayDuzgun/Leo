@@ -4023,4 +4023,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Poista korostus",
 "Highlight":"Korosta",
 "Choose a date and time (UTC)":"Valitse päivä ja kellonaika (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ajankohta on yli kahden viikon päässä seurantatiedoista; sijainnit ovat vain likimääräisiä."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Ajankohta on yli kahden viikon päässä seurantatiedoista; sijainnit ovat vain likimääräisiä.",
+"This browser cannot open the share link. Update it or try another browser.":"Tämä selain ei pysty avaamaan jakolinkkiä. Päivitä selain tai kokeile toista selainta.",
+"Customer acquisition (in operating cost)":"Asiakashankinta (sisältyy käyttökuluihin)",
+" Net cash is after tax and loan payments.":" Nettokassavirta on verojen ja lainanlyhennysten jälkeen."};

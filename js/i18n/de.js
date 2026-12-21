@@ -3996,4 +3996,7 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Remove highlight":"Hervorhebung aufheben",
 "Highlight":"Hervorheben",
 "Choose a date and time (UTC)":"Datum und Uhrzeit wählen (UTC)",
-"This moment is more than two weeks from the tracking data; positions are only approximate.":"Dieser Zeitpunkt liegt mehr als zwei Wochen vom Stand der Bahndaten entfernt; die Positionen sind nur Näherungen."};
+"This moment is more than two weeks from the tracking data; positions are only approximate.":"Dieser Zeitpunkt liegt mehr als zwei Wochen vom Stand der Bahndaten entfernt; die Positionen sind nur Näherungen.",
+"This browser cannot open the share link. Update it or try another browser.":"Dieser Browser kann den geteilten Link nicht öffnen. Aktualisieren Sie ihn oder verwenden Sie einen anderen Browser.",
+"Customer acquisition (in operating cost)":"Kundengewinnung (in den Betriebskosten enthalten)",
+" Net cash is after tax and loan payments.":" Der Netto-Cashflow versteht sich nach Steuern und Kreditraten."};
