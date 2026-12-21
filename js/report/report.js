@@ -195,8 +195,9 @@ function svgOf(ch,cls='',name=''){
 // böylece 8 birimlik yazı ekranda 9 px olur. f: W => {w,h,it}
 const FIT={q:new Map(),n:0};
 function svgFit(f,mx){const ch=f(mx);if(!ch)return '';const id=String(++FIT.n);FIT.q.set(id,[f,mx]);if(FIT.q.size>200)FIT.q.delete(FIT.q.keys().next().value);return `<div class="fit" data-fit="${id}">${svgOf(ch)}</div>`}
-function fitDraw(el){const w=el.clientWidth;if(!w||!el.fit)return;const W=Math.round(clamp(w*8/9,240,el.fit[1]));if(Math.abs(W-(el.fitW||el.fit[1]))<2)return;el.fitW=W;const ch=el.fit[0](W);if(ch)el.innerHTML=svgOf(ch)}
-$$('.panel').forEach(p=>new MutationObserver(()=>p.querySelectorAll('.fit[data-fit]').forEach(e=>{e.fit=FIT.q.get(e.dataset.fit);FIT.q.delete(e.dataset.fit);e.removeAttribute('data-fit');(FIT.ro||=new ResizeObserver(es=>es.forEach(q=>fitDraw(q.target)))).observe(e)})).observe(p,{childList:true,subtree:true}));
+function fitDraw(el,w=el.clientWidth){if(!w||!el.fit)return;const W=Math.round(clamp(w*8/9,240,el.fit[1]));if(Math.abs(W-(el.fitW||el.fit[1]))<2)return;el.fitW=W;const ch=el.fit[0](W);if(ch)el.innerHTML=svgOf(ch)}
+// Kutuya girer girmez doğru genişlikte çizilir (önce bütün genişlikler okunur, sonra çizilir): ilk karede küçük yazı görünmez
+$$('.panel').forEach(p=>new MutationObserver(()=>{const n=[...p.querySelectorAll('.fit[data-fit]')];n.forEach(e=>{e.fit=FIT.q.get(e.dataset.fit);FIT.q.delete(e.dataset.fit);e.removeAttribute('data-fit');(FIT.ro||=new ResizeObserver(es=>es.forEach(q=>fitDraw(q.target)))).observe(e)});n.map(e=>[e,e.clientWidth]).forEach(([e,w])=>fitDraw(e,w))}).observe(p,{childList:true,subtree:true}));
 
 /* ---------------- görseller ---------------- */
 function globeShot(){ // takımuydunun üstünden, gündüz tarafından bakan sabit kadraj; sahne durumu geri yüklenir

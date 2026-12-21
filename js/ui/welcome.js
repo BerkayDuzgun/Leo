@@ -44,7 +44,7 @@ let tourI=-1;
 function tourStep(i){
   $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;tabView('auto');$('#btnHelp')?.focus({preventScroll:true});return}
   const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:!i?'nearest':el.offsetHeight>innerHeight*.5?'start':'center'});
-  requestAnimationFrame(()=>{if(tourI!==i)return;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
+  requestAnimationFrame(()=>{if(tourI!==i)return;tourY=scrollY;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
     o.id='tourHole';Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);p.setAttribute('aria-describedby','tourTx');
     p.innerHTML=`<small>${i+1} / ${T.length}</small><b>${h}</b><p id="tourTx">${t}</p><div class="row"><button class="btn sm" data-w="end">${L('Bitir','Finish')}</button>${i<T.length-1?`<button class="btn sm pri" data-w="next">${L('Sonraki','Next')}</button>`:''}</div>`;document.body.append(o,p);
     const ph=p.offsetHeight,y=r.top+H+16+ph<innerHeight?r.top+H+16:Math.max(10,r.top-ph-16);p.style.left=clamp(r.left,10,innerWidth-p.offsetWidth-10)+'px';p.style.top=y+'px';(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true})})}

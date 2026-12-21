@@ -6671,7 +6671,7 @@ function outScan(){const el=$('#scanBox');if(!el||!LAST)return;if(SCN.sig!==scnS
    <p class="muted small">${L(`Bekleme, ${fmt(Math.min(Math.abs(nz(S.img.lat)),LAST.o.maxLat),0)}° enlemde bir günde uydusuz geçen en uzun süredir; düzlem sayısı buna göre seçilir.`,Tx`The wait is the longest time in a day without a satellite in view at ${fmt(Math.min(Math.abs(nz(S.img.lat)),LAST.o.maxLat),0)}° latitude; the number of planes is chosen to shorten it.`)} ${S.fin.cntc?'':L('Maliyet ve gelir, hedef önerisindeki varsayımlarla uydu sayısına göre değişir.','Cost and revenue follow the satellite count with the same assumptions as the goal suggestion.')}</p>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='scnRun'){b.disabled=true;$('#scnSt').textContent=L('Aranıyor…','Searching…');setTimeout(()=>{SCN.sig=scnSig();SCN.rows=scanRun(S);outScan();$('#scnRun')?.focus({preventScroll:true})},30)}
-  else if(b.dataset.scn){const a=SCN.rows?.front[+b.dataset.scn];if(a)undoable(L('Tasarım projeye uygulandı.','The design was applied to your project.'),()=>{scaleCount(a.q,1,a.n);S.m.inc=a.inc;setAlt(S,a.h);S.eng.planes=a.p;S.example=false;SCN.rows=null;renderForms();update()})}});
+  else if(b.dataset.scn){if(SCN.sig!==scnSig())return outScan();const a=SCN.rows?.front[+b.dataset.scn];if(a)undoable(L('Tasarım projeye uygulandı.','The design was applied to your project.'),()=>{scaleCount(a.q,1,a.n);S.m.inc=a.inc;setAlt(S,a.h);S.eng.planes=a.p;S.example=false;SCN.rows=null;renderForms();update()})}});
 </script>
 <script>
 'use strict';
@@ -6747,7 +6747,7 @@ let tourI=-1;
 function tourStep(i){
   $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;tabView('auto');$('#btnHelp')?.focus({preventScroll:true});return}
   const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:!i?'nearest':el.offsetHeight>innerHeight*.5?'start':'center'});
-  requestAnimationFrame(()=>{if(tourI!==i)return;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
+  requestAnimationFrame(()=>{if(tourI!==i)return;tourY=scrollY;const r=el.getBoundingClientRect(),H=Math.min(r.height,innerHeight*.5),o=document.createElement('div'),p=document.createElement('div');
     o.id='tourHole';Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:H+12+'px'});p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);p.setAttribute('aria-describedby','tourTx');
     p.innerHTML=`<small>${i+1} / ${T.length}</small><b>${h}</b><p id="tourTx">${t}</p><div class="row"><button class="btn sm" data-w="end">${L('Bitir','Finish')}</button>${i<T.length-1?`<button class="btn sm pri" data-w="next">${L('Sonraki','Next')}</button>`:''}</div>`;document.body.append(o,p);
     const ph=p.offsetHeight,y=r.top+H+16+ph<innerHeight?r.top+H+16:Math.max(10,r.top-ph-16);p.style.left=clamp(r.left,10,innerWidth-p.offsetWidth-10)+'px';p.style.top=y+'px';(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true})})}
@@ -7055,8 +7055,9 @@ function svgOf(ch,cls='',name=''){
 // böylece 8 birimlik yazı ekranda 9 px olur. f: W => {w,h,it}
 const FIT={q:new Map(),n:0};
 function svgFit(f,mx){const ch=f(mx);if(!ch)return '';const id=String(++FIT.n);FIT.q.set(id,[f,mx]);if(FIT.q.size>200)FIT.q.delete(FIT.q.keys().next().value);return `<div class="fit" data-fit="${id}">${svgOf(ch)}</div>`}
-function fitDraw(el){const w=el.clientWidth;if(!w||!el.fit)return;const W=Math.round(clamp(w*8/9,240,el.fit[1]));if(Math.abs(W-(el.fitW||el.fit[1]))<2)return;el.fitW=W;const ch=el.fit[0](W);if(ch)el.innerHTML=svgOf(ch)}
-$$('.panel').forEach(p=>new MutationObserver(()=>p.querySelectorAll('.fit[data-fit]').forEach(e=>{e.fit=FIT.q.get(e.dataset.fit);FIT.q.delete(e.dataset.fit);e.removeAttribute('data-fit');(FIT.ro||=new ResizeObserver(es=>es.forEach(q=>fitDraw(q.target)))).observe(e)})).observe(p,{childList:true,subtree:true}));
+function fitDraw(el,w=el.clientWidth){if(!w||!el.fit)return;const W=Math.round(clamp(w*8/9,240,el.fit[1]));if(Math.abs(W-(el.fitW||el.fit[1]))<2)return;el.fitW=W;const ch=el.fit[0](W);if(ch)el.innerHTML=svgOf(ch)}
+// Kutuya girer girmez doğru genişlikte çizilir (önce bütün genişlikler okunur, sonra çizilir): ilk karede küçük yazı görünmez
+$$('.panel').forEach(p=>new MutationObserver(()=>{const n=[...p.querySelectorAll('.fit[data-fit]')];n.forEach(e=>{e.fit=FIT.q.get(e.dataset.fit);FIT.q.delete(e.dataset.fit);e.removeAttribute('data-fit');(FIT.ro||=new ResizeObserver(es=>es.forEach(q=>fitDraw(q.target)))).observe(e)});n.map(e=>[e,e.clientWidth]).forEach(([e,w])=>fitDraw(e,w))}).observe(p,{childList:true,subtree:true}));
 
 /* ---------------- görseller ---------------- */
 function globeShot(){ // takımuydunun üstünden, gündüz tarafından bakan sabit kadraj; sahne durumu geri yüklenir
