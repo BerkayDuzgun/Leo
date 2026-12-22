@@ -435,6 +435,44 @@ fleetAdd({y30:['Yaogan-30 (üçlü uydu)','Yaogan-30 (triplet satellite)',.5,500
 FLEET_N.unshift([/^YAOGAN-30 \d/,'y30'],[/^QPS-SAR-\d/,'qpss'],[/^CAPELLA-\d/,'capl'],[/^PELICAN-\d/,'pelc']);
 // Hesap eski kütlelerle kalır: y30 yao ile, qpss ve capl umb ile, pelc skys ile. Yayımlanmış ya da izleyici kütleleri FLEET girdilerinde.
 Object.assign(KIND_M,{y30:KIND_M.yao,qpss:KIND_M.umb,capl:KIND_M.umb,pelc:KIND_M.skys});
+/* ---- Sıradaki ortak-model grupları: TEVEL2, Sateliot, HERMES Pathfinder (hesaptaki kütle değişmez) ----
+   TEVEL2: Tel Aviv Üniversitesi Yeni Uzay Merkezi (space.tau.ac.il/Tevel2): lise öğrencilerinin yaptığı dokuz 1U küp uydu, 10 × 10 × 11,3 cm;
+     Soreq Nükleer Araştırma Merkezi'nin radyasyon ölçeri ve amatör telsiz FM aktarıcısı (145,970 MHz çıkış, 436,400 MHz iniş). Kütle yayımlanmadı (1U ~1,3 kg).
+   Sateliot: Satnews (2 Eki 2026, "Sateliot launches five Alén Space-built CubeSats"): 6U, 20 × 10 × 35 cm, 10 kg; Space.skyrocket.de "Sateliot 1, ..., 4":
+     Alén Space yapımı 6U, güneş hücreleri ve batarya, 7,4 kg. 5G (NB-IoT) cihazlara doğrudan bağlanır. Açılır panel ya da anten ölçüsü yayımlanmadı: gövde çizilir.
+   HERMES Pathfinder: Fiore vd., arXiv 2409.00989: 3U (10 × 10 × 30 cm gövde), açılır güneş panelleri; üst birimde X ve gama ışını dedektörü,
+     yüzleri beyaz boyalı, hücresiz; UHF/VHF anten alt yüzde (−Z), S bant yama antenleri +Y, GPS ve Iridium antenleri +X alt birimde. Space.skyrocket.de "HERMES-SP": 5 kg.
+     Panel ölçüsü yayımlanmadı: kanat başına iki 3U panel çizilir. HERMES-01 (HRM-01) ayrı bir uydudur, ortak modelde kalır. */
+function cubeFrame(g,X,Y,Z,nU){for(const a of [-1,1])for(const e of [-1,1])part(g,cbox(.009,.009,Z*1.03,.001),'alu',a*X/2,e*Y/2,0);
+  for(let k=0;k<=nU;k++){const z=(k/nU-.5)*Z;for(const a of [-1,1]){part(g,box(X,.004,.004),'alu',0,a*Y/2,z);part(g,box(.004,Y,.004),'alu',a*X/2,0,z)}}}
+function tapeAnts(f,r,L,mk='gold'){around(4,(c,s,a,i)=>rod(f,[c*r,s*r,.004],[c*(r+(i%2?L*.35:L)),s*(r+(i%2?L*.35:L)),.012],.0013,mk,5),PI/4);const d=(r+L*.5)*Math.SQRT1_2;return [d,d,.008]} // uzun şeritlerden birinin ortası (etiket yeri)
+function tev2(g){const X=.1,Y=.1,Z=.113;bodyBox(g,X,Y,Z,['cell','cell','cell','cell','pcb','pcb'],0,0,0,.04);cubeFrame(g,X,Y,Z,1);
+  mark(g,X/2+.002,0,0,'Gövdeye yapışık güneş hücreleri','Body-mounted solar cells','Açılan güneş kanadı yok; gövdenin dış yüzleri güneş hücreleriyle kaplıdır.','No solar wings unfold: the outer faces of the body are covered in solar cells.');
+  {const f=grp(g,0,0,Z/2);part(f,box(.09,.09,.004),'pcb',0,0,.002);mark(f,...tapeAnts(f,.04,.48),'Şerit antenler (UHF/VHF)','Tape antennas (UHF/VHF)','Şerit metre gibi sarılı fırlatılır, yörüngede kendiliğinden açılır.','Launched coiled like a tape measure; they spring out in orbit.')}
+  {const f=grp(g,0,0,-Z/2,0,PI,0);part(f,box(.09,.09,.004),'pcb',0,0,.002);part(f,cbox(.03,.03,.008,.002),'alu',0,0,.008);part(f,box(.016,.016,.002),'blk',0,0,.013);sunSen(f,.03,.03,.012);
+    mark(f,0,0,.014,'Radyasyon ölçeri','Radiation sensor','Soreq Nükleer Araştırma Merkezi yaptı; yörüngede elektroniği bozan yüksek enerjili parçacıkları sayar. Dokuz uyduyu dokuz okulun öğrencileri kurdu.','Built by the Soreq Nuclear Research Center; counts the high-energy particles that upset electronics in orbit. Students from nine schools built the nine satellites.')}
+  const q=inner(g);for(let i=0;i<5;i++)part(q,box(.085,.085,.002),'pcb',0,0,-.04+i*.018);battery(grp(q,0,0,.03),.2,2,2)}
+function stl6(g){const X=.2,Y=.1,Z=.35;bodyBox(g,X,Y,Z,['cell','cell','cell','alu','pcb','pcb'],0,0,0,.04);cubeFrame(g,X,Y,Z,3);
+  mark(g,X/2+.002,0,.06,'Güneş hücreleri','Solar cells','Güç güneş hücreleri ve bataryadan gelir; gövde 20 × 10 × 35 cm.','Power comes from solar cells and batteries; the body measures 20 × 10 × 35 cm.');
+  {const f=face(g,'ny',X,Y,Z);for(let i=0;i<2;i++)for(let j=0;j<3;j++)patchAnt(f,(i-.5)*.09,(j-1)*.1,.07);
+    mark(f,.045,0,.012,'5G IoT anteni','5G IoT antenna','Yerdeki sıradan 5G (NB-IoT) cihazlarını doğrudan uyduya bağlar; mesajlar sonraki yer istasyonuna taşınır.','Links ordinary 5G (NB-IoT) devices on the ground straight to the satellite; messages are carried on to the next ground station.')}
+  {const f=grp(g,0,0,-Z/2,0,PI,0);part(f,box(.19,.09,.004),'pcb',0,0,.002);mark(f,...tapeAnts(f,.05,.3),'Şerit antenler (UHF/VHF)','Tape antennas (UHF/VHF)','Şerit metre gibi sarılı fırlatılır, yörüngede kendiliğinden açılır.','Launched coiled like a tape measure; they spring out in orbit.')}
+  {const f=grp(g,0,0,Z/2);part(f,box(.19,.09,.004),'pcb',0,0,.002);sunSen(f,.06,0,.014);gnss(f,-.05,0,.05)}
+  const q=inner(g);for(let i=0;i<9;i++)part(q,box(.18,.085,.002),'pcb',0,0,-.15+i*.03);battery(grp(q,0,0,.13),.3,3,2)}
+function hrm3(g){const X=.1,Y=.1,Z=.34;bodyBox(g,X,Y,Z,['cell','cell','cell','cell','white','pcb'],0,0,0,.04);cubeFrame(g,X,Y,Z,3);
+  for(const [x,y,w,h] of [[X/2,0,.002,Y],[-X/2,0,.002,Y],[0,Y/2,X,.002],[0,-Y/2,X,.002]])part(g,box(w+.001,h+.001,Z/3-.004),'white',x,y,Z/3); // üst birim: hücresiz, beyaz boya
+  {const f=grp(g,0,0,Z/2);part(f,box(.09,.09,.004),'white',0,0,.002);for(let i=0;i<5;i++)for(let j=0;j<4;j++)part(f,box(.014,.017,.003),'blk',(i-2)*.016,(j-1.5)*.019,.005);
+    mark(f,0,0,.008,'X ve gama ışını dedektörü','X-ray and gamma-ray detector','Silisyum sürüklenme dedektörleri sintilatör kristallerini okur; gama ışını patlamalarını mikrosaniyeden kısa sürede zamanlar. Altı uydu birlikte kaynağın yerini bulur.','Silicon drift detectors read out scintillator crystals and time gamma-ray bursts to better than a microsecond. Six satellites together find where a burst came from.')}
+  {const f=face(g,'py',X,Y,Z);patchAnt(f,0,0,.06);patchAnt(f,0,-.1,.06)}
+  {const f=grp(g,0,0,-Z/2,0,PI,0);part(f,box(.09,.09,.004),'pcb',0,0,.002);mark(f,...tapeAnts(f,.04,.4),'Şerit antenler (UHF/VHF)','Tape antennas (UHF/VHF)','Şerit metre gibi sarılı fırlatılır, yörüngede kendiliğinden açılır.','Launched coiled like a tape measure; they spring out in orbit.')}
+  for(const s of [-1,1]){const W=grp(g,s*.052,.05,0);W.userData.wing=true;for(let i=0;i<2;i++){solarPanel(W,.06,s*(.053+i*.102),0,0,.1,.32,.002,'pcb');for(const z of [-.12,.12])part(W,cyl(.0025,.0025,.02,10),'ti',s*(.001+i*.102),0,z,HP,0,0)}
+    if(s>0)mark(W,.16,.002,.05,'Açılır güneş panelleri','Deployable solar panels','Fırlatmada gövdenin yanına katlıdır; ayrıldıktan sonra yaylarla açılır.','Folded against the sides for launch; springs open them after release.')}
+  const q=inner(g);for(let i=0;i<10;i++)part(q,box(.085,.085,.002),'pcb',0,0,-.16+i*.02);part(q,cbox(.085,.085,.08,.004),'white',0,0,.12);battery(grp(q,0,0,.04),.2,2,2)}
+fleetAdd({tev2:['TEVEL2 (öğrenci yapımı 1U küp uydu)','TEVEL2 (student-built 1U CubeSat)',.11,1.3,g=>tev2(g)],stl6:['Sateliot (5G IoT için 6U küp uydu)','Sateliot (5G IoT 6U CubeSat)',.35,10,g=>stl6(g)],
+  hrm3:['HERMES Pathfinder (gama ışını patlaması avcısı 3U küp uydu)','HERMES Pathfinder (gamma-ray burst 3U CubeSat)',.34,5,g=>hrm3(g)]});
+FLEET_N.unshift([/^TEVEL2-\d$/,'tev2'],[/^SATELIOT_\d+$/,'stl6'],[/^HERMES-[1-6]$/,'hrm3']);
+// Hesap eski kütlelerle kalır: tev2 ve stl6 cube ile, hrm3 micro ile. Yayımlanmış ya da tahmini kütleler FLEET girdilerinde.
+Object.assign(KIND_M,{tev2:KIND_M.cube,stl6:KIND_M.cube,hrm3:KIND_M.micro});
 /* ---- Yayımlanmış kütleler: yalnız Risk adımındaki "Yayımlanmış kütle ve boyutları kullan" açıkken (S.env.pubm, conj.js massOf) ----
    Kapalıyken hesap yukarıdaki eski KIND_M değerleriyle kalır. Yalnız kaynağı olan tipler; tahmin olanlar (sdtc, gwdg, rodn) ve genel tipler (eo, com, cube…) eski değerde.
    Ayrıntılı kaynaklar yukarıdaki model açıklamalarında; burada kısaca: */
@@ -454,6 +492,7 @@ const PUB_M={
   jl1:42,     // Jilin-1 Gaofen 03: Gunter's Space Page "Jilin-1 Gaofen 03A"
   cnsp:160,   // CentiSpace-1: KeepTrack profilleri
   bro6:10,    // Unseenlabs BRO (6U): Space.skyrocket.de "BRO 1…11"
+  stl6:10,hrm3:5, // Sateliot: Satnews (2026); HERMES Pathfinder: Space.skyrocket.de "HERMES-SP" (TEVEL2 kütlesi yayımlanmadı, eski kütlede)
   qpss:100,capl:180,pelc:200, // QPS-SAR, Capella Acadia, Pelican: kaynaklar yukarıdaki model açıklamalarında (Yaogan-30 doğrulanmadı, eski kütlede)
   // Roket kademeleri, kuru kütle (GCAT stages, J. McDowell)
   cz4:1000,ps4:920,peg:126,scout:30,ius1:1115,ius2:1005,briz:1700,blkl:1000,rok2:2000,

@@ -106,10 +106,14 @@ varying vec3 vN;varying vec3 vW;void main(){vN=normalize(mat3(modelMatrix)*norma
 uniform vec3 sun;varying vec3 vN;varying vec3 vW;void main(){
 #include <logdepthbuf_fragment>
 vec3 v=normalize(vW-cameraPosition),q=cameraPosition-v*dot(cameraPosition,v),s=normalize(sun); // q: ışının Dünya merkezine en yakın noktası
-float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},e=exp(-h*4.2)*(1.-smoothstep(.55,1.,h)),d=dot(normalize(q),s),l=.06+.94*smoothstep(-.22,.3,d);
-// Rayleigh: gün batımı kuşağında ışık havada uzun yol alır, mavisi saçılıp gider; alt katman kızıl kalır. Mie: Güneş'e doğru bakınca kenar parlar
-float tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.38,d))*exp(-h*2.5),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
-vec3 c=mix(mix(vec3(.16,.42,1.),vec3(.62,.84,1.),exp(-h*9.)),vec3(1.,.4,.14),tw*.85),A=c*e*l*1.15*ph*e*l;
+float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},d=dot(normalize(q),s),th=asin(clamp(-d,0.,1.)); // h: 0 yer, 1 ≈ 115 km; d: teğet noktasında Güneş'in yüksekliği
+// Güneş battıktan sonra Dünya'nın gölgesi havada yükselir (yükseklik ≈ R·θ²/2): alt katman kararır, üstteki mavi bir süre daha aydınlık kalır
+float l=smoothstep(-.05,.05,h-27.7*th*th)*mix(.3,1.,smoothstep(-.06,.2,d))*(1.-smoothstep(.62,1.,h));
+// Rayleigh: alttaki yoğun hava beyazımsı mavi, yukarı çıktıkça koyu maviye ve karaya söner. Gün batımı kuşağında ışık havada uzun yol alır,
+// mavisi saçılıp gider; alt katman turuncu-kızıl kalır, üstü mavi. Mie: Güneş'e doğru bakınca kenar parlar
+float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d)),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
+vec3 A=(mix(vec3(.5,.78,1.),vec3(1.,.42,.12),tw*.9)*lo+mix(vec3(.08,.3,1.),vec3(.35,.3,.75),tw*.5)*hi*.6)*l*ph;
+A=1.-exp(-A*1.5); // yumuşak doyma: kenar beyaz bir çizgiye dönüşmez
 A+=vec3(.25,.7,.38)*exp(-pow((h-.8)/.07,2.))*.05*(1.-smoothstep(-.12,.08,d)); // gece hava ışıması: ~95 km'de ince yeşil çizgi (oksijen, 557,7 nm)
 gl_FragColor=vec4(A,1.);}`}));
   scene.add(G.atmo);

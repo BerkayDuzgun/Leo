@@ -4,6 +4,7 @@
 
 ### Added
 
+- TEVEL2 (9 objects), Sateliot (9) and the HERMES Pathfinder gamma-ray burst CubeSats (6) have their own models at published sizes (1U 10 × 10 × 11.3 cm, 6U 20 × 10 × 35 cm, 3U with fold-out panels and a white detector unit) instead of the shared CubeSat and microsatellite models. Their collision masses stay on the old values unless published masses are switched on.
 - Risk step: a new **Use published masses and sizes** option, off by default. When on, the collision and risk figures use published masses for satellite and rocket-stage types that have a source (for example Starlink V1.5 303 kg instead of 500 kg, TÜRKSAT 5A 3,500 kg instead of 4,500 kg), the offline sample objects get their real classes (Hubble is no longer a 100 kg microsatellite, rocket bodies are no longer 2 kg debris) and satellites up to 32 kg are sized from their CubeSat (U) dimensions, which cuts a 1U CubeSat's own cross-section to about a third. While it is off every number, saved project and shared link stays exactly as before.
 - The site can also be published on Cloudflare Workers (`wrangler.jsonc`), with the same security headers as on Vercel. `SITE_URL` sets the address the page and sitemap point at.
 - Without propulsion, the de-orbit card adds the lifetime left at the end of the mission, counting the descent during the mission, or warns that the satellite re-enters before the mission ends. The existing figure and the score are unchanged.
@@ -31,6 +32,9 @@
 
 ### Fixed
 
+- ISS model: the six main ammonia radiators now have eight panels each at the published 23.3 × 3.4 m (they had six panels and were about 19 m long), and the four photovoltaic radiators (13.6 × 3.12 m, seven panels) beside the solar-wing pairs, which were missing, are added (NASA ISS ATCS overview). TÜRKSAT 5A/5B: solar-array span from 25 m to the published 34 m.
+- Globe: the day–night line on the Earth is no longer a wide grey band. Sunlight now fades with the Sun's height and turns orange-red near the horizon (on the ground and on the clouds, single image and close-up map tiles alike), and the night side stays dark instead of a grey-blue haze.
+- Globe: the air at the Earth's edge is a soft blue band that fades into space instead of a thin white line; after sunset the Earth's shadow rises through it, so the upper air stays blue above the dark ground as in photos from the space station.
 - “Highest rate with 3 dB margin” is limited by a typical bandwidth for the band and 4 bit/s/Hz, with a note stating the assumption; a 4 kg S-band CubeSat showed 2,348 Mbps. Scores, daily volume and the data budget are unchanged.
 - Very small attitude torques and wheel momenta of CubeSats are shown in nN·m and mN·m·s instead of 0.0.
 - The ISS has its real layout: Columbus on the starboard side, Kibō on the port side, Unity, Tranquility and the Cupola, a truss of about 110 m and eight roll-out arrays (iROSA). Hubble has its published 4.2 m diameter and arrays; the Tiangong module lengths and the GPS IIF size follow published figures.

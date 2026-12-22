@@ -710,6 +710,19 @@ test('model: Yaogan-30, QPS-SAR, Capella Acadia ve Pelican kendi modellerine dü
   assert.deepEqual(Object.keys(old).map(n => FL.FLEET[n][3]), [500, 100, 180, 200], 'yayımlanmış ya da izleyici kütleleri');
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
 });
+test('model: TEVEL2, Sateliot ve HERMES Pathfinder kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = (n, id = '1') => FL.otherKind({ n, cls: 'a', id }), m = (n, id) => FL.massOf({ n, cls: 'a', id });
+  const want = { 'TEVEL2-1': 'tev2', 'TEVEL2-9': 'tev2', 'SATELIOT_1': 'stl6', 'SATELIOT_12': 'stl6', 'HERMES-1': 'hrm3', 'HERMES-6': 'hrm3' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.notEqual(k('HERMES-01 (HRM-01)'), 'hrm3', 'HRM-01 ayrı uydu'); assert.notEqual(k('TEVEL-1'), 'tev2', 'ilk Tevel kuşağı');
+  const old = { tev2: 'cube', stl6: 'cube', hrm3: 'micro' };
+  for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }
+  // katalogdaki gerçek NORAD numaralarıyla: eskiden hepsi aynı genel tipe düşüyordu (cube 5 kg, micro 100 kg)
+  assert.deepEqual([m('TEVEL2-4', '63213'), m('SATELIOT_2', '60534'), m('SATELIOT_6', '100888'), m('HERMES-1', '63242'), m('HERMES-3', '63835')], [5, 5, 5, 100, 100]);
+  assert.deepEqual(Object.keys(old).map(n => FL.FLEET[n][3]), [1.3, 10, 5], 'tahmini ya da yayımlanmış kütleler');
+  assert.deepEqual([FL.PUB_M.tev2, FL.PUB_M.stl6, FL.PUB_M.hrm3], [undefined, 10, 5]);
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
 test('model: kademe ölçüleri yayımlanmış çaplarla aynı (GCAT stages tablosu)', () => {
   // b = KIND_B: kademe çapı (m). Boy ve üçgen sayısı tarayıcı testinde ölçülür.
   for (const [n, d] of Object.entries({ cz4: 2.9, ps4: 2.0, peg: 0.97, scout: 0.48, ius1: 2.3, ius2: 2.9, briz: 2.5, blkl: 2.4 })) near(FL.KIND_B[n], d, 0.03, n);

@@ -56,6 +56,7 @@ const skyLines=(list,k,r,f)=>{const p=[];for(const l of list){let x=0,y=0,a=null
 const CLOUD_FRAG=`${DEPTH_F}
 uniform sampler2D cT,dayT;uniform vec3 sunL,camL;uniform float op,near;uniform vec2 res;varying vec2 vUv;varying vec3 vP;
 ${SPC_NOISE}
+${SUN_T}
 float mn(vec3 c){return min(c.r,min(c.g,c.b));}
 vec3 soft(vec2 u){vec2 p=u*res-.5,f=fract(p);p-=f;vec2 f2=f*f,f3=f2*f,a=(1.-f)*(1.-f)*(1.-f)/6.,b=(4.-6.*f2+3.*f3)/6.,c=(1.+3.*f+3.*f2-3.*f3)/6.,d=f3/6.,g=a+b,h=c+d,q=(p-.5+b/g)/res,r=(p+1.5+d/h)/res;
 return (texture2D(cT,q).rgb*g.x+texture2D(cT,vec2(r.x,q.y)).rgb*h.x)*g.y+(texture2D(cT,vec2(q.x,r.y)).rgb*g.x+texture2D(cT,r).rgb*h.x)*h.y;} // kübik örnekleme: yakında kare kare görünmesin
@@ -66,8 +67,8 @@ vec3 n=normalize(vP),s=normalize(sunL),v=normalize(camL-vP);float d=dot(n,s),cl=
 vec3 e=normalize(vec3(n.z,0.,-n.x)),no=cross(n,e);float h=.0035/max(d,.25);vec2 off=vec2(dot(s,e)*h/(cl*6.2832),dot(s,no)*h/3.1416);
 float a=dens(vUv),b=dens(vUv+off),sm=smoothstep(.006,.034,min(vUv.x,1.-vUv.x)+.012*(vn(vUv*vec2(1.,70.))-.5));a*=sm;b*=sm; // günün başladığı meridyende görüntü eksik: yumuşak geçiş
 if(near>0.){vec2 w=vUv*vec2(2.,1.)*380.;float f=fbm(w+2.2*fbm(w*.6))*.6+fbm(w*7.)*.4-.48;a=clamp(a+f*near*2.8*a*(1.2-a),0.,1.);}
-float k=smoothstep(-.1,.2,d),lit=(.3+.78*max(d,0.))*(1.-.38*clamp(b-a*.35,0.,1.));
-vec3 c=vec3(lit);c=mix(c,c*vec3(1.14,.8,.6),(1.-smoothstep(.02,.34,d))*.7);c=mix(vec3(.012,.016,.028),c,k);
+float dc=d+.03,k=smoothstep(-.12,.06,d); // bulut tepesi yerden yüksektir: Güneş'i biraz daha uzun görür
+vec3 c=(1.05*pow(max(dc,0.),.75)*sunT(dc)+vec3(.55,.7,1.)*.08*smoothstep(-.2,.3,d))*(1.-.38*clamp(b-a*.35,0.,1.));c=mix(vec3(.012,.016,.028),c,k); // yerle aynı ışık (tiles.js → EARTH_LIT)
 float A=a*mix(.45,.94,k),sh=b*.42*k*(1.-A),o=A+sh;
 gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(.02,.22,dot(n,v)));
 #include <colorspace_fragment>
