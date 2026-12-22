@@ -4150,4 +4150,13 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"IoT-antenni",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Kuulee lyhyitä viestejä eläimiin, veneisiin ja antureihin kiinnitetyistä pienistä lähettimistä kaikkialla maapallolla.",
 "Fixed solar wings (6 panels)":"Kiinteät aurinkosiivet (6 paneelia)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Avautuvat kerran, noin puoli tuntia irtoamisen jälkeen, ja pysyvät sitten paikallaan."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Avautuvat kerran, noin puoli tuntia irtoamisen jälkeen, ja pysyvät sitten paikallaan.",
+"StriX radar microsatellite":"StriX-tutkamikrosatelliitti",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (navigoinnin täydennyssatelliitti)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (laivoja seuraava 6U-kuutiosatelliitti)",
+"Slot-array radar antenna (7 panels)":"Rakoryhmätutka-antenni (7 paneelia)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Seitsemän paneelia avautuu noin 5 metrin mittaiseksi; tutka näkee pilvien läpi ja yöllä.",
+"Navigation augmentation antenna":"Navigoinnin täydennysantenni",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Lähettää lisänavigointisignaaleja, joiden avulla GPS- ja BeiDou-vastaanottimet määrittävät sijaintinsa nopeammin ja tarkemmin.",
+"Radio-signal sensing antennas":"Radiosignaalien havaintoantennit",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä."};

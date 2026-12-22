@@ -358,3 +358,33 @@ fleetAdd({gwdg:['Guowang (Çin uydu interneti)','Guowang (China SatNet)',1.5,750
 FLEET_N.unshift([/^HULIANWANG DIGUI/,'gwdg'],[/^ICEYE/,'icex'],[/^GEESAT/,'gee1'],[/^KINEIS/,'kins']);
 // Hesap eski kütlelerle kalır: gwdg qian ile, icex icey ile, gee1 gees ile, kins hawk ile. Yayımlanmış ya da tahmini kütleler FLEET girdilerinde.
 Object.assign(KIND_M,{gwdg:KIND_M.qian,icex:KIND_M.icey,gee1:KIND_M.gees,kins:KIND_M.hawk});
+
+/* ---- Sıradaki kalabalık ortak-model grupları: StriX, CentiSpace, Unseenlabs BRO (hesaptaki kütle değişmez) ----
+   StriX: Synspective uydu sayfası (synspective.com/satellite/satellite-strix): 100 kg sınıfı; anten açılmadan 0,8 × 1,0 × 0,8 m, açılınca 5,0 × 1,0 × 0,8 m;
+     anten yedi bağımsız panelli paralel plakalı yarık dizisi. eoPortal "Synspective": anten 4,9 × 0,7 m.
+   CentiSpace-1: KeepTrack profilleri (ör. S10, 62579): ~1 m boy, ~0,5 m kesit, iki güneş kanadıyla ~2 m açıklık, 160 kg; L bandında konum iyileştirme yayını.
+   BRO (Unseenlabs): Space.skyrocket.de "BRO 1…11" ve KeepTrack: GomSpace 6U küp uydu, 0,3 m boy, ~10 kg, itici yok. 6U zarfı CubeSat tasarım belgesinden: 100 × 226 × 366 mm. */
+function strx(g){const W=.8,H=.9,D=.7;bodyBox(g,W,H,D,['foilK','foilK','cell','dark','foilG','foilG'],0,.05,0,.03);
+  {const f=face(g,'ny',W,H,D);const q=sarArr(f,0,0,4.9,.7,7,1,.05);mark(q,1.4,0,.055,'Yarık dizili radar anteni (7 panel)','Slot-array radar antenna (7 panels)','Yedi panel açılınca yaklaşık 5 m olur; bulutun ve gecenin ardını görür.','Seven panels unfold to about 5 m; the radar sees through cloud and at night.')}
+  {const f=face(g,'py',W,H,D);cellPlate(f,0,-.04,.72,.56,.012);patchAnt(f,.25,.29,.09);gnss(f,-.25,.29,.1)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),1,2,'foilK',.015,d==='px'?73:75);quilts(face(g,'nz',W,H,D),1,2,'foilG',.015,77);
+  {const q=starTracker(g,.4,.2,H/2+.05,.18,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.55,{y:.05})}
+function cnsp(g){const W=.5,H=.5,D=1;bodyBox(g,W,H,D,['foilG','foilG','foilK','white','foilK','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);part(f,cyl(.14,.16,.04,32),'alu',0,.15,.02,HP,0,0);part(f,cyl(.1,.12,.22,32),'white',0,.15,.15,HP,0,0);part(f,cyl(.12,.1,.03,32),'white',0,.15,.275,HP,0,0);
+    mark(f,0,.15,.29,'Seyir iyileştirme anteni','Navigation augmentation antenna','GPS ve BeiDou alıcılarının konumunu daha çabuk ve daha kesin bulmasına yarayan ek seyir sinyalleri yayar.','Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.');
+    patchAnt(f,.13,-.3,.1);patchAnt(f,-.13,-.3,.1)}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,79);gnss(f,0,.32,.12)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),2,1,'foilG',.012,d==='px'?81:83);
+  {const q=starTracker(g,.4,-.12,H/2,-.3,-.4,-.4);stMark(q,.04,.116,0)}
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,1,.5,.85,.6);innards(g,W,H,D,.45)}
+function bro6(g){const W=.226,H=.1,D=.366;bodyBox(g,W,H,D,['cell','cell','cell','alu','foilK','foilK'],0,0,0,.04);
+  {const f=face(g,'ny',W,H,D);part(f,cbox(.2,.2,.012,.004),'pcb',0,.06,.006);for(const i of [-1,1])for(const j of [-1,1])part(f,box(.07,.07,.006),'gold',i*.05,.06+j*.05,.015);
+    mark(f,.05,.11,.018,'Radyo sinyali algılayıcı antenleri','Radio-signal sensing antennas','Gemilerin yaydığı radyo sinyallerini dinleyerek yerlerini belirler; verici kapalı “karanlık” gemileri de bulur.','Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.');
+    patchAnt(f,0,-.11,.06)}
+  for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilK',.008,d==='pz'?85:87);
+  {const f=face(g,'pz',W,H,D);around(2,(c,s)=>rod(f,[c*.06,0,.005],[c*.17,0,.005],.002,'ti',6))}innards(g,W,H,D,.2,{prop:'none'})}
+fleetAdd({strx:['StriX radar mikro uydusu','StriX radar microsatellite',.8,100,g=>strx(g)],cnsp:['CentiSpace (seyir iyileştirme uydusu)','CentiSpace (navigation augmentation satellite)',.8,160,g=>cnsp(g)],
+  bro6:['Unseenlabs BRO (gemi izleyen 6U küp uydu)','Unseenlabs BRO (ship-tracking 6U CubeSat)',.3,10,g=>bro6(g)]});
+FLEET_N.unshift([/^STRIX/,'strx'],[/^CENTISPACE/,'cnsp'],[/^BRO-/,'bro6']);
+// Hesap eski kütlelerle kalır: strx icey ile, cnsp gees ile, bro6 hawk ile. Yayımlanmış kütleler FLEET girdilerinde.
+Object.assign(KIND_M,{strx:KIND_M.icey,cnsp:KIND_M.gees,bro6:KIND_M.hawk});

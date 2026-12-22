@@ -4132,4 +4132,13 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"Antena IoT",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Escucha mensajes cortos de pequeñas balizas en animales, barcos y sensores de todo el planeta.",
 "Fixed solar wings (6 panels)":"Alas solares fijas (6 paneles)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Se despliegan una sola vez, unos treinta minutos después de la separación, y luego quedan fijas."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se despliegan una sola vez, unos treinta minutos después de la separación, y luego quedan fijas.",
+"StriX radar microsatellite":"Microsatélite radar StriX",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (satélite de aumentación de navegación)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (CubeSat 6U de seguimiento de barcos)",
+"Slot-array radar antenna (7 panels)":"Antena radar de ranuras (7 paneles)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Siete paneles se despliegan hasta unos 5 m; el radar ve a través de las nubes y de noche.",
+"Navigation augmentation antenna":"Antena de aumentación de navegación",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Emite señales de navegación adicionales que ayudan a los receptores GPS y BeiDou a fijar su posición más rápido y con más precisión.",
+"Radio-signal sensing antennas":"Antenas de detección de radio",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado."};

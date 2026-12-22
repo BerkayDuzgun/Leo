@@ -451,6 +451,8 @@ table.soc td{vertical-align:middle}table.soc :is(th,td):nth-child(2){text-align:
 @media(pointer:coarse) and (max-width:560px){.gl-hud.kess{top:auto;bottom:84px}}
 /* Yan yana karşılaştırma, uydunun gözü, afet canlandırması, derin uzay turu */
 .gl-side{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.gl-side span{position:absolute;left:0;top:0;background:rgba(13,20,32,.82);border:1px solid rgba(148,161,185,.35);border-radius:5px;padding:4px 9px;font:500 12.5px var(--body);color:#c3cce0;white-space:nowrap}.gl-side b{display:block;color:#fff;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis}.gl-side .s1{border-color:#ff7a4d;color:#ffb08f}.gl-side .s1 b{display:inline;margin-right:6px;color:#ffb08f}
+/* yan yana yazısında uzun ad ("Internationale Raumstation", "Kansainvälinen avaruusasema") kesilmez, satır kırar; konumu ölçülen boyuta göre seçilir */
+.gl-side span:not(.s1) b{white-space:normal;text-overflow:clip;overflow-wrap:break-word}
 .gl-pan{position:absolute;left:12px;top:12px;width:320px;max-width:calc(100% - 24px);background:rgba(9,14,24,.9);border:1px solid rgba(148,161,185,.35);border-radius:8px;padding:10px 12px;z-index:3;font-size:13px;animation:gin .3s var(--ease)}.gl-pan>small{color:#ffb08f}.gl-pan .row{gap:6px;flex-wrap:wrap;margin-top:10px}
 .gl-pan canvas{width:100%;height:auto;aspect-ratio:2;border-radius:5px;margin:7px 0 4px;touch-action:auto}.gl-pan dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px}.gl-pan dt{color:#94a1b9}.gl-pan dd{text-align:right;font-variant-numeric:tabular-nums}
 .gl-qk ol{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:3px}.gl-qk li{display:flex;justify-content:space-between;gap:10px;color:#94a1b9}.gl-qk li.on{color:#fff}.gl-qk li::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid #94a1b9;align-self:center}.gl-qk li.on::before{background:#7fe3a1;border-color:#7fe3a1}.gl-qk li b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}.gl-qk li{justify-content:flex-start}
@@ -4933,7 +4935,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','jl1','nusa','glob','sar','tsxr','icey','icex','umb','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','jl1','nusa','glob','sar','tsxr','icey','icex','strx','umb','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5914,6 +5916,36 @@ fleetAdd({gwdg:['Guowang (Çin uydu interneti)','Guowang (China SatNet)',1.5,750
 FLEET_N.unshift([/^HULIANWANG DIGUI/,'gwdg'],[/^ICEYE/,'icex'],[/^GEESAT/,'gee1'],[/^KINEIS/,'kins']);
 // Hesap eski kütlelerle kalır: gwdg qian ile, icex icey ile, gee1 gees ile, kins hawk ile. Yayımlanmış ya da tahmini kütleler FLEET girdilerinde.
 Object.assign(KIND_M,{gwdg:KIND_M.qian,icex:KIND_M.icey,gee1:KIND_M.gees,kins:KIND_M.hawk});
+
+/* ---- Sıradaki kalabalık ortak-model grupları: StriX, CentiSpace, Unseenlabs BRO (hesaptaki kütle değişmez) ----
+   StriX: Synspective uydu sayfası (synspective.com/satellite/satellite-strix): 100 kg sınıfı; anten açılmadan 0,8 × 1,0 × 0,8 m, açılınca 5,0 × 1,0 × 0,8 m;
+     anten yedi bağımsız panelli paralel plakalı yarık dizisi. eoPortal "Synspective": anten 4,9 × 0,7 m.
+   CentiSpace-1: KeepTrack profilleri (ör. S10, 62579): ~1 m boy, ~0,5 m kesit, iki güneş kanadıyla ~2 m açıklık, 160 kg; L bandında konum iyileştirme yayını.
+   BRO (Unseenlabs): Space.skyrocket.de "BRO 1…11" ve KeepTrack: GomSpace 6U küp uydu, 0,3 m boy, ~10 kg, itici yok. 6U zarfı CubeSat tasarım belgesinden: 100 × 226 × 366 mm. */
+function strx(g){const W=.8,H=.9,D=.7;bodyBox(g,W,H,D,['foilK','foilK','cell','dark','foilG','foilG'],0,.05,0,.03);
+  {const f=face(g,'ny',W,H,D);const q=sarArr(f,0,0,4.9,.7,7,1,.05);mark(q,1.4,0,.055,'Yarık dizili radar anteni (7 panel)','Slot-array radar antenna (7 panels)','Yedi panel açılınca yaklaşık 5 m olur; bulutun ve gecenin ardını görür.','Seven panels unfold to about 5 m; the radar sees through cloud and at night.')}
+  {const f=face(g,'py',W,H,D);cellPlate(f,0,-.04,.72,.56,.012);patchAnt(f,.25,.29,.09);gnss(f,-.25,.29,.1)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),1,2,'foilK',.015,d==='px'?73:75);quilts(face(g,'nz',W,H,D),1,2,'foilG',.015,77);
+  {const q=starTracker(g,.4,.2,H/2+.05,.18,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.55,{y:.05})}
+function cnsp(g){const W=.5,H=.5,D=1;bodyBox(g,W,H,D,['foilG','foilG','foilK','white','foilK','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);part(f,cyl(.14,.16,.04,32),'alu',0,.15,.02,HP,0,0);part(f,cyl(.1,.12,.22,32),'white',0,.15,.15,HP,0,0);part(f,cyl(.12,.1,.03,32),'white',0,.15,.275,HP,0,0);
+    mark(f,0,.15,.29,'Seyir iyileştirme anteni','Navigation augmentation antenna','GPS ve BeiDou alıcılarının konumunu daha çabuk ve daha kesin bulmasına yarayan ek seyir sinyalleri yayar.','Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.');
+    patchAnt(f,.13,-.3,.1);patchAnt(f,-.13,-.3,.1)}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,79);gnss(f,0,.32,.12)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),2,1,'foilG',.012,d==='px'?81:83);
+  {const q=starTracker(g,.4,-.12,H/2,-.3,-.4,-.4);stMark(q,.04,.116,0)}
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,1,.5,.85,.6);innards(g,W,H,D,.45)}
+function bro6(g){const W=.226,H=.1,D=.366;bodyBox(g,W,H,D,['cell','cell','cell','alu','foilK','foilK'],0,0,0,.04);
+  {const f=face(g,'ny',W,H,D);part(f,cbox(.2,.2,.012,.004),'pcb',0,.06,.006);for(const i of [-1,1])for(const j of [-1,1])part(f,box(.07,.07,.006),'gold',i*.05,.06+j*.05,.015);
+    mark(f,.05,.11,.018,'Radyo sinyali algılayıcı antenleri','Radio-signal sensing antennas','Gemilerin yaydığı radyo sinyallerini dinleyerek yerlerini belirler; verici kapalı “karanlık” gemileri de bulur.','Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.');
+    patchAnt(f,0,-.11,.06)}
+  for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilK',.008,d==='pz'?85:87);
+  {const f=face(g,'pz',W,H,D);around(2,(c,s)=>rod(f,[c*.06,0,.005],[c*.17,0,.005],.002,'ti',6))}innards(g,W,H,D,.2,{prop:'none'})}
+fleetAdd({strx:['StriX radar mikro uydusu','StriX radar microsatellite',.8,100,g=>strx(g)],cnsp:['CentiSpace (seyir iyileştirme uydusu)','CentiSpace (navigation augmentation satellite)',.8,160,g=>cnsp(g)],
+  bro6:['Unseenlabs BRO (gemi izleyen 6U küp uydu)','Unseenlabs BRO (ship-tracking 6U CubeSat)',.3,10,g=>bro6(g)]});
+FLEET_N.unshift([/^STRIX/,'strx'],[/^CENTISPACE/,'cnsp'],[/^BRO-/,'bro6']);
+// Hesap eski kütlelerle kalır: strx icey ile, cnsp gees ile, bro6 hawk ile. Yayımlanmış kütleler FLEET girdilerinde.
+Object.assign(KIND_M,{strx:KIND_M.icey,cnsp:KIND_M.gees,bro6:KIND_M.hawk});
 </script>
 <script>
 'use strict';
@@ -12760,7 +12792,16 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"IoT-Antenne",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Empfängt kurze Nachrichten kleiner Sender an Tieren, Booten und Sensoren überall auf der Erde.",
 "Fixed solar wings (6 panels)":"Feste Solarflügel (6 Paneele)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Entfalten sich einmal, etwa eine halbe Stunde nach der Abtrennung, und bleiben dann fest."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Entfalten sich einmal, etwa eine halbe Stunde nach der Abtrennung, und bleiben dann fest.",
+"StriX radar microsatellite":"StriX-Radar-Mikrosatellit",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (Navigationsergänzungssatellit)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (6U-CubeSat zur Schiffsortung)",
+"Slot-array radar antenna (7 panels)":"Schlitz-Array-Radarantenne (7 Paneele)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Sieben Paneele entfalten sich auf etwa 5 m; das Radar sieht durch Wolken und bei Nacht.",
+"Navigation augmentation antenna":"Antenne für Navigationsergänzung",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Sendet zusätzliche Navigationssignale, mit denen GPS- und BeiDou-Empfänger ihre Position schneller und genauer bestimmen.",
+"Radio-signal sensing antennas":"Antennen zur Funksignalerfassung",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Hört die Funksignale von Schiffen ab und ortet sie, auch „dunkle“ Schiffe mit abgeschaltetem Transponder."};
 </script>
 <script>
 'use strict';
@@ -16897,7 +16938,16 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"Antena IoT",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Escucha mensajes cortos de pequeñas balizas en animales, barcos y sensores de todo el planeta.",
 "Fixed solar wings (6 panels)":"Alas solares fijas (6 paneles)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Se despliegan una sola vez, unos treinta minutos después de la separación, y luego quedan fijas."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se despliegan una sola vez, unos treinta minutos después de la separación, y luego quedan fijas.",
+"StriX radar microsatellite":"Microsatélite radar StriX",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (satélite de aumentación de navegación)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (CubeSat 6U de seguimiento de barcos)",
+"Slot-array radar antenna (7 panels)":"Antena radar de ranuras (7 paneles)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Siete paneles se despliegan hasta unos 5 m; el radar ve a través de las nubes y de noche.",
+"Navigation augmentation antenna":"Antena de aumentación de navegación",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Emite señales de navegación adicionales que ayudan a los receptores GPS y BeiDou a fijar su posición más rápido y con más precisión.",
+"Radio-signal sensing antennas":"Antenas de detección de radio",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado."};
 </script>
 <script>
 'use strict';
@@ -21052,7 +21102,16 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"IoT-antenni",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Kuulee lyhyitä viestejä eläimiin, veneisiin ja antureihin kiinnitetyistä pienistä lähettimistä kaikkialla maapallolla.",
 "Fixed solar wings (6 panels)":"Kiinteät aurinkosiivet (6 paneelia)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Avautuvat kerran, noin puoli tuntia irtoamisen jälkeen, ja pysyvät sitten paikallaan."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Avautuvat kerran, noin puoli tuntia irtoamisen jälkeen, ja pysyvät sitten paikallaan.",
+"StriX radar microsatellite":"StriX-tutkamikrosatelliitti",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (navigoinnin täydennyssatelliitti)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (laivoja seuraava 6U-kuutiosatelliitti)",
+"Slot-array radar antenna (7 panels)":"Rakoryhmätutka-antenni (7 paneelia)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Seitsemän paneelia avautuu noin 5 metrin mittaiseksi; tutka näkee pilvien läpi ja yöllä.",
+"Navigation augmentation antenna":"Navigoinnin täydennysantenni",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Lähettää lisänavigointisignaaleja, joiden avulla GPS- ja BeiDou-vastaanottimet määrittävät sijaintinsa nopeammin ja tarkemmin.",
+"Radio-signal sensing antennas":"Radiosignaalien havaintoantennit",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä."};
 </script>
 <script>
 'use strict';
@@ -25139,7 +25198,16 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"Antenne IoT",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Capte les messages courts de petites balises posées sur des animaux, des bateaux et des capteurs partout sur Terre.",
 "Fixed solar wings (6 panels)":"Ailes solaires fixes (6 panneaux)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Se déploient une seule fois, environ une demi-heure après la séparation, puis restent fixes."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se déploient une seule fois, environ une demi-heure après la séparation, puis restent fixes.",
+"StriX radar microsatellite":"Microsatellite radar StriX",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (satellite d’augmentation de navigation)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (CubeSat 6U de suivi des navires)",
+"Slot-array radar antenna (7 panels)":"Antenne radar à fentes (7 panneaux)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Sept panneaux se déploient sur environ 5 m ; le radar voit à travers les nuages et de nuit.",
+"Navigation augmentation antenna":"Antenne d’augmentation de navigation",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Diffuse des signaux de navigation supplémentaires qui aident les récepteurs GPS et BeiDou à se positionner plus vite et plus précisément.",
+"Radio-signal sensing antennas":"Antennes de détection radio",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Écoute les signaux radio émis par les navires pour les localiser, y compris les navires « sombres » au transpondeur éteint."};
 </script>
 <script>
 'use strict';
@@ -29269,7 +29337,16 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "IoT antenna":"Antena IoT",
 "Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Recebe mensagens curtas de pequenos transmissores em animais, barcos e sensores em qualquer lugar da Terra.",
 "Fixed solar wings (6 panels)":"Asas solares fixas (6 painéis)",
-"Unfold once, about half an hour after separation, and then stay fixed.":"Abrem uma única vez, cerca de meia hora após a separação, e depois ficam fixas."};
+"Unfold once, about half an hour after separation, and then stay fixed.":"Abrem uma única vez, cerca de meia hora após a separação, e depois ficam fixas.",
+"StriX radar microsatellite":"Microssatélite radar StriX",
+"CentiSpace (navigation augmentation satellite)":"CentiSpace (satélite de aumento de navegação)",
+"Unseenlabs BRO (ship-tracking 6U CubeSat)":"Unseenlabs BRO (CubeSat 6U de rastreio de navios)",
+"Slot-array radar antenna (7 panels)":"Antena radar de fendas (7 painéis)",
+"Seven panels unfold to about 5 m; the radar sees through cloud and at night.":"Sete painéis se abrem até cerca de 5 m; o radar enxerga através das nuvens e à noite.",
+"Navigation augmentation antenna":"Antena de aumento de navegação",
+"Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Transmite sinais de navegação extras que ajudam receptores GPS e BeiDou a fixar a posição mais rápido e com mais precisão.",
+"Radio-signal sensing antennas":"Antenas de detecção de rádio",
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escuta os sinais de rádio que os navios emitem para localizá-los, inclusive navios “escuros” com o transponder desligado."};
 </script>
 <script>
 'use strict';

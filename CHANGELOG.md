@@ -18,6 +18,7 @@
 - Well-known spacecraft checked against published figures: Tiangong now shows all six solar wings (Tianhe kept its own pair); Sentinel-1 has its 21 m span and a right-looking tilted radar; Chandra (19.5 m), Tianzhou (14.9 m) and ICESat-2 (10 m) have their published array spans; the Envisat array shows its 14 panels; Cargo Dragon has its own model without escape engines or windows. Aqua has its published 16.7 m span instead of the shared Earth-science model’s 12.6 m. Masses used in the calculations are unchanged.
 - CubeSats up to 32 kg are drawn at their standard size (1U to 16U, for example 3U at 10 × 10 × 34 cm) with rails, hinged panels and a payload that follows the mission (camera, patch antennas, radar panels or a dish); the close-up caption gives the U size. A star tracker is drawn only with standard or fine pointing, thrusters only when propulsion is chosen. The calculation still uses its own bus size.
 - Own models for four groups that shared a generic one: Guowang (China SatNet, 258 objects), ICEYE radar microsatellites with the 3.25 m X-band antenna, GeeSAT and Kinéis. Masses unchanged.
+- Own models for StriX radar satellites (4.9 m seven-panel antenna), CentiSpace navigation-augmentation satellites and Unseenlabs BRO ship-tracking CubeSats. Masses unchanged.
 
 ### Faster
 
@@ -59,6 +60,7 @@
 - Mir: the Shuttle docking module now sits at the outer end of Kristall, where STS-74 fitted it in 1995, instead of inside the core node. OSIRIS-REx and Psyche star trackers no longer touch the high-gain dish. The labelled Rokot vernier is one you can see from the side.
 - README and docs images that show 3D models were retaken with the current models (inspection, model gallery, deep space, phone, orbits, banner with 229 models).
 - Long model names in the inspection Model and Put beside menus are no longer cut off; the selected name wraps over two or three lines, on phones too.
+- Phone: in side by side, long craft names such as the International Space Station wrap instead of being cut off (German, Finnish, Turkish and others).
 
 ## 4.0.0 (December 2026)
 
