@@ -157,7 +157,7 @@ float d=max(dot(normalize(vN),sun),0.);gl_FragColor=vec4(mix(vec3(.4),texture2D(
   const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');tl.load(MOON_TEX,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const u=SPC.moon.material.uniforms;u.t.value=t;u.has.value=1},undefined,()=>{});
   tl.load(TEX+'earth-topology.png',t=>{t.wrapS=THREE.RepeatWrapping;const u=G.earthMat.uniforms;u.topoT.value=t;u.relief.value=1},undefined,()=>{});
   // Dünya katmanları
-  SPC.vt1=new THREE.DataTexture(new Uint8Array([255,255]),1,1,THREE.RGFormat);SPC.vt1.needsUpdate=true;
+  SPC.vt1=new THREE.DataTexture(new Uint8Array([255,255]),1,1,THREE.RGFormat);SPC.vt1.needsUpdate=true;SPC.vt1.userData.fixed=true; // kalıcı 'maske yok' dokusu: yer tutucu değil, bir şey gelmesi beklenmez
   SPC.cloud=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0018,192,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{cT:{value:null},vT:{value:SPC.vt1},dayT:G.earthMat.uniforms.dayT,sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},op:{value:0},near:{value:0},res:{value:new THREE.Vector2(4096,2048)}},
     vertexShader:`#include <common>
 ${DEPTH_V}
