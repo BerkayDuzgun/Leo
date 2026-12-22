@@ -30,16 +30,22 @@ console.log('saat: ' + new Date(PIN_T).toISOString());
 // Sayfadaki Date, PIN_T'den başlayıp gerçek hızla ilerler (canlandırmalar ve bekleme süreleri değişmez)
 const pinClock = T => { const D = Date, N = D.now.bind(D), off = T - N(); function P(...a) { if (!new.target) return new D(N() + off).toString(); return a.length ? new D(...a) : new D(N() + off); } P.prototype = D.prototype; Object.setPrototypeOf(P, D); P.now = () => N() + off; P.parse = D.parse; P.UTC = D.UTC; globalThis.Date = P; };
 // globe: 3B kütüphaneleri de iner; kapalıyken dış sunucuların hepsi engellenir
+// küre sayfaları GL.ready ile yetinmez: yük altında katalog küreye geç geçer (POP.objs o ana dek eski/boş kalır), konumları hesaplayan worker da kataloğu sonra yükler (POP.ok)
+const GLOBE_READY = 'GL.ready&&!!TLE&&!tleSt.busy&&glPopV===tleV&&POP.ok';
+// sabit süre yerine: inceleme kamerasının uçuşu bitip iki kare daha çizilene dek bekler (ölçü yazıları ve yan yana yazıları karede yerleşir)
+const SETTLE = () => { window.__settle = async (max = 30000) => { const t = performance.now(), f = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); do await f(); while (G.insp?.fly && performance.now() - t < max); await f(); }; };
 async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre } = {}) {
   const p = await b.newPage(), errs = [], reqs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
   await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
   if (process.env.LEO_CPU) await p.emulateCPUThrottling(+process.env.LEO_CPU); // yavaş makine (CI) benzetimi: LEO_CPU=4
-  await p.evaluateOnNewDocument(pinClock, PIN_T); if (pre) await p.evaluateOnNewDocument(pre);
+  await p.evaluateOnNewDocument(pinClock, PIN_T); if (globe) await p.evaluateOnNewDocument(SETTLE); if (pre) await p.evaluateOnNewDocument(pre);
   await p.setRequestInterception(true);
   p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   p.on('console', m => { if (/Content Security Policy/.test(m.text())) errs.push(m.text()); });
-  await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 }); p.errs = errs; p.reqs = reqs; return p;
+  await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 });
+  if (globe) await p.waitForFunction(GLOBE_READY, { timeout: 90000 });
+  p.errs = errs; p.reqs = reqs; return p;
 }
 const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
 const tests = {
@@ -107,26 +113,26 @@ const tests = {
       return [...sync, c.t === document.querySelector('#shareUrl').value && c.t.includes('#p='), w.location.href.slice(0, 5), w.closed]; });
     assert.deepEqual(o, [1, 1, true, 'blob:', false]); assert.deepEqual(p.errs, []); },
   '3B küre açılır, ok tuşları döndürür': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 45000 }); await p.focus('#glWrap canvas'); const c = () => p.evaluate(() => G.camera.position.x), a = await c(); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
+    const p = await page(b, { globe: true }); await p.focus('#glWrap canvas'); const c = () => p.evaluate(() => G.camera.position.x), a = await c(); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
     await p.waitForFunction(x => Math.abs(G.camera.position.x - x) > .5, { timeout: 30000 }, a); assert.ok(await p.evaluate(() => Object.keys(FLEET).length) > 190); assert.deepEqual(p.errs, []); },
   'küre: öne çıkarma, saat, yenilenen veri ve sıfırlanan ekran kartı': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready&&POP.ok&&POP.objs.length>1e4', { timeout: 60000 }); await p.evaluate(() => { document.querySelector('#glLayersBtn').click(); hlSet('star'); });
+    const p = await page(b, { globe: true }); assert.ok(await p.evaluate(() => POP.ok && POP.objs.length > 1e4)); await p.evaluate(() => { document.querySelector('#glLayersBtn').click(); hlSet('star'); });
     await p.waitForFunction('HL.on&&HL.idx.length>5000&&/Starlink/.test(document.querySelector("#glHl").innerText)', { timeout: 20000 }); await p.evaluate(() => document.querySelector('#glHl button').click()); assert.deepEqual(await p.evaluate(() => [HL.k, HL.pts.visible, POP.pts.a.material.opacity, document.querySelector('#glHl').hidden]), ['', false, .9, true]);
-    const T = await p.evaluate(() => { document.querySelector('#glClock').click(); const d = document.querySelector('#glDate'), t = new Date(TLE.epMed + 3 * 864e5).toISOString().slice(0, 16); d.value = t; return t; }); await p.keyboard.press('Enter'); await sleep(200); assert.equal(await p.evaluate(() => [new Date(CLK.t).toISOString().slice(0, 16), document.activeElement.id].join()), T + ',glClock');
+    const T = await p.evaluate(() => { document.querySelector('#glClock').click(); const d = document.querySelector('#glDate'), t = new Date(TLE.epMed + 3 * 864e5).toISOString().slice(0, 16); d.value = t; return t; }); await p.keyboard.press('Enter'); await p.waitForFunction(T => new Date(CLK.t).toISOString().slice(0, 16) === T && document.activeElement.id === 'glClock', { timeout: 10000 }, T).catch(() => {}); assert.equal(await p.evaluate(() => [new Date(CLK.t).toISOString().slice(0, 16), document.activeElement.id].join()), T + ',glClock');
     await p.evaluate(() => { const i = popFind(/^ISS/), id = POP.objs[i].id; eyeStart({ kind: 'pop', i }); tleSet(TLE.objs.filter(o => o.id !== id), { extra: TLE.extra, src: 'auto', t: Date.now() }); update(); }); await p.waitForFunction('!G.eye&&!G.sel', { timeout: 10000 }); // uydu veriden düşünce başka uydunun gözünden bakılmaz
-    const m = await p.evaluate(async () => { const x = G.renderer.getContext().getExtension('WEBGL_lose_context'), m0 = SPC.milky.material.uniforms.t.value, w = t => new Promise(r => setTimeout(r, t)); x.loseContext(); await w(300); x.restoreContext(); await w(800); return [G.renderer.getContext().isContextLost(), SPC.milky.material.uniforms.t.value !== m0, TL.ready.length]; }); assert.deepEqual(m, [false, true, 0]); assert.deepEqual(p.errs, []); },
+    const m = await p.evaluate(async () => { const x = G.renderer.getContext().getExtension('WEBGL_lose_context'), m0 = SPC.milky.material.uniforms.t.value, gl = G.renderer.getContext(), until = async c => { for (let i = 0; i < 300 && !c(); i++) await new Promise(r => setTimeout(r, 50)); }, ev = n => new Promise(r => G.renderer.domElement.addEventListener(n, r, { once: true })), lost = ev('webglcontextlost'); x.loseContext(); await lost; await new Promise(r => setTimeout(r, 0)); /* geri yükleme ancak kayıp olayı işlendikten sonra işe yarar */ x.restoreContext(); await until(() => !gl.isContextLost() && SPC.milky.material.uniforms.t.value !== m0); await __settle(); return [G.renderer.getContext().isContextLost(), SPC.milky.material.uniforms.t.value !== m0, TL.ready.length]; }); assert.deepEqual(m, [false, true, 0]); assert.deepEqual(p.errs, []); },
   'küre: sizin uydunuzun modeli tasarımı izler (panel alanı, etiket değerleri, ölçüler, yelken)': async b => {
-    const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
-    const look = () => p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); let a = 0; G.insp.m.traverse(o => { const k = o.userData.brk; if (k?.t === 'panel' && o.parent?.userData.sun) a += k.w * k.d; });
+    const p = await page(b, { globe: true, lang: 'en' });
+    const look = () => p.evaluate(async () => { await __settle(); let a = 0; G.insp.m.traverse(o => { const k = o.userData.brk; if (k?.t === 'panel' && o.parent?.userData.sun) a += k.w * k.d; });
       return [a, LAST.eng.pow.area, [...document.querySelectorAll('.gl-marks button')].map(e => e.textContent).join('|'), G.insp.kind]; });
     await p.evaluate(() => { Object.assign(S.m, { type: 'eo', mass: 150, alt: 720 }); S.sus.prop = 'none'; renderForms(); update(); select({ kind: 'mine', i: 0 }); inspStart(); });
     const [a1, e1, t1, k1] = await look(); assert.equal(k1, 'eo'); assert.ok(Math.abs(a1 - e1) < e1 * .02, `${a1} ${e1}`); assert.match(t1, /Solar array [\d.]+ m²/); assert.match(t1, /Drag sail \(stowed\) [\d.]+ m² when open/); assert.doesNotMatch(t1, BAD);
     await p.evaluate(() => { S.eng.power *= 3; renderForms(); update(); inspSwap(''); }); const [a2, e2] = await look(); assert.ok(e2 > e1 * 2.5 && Math.abs(a2 - e2) < e2 * .02, `${a2} ${e2}`);
-    const o = await p.evaluate(async () => { const u = G.insp.m.userData, l0 = u.len; inspAct('sail'); INSP.dim = true; inspUI(); await new Promise(r => setTimeout(r, 1500)); return [u.sail.visible, u.len > l0, document.querySelector('.gl-dims')?.textContent, document.querySelector('.gl-info .insp small').textContent]; });
+    const o = await p.evaluate(async () => { const u = G.insp.m.userData, l0 = u.len; inspAct('sail'); INSP.dim = true; inspUI(); await __settle(); return [u.sail.visible, u.len > l0, document.querySelector('.gl-dims')?.textContent, document.querySelector('.gl-info .insp small').textContent]; });
     assert.deepEqual(o.slice(0, 2), [true, true]); assert.match(o[2], /^[\d.]+ m[\d.]+ m$/); assert.match(o[3], /span [\d.]+ m · length [\d.]+ m · height [\d.]+ m · sized from your design/);
     await p.evaluate(() => inspEnd(true)); assert.equal(await p.evaluate(() => !!document.querySelector('.gl-dims')), false); assert.deepEqual(p.errs, []); },
   'küre: kalabalık kademelerin modelleri yayımlanmış ölçülere uyar, yerine geçtikleri modelden ağır değil': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const p = await page(b, { globe: true });
     // [çap alt–üst, boy alt–üst] (m): GCAT stages tablosu; çıkıntılar (itici, adaptör) için pay bırakıldı
     const want = { cz4: [2.9, 3.3, 3.5, 4.6], ps4: [2.0, 2.2, 2.4, 2.8], peg: [0.97, 1.05, 1.3, 1.7], scout: [0.46, 0.52, 1.5, 1.8], ius1: [2.3, 2.5, 3.3, 3.7], ius2: [2.9, 3.05, 2.0, 2.4], briz: [2.5, 2.65, 2.4, 3.0], blkl: [2.4, 2.55, 3.0, 3.6], rok2: [2.5, 2.95, 3.8, 5.2] }, old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', jl1: 'micro' };
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
@@ -135,20 +141,20 @@ const tests = {
     for (const [k, o0] of Object.entries(old)) assert.ok(o[k][3] <= o[o0][3], `${k} ${o[k][3]} üçgen, yerine geçtiği ${o0} ${o[o0][3]}`); // eski ortak modelden ağır değil
     assert.deepEqual(p.errs, []); },
   'küre: yakından inceleme durumu nesneler arasında sızmaz; yan yana yazıları, ölçüler ve yelken etiketi doğru (bilgisayar ve telefon)': async b => {
-    const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
-    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}; Object.assign(S.m, { type: 'eo', mass: 150, alt: 720 }); S.sus.prop = 'none'; renderForms(); update(); toggleFull(true); select({ kind: 'mine', i: 0 });
+    const p = await page(b, { globe: true, lang: 'en' });
+    const r = await p.evaluate(async () => { const o = {}; Object.assign(S.m, { type: 'eo', mass: 150, alt: 720 }); S.sus.prop = 'none'; renderForms(); update(); toggleFull(true); select({ kind: 'mine', i: 0 });
       // ekran okuyucu adları: simge düğmelerin adı var
       o.close = document.querySelector('#glInfo [data-gl="close"]').getAttribute('aria-label'); o.play = document.querySelector('#glPlay').getAttribute('aria-label');
-      inspStart(); await w(300); inspAct('dim'); inspSwap('tele'); await w(200); inspEnd(true); select({ kind: 'mine', i: 0 }); inspStart(); await w(300);
+      inspStart(); await __settle(); inspAct('dim'); inspSwap('tele'); await __settle(); inspEnd(true); select({ kind: 'mine', i: 0 }); inspStart(); await __settle();
       // zorlanan model çıkıp girince de seçili görünür; ölçüler yeni incelemede kapalı başlar
       o.again = [G.insp.kind, document.querySelector('#glKind').value, INSP.dim, !!document.querySelector('#glInfo [data-gl="i:dim"][aria-pressed="true"]')];
-      inspSwap(''); await w(200); o.auto = [G.insp.kind, document.querySelector('#glKind').value, MYKIND];
-      INSP.spin = true; inspUI(); sideSet('iss'); await w(300); o.inSide = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]'), document.querySelector('.gl-info .insp label+small').textContent];
-      sideSet(''); await w(200); o.after = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]')];
+      inspSwap(''); await __settle(); o.auto = [G.insp.kind, document.querySelector('#glKind').value, MYKIND];
+      INSP.spin = true; inspUI(); sideSet('iss'); await __settle(); o.inSide = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]'), document.querySelector('.gl-info .insp label+small').textContent];
+      sideSet(''); await __settle(); o.after = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]')];
       // açılan yelkenin etiketi ve yan yana ölçüsü yelkeni de sayar
-      inspAct('sail'); await w(200); o.sail = [...document.querySelectorAll('.gl-marks button')].map(e => e.textContent).filter(t => /sail/.test(t));
+      inspAct('sail'); await __settle(); o.sail = [...document.querySelectorAll('.gl-marks button')].map(e => e.textContent).filter(t => /sail/.test(t));
       const s0 = sideMax(G.insp.m), b0 = G.insp.m.userData.bb.getSize(new THREE.Vector3()); o.sailBox = [s0, Math.max(b0.x, b0.y, b0.z), G.insp.m.userData.D.sail.side];
-      sideSet('cube'); await w(300); o.sailSide = document.querySelector('.gl-side .s0').textContent; inspAct('sail'); await w(300); o.closedSide = document.querySelector('.gl-side .s0').textContent; sideSet(''); inspEnd(true); return o; });
+      sideSet('cube'); await __settle(); o.sailSide = document.querySelector('.gl-side .s0').textContent; inspAct('sail'); await __settle(); o.closedSide = document.querySelector('.gl-side .s0').textContent; sideSet(''); inspEnd(true); return o; });
     assert.equal(r.close, 'Close'); assert.equal(r.play, 'Pause / resume');
     assert.deepEqual(r.again, ['tele', 'tele', false, false]); assert.deepEqual(r.auto, ['eo', '', '']);
     assert.deepEqual(r.inSide.slice(0, 3), [false, false, false]); assert.match(r.inSide[3], /^[A-Z]/); assert.deepEqual(r.after, [true, true, true]);
@@ -156,15 +162,15 @@ const tests = {
     assert.ok(r.sailBox[0] >= r.sailBox[2] * .99 && r.sailBox[0] > r.sailBox[1], r.sailBox.join(' ')); assert.notEqual(r.sailSide, r.closedSide);
     assert.deepEqual(p.errs, []); await p.close();
     // telefonda: yan yana yazıları birbirini, yakınlaştırma düğmelerini ve alt çubuğu örtmez; ölçü yazıları da
-    const q = await page(b, { globe: true, lang: 'tr', w: 390, h: 844 }); await q.waitForFunction('GL.ready', { timeout: 60000 });
-    const t = await q.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], bars = () => ['.gl-zoom', '.gl-bar'].map(s => R(document.querySelector(s))), out = [];
-      toggleFull(true); select({ kind: 'mine', i: 0 }); inspStart(); for (const [k, s] of [['tele', 'cube'], ['iss', 'cube'], ['', 'iss'], ['cube', 'iss']]) { inspSwap(k); sideSet(s); await w(1400); const L3 = [...document.querySelectorAll('.gl-side span')].filter(e => e.style.display !== 'none').map(R);
+    const q = await page(b, { globe: true, lang: 'tr', w: 390, h: 844 });
+    const t = await q.evaluate(async () => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], bars = () => ['.gl-zoom', '.gl-bar'].map(s => R(document.querySelector(s))), out = [];
+      toggleFull(true); select({ kind: 'mine', i: 0 }); inspStart(); for (const [k, s] of [['tele', 'cube'], ['iss', 'cube'], ['', 'iss'], ['cube', 'iss']]) { inspSwap(k); sideSet(s); await __settle(); const L3 = [...document.querySelectorAll('.gl-side span')].filter(e => e.style.display !== 'none').map(R);
         for (let i = 0; i < L3.length; i++) { for (let j = i + 1; j < L3.length; j++) if (hit(L3[i], L3[j])) out.push(`${k}/${s}: ${i}-${j}`); for (const z of bars()) if (hit(L3[i], z)) out.push(`${k}/${s}: ${i} bar`) } }
-      sideSet(''); inspSwap(''); INSP.dim = true; inspUI(); await w(1400); for (const e of document.querySelectorAll('.gl-dims text')) if (e.parentNode.style.display !== 'none') for (const z of [...bars(), R(document.querySelector('#glInfo'))]) if (hit(R(e), z)) out.push('dim ' + e.textContent);
+      sideSet(''); inspSwap(''); INSP.dim = true; inspUI(); await __settle(); for (const e of document.querySelectorAll('.gl-dims text')) if (e.parentNode.style.display !== 'none') for (const z of [...bars(), R(document.querySelector('#glInfo'))]) if (hit(R(e), z)) out.push('dim ' + e.textContent);
       return out; });
     assert.deepEqual(t, []); assert.deepEqual(q.errs, []); await q.close(); },
   'küre: Türk uydularının modelleri yayımlanmış ölçülere uyar; Progress ve Block DM düzeltmeleri': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const p = await page(b, { globe: true });
     const ks = ['tk4a', 'tk6a', 'gok1', 'ple', 'gok2', 'rasa', 'dm', 'kuip', 'prog', 'soyuz'];
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; }; // içi gösterilmezken çizilen üçgenler
@@ -181,7 +187,7 @@ const tests = {
     assert.ok(o.gok1[3] <= o.ple[3] && o.prog[3] <= o.soyuz[3], 'yeni modeller yerine geçtiklerinden ağır değil');
     assert.deepEqual(p.errs, []); },
   'küre: öne çıkan araçların modelleri yayımlanmış ölçülere uyar (Tiangong, Sentinel-1, Chandra, Tianzhou, ICESat-2, Dragon)': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const p = await page(b, { globe: true });
     const ks = ['css', 'snt1', 'chan', 'tzho', 'ices', 'envi', 'drgn', 'drgc', 'aqua', 'eos'];
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; };
@@ -196,8 +202,7 @@ const tests = {
     rng('aqua', 0, 16.2, 17.2); assert.ok(o.aqua[3] <= o.eos[3], 'Aqua ortak modelden ağır değil'); // eoPortal: açılmış 16,70 m
     assert.ok(o.drgc[3] <= o.drgn[3]); assert.deepEqual(p.errs, []); },
   'küre: harita karoları yakın inceleme ve uzaklaşma turlarında sınırı aşmaz, bellek sınırlı kalır': async b => {
-    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 }); await p.waitForFunction('GL.ready', { timeout: 60000 });
-    await p.waitForFunction('!!TLE&&!tleSt.busy&&glPopV===tleV', { timeout: 60000 }); // yük altında katalog küreye geç geçer
+    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 });
     const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // karo sunucuları testte kapalı: her karo küçük bir görüntüyle hemen gelir (dokular da sayılsın)
       TL.esri = false; TL.ld = { load: (u, ok) => { createImageBitmap(new ImageData(8, 8)).then(ok) } };
@@ -219,9 +224,9 @@ const tests = {
     assert.ok(Math.max(...xr) <= xr[0] + r.mdlTex, 'textures without tiles ' + xr.join(',') + ' (+' + r.mdlTex + ') ' + D); assert.ok(r.out.every(o => o[5] === 0), 'near models at home ' + D);
     assert.deepEqual(p.errs, []); await p.close(); },
   'küre: yakın model incelemeye yeniden kurulmadan geçer, bellek sızmaz, gölgelendiriciler önceden derlenir': async b => {
-    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 });
     // yük altında veri ve dokular geç gelir: katalog küreye geçmeden yakın modeller kurulursa yeni liste onları atar; geç gelen doku ve nokta katmanı bellek sayımını değiştirir
-    await p.waitForFunction('!!TLE&&!tleSt.busy&&glPopV===tleV', { timeout: 60000 }); await p.waitForNetworkIdle({ idleTime: 500, timeout: 60000 });
+    await p.waitForNetworkIdle({ idleTime: 500, timeout: 60000 });
     const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // gölgelendiriciler boşta derlenir: ilk yaklaşmada model malzemeleri için yeni program pek kalmaz
       if (!MDL) mdlInit(); mdlWarm(); await MDL.warmP; await frame(); toggleFull(true); o.texUp = mdlTex().filter(t => !G.renderer.properties.get(t).__webglTexture).length; /* model dokuları da önceden yüklenir: sonradan gelen bir model doku sayımını değiştirmez */ const p0 = G.renderer.info.programs.length;
@@ -245,7 +250,7 @@ const tests = {
     const c = await p.evaluate(() => { const a = cbox(1, .5, .3, .05), b = cbox(1, .5, .3, .05), z = cbox0(1, .5, .3, .05); a.translate(1, 0, 0); return [a !== b, b.attributes.position.array.join() === z.attributes.position.array.join(), JSON.stringify(b.groups) === JSON.stringify(z.groups)] });
     assert.deepEqual(c, [true, true, true]); assert.deepEqual(p.errs, []); await p.close(); },
   'küre: uç tasarımlarda sizin uydunuzun modeli bozulmaz (NaN yok, ölçüler makul, kamera sığdırır)': async b => {
-    const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const p = await page(b, { globe: true, lang: 'en' });
     const o = await p.evaluate(async () => {
       const bad = [], seen = {}, s0 = clone(S), D = []; let gw = 0;
       for (const mass of [0.01, 1.2, 2.5, 4.5, 9, 20, 30, 150, 2500, 5e4]) for (const [power, prop, txg, point] of [[0, 'none', 0, 'coarse'], [150, 'elec', 6, 'std'], [2e4, 'chem', 45, 'fine'], [40, 'green', 30, 'std']]) D.push({ mass, power, prop, txg, point });
@@ -260,16 +265,16 @@ const tests = {
         /* yalnız manyetik yönelimde yıldız izleyici, itkisizde itici çizilmez */ if (d.point === 'coarse' && mk.includes('Star tracker')) bad.push(k + ' yıldız izleyici ' + tag); if (d.prop === 'none' && mk.some(e => /thruster/i.test(e))) bad.push(k + ' itici ' + tag); const hz = m.userData.D?.antD < .12; if (mk.includes(hz ? 'Gateway dishes' : 'Gateway horn antennas')) bad.push(k + ' ağ geçidi adı ' + tag); if (k === 'flat' && hz) gw = 1; disposeTree(m); }
       for (const k of Object.keys(MODEL_BUILD)) for (const mass of [0.5, 4e4]) { S.m.mass = mass; S.eng.power = 5e3; renderForms(); update(); const m = buildModel(k, LAST.mass, 7, 'X', ourSpec()); chk(m, 'forced ' + k + ' ' + mass); disposeTree(m); }
       const cat = buildModel('cube', 4.7, 7, '', {}), catOk = [cat.userData.cu?.u, cat.userData.marks.some(k => /thruster|sail/i.test(k.en))]; disposeTree(cat); // katalogdaki küp uydu: itki bilinmiyor, itici çizilmez
-      S.m.mass = 4.5; S.eng.power = 20; S.m.type = 'eo'; S.m.crewed = false; renderForms(); update(); select({ kind: 'mine', i: 0 }); inspStart(); for (let i = 0; i < 120 && (i < 25 || G.insp.fly); i++) await new Promise(r => setTimeout(r, 100)); /* yük altında kamera uçuşu 2,5 sn’den uzun sürebilir */ await new Promise(r => setTimeout(r, 300)); const cu = G.insp.m.userData.cu, sm = document.querySelector('.gl-info .insp small').textContent;
+      S.m.mass = 4.5; S.eng.power = 20; S.m.type = 'eo'; S.m.crewed = false; renderForms(); update(); select({ kind: 'mine', i: 0 }); inspStart(); await __settle(); /* yük altında kamera uçuşu uzun sürebilir */ const cu = G.insp.m.userData.cu, sm = document.querySelector('.gl-info .insp small').textContent;
         const v = new THREE.Vector3(), W = G.wrap.clientWidth, H = G.wrap.clientHeight, P = G.insp.m.userData.pts; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; G.insp.m.updateMatrixWorld(true); for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(G.insp.m.matrixWorld).project(G.camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
       inspEnd(true); Object.assign(S, s0); renderForms(); update(); return { bad, seen: Object.keys(seen).sort(), cu, sm, catOk, gw, fr: [x0, x1, y0, y1] }; });
     assert.deepEqual(o.bad, []); assert.deepEqual(o.seen, ['com', 'cube', 'eo', 'flat', 'mod', 'sar', 'srv']); assert.deepEqual(o.cu, { u: 3, X: .1, Y: .1, Z: .3405 }); assert.match(o.sm, /^3U CubeSat \(10 × 10 × 34 cm\) · /); assert.deepEqual(o.catOk, [3, false]); assert.equal(o.gw, 1, 'düşük kazançlı düz uydu denendi');
     assert.ok(o.fr[0] > -1 && o.fr[1] < 1 && o.fr[2] > -1 && o.fr[3] < 1 && o.fr[1] - o.fr[0] > .5, 'kamera modeli ekrana sığdırır: ' + o.fr); assert.deepEqual(p.errs, []); },
   'WebGL yokken her küre düğmesi nedenini söyler': async b => {
     const p = await b.newPage(); await p.evaluateOnNewDocument(() => { localStorage.setItem('leo-seen', '1'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.setRequestInterception(true); p.on('request', r => /^(data|blob):/.test(r.url()) || r.url().startsWith(BASE) || /(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(new URL(r.url()).hostname) ? r.continue() : r.abort());
-    await p.goto(BASE); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&GL.failed', { timeout: 45000 }); assert.deepEqual(await p.evaluate(async () => { showTab('risk'); const o = []; for (const id of ['btnRec', 'btnConj', 'btnHist', 'btnEye']) { document.querySelector('#toast').textContent = ''; document.getElementById(id).click(); await new Promise(r => setTimeout(r, 100)); if (!/could not start/.test(document.querySelector('#toast').textContent)) o.push(id); } return o; }), []); },
+    await p.goto(BASE); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&GL.nogl', { timeout: 60000 }); /* GL.failed yetmez: yük altında kütüphaneler 15 sn’de gelmezse de konur ve düğmeler başka bir neden söyler */ assert.deepEqual(await p.evaluate(async () => { showTab('risk'); const o = []; for (const id of ['btnRec', 'btnConj', 'btnHist', 'btnEye']) { document.querySelector('#toast').textContent = ''; document.getElementById(id).click(); for (let i = 0; i < 100 && !/could not start/.test(document.querySelector('#toast').textContent); i++) await new Promise(r => setTimeout(r, 50)); if (!/could not start/.test(document.querySelector('#toast').textContent)) o.push(id + ': ' + document.querySelector('#toast').textContent); } return o; }), []); },
   'küre: bütün modellerin geometrisi taranır; kopuk parça, üst üste binen yüz, bozuk ya da ters dönmüş yüz yok, ölçü kutusu çizilene uyar': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready&&typeof buildModel==="function"', { timeout: 60000 }); const kinds = await p.evaluate(() => Object.keys(MODEL_BUILD)), R = {};
+    const p = await page(b, { globe: true }); await p.waitForFunction('typeof buildModel==="function"', { timeout: 60000 }); const kinds = await p.evaluate(() => Object.keys(MODEL_BUILD)), R = {};
     for (let i = 0; i < kinds.length; i += 25) Object.assign(R, await p.evaluate(geomSweep, { kinds: kinds.slice(i, i + 25) }));
     // Bilerek ayrı duran parçalar (tür: kaç öbek): ELSA-d'de yakalanacak müşteri uydu servis aracından ayrı uçar.
     // Üst üste binen yüzler: ayrı malzemeli iki parçanın aynı düzlemdeki, aynı yöne bakan yüzleri ZF × model boyu² alanından çok örtüşmesin (titreşir).
