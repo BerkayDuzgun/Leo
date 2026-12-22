@@ -14,9 +14,16 @@ function inspStart(){
 function camUp(v){const c=G.controls;G.camera.up.copy(v);if(c._quat){c._quat.setFromUnitVectors(v,new THREE.Vector3(0,1,0));c._quatInverse.copy(c._quat).invert()}}
 function inspCam(ms){ // Güneş alan taraftan, önden ve hafif yukarıdan bakış; ms verilirse oraya uçulur
   if(G.insp.side)INSP.spin=false;const n=G.insp,m=n.m,p=m.position,up=p.clone().normalize(),fw=m.getWorldDirection(new THREE.Vector3()),side=new THREE.Vector3().crossVectors(up,fw).normalize(),sun=G.earthMat.uniforms.sun.value;if(side.dot(sun)<0)side.negate();if(fw.dot(sun)<-.2&&!m.userData.sail?.visible)fw.negate(); // açık yelken arkada kalsın
-  mdlEnv(up);const W=G.wrap.clientWidth,H=G.wrap.clientHeight,d=m.userData.len*MK*(m.userData.kind==='iss'||m.userData.kind==='css'?.95:.88)*Math.max(1,1.15*H/Math.max(1,W));
-  const ct=inspCtr(),to=n.side?sideDir():side.multiplyScalar(.5).addScaledVector(up,.16).addScaledVector(fw,.55).addScaledVector(sun,.6).normalize().multiplyScalar(d);G.controls.minDistance=modelMinDist(m);
+  mdlEnv(up);
+  const ct=inspCtr(),to=n.side?sideDir():side.multiplyScalar(.5).addScaledVector(up,.16).addScaledVector(fw,.55).addScaledVector(sun,.6).normalize();if(!n.side)to.multiplyScalar(inspFit(m,to,up));G.controls.minDistance=modelMinDist(m);
   n.fly={t0:performance.now(),ms:calm()?1:ms||700,from:G.camera.position.clone().sub(p).sub(ct),to,tg:G.controls.target.clone().sub(p).sub(ct),up0:G.camera.up.clone(),up1:up}}
+// Kameranın uzaklığı: modelin kutusunun sekiz köşesi ekranın orta bölümüne sığar; yanlarda etiketlere yer kalır. Bir küp uydu da yüz metrelik istasyon da ekranı aynı oranda doldurur,
+// uzun kanatlı modelde kanat ucu kameraya yaklaşıp ekrandan taşmaz. dir: modelden kameraya birim yön; dönüş sahne birimidir.
+function inspFit(m,dir,up){const c=G.camera,W=Math.max(1,G.wrap.clientWidth),H=Math.max(1,G.wrap.clientHeight),tv=Math.tan(c.fov*PI/360),ta=tv*W/H,u0=m.userData,P=u0.pts,v=new THREE.Vector3(),
+    f=dir.clone().negate(),r=new THREE.Vector3().crossVectors(f,up).normalize(),u=new THREE.Vector3().crossVectors(r,f),kx=W<760?.86:.74,ky=W<760?.52:.78,fit=()=>{const z=v.applyQuaternion(m.quaternion).multiplyScalar(MK).dot(f);d=Math.max(d,Math.abs(v.dot(r))/(kx*ta)-z,Math.abs(v.dot(u))/(ky*tv)-z)};let d=0;
+  for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]);fit()}
+  if(u0.sail?.visible){const h=u0.D.sail.side/2,s=u0.sail.getWorldPosition(new THREE.Vector3()).sub(m.position).applyQuaternion(m.quaternion.clone().invert()).divideScalar(m.scale.x);for(let i=0;i<4;i++){v.set(s.x+(i&1?h:-h),s.y+(i&2?h:-h),s.z);fit()}}
+  return Math.max(d,modelMinDist(m)*1.5)}
 // Uçuş nesneye göredir (uydu saniyede 7,5 km gider). Uzaklık logaritmik azalır: yaklaşma baştan sona aynı hızda hissedilir.
 function inspFly(){const n=G.insp,f=n.fly,k=clamp((performance.now()-f.t0)/f.ms,0,1),e=k<.5?4*k**3:1-(-2*k+2)**3/2,a=f.from.clone().normalize(),b=f.to.clone().normalize(),q=new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(a,b),e),
   d=Math.exp(Math.log(Math.max(1e-7,f.from.length()))*(1-e)+Math.log(f.to.length())*e),p=n.m.position.clone().add(inspCtr());camUp(f.up0.clone().lerp(f.up1,Math.min(1,e*1.6)).normalize());
@@ -36,12 +43,12 @@ function inspRay(on){const m=G.insp.m;INSP.ray=on;m.traverse(o=>{if(o.userData.i
   if(on){o.userData.m0=o.material;o.material=MDL.mat.ghost;o.userData.cs=o.castShadow;o.castShadow=false}else if(o.userData.m0){o.material=o.userData.m0;o.castShadow=o.userData.cs;delete o.userData.m0}});marksBuild()}
 
 /* ---- panel ---- */
-function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
+function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D,u.kind);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
   const b=(a,t,on)=>`<button class="gl-b ${on?'on':''}" data-gl="i:${a}"${on==null?'':` aria-pressed="${!!on}"`}>${t}</button>`,wo=box.querySelector('.insp-w')?.open; // Fotoğraf bir eylemdir, aç-kapa değil; uyarıların açık/kapalı hali yeniden çizimde korunur
   box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>${sideUI()}
    <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${b('dim',L('Ölçüler','Dimensions'),INSP.dim)}${u.sail?b('sail',L('Yelkeni aç','Open the sail'),u.sail.visible):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'),null)}</div>
    <div id="glPart" aria-live="polite"></div>${w.length?`<details class="insp-w" ${wo??G.wrap.clientWidth>=760?'open':''}><summary>${L('Tasarım uyarıları','Design warnings')} (${w.length})</summary><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
-   <small>${K[n.kind]} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
+   <small>${kindTxt(u,K)} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
   inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);$('#glSide').onchange=e=>sideSet(e.target.value);marksBuild()}
 function inspAct(a){if(!G.insp)return;if(a==='lab')INSP.lab=!INSP.lab;else if(a==='ray')inspRay(!INSP.ray);else if(a==='spin')INSP.spin=!INSP.spin;else if(a==='shot')INSP.shot=true;else if(a==='dim')INSP.dim=!INSP.dim;else if(a==='sail')inspSail();else if(a[0]==='m')return markShow(+a.slice(1));inspUI()}
 
@@ -89,7 +96,7 @@ function inspShift(){const n=G.insp,c=G.camera,W=G.wrap.clientWidth,H=G.wrap.cli
 function inspSail(){const u=G.insp.m.userData,s=u.sail;if(!s)return;s.visible=!s.visible;if(!s.visible){if(u.len0)u.len=u.len0}else{u.len0=u.len;const h=u.D.sail.side/2,b=u.bb;u.len=Math.hypot(Math.max(b.max.x,h)-Math.min(b.min.x,-h),Math.max(b.max.y,h)-Math.min(b.min.y,-h),b.max.z-b.min.z)}inspCam(700)}
 // Fotoğraf: çizimin hemen ardından kopyalanır; altına ad, tip ve ölçüler yazılır
 function inspShot(){INSP.shot=false;const n=G.insp,src=G.canvas,c=document.createElement('canvas'),x=c.getContext('2d');let cv=src;
-  if(n&&x){const W=c.width=src.width,H=c.height=src.height,s=Math.max(1,W/1200),h=36*s,t=[hInfo(n.h).name,KIND_N()[n.kind],dimTxt(n.m.userData)].join(' · ');x.drawImage(src,0,0);
+  if(n&&x){const W=c.width=src.width,H=c.height=src.height,s=Math.max(1,W/1200),h=36*s,t=[hInfo(n.h).name,kindTxt(n.m.userData),dimTxt(n.m.userData)].join(' · ');x.drawImage(src,0,0);
     const gr=x.createLinearGradient(0,H-h*1.8,0,H);gr.addColorStop(0,'rgba(6,10,18,0)');gr.addColorStop(1,'rgba(6,10,18,.85)');x.fillStyle=gr;x.fillRect(0,H-h*1.8,W,h*1.8);
     let z=15*s;const fnt=()=>x.font=`600 ${z}px "Saira Semi Condensed",sans-serif`;fnt();while(x.measureText(t).width>W*.78&&z>8){z*=.92;fnt()}
     x.textBaseline='middle';x.fillStyle='#e7ecf5';x.fillText(t,14*s,H-h/2);x.textAlign='right';x.fillStyle='#9be4ee';x.fillText('LEO İ.M.T.',W-14*s,H-h/2);cv=c}

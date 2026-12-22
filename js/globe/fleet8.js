@@ -105,3 +105,176 @@ fleetAdd(FLEET8B);kitFor('nav','gpsr','gps3','glok','glk2');
 FLEET_N.unshift([/^NAVSTAR (4[3-9]|5\d|6[0-4])\b/,'gpsr'],[/^NAVSTAR (7[7-9]|[89]\d)\b/,'gps3'],[/\[GLONASS-K2\]/,'glk2'],[/\[GLONASS-K1?\]/,'glok']);
 // Yayımlanmış değerler (onay bekliyor): gpsr 2032 (yörüngede 1080), gps3 3681–4400 (kuru 2161), glok 935–962, glk2 1645 kg. Hesap eski kütlelerle kalır.
 Object.assign(KIND_M,{gpsr:1630,gps3:1630,glok:1415,glk2:1415});
+
+/* ---- Kalabalık roket kademeleri: eskiden ortak "CZ-2 / CZ-4" ve "katı yakıtlı üst kademe" modellerine düşüyordu ----
+   Ölçüler J. McDowell'in GCAT "stages" tablosundandır (planet4589.org/space/gcat, tsv/tables/stages.tsv): boy, çap ve kuru kütle.
+   Eksenler stage() ile aynı: +Z uç (yük tarafı), −Z motor. Kademe takla attığı için (RB_KINDS) kanat ya da Güneş'e dönen parça yoktur. */
+// Ortak parçalar: kubbeli silindir kabuk, eteğe dizili perçinler, eski etiketlerin aynısı (sözlükte zaten var)
+function domedShell(g,r,L,mk,z=0,k=.32,dm=mk){bodyCyl(g,r,L,mk,0,0,z,HP,0,0,72);for(const s of [-1,1]){part(g,ball(r,56,HP),dm,0,0,z+s*L/2,s*HP,0,0).scale.y=k;part(g,tor(r*1.004,r*.013,72,6),'alu',0,0,z+s*L/2)}}
+const rbAdapter=(f,r)=>mark(f,0,r,r*.3,'Yük adaptörü','Payload adapter','Uydu buradan ayrılır; geride kalan kademe enkaz olur.','The satellite separates here; the stage left behind becomes debris.');
+const rbSpheres=(g,x,y,z)=>mark(g,x,y,z,'Basınç küreleri','Pressure spheres','Tankları basınçlı tutar; dayanıklı oldukları için yere ulaşabilen parçalardandır.','Keep the tanks pressurised; tough enough that some reach the ground.');
+const rbCase=(g,x,y,z)=>mark(g,x,y,z,'Karbon elyaf motor gövdesi','Carbon-fibre motor case','Katı yakıt bir kez tutuşunca durdurulamaz; iş bitince boş kabuk yörüngede kalır.','A solid motor cannot be stopped once lit; the empty case stays in orbit afterwards.');
+// Sıvı yakıtlı küçük motor: yanma odası, enjektör kafası, çan ve soğutma halkaları (lüle −Z yönünde, z0 motorun tepesi)
+function liqEngine(g,x,y,z0,re,le,rc=re*.42){const q=grp(g,x,y,z0);part(q,cyl(rc*.75,rc,rc*.9,28),'copper',0,0,-rc*.45,HP,0,0);part(q,cbox(rc*1.9,rc*1.5,rc*.5,rc*.08),'ti',0,0,rc*.1);
+  part(q,bell(rc*.45,re,le,48),'nozzle',0,0,-rc*.9,HP,0,0);for(let k=1;k<5;k++)part(q,tor((rc*.45+(re-rc*.45)*(k/5)**.6)*1.02,re*.018,40,5),k%2?'ti':'copper',0,0,-rc*.9-le*k/5);
+  for(const s of [-1,1])tube(q,[[s*rc*.9,0,rc*.2],[s*rc*1.3,rc*.3,-rc*.2],[s*rc*.8,0,-rc*.75]],rc*.09,'alu',10);return q}
+// Kademe eteğine eşit aralıklı perçin sırası
+const skirtRivets=(g,r,z,n=48)=>around(n,(c,s,a)=>part(g,cyl(r*.008,r*.008,r*.02,6),'ti',c*r*1.003,s*r*1.003,z,0,0,a-HP));
+
+/* CZ-4 / 4B / 4C üçüncü kademesi (L-14): Ø 2,9 m, tank bölümü 1,9 m, kuru 1000 kg, iki YF-40 motoru.
+   Kaynak: GCAT stages "CZ-4B Stage 3" (1,9 m × 2,9 m, 15,2 t, kuru 1000 kg); Wikipedia "YF-40" (motor 1,2 m boy, 0,63 m çap). Alet bölmesinin boyu temsilidir. */
+function cz4(g){const r=1.45,T=1.9;domedShell(g,r,T,'white',0,.3);skirtRivets(g,r,T/2-.04);skirtRivets(g,r,-T/2+.04);
+  for(let k=1;k<4;k++)part(g,tor(r*1.004,r*.008,72,4),'alu',0,0,-T/2+k*T/4);around(4,(c,s,a)=>part(wallAt(g,c*r,s*r,a,.25),cbox(.8,.5,.03,.01),'red',0,0,.015),PI/4);decal(wallAt(g,0,-r,-HP,-.2),'CZ-4',1.1,.4,0,0,.025);
+  // üstte alet bölmesi: konik etek, düz güverte üstünde güdüm, pil ve telemetri kutuları, ortada yük adaptörü
+  {tagBrk(part(g,cyl(1.1,r,.5,64,true),'alu',0,0,T/2+.25,HP,0,0),{t:'cyl',r:1.3,len:.5,mk:'alu'});const f=grp(g,0,0,T/2+.5);part(f,cyl(1.1,1.1,.04,64),'cfrp',0,0,-.02,HP,0,0);part(f,tor(1.1,.025,64,6),'alu');
+    around(6,(c,s,a,i)=>eqBox(f,c*.82,s*.82,.32,.24,.16,i%2?'white':'dark',{lab:i,rot:a+HP}));for(const a of [PI/6,PI*7/6])part(f,ball(.13,24),'tank',Math.cos(a)*.82,Math.sin(a)*.82,.13);
+    mark(f,.82,0,.2,'Alet bölmesi','Equipment bay','Roketin tamamının güdüm bilgisayarı, pilleri ve telemetri vericisi üçüncü kademenin üstünde durur.','The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.');
+    part(f,cyl(.6,.66,.3,56,true),'cfrp',0,0,.15,HP,0,0);part(f,tor(.6,.02,56,6),'alu',0,0,.3);around(24,(c,s)=>part(f,cyl(.012,.012,.04,6),'ti',c*.6,s*.6,.31,HP,0,0));rbAdapter(f,.6)}
+  // altta açık motor eteği; iki YF-40 yan yana, aralarında basınç küreleri ve yönelim iticileri
+  {tagBrk(part(g,cyl(r,r,.45,72,true),'alu',0,0,-T/2-.2,HP,0,0),{t:'cyl',r,len:.45,mk:'alu'});part(g,cyl(r*.97,r*.97,.45,72,true),'blk',0,0,-T/2-.2,HP,0,0);skirtRivets(g,r,-T/2-.42);
+    for(const s of [-1,1]){liqEngine(g,s*.55,0,-T/2-.5,.315,.95,.17);for(const t of [-1,1])rod(g,[s*.55,t*.12,-T/2-.5],[s*1.1,t*.6,-T/2-.3],.025,'ti',8)}
+    mark(g,.55,.3,-T/2-1.2,'Yeniden ateşlenebilen YF-40 motorları','Restartable YF-40 engines','İki motor birlikte yönlenerek kademeyi döndürür; CZ-4C’de yörüngede yeniden ateşlenebilir. Bu ailenin birkaç üçüncü kademesi yıllar sonra yörüngede parçalandı.','The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.');
+    around(4,(c,s,a,i)=>{part(g,ball(.2,24),i%2?'tank':'copper',c*.95,s*.95,-T/2-.35);part(g,tor(.202,.008,24,5),'ti',c*.95,s*.95,-T/2-.35)},PI/4);rbSpheres(g,.67,.67,-T/2-.35);
+    around(4,(c,s)=>nozzlePod(g,c*r*1.04,s*r*1.04,-T/2-.3,.05,0,0,Math.atan2(s,c)+HP),0);thrMark(g,r*1.1,0,-T/2-.3)}
+  const q=inner(g);part(q,ball(1.3,40),'tank',0,0,.45).scale.z=.55;part(q,ball(1.3,40),'copper',0,0,-.45).scale.z=.55;inTank(q,0,1.2,.45)}
+
+/* PSLV dördüncü kademesi (PS4): Ø 2,0 m, boy 2,6 m, kuru 920 kg; iki adet 7,3 kN basınç beslemeli motor (MMH / MON).
+   Kaynak: GCAT stages "PS4" (2,6 m × 2,0 m, kuru 920 kg); Wikipedia "Polar Satellite Launch Vehicle" (iki L-2-5 motoru, POEM platformu). Altın yalıtım ve kutu düzeni temsilidir. */
+function ps4(g){const r=1,T=1.25;domedShell(g,r,T,'foilG',0,.3,'tank');skirtRivets(g,r,T/2-.03,40);skirtRivets(g,r,-T/2+.03,40);
+  for(const a of [0,PI])part(g,box(.05,.03,T*.96),'alu',Math.cos(a)*r*1.01,Math.sin(a)*r*1.01,0,0,0,a);decal(wallAt(g,0,r,HP,0),'PSLV',.55,.2,0,0,.045);
+  // üstte araç donanım bölmesi (VEB): halka içinde güdüm, telemetri ve pil kutuları; ortada yük adaptörü
+  {const z=T/2+.15;tagBrk(part(g,cyl(r,r,.3,64,true),'cfrp',0,0,z,HP,0,0),{t:'cyl',r,len:.3,mk:'cfrp'});part(g,tor(r*1.004,.015,64,6),'alu',0,0,z+.15);const f=grp(g,0,0,z+.15);part(f,cyl(r*.98,r*.98,.03,64),'alu',0,0,-.015,HP,0,0);
+    around(5,(c,s,a,i)=>eqBox(f,c*.68,s*.68,.26,.2,.14,i%2?'white':'dark',{lab:i+2,rot:a+HP}),.3);gnss(f,-.25,.3,.12);
+    mark(f,.68,0,.18,'Araç donanım bölmesi','Vehicle equipment bay','Bütün PSLV’nin güdüm, telemetri ve güç kutuları bu halkadadır. 2019’dan beri biten kademe küçük deneyler için yörüngede platform olarak da kullanılıyor (POEM).','The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).');
+    part(f,cyl(.47,.5,.25,48,true),'alu',0,0,.12,HP,0,0);part(f,tor(.47,.018,48,6),'ti',0,0,.25);rbAdapter(f,.47)}
+  // altta iki motor ve tank basınç küreleri
+  {tagBrk(part(g,cyl(r,r*.92,.3,64,true),'alu',0,0,-T/2-.15,HP,0,0),{t:'cyl',r,len:.3,mk:'alu'});for(const s of [-1,1])liqEngine(g,s*.33,0,-T/2-.3,.17,.5,.09);
+    mark(g,.33,.17,-T/2-.7,'İki PS4 motoru','Twin PS4 engines','7,3 kN’luk iki küçük motor yeniden ateşlenebilir; böylece tek fırlatmada uydular farklı yörüngelere bırakılabilir.','Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.');
+    around(4,(c,s,a,i)=>part(g,ball(.12,20),i%2?'tank':'copper',c*.78,s*.78,-T/2-.22),PI/4);rbSpheres(g,.55,.55,-T/2-.22);around(4,(c,s)=>nozzlePod(g,c*r*.95,s*r*.95,-T/2-.2,.03,0,0,Math.atan2(s,c)+HP),PI/4)}
+  const q=inner(g);for(const s of [-1,1])part(q,ball(.7,36),s>0?'tank':'copper',0,0,s*.25).scale.z=.6;inTank(q,0,.8,.25)}
+
+/* Pegasus üçüncü kademesi: Orion 38 katı motoru Ø 0,97 m, boy 1,34 m, kuru 126 kg; önünde roketin aviyonik güvertesi.
+   Kaynak: GCAT stages "Orion 38" (1,3 m × 0,97 m, kuru 126 kg); Wikipedia "Pegasus (rocket)" (Ø 0,97 m, 1,34 m, boş 126 kg). Güverte düzeni temsilidir. */
+function peg(g){const r=.485,L=.5;domedShell(g,r,L,'cfrp',0,.45);rbCase(g,r,0,0);
+  {const z=-L/2-r*.45;part(g,cyl(r*.24,r*.3,.12,32),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.18,r*.58,.38,48),'nozzle',0,0,z,HP,0,0);for(let k=1;k<4;k++)part(g,tor((r*.18+r*.4*(k/4)**.6)*1.02,.006,36,4),'ti',0,0,z-.38*k/4);
+    mark(g,0,r*.4,z-.3,'Yönlendirilebilir lüle','Steerable nozzle','Esnek bağlantıyla birkaç derece oynayarak kademeyi yönlendirir.','Flexes a few degrees to steer the stage.')}
+  // aviyonik güvertesi: motorun önündeki kompozit halka, üstünde uçuş bilgisayarı, piller, GPS; ortada ayrılma halkası
+  {const z=L/2+r*.45;tagBrk(part(g,cyl(r,r*.98,.24,56,true),'cfrp',0,0,z-.02,HP,0,0),{t:'cyl',r,len:.24,mk:'cfrp'});const f=grp(g,0,0,z+.1);part(f,cyl(r,r,.025,56),'alu',0,0,0,HP,0,0);part(f,tor(r,.012,56,6),'alu',0,0,.012);
+    around(5,(c,s,a,i)=>eqBox(f,c*.33,s*.33,.15,.11,.08,i%2?'white':'dark',{lab:i+5,rot:a+HP}),.6);gnss(f,0,-.34,.07);around(3,(c,s,a)=>nozzlePod(f,c*.42,s*.42,.04,.018,0,0,a+HP),.2);
+    mark(f,.33,0,.1,'Aviyonik güvertesi','Avionics deck','Roketin uçuş bilgisayarı, pilleri ve GPS’i üçüncü kademededir. Pegasus yaklaşık 12 km’de uçaktan bırakıldıktan sonra ateşlenir.','The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.');
+    part(f,cyl(.2,.22,.1,40,true),'alu',0,0,.05,HP,0,0);part(f,tor(.2,.01,40,6),'ti',0,0,.1);rbAdapter(f,.2)}
+  around(8,(c,s)=>tube(g,[[c*r*1.01,s*r*1.01,-L/2],[c*r*1.015,s*r*1.015,0],[c*r*1.01,s*r*1.01,L/2+.1]],.006,s>0?'kapton':'copper',8))}
+
+/* Scout dördüncü kademesi (Altair X-248 / X-258 / Altair III): Ø 0,46–0,50 m, boy 1,5–1,8 m, kuru 24–33 kg; cam elyaf katı motor.
+   Kaynak: GCAT stages "X-248" (1,8 m × 0,46 m, kuru 24 kg) ve "Altair 2" (1,5 m × 0,46 m, kuru 33 kg). Ön bağlantı halkası temsilidir. */
+function scout(g){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
+  {const z=-L/2-r*.5;part(g,cyl(r*.3,r*.36,.1,28),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.22,r*.62,.3,40),'nozzle',0,0,z,HP,0,0)}
+  {const z=L/2+r*.5;part(g,cyl(r*.55,r*.95,.16,40,true),'alu',0,0,z-.02,HP,0,0);part(g,tor(r*.55,.008,40,6),'ti',0,0,z+.06);around(12,(c,s)=>part(g,cyl(.006,.006,.02,6),'ti',c*r*.55,s*r*.55,z+.07,HP,0,0));rbAdapter(grp(g,0,0,z+.06),r*.55)}
+  around(4,(c,s,a)=>part(g,box(.025,.012,L*.8),'alu',c*r*1.01,s*r*1.01,0,0,0,a+HP),PI/4);
+  mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
+
+/* IUS (Inertial Upper Stage) kademeleri. Birinci kademe SRM-1 (Orbus 21): Ø 2,3 m, boy 3,5 m, kuru 1115 kg. İkinci kademe SRM-2 (Orbus 6E) ve
+   donanım taşıyıcı bölüm: Ø 2,9 m, boy 2,1 m, kuru 1005 kg. Kaynak: GCAT stages "IUS SRM-1" ve "IUS SRM-2". Kutu ve tank düzeni temsilidir. */
+function ius1(g){const r=1.15,L=1.6;domedShell(g,r,L,'cfrp',.1,.5);
+  mark(g,0,r,0,'Kevlar sargılı motor gövdesi','Kevlar-wound motor case','Yaklaşık on ton katı yakıt taşır; yanma iki buçuk dakika kadar sürer.','Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.');
+  // ön ara bölüm: ikinci kademeye bağlanan kısa konik kabuk
+  {const z=.1+L/2;tagBrk(part(g,cyl(1.2,r,.55,64,true),'cfrp',0,0,z+.275,HP,0,0),{t:'cyl',r:1.18,len:.55,mk:'cfrp'});part(g,tor(1.2,.02,64,6),'alu',0,0,z+.55);skirtRivets(g,1.2,z+.53,36);around(6,(c,s)=>part(g,cbox(.12,.08,.06,.01),'ti',c*1.18,s*1.18,z+.45),.2)}
+  // arka etek ve gömülü lüle
+  {const z0=.1-L/2;tagBrk(part(g,cyl(r,r,.45,64,true),'cfrp',0,0,z0-.225,HP,0,0),{t:'cyl',r,len:.45,mk:'cfrp'});part(g,cyl(r*.97,r*.97,.45,64,true),'blk',0,0,z0-.225,HP,0,0);skirtRivets(g,r,z0-.43,36);
+    const z=z0-r*.5;part(g,cyl(.24,.3,.2,36),'ti',0,0,z,HP,0,0);part(g,bell(.2,.62,.7,56),'nozzle',0,0,z-.05,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.2+.42*(k/4)**.6)*1.02,.012,48,4),'ti',0,0,z-.05-.7*k/4);
+    mark(g,0,.5,z-.6,'Yönlendirilebilir lüle','Steerable nozzle','Esnek bağlantıyla birkaç derece oynayarak kademeyi yönlendirir.','Flexes a few degrees to steer the stage.')}}
+function ius2(g){const R=1.45,H=.6;
+  // donanım taşıyıcı bölüm: Ø 2,9 m halka, iç duvarda güdüm ve güç kutuları, güvertede yakıt tankları ve yönelim iticileri
+  {tagBrk(part(g,cyl(R,R,H,72,true),'foilS',0,0,0,HP,0,0),{t:'cyl',r:R,len:H,mk:'foilS'});part(g,cyl(R*.98,R*.98,H,72,true),'dark',0,0,0,HP,0,0);for(const s of [-1,1]){part(g,tor(R*1.004,.02,72,6),'alu',0,0,s*H/2);skirtRivets(g,R,s*(H/2-.03),48)}
+    decal(wallAt(g,0,-R,-HP,0),'IUS',.7,.3,0,0,.03);const f=grp(g,0,0,-.05);part(f,new THREE.RingGeometry(.82,R*.97,64),'alu',0,0,0);
+    around(10,(c,s,a,i)=>eqBox(wallAt(f,c*R*.96,s*R*.96,a+PI,.15),0,0,.34,.26,.12,i%3?'white':'dark',{lab:i}));
+    around(3,(c,s,a,i)=>{part(f,ball(.24,28),'tank',c*.98,s*.98,-.05);part(f,tor(.242,.01,28,5),'ti',c*.98,s*.98,-.05)},PI/6);
+    around(4,(c,s)=>nozzlePod(g,c*R*1.03,s*R*1.03,0,.05,0,0,Math.atan2(s,c)+HP),PI/4);thrMark(g,R*.75,R*.75,0);
+    mark(g,R,0,.1,'Donanım taşıyıcı bölüm','Equipment support section','İki kademenin de güdüm, güç ve yönelim donanımı buradadır. IUS; TDRS, Galileo, Ulysses ve Chandra’yı Uzay Mekiği’nden ve Titan roketlerinden yollarına çıkardı.','Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.');
+    {const t=grp(g,0,0,H/2);part(t,cyl(.75,.8,.18,56,true),'alu',0,0,.09,HP,0,0);part(t,tor(.75,.02,56,6),'ti',0,0,.18);around(24,(c,s)=>part(t,cyl(.012,.012,.04,6),'ti',c*.75,s*.75,.19,HP,0,0));rbAdapter(t,.75)}}
+  // SRM-2 motoru halkanın içinden aşağı uzanır; uzayan karbon çıkış konisi
+  {part(g,ball(.8,48),'cfrp',0,0,-.45).scale.z=.9;part(g,tor(.805,.02,56,6),'ti',0,0,-.45);const z=-1.15;part(g,cyl(.18,.26,.18,32),'ti',0,0,z,HP,0,0);part(g,bell(.14,.55,.55,56),'nozzle',0,0,z-.05,HP,0,0);for(let k=1;k<5;k++)part(g,tor((.14+.41*(k/5)**.6)*1.015,.01,48,4),'alu',0,0,z-.05-.55*k/5);
+    mark(g,0,.45,z-.45,'Uzayan karbon lüle','Extending carbon nozzle','Fırlatmada katlıdır; ayrılınca aşağı kayarak uzar ve verimi artırır.','Stowed at launch, it slides down after separation for better efficiency.')}}
+
+const FLEET8C={
+  cz4:['CZ-4 üçüncü kademesi (CZ-4 / 4B / 4C)','Long March 4 third stage (CZ-4 / 4B / 4C)',2.9,1000,g=>cz4(g)],
+  ps4:['PSLV dördüncü kademesi (PS4)','PSLV fourth stage (PS4)',2,920,g=>ps4(g)],
+  peg:['Pegasus üçüncü kademesi (Orion 38)','Pegasus third stage (Orion 38)',.97,126,g=>peg(g)],
+  scout:['Scout dördüncü kademesi (Altair)','Scout fourth stage (Altair)',.48,30,g=>scout(g)],
+  ius1:['IUS birinci kademesi (SRM-1)','IUS first stage (SRM-1)',2.3,1115,g=>ius1(g)],
+  ius2:['IUS ikinci kademesi (SRM-2)','IUS second stage (SRM-2)',2.9,1005,g=>ius2(g)],
+  // Rodnik-S (Strela-3M): Gonets-M'nin askerî eşi, aynı altıgen davul gövde; ~280 kg. Kaynak: russianspaceweb.com "Rodnik". Model gone ile ortak.
+  rodn:['Rodnik-S (Strela-3M)','Rodnik-S (Strela-3M)',1.2,280,(g,...a)=>MODEL_BUILD.gone(g,...a)]
+};
+fleetAdd(FLEET8C);for(const k of ['cz4','ps4','peg','scout','ius1','ius2'])RB_KINDS.add(k);
+STAGE_N.unshift([/^CZ-4[A-C]? /,'cz4'],[/PSLV/,'ps4'],[/^PEGASUS/,'peg'],[/^SCOUT/,'scout'],[/^IUS R\/B\(1\)/,'ius1'],[/^IUS R\/B/,'ius2']);
+FLEET_N.unshift([/\(RODNIK-S \d+\)/,'rodn']);
+// Hesap eski kütlelerle kalır (CZ-4 kademeleri czs ile 3000, katı yakıtlılar solid ile 1000, Rodnik cylsat ile 800 kg).
+// Yayımlanmış kuru kütleler yukarıdaki FLEET8C girdilerinde: cz4 1000, ps4 920, peg 126, scout 24–33, ius1 1115, ius2 1005, rodn ~280 kg.
+Object.assign(KIND_M,{cz4:3000,ps4:1000,peg:1000,scout:1000,ius1:1000,ius2:1000,rodn:800});
+
+/* ---- İkinci tur: yanlış ortak modele düşen kalabalık kademeler ve Jilin-1 ----
+   Breeze-M / Breeze-KM eskiden altı küreli Fregat olarak çiziliyordu; SL-6 R/B(2) (Molniya'nın Blok L'si) ve SL-12 R/B(AUX MOTOR) (Blok DM'nin SOZ itici kutuları)
+   tam bir Blok DM olarak çiziliyordu. Hesaptaki kütleler eski tiplerinkinde kalır (aşağıdaki Object.assign). */
+
+/* Breeze-M / Breeze-KM çekirdek kademesi: Ø 2,5 m, boy 2,5–2,65 m, kuru ~1,6 t; ana motor 14D30 oksitleyici tankının içindeki oyukta.
+   Breeze-M'nin halka biçimli ek tankı (APT) ayrı nesnedir. Kaynak: GCAT stages "Briz-KM" (2,5 m × 2,5 m, kuru 1700 kg); Khrunichev "Breeze-M" (sekize dek ateşleme). */
+function briz(g){const r=1.245,T=1.6;domedShell(g,r,T,'foilS',0,.28,'foilK');skirtRivets(g,r,T/2-.03,56);skirtRivets(g,r,-T/2+.03,56);
+  around(4,(c,s,a,i)=>quilt(wallAt(g,c*r,s*r,a,0),0,0,.9,1.3,i%2?'foilS':'foilK',.02,40+i),PI/4);
+  // üstte alet bölmesi ve yük adaptörü
+  {const z=T/2+.15;tagBrk(part(g,cyl(r,r,.3,72,true),'white',0,0,z,HP,0,0),{t:'cyl',r,len:.3,mk:'white'});part(g,tor(r*1.004,.02,72,6),'alu',0,0,z+.15);const f=grp(g,0,0,z+.15);part(f,new THREE.RingGeometry(.7,r*.99,64),'alu',0,0,-.01);
+    around(6,(c,s,a,i)=>eqBox(f,c*.95,s*.95,.3,.22,.14,i%2?'white':'dark',{lab:i+1,rot:a+HP}));part(f,cyl(.62,.7,.2,56,true),'cfrp',0,0,.1,HP,0,0);part(f,tor(.62,.02,56,6),'ti',0,0,.2);rbAdapter(f,.62)}
+  // altta oyuğa gömülü ana motor, dört yakıt oturtma iticisi, dört yönelim iticisi öbeği
+  {const z=-T/2-.25;part(g,cyl(.5,.62,.22,48,true),'blk',0,0,z+.1,HP,0,0);part(g,cyl(.16,.2,.2,32),'copper',0,0,z+.05,HP,0,0);part(g,bell(.12,.42,.45,48),'nozzle',0,0,z-.05,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.12+.3*(k/4)**.6)*1.02,.01,40,4),'ti',0,0,z-.05-.45*k/4);
+    mark(g,0,.42,z-.5,'Oyuğa gömülü ana motor','Recessed main engine','14D30 motoru oksitleyici tankının içindeki oyuğa oturur, kademe bu yüzden kısadır. Bir görevde sekize dek yeniden ateşlenebilir.','The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.');
+    around(4,(c,s)=>nozzlePod(g,c*r*1.03,s*r*1.03,-T/2+.15,.06,HP,0,0),PI/4);around(4,(c,s,a)=>{nozzlePod(g,c*r*1.02,s*r*1.02,-T/2+.15,.03,0,0,a+HP);for(const t of [-1,1])part(g,cyl(.012,.03,.06,10,true),'nozzle',c*r*1.02-s*t*.09,s*r*1.02+c*t*.09,-T/2+.15,0,0,a+HP+t*HP)},0);thrMark(g,r*1.05,0,-T/2+.15)}
+  const q=inner(g);part(q,ball(1.1,40),'tank',0,0,.35).scale.z=.5;part(q,tor(.85,.3,40,16),'copper',0,0,-.45);inTank(q,0,1,.35)}
+
+/* Blok L: Molniya roketinin dördüncü kademesi (SL-6 R/B(2)); Ø 2,4 m, boy 3,2 m, kuru 0,9–1,16 t; S1.5400 motoru, arka kısım açık kafes.
+   Kaynak: GCAT stages "Blok-L" / "Blok-ML" (3,2 m × 2,4 m, kuru 1160 / 999 kg). Boya ve kutu düzeni temsilidir. */
+function blkl(g){const r=1.2,T=1.5;domedShell(g,r,T,'olive',.4,.35,'olive');skirtRivets(g,r,.4+T/2-.03,48);for(let k=1;k<3;k++)part(g,tor(r*1.004,.012,72,4),'alu',0,0,.4-T/2+k*T/3);
+  around(4,(c,s,a,i)=>eqBox(wallAt(g,c*r,s*r,a,.55),0,0,.4,.32,.14,i%2?'white':'olive',{lab:i+3}),PI/4);
+  // önde yük adaptörü
+  {const f=grp(g,0,0,.4+T/2+r*.35);part(f,cyl(.55,.75,.3,56,true),'alu',0,0,-.1,HP,0,0);part(f,tor(.55,.02,56,6),'ti',0,0,.05);rbAdapter(f,.55)}
+  // arkada açık kafes ve S1.5400 motoru
+  {const z0=.4-T/2,z1=z0-1.15;part(g,tor(r,.03,72,6),'alu',0,0,z1);around(12,(c,s,a)=>{const n=a+PI/12;rod(g,[c*r*.98,s*r*.98,z0],[Math.cos(n)*r,Math.sin(n)*r,z1],.025,'alu',8);rod(g,[Math.cos(n)*r*.98,Math.sin(n)*r*.98,z0],[c*r,s*r,z1],.025,'alu',8)});
+    part(g,cyl(.2,.24,.3,32),'copper',0,0,z0-.4,HP,0,0);part(g,bell(.12,.42,.75,48),'nozzle',0,0,z0-.55,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.12+.3*(k/4)**.6)*1.02,.01,40,4),'ti',0,0,z0-.55-.75*k/4);
+    around(4,(c,s,a,i)=>part(g,ball(.16,20),i%2?'tank':'copper',c*.75,s*.75,z0-.3),PI/4);rbSpheres(g,.53,.53,z0-.3);
+    mark(g,0,.42,z0-1.1,'S1.5400 motoru','S1.5400 engine','Park yörüngesinde bir süre süzüldükten sonra ateşlenir ve Molniya uydularını uzun, basık yörüngelerine gönderir.','It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.')}}
+
+/* SOZ: Blok DM'nin iki yakıt oturtma itici kutusundan biri; ana motor çalışınca atılır. Kuru kütle 56 kg (Spaceflight101, "Russian rocket motor explodes in orbit").
+   NASA ODQN 24-3: 50'den fazlası yıllar sonra patladı. Ölçüleri yayımlanmadı; kutu, iki küresel tank ve iticiler temsilidir (yaklaşık 1,0 × 0,5 × 0,5 m). */
+function soz(g){bodyBox(g,.5,.45,.9,['olive','olive','olive','olive','dark','olive'],0,0,0,.03);for(const s of [-1,1]){part(g,ball(.17,24),'tank',s*.12,.32,.15);part(g,tor(.172,.008,24,5),'ti',s*.12,.32,.15)}
+  {const f=face(g,'nz',.5,.45,.9);for(const s of [-1,1])nozzlePod(f,s*.13,0,.08,.05,-HP,0,0);around(4,(c,s)=>part(f,cyl(.012,.012,.08,8),'ti',c*.2,s*.17,.04,HP,0,0),PI/4)}
+  {const f=face(g,'px',.5,.45,.9);for(const z of [-.25,.25])part(f,cbox(.12,.1,.08,.01),'ti',z,0,.04);around(3,(c,s)=>nozzlePod(f,c*.25,-.15,.04,.02,0,0,0),0)}
+  for(const y of [-.15,.15])tube(g,[[-.12,y+.2,.15],[0,y*.5,.3],[.12,y*.4,.4]],.012,'copper',10);
+  mark(g,.25,.1,0,'Yakıt oturtma itici kutusu (SOZ)','Ullage motor unit (SOZ)','Blok DM’nin ana motoru çalışmadan önce yakıtı tank dibine oturtur, sonra atılır. İçinde kalan yakıt yüzünden 50’den fazlası yıllar sonra patladı.','Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.')}
+
+/* Jilin-1 Gaofen 03 (03A / 03D / 3F): 42 kg, yaklaşık 1 m çözünürlüklü itme süpürme kamerası. Kaynak: Gunter's Space Page "Jilin-1 Gaofen 03A" (42 kg, 17 km şerit).
+   Gövde ve kanat ölçüleri yayımlanmadı; gövde ~0,5 × 0,5 × 0,8 m ve iki katlanır kanat temsilidir. Öteki Jilin-1 tipleri (Kuanfu, Gaofen 02, video) eski modelde kalır. */
+function jl1(g,b){const W=.5,H=.5,D=.8;bodyBox(g,W,H,D,['foilK','foilK','foilK','dark','foilG','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);part(f,cyl(.2,.2,.12,40,true),'blk',0,0,.06,HP,0,0);part(f,tor(.2,.012,40,6),'alu',0,0,.12);part(f,disc(.18,32),'lens',0,0,.02);patchAnt(f,.18,.3,.08);
+    mark(f,0,0,.12,'Görüntüleme teleskobu','Imaging telescope','Dar teleskop dik aşağı bakar. Jilin-1 filosunda bu 42 kg’lık uydulardan onlarcası yaklaşık 1 m çözünürlükle görüntü alır.','A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,61);gnss(f,.12,-.25,.08);ttc(f,-.12,.25,.07)}starTracker(g,.35,-.15,.3,-.25,-.4,0);
+  for(const s of [-1,1])longWing(g,s,W/2,.05,0,2,.5,.7,.35);const q=inner(g);battery(grp(q,0,0,.25),.4,3,2);boards(grp(q,0,0,-.2),.4,4)}
+
+const FLEET8D={
+  briz:['Breeze-M / Breeze-KM kademesi','Breeze-M / Breeze-KM stage',2.5,1700,g=>briz(g)],
+  blkl:['Blok L (Molniya dördüncü kademesi)','Blok L (Molniya fourth stage)',2.4,1000,g=>blkl(g)],
+  soz:['Blok DM yakıt oturtma itici kutusu (SOZ)','Block DM ullage motor unit (SOZ)',.6,56,g=>soz(g)],
+  jl1:['Jilin-1 Gaofen 03','Jilin-1 Gaofen 03',.55,42,(g,b)=>jl1(g,b)]
+};
+fleetAdd(FLEET8D);for(const k of ['briz','blkl','soz'])RB_KINDS.add(k);kitFor('opt','jl1');
+STAGE_N.unshift([/BREEZE/,'briz'],[/^SL-6 R\/B\(2\)/,'blkl'],[/^SL-12 R\/B\(AUX MOTOR\)/,'soz']);
+FLEET_N.unshift([/^JILIN-1 GAOFEN 0?3/,'jl1']);
+// Hesap eski kütlelerle kalır: briz freg ile 1000, blkl ve soz dm ile 2400, jl1 micro ile 100 kg. Yayımlanmış değerler FLEET8D girdilerinde.
+Object.assign(KIND_M,{briz:1000,blkl:2400,soz:2400,jl1:100});
+
+/* Rokot ikinci kademesi (SL-19 R/B, UR-100N füzesinin ikinci kademesi): Ø 2,5 m, boy 3,9 m, kuru ~2 t; RD-0235 ana motoru ve dört yönlendirme lülesi (RD-0236).
+   Kaynak: GCAT stages "UR-100NB" (3,9 m × 2,5 m, kuru 2000 kg, RD-0235). Üstündeki Breeze-KM ayrı nesnedir (briz). Gövde 3,4 m çizilir; adaptör ve motorla toplam ~5 m. */
+function rok2(g){const r=1.25,L=3.4;stage(g,r,L,{mk:'white',dome:'white',skirt:'olive',aft:'foilK',er:.3,el:.75,copv:4});
+  {const e=grp(g,0,0,-L*.4,0,PI,0);around(4,(c,s)=>{const q=grp(e,c*r*.75,s*r*.75,L*.02);part(q,cyl(.07,.08,.16,20),'copper',0,0,.1,HP,0,0);part(q,bell(.04,.13,.32,32),'nozzle',0,0,.18,-HP,0,0)},PI/4);
+    mark(e,r*.75,0,.5,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.')}
+  decal(wallAt(g,0,-r,-HP,.3),'ROKOT',.9,.32,0,0,.03)}
+fleetAdd({rok2:['Rokot ikinci kademesi (SL-19)','Rokot second stage (SL-19)',2.5,2000,g=>rok2(g)]});RB_KINDS.add('rok2');STAGE_N.unshift([/^SL-19 R\/B/,'rok2']);
+Object.assign(KIND_M,{rok2:1500}); // hesap eski genel kademe (rb) kütlesiyle kalır

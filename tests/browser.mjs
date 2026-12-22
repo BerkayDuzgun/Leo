@@ -1,6 +1,7 @@
 // Yayınlanacak sürümü (yayin/) gerçek tarayıcıda dener:  npm run build && npm run test:site
 // vercel.json içindeki başlıklar da uygulanır; böylece güvenlik başlığının engellediği bir dosya burada yakalanır.
 // Tarayıcı yolu CHROME değişkeniyle verilebilir. CelesTrak ve öteki veri sunucularına istek gitmez.
+import os from 'os';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -115,11 +116,43 @@ const tests = {
     const o = await p.evaluate(async () => { const u = G.insp.m.userData, l0 = u.len; inspAct('sail'); INSP.dim = true; inspUI(); await new Promise(r => setTimeout(r, 1500)); return [u.sail.visible, u.len > l0, document.querySelector('.gl-dims')?.textContent, document.querySelector('.gl-info .insp small').textContent]; });
     assert.deepEqual(o.slice(0, 2), [true, true]); assert.match(o[2], /^[\d.]+ m[\d.]+ m$/); assert.match(o[3], /span [\d.]+ m · length [\d.]+ m · height [\d.]+ m · sized from your design/);
     await p.evaluate(() => inspEnd(true)); assert.equal(await p.evaluate(() => !!document.querySelector('.gl-dims')), false); assert.deepEqual(p.errs, []); },
+  'küre: kalabalık kademelerin modelleri yayımlanmış ölçülere uyar, yerine geçtikleri modelden ağır değil': async b => {
+    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    // [çap alt–üst, boy alt–üst] (m): GCAT stages tablosu; çıkıntılar (itici, adaptör) için pay bırakıldı
+    const want = { cz4: [2.9, 3.3, 3.5, 4.6], ps4: [2.0, 2.2, 2.4, 2.8], peg: [0.97, 1.05, 1.3, 1.7], scout: [0.46, 0.52, 1.5, 1.8], ius1: [2.3, 2.5, 3.3, 3.7], ius2: [2.9, 3.05, 2.0, 2.4], briz: [2.5, 2.65, 2.4, 3.0], blkl: [2.4, 2.55, 3.0, 3.6], rok2: [2.5, 2.95, 3.8, 5.2] }, old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', jl1: 'micro' };
+    const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
+      m.traverse(x => { if (x.isMesh) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.length]]; })), [...new Set([...Object.keys(want), ...Object.keys(old), ...Object.values(old)])]);
+    for (const [k, [d0, d1, l0, l1]] of Object.entries(want)) { const [x, y, z, t, n] = o[k]; assert.ok(x >= d0 && x <= d1 && y >= d0 && y <= d1, `${k} çap ${x} ${y}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 2, k + ' etiket'); }
+    for (const [k, o0] of Object.entries(old)) assert.ok(o[k][3] <= o[o0][3], `${k} ${o[k][3]} üçgen, yerine geçtiği ${o0} ${o[o0][3]}`); // eski ortak modelden ağır değil
+    assert.deepEqual(p.errs, []); },
+  'küre: uç tasarımlarda sizin uydunuzun modeli bozulmaz (NaN yok, ölçüler makul, kamera sığdırır)': async b => {
+    const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const o = await p.evaluate(async () => {
+      const bad = [], seen = {}, s0 = clone(S), D = []; let gw = 0;
+      for (const mass of [0.01, 1.2, 2.5, 4.5, 9, 20, 30, 150, 2500, 5e4]) for (const [power, prop, txg, point] of [[0, 'none', 0, 'coarse'], [150, 'elec', 6, 'std'], [2e4, 'chem', 45, 'fine'], [40, 'green', 30, 'std']]) D.push({ mass, power, prop, txg, point });
+      for (const [type, day, count] of [['eo', false, 1], ['internet', true, 200], ['internet', true, 6], ['servicing', true, 2], ['tourism', true, 1]]) for (const mass of [3, 400]) for (const txg of [6, 20]) D.push({ mass, power: 300, prop: 'chem', txg, point: 'std', type, day, count });
+      const chk = (m, tag) => { const u = m.userData; let n = 0; m.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position.array; for (let i = 0; i < a.length; i++) if (!isFinite(a[i])) { n++; break; } for (const v of [o.position.x, o.position.y, o.position.z, o.scale.x, o.scale.y, o.scale.z]) if (!isFinite(v)) n++; });
+        const sz = u.bb.getSize(new THREE.Vector3()), mn = Math.min(sz.x, sz.y, sz.z), mx = Math.max(sz.x, sz.y, sz.z);
+        if (n) bad.push(tag + ' NaN ' + n); if (!(mx < 400 && mx > .05 && mn > .005)) bad.push(tag + ' size ' + [sz.x, sz.y, sz.z].map(v => v.toFixed(3)));
+        if (!(u.pts.length > 30) || u.pts.some(v => !isFinite(v))) bad.push(tag + ' pts');
+        const t = u.marks.map(k => L(k.tr, k.en) + ' ' + (k.q?.() ?? '')).join('|') + ourWarn(u.D, u.kind).join('|') + kindTxt(u) + dimTxt(u); if (/undefined|NaN|Infinity|null|\[object/.test(t)) bad.push(tag + ' text ' + t.slice(0, 200)); };
+      for (const d of D) { S.m.mass = d.mass; S.m.type = d.type || 'eo'; S.m.count = d.count || 12; S.m.crewed = d.type === 'tourism'; S.img.day = d.day ?? true; Object.assign(S.eng, { power: d.power, txg: d.txg, point: d.point }); S.sus.prop = d.prop; renderForms(); update();
+        const tag = JSON.stringify(d), k = ourKind(LAST), m = buildModel(k, LAST.mass, 7, S.m.name, ourSpec()), mk = m.userData.marks.map(q => q.en); seen[k] = 1; chk(m, k + ' ' + tag);
+        /* yalnız manyetik yönelimde yıldız izleyici, itkisizde itici çizilmez */ if (d.point === 'coarse' && mk.includes('Star tracker')) bad.push(k + ' yıldız izleyici ' + tag); if (d.prop === 'none' && mk.some(e => /thruster/i.test(e))) bad.push(k + ' itici ' + tag); const hz = m.userData.D?.antD < .12; if (mk.includes(hz ? 'Gateway dishes' : 'Gateway horn antennas')) bad.push(k + ' ağ geçidi adı ' + tag); if (k === 'flat' && hz) gw = 1; disposeTree(m); }
+      for (const k of Object.keys(MODEL_BUILD)) for (const mass of [0.5, 4e4]) { S.m.mass = mass; S.eng.power = 5e3; renderForms(); update(); const m = buildModel(k, LAST.mass, 7, 'X', ourSpec()); chk(m, 'forced ' + k + ' ' + mass); disposeTree(m); }
+      const cat = buildModel('cube', 4.7, 7, '', {}), catOk = [cat.userData.cu?.u, cat.userData.marks.some(k => /thruster|sail/i.test(k.en))]; disposeTree(cat); // katalogdaki küp uydu: itki bilinmiyor, itici çizilmez
+      S.m.mass = 4.5; S.eng.power = 20; S.m.type = 'eo'; S.m.crewed = false; renderForms(); update(); select({ kind: 'mine', i: 0 }); inspStart(); await new Promise(r => setTimeout(r, 2500)); const cu = G.insp.m.userData.cu, sm = document.querySelector('.gl-info .insp small').textContent;
+        const v = new THREE.Vector3(), W = G.wrap.clientWidth, H = G.wrap.clientHeight, P = G.insp.m.userData.pts; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; G.insp.m.updateMatrixWorld(true); for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(G.insp.m.matrixWorld).project(G.camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+      inspEnd(true); Object.assign(S, s0); renderForms(); update(); return { bad, seen: Object.keys(seen).sort(), cu, sm, catOk, gw, fr: [x0, x1, y0, y1] }; });
+    assert.deepEqual(o.bad, []); assert.deepEqual(o.seen, ['com', 'cube', 'eo', 'flat', 'mod', 'sar', 'srv']); assert.deepEqual(o.cu, { u: 3, X: .1, Y: .1, Z: .3405 }); assert.match(o.sm, /^3U CubeSat \(10 × 10 × 34 cm\) · /); assert.deepEqual(o.catOk, [3, false]); assert.equal(o.gw, 1, 'düşük kazançlı düz uydu denendi');
+    assert.ok(o.fr[0] > -1 && o.fr[1] < 1 && o.fr[2] > -1 && o.fr[3] < 1 && o.fr[1] - o.fr[0] > .5, 'kamera modeli ekrana sığdırır: ' + o.fr); assert.deepEqual(p.errs, []); },
   'WebGL yokken her küre düğmesi nedenini söyler': async b => {
     const p = await b.newPage(); await p.evaluateOnNewDocument(() => { localStorage.setItem('leo-seen', '1'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.setRequestInterception(true); p.on('request', r => /^(data|blob):/.test(r.url()) || r.url().startsWith(BASE) || /(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(new URL(r.url()).hostname) ? r.continue() : r.abort());
     await p.goto(BASE); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&GL.failed', { timeout: 45000 }); assert.deepEqual(await p.evaluate(async () => { showTab('risk'); const o = []; for (const id of ['btnRec', 'btnConj', 'btnHist', 'btnEye']) { document.querySelector('#toast').textContent = ''; document.getElementById(id).click(); await new Promise(r => setTimeout(r, 100)); if (!/could not start/.test(document.querySelector('#toast').textContent)) o.push(id); } return o; }), []); },
 };
 let bad = 0;
 const only = process.argv[2]; // node tests/browser.mjs arama → yalnız adında “arama” geçenler
-await Promise.all(Object.entries(tests).filter(([n]) => !only || n.includes(only)).map(async ([n, f]) => { const b = await launch(), t = Date.now(); try { await f(b); console.log(`✔ ${n} (${((Date.now() - t) / 1000).toFixed(1)} sn)`); } catch (e) { bad++; console.log(`✖ ${n}\n  ${String(e.message).slice(0, 900)}`); } finally { await b.close(); } }));
+// Aynı anda en çok JOBS tarayıcı: hepsi birden açılınca yazılımla çizilen küre işlemciyi boğup sayfa açılışını 30 sn’yi aşırıyordu.
+const JOBS = Math.max(2, Math.min(8, +process.env.JOBS || Math.floor(os.cpus().length / 2))), queue = Object.entries(tests).filter(([n]) => !only || n.includes(only));
+await Promise.all(Array.from({ length: JOBS }, async () => { for (let it; (it = queue.shift());) await (async ([n, f]) => { const b = await launch(), t = Date.now(); try { await f(b); console.log(`✔ ${n} (${((Date.now() - t) / 1000).toFixed(1)} sn)`); } catch (e) { bad++; console.log(`✖ ${n}\n  ${String(e.message).slice(0, 900)}`); } finally { await b.close(); } })(it); }));
 srv.close(); process.exit(bad ? 1 : 0);

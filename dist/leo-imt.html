@@ -2990,11 +2990,11 @@ function lift(f,x,y,s){part(f,box(s*1.4,s*.8,s*.2),'ti',x,y,s*.1);part(f,tor(s*.
 function rail(f,x0,y0,x1,y1,r,z){const L=Math.hypot(x1-x0,y1-y0),n=clamp(Math.round(L/(r*28)),2,9);rod(f,[x0,y0,z],[x1,y1,z],r,'gold');for(let i=0;i<n;i++){const k=i/(n-1),x=x0+(x1-x0)*k,y=y0+(y1-y0)*k;rod(f,[x,y,0],[x,y,z],r*.8,'alu',6);part(f,cyl(r*2,r*2,r,10),'alu',x,y,r*.5,HP,0,0)}} // tutamak
 function umbil(f,x,y,s){part(f,cbox(s*1.5,s,s*.16,s*.04),'alu',x,y,s*.08);for(const q of [-.4,.4]){part(f,cyl(s*.28,s*.3,s*.3,20),'ti',x+q*s,y,s*.28,HP,0,0);part(f,disc(s*.22,18),'blk',x+q*s,y,s*.435);around(8,(a,b)=>part(f,cyl(s*.025,s*.025,s*.05,6),'gold',x+q*s+a*s*.13,y+b*s*.13,s*.44,HP,0,0))}} // yer test konnektörü
 function lensCam(f,x,y,s,tilt=0){const q=grp(f,x,y,0,tilt,0,0);part(q,cbox(s,s*.8,s*.5,s*.06),'dark',0,0,s*.25);part(q,cyl(s*.3,s*.34,s*.5,24,true),'blk',0,0,s*.7,HP,0,0);part(q,tor(s*.3,s*.03,24,6),'alu',0,0,s*.95);part(q,ball(s*.27,20,.9),'lens',0,0,s*.55,HP,0,0)}
-function starTracker(g,b,x,y,z,rx,rz){ // yıldız izleyici: braket, elektronik, basamaklı güneşlik
-  const q=grp(g,x,y,z,rx,0,rz),s=b;part(q,cbox(.15*s,.02*s,.15*s,.004*s),'ti',0,-.03*s,0);for(const a of [-1,1])part(q,box(.015*s,.08*s,.12*s),'ti',a*.06*s,0,0);part(q,cbox(.11*s,.09*s,.11*s,.012*s),'dark',0,.03*s,0);part(q,box(.05*s,.04*s,.03*s),'gold',0,.03*s,.065*s);
+function starTracker(g,b,x,y,z,rx,rz){ // yıldız izleyici: braket, elektronik, basamaklı güneşlik. Sizin uydunuzda yalnız manyetik (kaba) yönelim seçiliyse yoktur.
+  const q=grp(g,x,y,z,rx,0,rz),s=b;if(typeof DZ!=='undefined'&&DZ?.pt==='coarse')return q;part(q,cbox(.15*s,.02*s,.15*s,.004*s),'ti',0,-.03*s,0);for(const a of [-1,1])part(q,box(.015*s,.08*s,.12*s),'ti',a*.06*s,0,0);part(q,cbox(.11*s,.09*s,.11*s,.012*s),'dark',0,.03*s,0);part(q,box(.05*s,.04*s,.03*s),'gold',0,.03*s,.065*s);
   part(q,cyl(.045*s,.05*s,.05*s,24),'alu',0,.1*s,0);part(q,cyl(.1*s,.052*s,.17*s,28,true),'foilS',0,.205*s,0);part(q,cyl(.096*s,.048*s,.168*s,28,true),'blk',0,.205*s,0);for(const k of [.25,.5,.75])part(q,tor((.05+.048*k)*s,.0022*s,28,5),'blk',0,(.12+.17*k)*s,0,HP,0,0);part(q,tor(.1*s,.005*s,32,6),'alu',0,.29*s,0,HP,0,0);part(q,ball(.044*s,20,.9),'lens',0,.095*s,0);
   for(const a of [-1,1]){for(const c of [-1,1])part(q,cyl(.007*s,.007*s,.012*s,6),'ti',a*.063*s,-.015*s,c*.063*s);for(let k=0;k<4;k++)part(q,box(.004*s,.06*s,.085*s),'alu',a*(.06+.008*k)*s,.03*s,0)}tube(q,[[0,.03*s,.085*s],[.02*s,.0,.12*s],[.05*s,-.035*s,.11*s]],.006*s,'dark',8);return q}
-const stMark=(g,x,y,z)=>mark(g,x,y,z,'Yıldız izleyici','Star tracker','Yıldızların konumundan uydunun yönünü derecenin binde birine yakın doğrulukla bulur.','Finds the satellite’s orientation from star positions, to within thousandths of a degree.');
+const stMark=(g,x,y,z)=>typeof DZ!=='undefined'&&DZ?.pt==='coarse'||mark(g,x,y,z,'Yıldız izleyici','Star tracker','Yıldızların konumundan uydunun yönünü derecenin binde birine yakın doğrulukla bulur.','Finds the satellite’s orientation from star positions, to within thousandths of a degree.');
 function nozzlePod(g,x,y,z,r,rx=0,ry=0,rz=0,n=1){ // itici: ısı kalkanı, vana, enjektör, çan (yerel −Y yönüne püskürtür)
   const q=grp(g,x,y,z,rx,ry,rz);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*r*2.6;part(q,cbox(r*1.7,r*.9,r*1.7,r*.12),'dark',u,r*1.5,0);part(q,cyl(r*.42,r*.42,r*.9,14),'ti',u,r*.7,0);part(q,cyl(r*.7,r*.7,r*.08,18),'alu',u,r*.3,0);part(q,bell(r*.26,r*.95,r*1.9,22),'nozzle',u,r*.25,0);part(q,tor(r*.95,r*.04,24,5),'ti',u,-r*1.65,0,HP,0,0);tube(q,[[u+r*.3,r*1.1,0],[u+r*.9,r*1.2,r*.3],[u+r*.7,r*1.9,r*.3]],r*.08,'alu',10);
   part(q,tor(r*.3,r*.07,16,5),'copper',u,r*.16,0,HP,0,0);for(const k of [.45,.6,.75])part(q,tor(r*.43,r*.035,14,4),'kapton',u,r*k+r*.15,0,HP,0,0);for(const a of [-1,1]){part(q,cyl(r*.16,r*.16,r*.4,10),'gold',u+a*r*.45,r*2.1,0);for(const c of [-1,1])part(q,cyl(r*.1,r*.1,r*.14,6),'ti',u+a*r*.7,r*2,c*r*.7)}for(const k of [.35,.7])part(q,tor(r*(.26+.69*k**.6)*1.02,r*.03,20,4),'ti',u,r*.25-k*r*1.9,0,HP,0,0)}}
@@ -3255,17 +3255,38 @@ const MODEL_BUILD={
     for(const s of [-1,1])part(S,box(Lw,.016*b,.014*b),'alu',0,0,s*Hw/2);panMark(S,Lw*.34,.01*b,.2*b*hv);
     const q=inner(g),m=.62*b;part(q,box(W*.96,.008*b,D*.94),'cfrp',0,-.09*b,0);{const a=grp(q,-.52*b,-.02*b,.12*b);for(let i=0;i<3;i++)part(a,box(.4*b,.006*b,.4*b),'pcb',0,(i-1)*.045*b,0);inAvi(a,0,.05*b,0)}battery(grp(q,.5*b,-.01*b,.18*b),m,6,5);wheels(grp(q,.05*b,0,.2*b),m*.8);{const a=grp(q,.1*b,0,-.26*b);part(a,cyl(.075*b,.075*b,.34*b,32),'tank',0,0,0,0,0,HP);for(const s of [-1,1])part(a,ball(.075*b,28,HP),'tank',s*.17*b,0,0,0,0,-s*HP);inTank(a,0,.07*b,0)}for(let i=0;i<6;i++)tube(q,[[(-.7+i*.25)*b,-.06*b,-.38*b],[(-.6+i*.22)*b,-.05*b,-.1*b],[(-.72+i*.28)*b,-.06*b,.38*b]],.007*b,i%2?'kapton':'copper')},
 
-  cube(g,b,seed,nm,o){ // küp uydu (3U): raylar, gövde hücreleri, çift katlı kanatlar, şerit antenler, kamera
-    const w=.5*b,h=1.5*b,mk=['cell','cell','cell','dark','alu','alu'];tagBrk(part(g,box(w,w,h),mk),{t:'box',w,h:w,d:h,mk});
-    for(const a of [-1,1])for(const c of [-1,1]){part(g,cbox(.05*b,.05*b,h*1.04,.006*b),'alu',a*w/2,c*w/2,0);for(const z of [-1,1])part(g,cyl(.012*b,.012*b,.03*b,12),'ti',a*w/2,c*w/2,z*h*.53,HP,0,0)}
-    for(const z of [-.5,-.167,.167,.5])for(const a of [-1,1]){part(g,box(w,.03*b,.03*b),'alu',0,a*w/2,z*h);part(g,box(.03*b,w,.03*b),'alu',a*w/2,0,z*h);for(const c of [-.36,0,.36]){part(g,cyl(.008*b,.008*b,.01*b,6),'ti',c*w,a*(w/2+.016*b),z*h);part(g,cyl(.008*b,.008*b,.01*b,6),'ti',a*(w/2+.016*b),c*w,z*h,0,0,HP)}}
-    {const f=face(g,'ny',w,w,h);part(f,cbox(w*.82,w*.82,.03*b,.006*b),'dark',0,-.48*b,.015*b);{const c=grp(f,0,-.48*b,0);c.scale.setScalar(DZ?.ap?clamp(DZ.ap/(.3*b),.2,1.6):1);part(c,cyl(.16*b,.17*b,.08*b,40,true),'blk',0,0,.05*b,HP,0,0);part(c,tor(.16*b,.008*b,40,6),'alu',0,0,.09*b);part(c,ball(.15*b,36,.85),'lens',0,0,-.06*b,HP,0,0)}mark(f,0,-.48*b,.06*b,'Kamera merceği','Camera lens','Bir kilogramın altında ağırlıkla yerde birkaç metrelik ayrıntı görebilir.','Weighs under a kilogram yet can see details a few metres across on the ground.');
-      part(f,box(w*.8,h*.28,.012*b),'pcb',0,.02*b,.006*b);patchAnt(f,0,.02*b,.26*b);mark(f,0,.02*b,.04*b,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.');for(let i=0;i<3;i++)sunSen(f,(i-1)*.13*b,.6*b,.06*b);placard(f,0,.45*b,.24*b,.08*b,.004*b,4)}
-    for(const s of [-1,1]){const W=grp(g,s*w*.5,w/2+.02*b,0);W.userData.wing=true;const [nC,ph]=cubeArr(w,h);for(let i=0;i<nC;i++){const m=['alu','alu','cell','pcb','alu','alu'],x=s*(w*.52+i*w*1.04);tagBrk(part(W,box(w*.98,.018*b,ph),m,x,0,0),{t:'panel',w:w*.98,h:.018*b,d:ph,mk:m});for(const q of [-1,0,1]){part(W,cyl(.014*b,.014*b,.09*b,12),'ti',x-s*w*.51,0,q*ph*.33,HP,0,0);part(W,tor(.018*b,.003*b,14,5),'copper',x-s*w*.51,0,q*ph*.33+.05*b);part(W,box(.06*b,.012*b,.04*b),'alu',x-s*w*.45,.012*b,q*ph*.33)}for(const q of [-1,1])part(W,box(w*.98,.026*b,.014*b),'alu',x,0,q*ph*.5)}if(s>0)mark(W,w*1.1,.01*b,h*.2,'Güneş paneli','Solar array','Fırlatmada gövdeye katlıdır, yörüngede yaylı menteşelerle açılır.','Folded against the body at launch; spring hinges open it in orbit.')}
-    {const f=face(g,'nz',w,w,h);part(f,cbox(w*.86,w*.86,.04*b,.008*b),'cfrp',0,0,.02*b);around(4,(c,s)=>{const p=[];for(let k=0;k<=6;k++){const q=.16+.95*k/6;p.push([c*q*b,s*q*b,.04*b+.05*b*Math.sin(k/6*2)])}tube(f,p,.008*b,'gold',14);part(f,cbox(.07*b,.04*b,.03*b,.005*b),'dark',c*.16*b,s*.16*b,.05*b)},PI/4);mark(f,.6*b,.6*b,.09*b,'Şerit antenler (UHF/VHF)','Tape antennas (UHF/VHF)','Şerit metre gibi sarılı fırlatılır, yörüngede kendiliğinden açılır.','Launched coiled like a tape measure; they spring out in orbit.');
-      if(o.prop==='elec'){hall(f,0,0,.05*b,.05*b);mark(f,0,0,.09*b,'Mikro elektrikli itici','Micro electric thruster','Küçük uydulara yörünge koruma ve çıkış yeteneği verir.','Gives small satellites orbit-keeping and de-orbit ability.')}else if(o.prop==='none'){part(f,cbox(.2*b,.2*b,.04*b),'dark',0,0,.06*b);if(DZ?.sail)mark(f,0,0,.09*b,'Sürükleme yelkeni (katlı)','Drag sail (stowed)','İtki olmadığı için görev sonunda açılır, hava direnciyle inişi hızlandırır.','With no propulsion, it opens at end of life and speeds up re-entry through drag.')}else nozzlePod(f,0,0,.06*b,.035*b,-HP,0,0)}
-    {const f=face(g,'pz',w,w,h);part(f,box(w*.84,w*.84,.012*b),'pcb',0,0,.006*b);gnss(f,.1*b,.1*b,.09*b);sunSen(f,-.12*b,.13*b,.06*b);umbil(f,-.1*b,-.02*b,.07*b);bolts(f,w*.78,w*.78,5,5,.006*b,0,0,.012*b);if(nm)decal(f,nm,.36*b,.1*b,0,-.15*b,.016*b)}
-    const q=inner(g);for(let i=0;i<13;i++)part(q,box(w*.82,w*.82,.008*b),'pcb',0,0,(-.2+i*.055)*b);for(const a of [-1,1])for(const c of [-1,1])rod(q,[a*w*.37,c*w*.37,-.3*b],[a*w*.37,c*w*.37,.5*b],.01*b,'ti');inAvi(q,0,w*.42,.2*b);battery(grp(q,0,0,-.34*b),.8*b,4,3);part(q,cyl(.13*b,.13*b,.34*b,28),'dark',0,-.06*b,.56*b);wheels(grp(q,0,0,-.58*b),.85*b)},
+  cube(g,b,seed,nm,o){ // küp uydu: U boyutu kütleden (o.cu; 1U–16U standart ölçüleri), köşe rayları, U sınırlarında çerçeve, menteşeli açılır paneller, şerit antenler, göreve göre faydalı yük
+    const c=o.cu,X=c?c.X:.5*b,Y=c?c.Y:.5*b,Z=c?c.Z:1.5*b,nU=Math.max(1,Math.round(Z/(c?.1135:.5*b))),mk=['cell','cell','cell','dark','alu','alu'],uz=Z/nU,
+      pay=o.kit==='sar'?'sar':o.mt==='internet'?'com':'cam',fine=DZ?.pt!=='coarse',dish=DZ?.antD>=.12;tagBrk(part(g,box(X,Y,Z),mk),{t:'box',w:X,h:Y,d:Z,mk});
+    for(const a of [-1,1])for(const e of [-1,1]){part(g,cbox(.05*b,.05*b,Z+.026*b,.006*b),'alu',a*X/2,e*Y/2,0);for(const z of [-1,1])part(g,cyl(.012*b,.012*b,.03*b,12),'ti',a*X/2,e*Y/2,z*(Z/2+.02*b),HP,0,0)} // köşe rayları, ayrılma yayları
+    for(let k=0;k<=nU;k++){const z=(k/nU-.5)*Z;for(const a of [-1,1]){part(g,box(X,.03*b,.03*b),'alu',0,a*Y/2,z);part(g,box(.03*b,Y,.03*b),'alu',a*X/2,0,z);for(const q of [-.36,0,.36]){part(g,cyl(.008*b,.008*b,.01*b,6),'ti',q*X,a*(Y/2+.016*b),z);part(g,cyl(.008*b,.008*b,.01*b,6),'ti',a*(X/2+.016*b),q*Y,z,0,0,HP)}}} // U sınırlarında çerçeve
+    for(const a of [-1,1]){if(X>.15)part(g,box(.02*b,.012*b,Z),'alu',0,a*(Y/2+.006*b),0);if(Y>.15)part(g,box(.012*b,.02*b,Z),'alu',a*(X/2+.006*b),0,0)} // 6U ve 12U: iki sütunun ek yeri
+    {const f=face(g,'ny',X,Y,Z),yc=nU>1?-Z/2+uz/2:0,ya=nU>1?Z/2-uz/2:0;if(nU>1)placard(f,X*.25,0,Math.min(.24*b,X*.4),.04*b,.004*b,4);
+      if(pay==='cam'){const k=clamp(DZ?.ap?DZ.ap/(.3*b):1,.2,(c?cubeAp(c):.78*Math.min(X,uz*1.6))/(.3*b)),q=grp(f,0,yc,0);q.scale.setScalar(k);part(f,cbox(Math.min(X*.82,.4*b*k),Math.min(uz*.82,.4*b*k),.02*b,.004*b),'dark',0,yc,.01*b);
+        part(q,cyl(.16*b,.17*b,.08*b,40,true),'blk',0,0,.05*b,HP,0,0);part(q,tor(.16*b,.008*b,40,6),'alu',0,0,.09*b);part(q,ball(.15*b,36,.85),'lens',0,0,-.06*b,HP,0,0);
+        mark(f,0,yc,.06*b*k,'Kamera merceği','Camera lens','Bir kilogramın altında ağırlıkla yerde birkaç metrelik ayrıntı görebilir.','Weighs under a kilogram yet can see details a few metres across on the ground.');
+        if(nU>1&&!dish){part(f,box(X*.8,uz*.6,.012*b),'pcb',0,ya,.006*b);patchAnt(f,0,ya,Math.min(.26*b,X*.6));mark(f,0,ya,.04*b,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.')}}
+      else if(pay==='com'){const s=.2*b,nx=Math.max(1,Math.floor(X*.9/s)),nz=Math.max(1,Math.floor((dish&&nU>1?Z-uz:Z)*.9/s)),y0=dish&&nU>1?-uz/2:0;part(f,box(X*.9,(dish&&nU>1?Z-uz:Z)*.92,.008*b),'pcb',0,y0,.004*b);
+        for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)patchAnt(f,(i-(nx-1)/2)*s,y0+(j-(nz-1)/2)*s,s*.8);mark(f,0,y0,.04*b,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.')}
+      else{const q=grp(f,0,0,.03*b),n=2,pw=Y*.96,mk2=['alu','alu','arr','cfrp','alu','alu']; // radar: gövde altında ve iki yanda açılmış düz anten
+        for(let i=-n;i<=n;i++){const w=i?pw:X*.96,x=i?Math.sign(i)*(X*.48+pw*(Math.abs(i)-.5)+.004*Math.abs(i)):0;tagBrk(part(q,box(w,.012*b,Z*.96),mk2,x,0,.006*b,HP,0,0),{t:'panel',w,h:.012*b,d:Z*.96,mk:mk2});
+          if(i)for(const v of [-.3,.3])part(q,cyl(.01*b,.01*b,.05*b,10),'ti',x-Math.sign(i)*w/2,v*Z,.012*b)}
+        mark(q,X*.48+pw,0,.02*b,'Faz dizili radar anteni','Phased-array radar antenna','Yüzlerce eleman radar demetini mekanik hareket olmadan yönlendirir; gece ve bulut altında görüntü alır.','Hundreds of elements steer the radar beam with no moving parts; it images at night and through cloud.')}
+      if(dish&&pay!=='sar')dlAnt(f,0,nU>1?ya:0,b,0,0)}
+    {const W0=Y; // açılır paneller ±X yüzlerine katlı fırlatılır: panel eni yan yüzün yüksekliği
+      for(const s of [-1,1]){const W=grp(g,s*X*.5,Y/2+.02*b,0);W.userData.wing=true;const [nC,ph]=cubeArr(W0,Z);for(let i=0;i<nC;i++){const m=['alu','alu','cell','pcb','alu','alu'],x=s*(W0*.52+i*W0*1.04);tagBrk(part(W,box(W0*.98,.018*b,ph),m,x,0,0),{t:'panel',w:W0*.98,h:.018*b,d:ph,mk:m});
+        for(const q of [-1,0,1]){part(W,cyl(.014*b,.014*b,.09*b,12),'ti',x-s*W0*.51,0,q*ph*.33,HP,0,0);part(W,tor(.018*b,.003*b,14,5),'copper',x-s*W0*.51,0,q*ph*.33+.05*b);part(W,box(.06*b,.012*b,.04*b),'alu',x-s*W0*.45,.012*b,q*ph*.33)}for(const q of [-1,1])part(W,box(W0*.98,.026*b,.014*b),'alu',x,0,q*ph*.5)}
+        if(s>0)mark(W,W0*1.1,.01*b,ph*.2,'Güneş paneli','Solar array','Fırlatmada gövdeye katlıdır, yörüngede yaylı menteşelerle açılır.','Folded against the body at launch; spring hinges open it in orbit.')}}
+    {const f=face(g,'nz',X,Y,Z),R=Math.min(X,Y);part(f,cbox(X*.86,Y*.86,.04*b,.008*b),'cfrp',0,0,.02*b);around(4,(e,s)=>{const p=[];for(let k=0;k<=6;k++){const q=.16+.95*k/6;p.push([e*q*b,s*q*b,.04*b+.05*b*Math.sin(k/6*2)])}tube(f,p,.008*b,'gold',14);part(f,cbox(.07*b,.04*b,.03*b,.005*b),'dark',e*R*.32,s*R*.32,.05*b)},PI/4);mark(f,R*.23,R*.23,.07*b,'Şerit antenler (UHF/VHF)','Tape antennas (UHF/VHF)','Şerit metre gibi sarılı fırlatılır, yörüngede kendiliğinden açılır.','Launched coiled like a tape measure; they spring out in orbit.');
+      if(o.prop==='elec'){hall(f,0,0,.05*b,.05*b);mark(f,0,0,.09*b,'Mikro elektrikli itici','Micro electric thruster','Küçük uydulara yörünge koruma ve çıkış yeteneği verir.','Gives small satellites orbit-keeping and de-orbit ability.')}
+      else if(o.prop==='none'){if(!DZ||DZ.sail){part(f,cbox(R*.4,R*.4,.04*b),'dark',0,0,.06*b);if(DZ?.sail)mark(f,0,0,.09*b,'Sürükleme yelkeni (katlı)','Drag sail (stowed)','İtki olmadığı için görev sonunda açılır, hava direnciyle inişi hızlandırır.','With no propulsion, it opens at end of life and speeds up re-entry through drag.')}}
+      else if(o.prop){nozzlePod(f,0,0,.06*b,.035*b,-HP,0,0);mark(f,0,0,.12*b,'Kimyasal itici','Chemical thruster','Yörünge düzeltme, çarpışmadan kaçınma ve yörüngeden çıkış için itki sağlar.','Provides thrust for orbit correction, collision avoidance and de-orbit.')}}
+    {const f=face(g,'pz',X,Y,Z);part(f,box(X*.84,Y*.84,.012*b),'pcb',0,0,.006*b);gnss(f,X*.2,Y*.2,.09*b);sunSen(f,-X*.24,Y*.26,.06*b);umbil(f,-X*.2,-Y*.04,.07*b);bolts(f,X*.78,Y*.78,5,5,.006*b,0,0,.012*b);if(nm)decal(f,nm,Math.min(.5*b,X*.8),Math.min(.5*b,X*.8)*.28,0,dish&&pay==='sar'?Y*.36:-Y*.3,.016*b);if(dish&&pay==='sar')dlAnt(f,0,-Y*.12,b,-HP,0)} // radarda alt yüz dolu: indirme çanağı ön yüzden Dünya'ya bakar
+    sunSen(face(g,'py',X,Y,Z),0,-Z/2+.04*b,.05*b);if(fine){starTracker(g,b*.7,0,Y/2+.006*b,Z/2-uz/2,-.3,0);stMark(g,0,Y/2+.05*b,Z/2-uz/2)} // ince ya da standart yönelimde yıldız izleyici (yalnız manyetik kontrolde yok)
+    const q=inner(g),m=Math.min(X,Y)*1.6,nb=clamp(Math.round(Z*.35/.011),3,13);for(let i=0;i<nb;i++)part(q,box(X*.82,Y*.82,.008*b),'pcb',0,0,-Z*.1+i*Z*.35/nb);for(const a of [-1,1])for(const e of [-1,1])rod(q,[a*X*.37,e*Y*.37,-Z*.45],[a*X*.37,e*Y*.37,Z*.45],.01*b,'ti');
+    inAvi(q,0,Y*.42,Z*.1);battery(grp(q,0,0,-Z*.34),m*.8,4,3);if(fine)wheels(grp(q,0,0,Z*.36),m*.85);
+    if(pay==='cam'){const k=clamp(DZ?.ap?DZ.ap/(.3*b):1,.2,(c?cubeAp(c):.78*Math.min(X,uz*1.6))/(.3*b));part(q,cyl(.13*b*k,.13*b*k,Y*.5,28),'dark',0,-Y*.2,nU>1?-Z/2+uz/2:0)}
+    if(o.prop&&o.prop!=='none'){const t=grp(q,X*.12,Y*.15,-Z*.12);part(t,ball(m*.2,24),'tank');part(t,tor(m*.2,m*.012,28,6),'ti');inTank(t,0,m*.22,0)}},
 
   srv(g,b,seed,nm,o){ // servis / enkaz temizleme aracı: robot kol, yakalama halkası, kameralar, yaklaşma radarı
     const H=.95*b,D=1.1*b;bodyBox(g,b,H,D,['rad','rad','foilG','foilK','foilG','foilG']);for(const d of ['px','nx'])sideRad(face(g,d,b,H,D),b);{const f=face(g,'py',b,H,D);topDeck(f,b,'foilG',6);for(const s of [-1,1])rail(f,s*.46*b,-.45*b,s*.46*b,.45*b,.008*b,.06*b)}quilts(face(g,'ny',b,H,D),2,2,'foilK',.026*b,44);
@@ -3276,7 +3297,7 @@ const MODEL_BUILD={
     part(g,cyl(.09*b,.11*b,.08*b,32),'alu',J[0][0],J[0][1]+.01*b,J[0][2]);around(8,(c,s)=>part(g,cyl(.009*b,.009*b,.02*b,6),'ti',J[0][0]+c*.1*b,J[0][1]+.05*b,J[0][2]+s*.1*b));for(let i=0;i<3;i++){rod(g,J[i],J[i+1],.042*b,'fabric',24);const m=J[i].map((v,k)=>(v+J[i+1][k])/2),d=J[i+1].map((v,k)=>v-J[i][k]);for(const k of [.18,.5,.82]){const q=part(g,tor(.044*b,.006*b,28,6),'ti',...J[i].map((v,t)=>v+d[t]*k));q.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...d).normalize())}tube(g,[J[i].map((v,k)=>v+(k?.03:.05)*b),m.map((v,k)=>v+(k?.02:.075)*b),J[i+1].map((v,k)=>v+(k?.03:.05)*b)],.01*b,'kapton')}jn(J[0].map((v,k)=>v+(k===1?.06*b:0)),.065*b);jn(J[1],.062*b);jn(J[2],.056*b);jn(J[3],.045*b);
     {const e=grp(g,...J[3],.85,0,0);part(e,cyl(.04*b,.05*b,.12*b,24),'dark',0,0,.09*b,HP,0,0);part(e,tor(.05*b,.008*b,28,6),'gold',0,0,.15*b);for(const s of [-1,1]){part(e,cbox(.02*b,.05*b,.12*b,.005*b),'ti',s*.045*b,0,.2*b,0,-s*.25,0);part(e,cbox(.018*b,.045*b,.06*b,.005*b),'gold',s*.045*b,0,.275*b,0,s*.35,0)}lensCam(e,0,.07*b,.05*b)}mark(g,...J[2],'Robot kol','Robotic arm','Yedi eklemli kol; hedefi tutar, yakıt bağlantısı kurar ya da parça değiştirir.','Seven-joint arm; holds the target, connects refuelling lines or swaps parts.');
     for(const s of [-1,1])starTracker(g,b,s*.18*b,.53*b,-.34*b,-.5,s*.45);stMark(g,-.26*b,.66*b,-.42*b);{const f2=face(g,'nz',b,H,D);quilts(f2,2,2,'foilG',.024*b,25);ring(f2,b,.27);aft(f2,b,o);if(o.prop!=='elec'&&o.prop!=='none'){part(f2,bell(.04*b,.15*b,.26*b,36),'nozzle',0,0,.06*b,-HP,0,0)}}
-    for(const c of ['px','nx']){const p=face(g,c,b,H,D);for(const s of [-1,1])for(const t of [-1,1])nozzlePod(p,s*.47*b,t*.41*b,.05*b,.022*b,-HP,0,0)}for(const s of [-1,1])wing(g,s,b,...arr(2,2,.95*b,1.1*b));innards(g,b,H,D,b,o)},
+    if(o.prop!=='none')for(const c of ['px','nx']){const p=face(g,c,b,H,D);for(const s of [-1,1])for(const t of [-1,1])nozzlePod(p,s*.47*b,t*.41*b,.05*b,.022*b,-HP,0,0)}for(const s of [-1,1])wing(g,s,b,...arr(2,2,.95*b,1.1*b));innards(g,b,H,D,b,o)},
 
   tele(g,b){ // uzay teleskobu (Hubble): folyo tüp, ekipman bölümü, açık kapak, yüksek kazançlı antenler, tutamaklar
     /* Hubble (b = 4,2): boy 13,2 m, en büyük çap 4,2 m (arka ekipman bölümü), ön gövde 3,1 m; birincil–ikincil ayna arası 4,9 m. 2002'den (SM3B) beri iki katı (rijit) kanat, her biri 7,1 × 2,6 m.
@@ -3388,6 +3409,12 @@ const MODEL_BUILD={
     rod(g,[-.5*b,-.1*b,0],[.35*b,.12*b,.2*b],.02*b,'cfrp');rod(g,[.35*b,.12*b,.2*b],[.46*b,.3*b,.22*b],.02*b,'cfrp');for(let i=0;i<9;i++)tube(g,[[(r()-.5)*.5*b,0,0],[(r()-.5)*b,(r()-.5)*.6*b,(r()-.5)*.6*b],[(r()-.5)*1.4*b,(r()-.5)*b,(r()-.5)*b]],(.004+.006*r())*b,['copper','dark','kapton'][i%3]);for(let i=0;i<3;i++){const f=grp(g,(r()-.5)*.6*b,(r()-.5)*.3*b,(r()-.5)*.4*b,r()*3,r()*3,0);part(f,quiltGeo((.3+.2*r())*b,(.2+.2*r())*b,.12*b,seed+i,12),i%2?'foilS':'foilG')}part(g,box(.22*b,.004*b,.16*b),'pcb',.15*b,-.1*b,.12*b,.4,.3,.2);for(let i=0;i<14;i++)part(g,cyl(.008*b,.008*b,.03*b,6),'ti',(r()-.5)*.8*b,(r()-.5)*.3*b,(r()-.5)*.5*b,r()*3,r()*3,0);mark(g,0,.1*b,0,'Buruşmuş petek panel','Crumpled honeycomb panel','Hafif ve geniş olduğu için hava direnciyle görece hızlı düşer.','Light and wide, so drag brings it down relatively quickly.')}};
 
 const KIND_B={iss:4.4,css:4.2,tele:4.2,caps:4}; // gerçek boyutu kütleden bağımsız bilinen tipler (m)
+/* Küp uydu boyutu kütleden: U sayısı tipik kütleye göre seçilir (CDS üst sınırları 1U 2 kg, 2U 4, 3U 6, 6U 12, 12U 24, 16U 32 kg), ölçüler standarttan (m).
+   [en çok kütle, U, [X, Y, Z]]: Z uzun eksen (uçuş yönü), paneller ±X yüzlerine katlı (eni Y). 32 kg üstünde küp uydu değildir: model eski oranlarla büyür. Yalnız çizim içindir. */
+const CUBE_U=[[1.6,1,[.1,.1,.1135]],[3,2,[.1,.1,.227]],[6,3,[.1,.1,.3405]],[12,6,[.1,.2263,.366]],[24,12,[.2263,.2263,.366]],[32,16,[.2263,.2263,.454]]];
+const cubeU=m=>{if(!(m>0))return null;const r=CUBE_U.find(r=>m<=r[0]);return r?{u:r[1],X:r[2][0],Y:r[2][1],Z:r[2][2]}:null};
+const cubeAp=c=>.78*Math.min(c.X,c.Z/Math.max(1,Math.round(c.Z/.1135))*1.6); // alt yüze sığan en büyük mercek çapı (m)
+const CUBE_B=.2; // küp uydu parçalarının ölçeği (m): raylar, algılayıcılar, menteşeler her boyda aynı
 /* ---- sizin uydunuz: model tasarımı izler ----
    Ölçüler hesabın ürettiği değerlerden yalnızca okunur (LAST.eng); buradan hiçbir sonuç değişmez. Gövde kenarı hesaptakiyle aynıdır: sizeOf(kütle).
    Panel alanı güç bütçesinden, radyatör ısı dengesinden, anten çapı bağlantı kazancından (G = η(πD/λ)², η = 0,55), tank yakıt kütlesi ve yoğunluğundan,
@@ -3398,29 +3425,31 @@ const KIT_M={eo:'opt',servicing:'srv',debris:'srv',depot:'depot',manufacturing:'
 function ourDims(st,R){const E=R?.eng;if(!E?.pow||!E.th||!E.prop)return null;const b=sizeOf(R.mass),pr=st.sus.prop,pm=E.prop.isp?E.prop.m||0:0,vol=pm/(RHO_P[pr]||1000),lk=E.link,
   cam=camCalc(st,R),sl=pr==='none'?sailCalc(st,R):null,s5=sl&&(sl.rows.find(r=>r.t===5)||sl.rows[0]),radar=st.m.type==='eo'&&!st.img.day,g=10**(nz(st.eng.txg)/10);
   return {b,A:E.pow.area,P:E.pow.P,bat:E.pow.batt,rad:E.th.rad,radA:E.th.A,radFit:E.th.fit,At:E.th.At,pm,vol,tankR:Math.cbrt(3*vol/4/Math.PI),isp:E.prop.isp,dv:E.prop.dv,
-    band:lk?.band||'',txg:nz(st.eng.txg),antD:lk?.f?.299792458/lk.f/Math.PI*Math.sqrt(g/.55):null,isl:!!E.isl?.on,sail:s5?{a:s5.a,side:s5.side,t:s5.t}:null,
+    band:lk?.band||'',txg:nz(st.eng.txg),antD:lk?.f?.299792458/lk.f/Math.PI*Math.sqrt(g/.55):null,isl:!!E.isl?.on,sail:s5?{a:s5.a,side:s5.side,t:s5.t}:null,pt:st.eng.point,mt:st.m.type,cu:cubeU(R.mass),
     ap:cam?cam.ap||cam.min:null,radar,kit:radar?'sar':KIT_M[st.m.type]||''}}
 // Modelde gösterilen tasarım uyarıları: yalnızca hesabın ürettiği değerler, yeni skor yok
-function ourWarn(d){if(!d)return [];const w=[],b=d.b,f=(v,n)=>fmt(v,v<10?n:0),pv=pcW(fmt(d.vol/b**3*100,0));
-  if(d.A>12*b*b)w.push(L(`Güneş panelleri için ${f(d.A,1)} m² gerekiyor; bu, gövdenin bir yüzünün ${fmt(d.A/b/b,0)} katı. Bu boyda bir gövdede bu kadar büyük kanat az görülür: güç tüketimini ya da kütleyi gözden geçirin.`,Tx`The solar arrays need ${f(d.A,1)} m², ${fmt(d.A/b/b,0)} times a bus face. Wings this large are rare on a bus this size: review the power draw or the mass.`));
+// kind küp uyduysa sınırlar U ölçülerinden: panel en çok 2 × 4 yan yüz, tank gövde hacminin dörtte biri, mercek alt yüzün eni
+function ourWarn(d,kind){if(!d)return [];const c=kind==='cube'&&d.cu,w=[],b=c?Math.max(c.X,c.Y):d.b,F=c?c.Y*c.Z:b*b,V=c?c.X*c.Y*c.Z:b**3,f=(v,n)=>fmt(v,v<1?n+1:v<10?n:0),pv=pcW(fmt(d.vol/V*100,0)),lt=fmt(d.vol*1e3,d.vol<.01?1:0);
+  if(d.A>(c?8:12)*F)w.push(L(`Güneş panelleri için ${f(d.A,1)} m² gerekiyor; bu, gövdenin bir yüzünün ${fmt(d.A/F,0)} katı. Bu boyda bir gövdede bu kadar büyük kanat az görülür: güç tüketimini ya da kütleyi gözden geçirin.`,Tx`The solar arrays need ${f(d.A,1)} m², ${fmt(d.A/F,0)} times a bus face. Wings this large are rare on a bus this size: review the power draw or the mass.`));
   if(!d.radFit&&isFinite(d.radA))w.push(L(`Radyatör ${f(d.radA,1)} m² olmalı; gövdenin bütün yüzeyi ${f(d.At,1)} m². Açılır radyatör gerekir.`,Tx`The radiator needs ${f(d.radA,1)} m², more than the whole bus surface of ${f(d.At,1)} m². It would need deployable radiators.`));
-  if(d.vol>.25*b**3)w.push(L(`${f(d.pm,0)} kg yakıt ${fmt(d.vol*1e3,0)} litrelik tank ister; bu, gövde hacminin ${ekI(pv)}.`,Tx`The ${f(d.pm,0)} kg of propellant needs a ${fmt(d.vol*1e3,0)} litre tank, ${pv} of the bus volume.`));
+  if(d.vol>.25*V)w.push(L(`${f(d.pm,1)} kg yakıt ${lt} litrelik tank ister; bu, gövde hacminin ${ekI(pv)}.`,Tx`The ${f(d.pm,1)} kg of propellant needs a ${lt} litre tank, ${pv} of the bus volume.`));
   if(d.antD>1.2*b)w.push(L(`${d.band} bantta ${fmt(d.txg,0)} dBi kazanç ${f(d.antD,1)} m çanak ister; ${f(b,1)} m gövdeden geniş, katlanır anten gerekir.`,Tx`${fmt(d.txg,0)} dBi at ${d.band} band needs a ${f(d.antD,1)} m dish, wider than the ${f(b,1)} m bus. It would need a folding antenna.`));
-  if(d.ap>.9*b)w.push(L(`${fmt(d.ap*100,0)} cm teleskop ${f(b,1)} m gövdeye sığmaz.`,Tx`A ${fmt(d.ap*100,0)} cm telescope does not fit the ${f(b,1)} m bus.`));
+  if(d.ap>(c?cubeAp(c):.9*b))w.push(L(`${fmt(d.ap*100,0)} cm teleskop ${f(b,1)} m gövdeye sığmaz.`,Tx`A ${fmt(d.ap*100,0)} cm telescope does not fit the ${f(b,1)} m bus.`));
   return w}
 // Kanat paneli: kanat başına alan A/nW; panel en-boy oranı korunur, gerekirse panel sayısı artar (en çok 6). Tasarım yoksa verilen ölçüler.
 function arr(nW,nP,pw,ph){const A=DZ?.A;if(!(A>0))return [nP,pw,ph];const a=A/nW,r=pw/ph,n=clamp(Math.ceil(a/(r*ph*ph)),1,6),h=Math.min(ph*1.6,Math.sqrt(a/(n*r)));return [n,a/(n*h),h]}
-const cubeArr=(w,h)=>{if(!(DZ?.A>0))return [2,h*.96];const a=DZ.A/2,n=clamp(Math.ceil(a/(w*.98*h*.96)),1,4);return [n,a/(n*w*.98)]}; // küp uydu: yan başına 1–4 panel
+const cubeArr=(w,h)=>{if(!(DZ?.A>0))return [2,h*.96];const a=DZ.A/2,n=clamp(Math.ceil(a/(w*.98*h*.96)),1,8);return [n,a/(n*w*.98)]}; // küp uydu: yan başına 1–4 panel
 const flatArr=b=>{let L0=4.4*b,H0=1.25*b;if(DZ?.A>0){H0=Math.min(H0*Math.sqrt(DZ.A/.97/(L0*H0)),2*b);L0=DZ.A/.97/H0}return [L0,H0]}; // tek uzun kanat: boyu ve eni
 // Çanak ya da boynuz: tasarımda çap bağlantı kazancından gelir; 12 cm altı çanak olmaz, boynuz anten çizilir. Tasarım yoksa verilen ölçüler.
 function antAt(f,x,y,R0,dep0,z0,b,tx=0,tz=0){const D=DZ?.antD;if(D&&D<.12)return horn(f,x,y,Math.max(D,.03));const R=D?D/2:R0,q=grp(f,x,y,D?R*.35+.04*b:z0,HP-tx,0,tz);dish(q,R,D?R*.3:dep0,{n:8,s:40});return q}
 function dlAnt(f,x,y,b,tx,tz){antAt(f,x,y,.12*b,.035*b,.1*b,b,tx,tz);const D=DZ.antD||.24*b;
   mark(f,x,y,D<.12?D+.02*b:Math.min(D,b)*.4+.05*b,'İndirme anteni','Downlink antenna','Görev verisini yer istasyonuna indirir. Kazanç arttıkça çanak büyür, demet daralır ve daha dikkatli yöneltilmesi gerekir.','Sends payload data to the ground station. More gain means a bigger dish and a narrower beam that must be pointed more carefully.')}
 // Etiketlere eklenen gerçek değerler (İngilizce parça adına göre)
-const fa=v=>fmt(v,v<1?2:v<10?1:0),antQ=d=>d.antD?`${d.band} · ${fmt(d.txg,0)} dBi · Ø ${d.antD<1?fmt(d.antD*100,0)+' cm':fmt(d.antD,2)+' m'}`:null,thrQ=d=>d.isp?`Isp ${fmt(d.isp,0)} s · Δv ${fmt(d.dv,0)} m/s`:null,apQ=d=>d.ap?`Ø ${fmt(d.ap*100,0)} cm`:null;
-const MARKQ={'Solar array':d=>`${fa(d.A)} m²`,'Radiator (mirror tiles)':d=>d.rad>0?`${fa(d.rad)} m²`:null,'Propellant tank':d=>d.pm>0?`${fa(d.pm)} kg · ${fmt(d.vol*1e3,d.vol<.01?1:0)} L`:null,
-  'Lithium-ion battery':d=>`${fmt(d.bat,0)} Wh`,'Drag sail (stowed)':d=>d.sail?L(`açılınca ${fa(d.sail.a)} m²`,Tx`${fa(d.sail.a)} m² when open`):null,'Telescope (main payload)':apQ,'Camera lens':apQ,
-  'Downlink antenna':antQ,'Gateway dishes':antQ,'S/X-band patch antenna':antQ,'Electric (Hall) thruster':thrQ,'Chemical thruster':thrQ,'Micro electric thruster':thrQ};
+const antQ=d=>d.antD?`${d.band} · ${fmt(d.txg,0)} dBi · Ø ${d.antD<1?fmt(d.antD*100,0)+' cm':fmt(d.antD,2)+' m'}`:null,thrQ=d=>d.isp?`Isp ${Math.round(d.isp)} s · Δv ${fmt(d.dv,0)} m/s`:null,apQ=d=>d.ap?`Ø ${fmt(d.ap*100,0)} cm`:null;
+const f2=v=>fmt(v,v<100?2:0); // Mühendislik adımıyla aynı yazım: alan iki ondalık, yakıt bir ondalık
+const MARKQ={'Solar array':d=>`${f2(d.A)} m²`,'Radiator (mirror tiles)':d=>!(d.rad>0)?null:d.radFit||!isFinite(d.radA)?`${f2(d.rad)} m²`:L(`${f2(d.rad)} m² (gereken ${f2(d.radA)} m²)`,Tx`${f2(d.rad)} m² (needs ${f2(d.radA)} m²)`),'Propellant tank':d=>d.pm>0?`${fmt(d.pm,1)} kg · ${fmt(d.vol*1e3,d.vol<.01?1:0)} L`:null,
+  'Lithium-ion battery':d=>`${fmt(d.bat,0)} Wh`,'Drag sail (stowed)':d=>d.sail?L(`açılınca ${fmt(d.sail.a,d.sail.a<10?1:0)} m²`,Tx`${fmt(d.sail.a,d.sail.a<10?1:0)} m² when open`):null,'Telescope (main payload)':apQ,'Camera lens':apQ,
+  'Downlink antenna':antQ,'Gateway dishes':antQ,'Gateway horn antennas':antQ,'S/X-band patch antenna':antQ,'Electric (Hall) thruster':thrQ,'Chemical thruster':thrQ,'Micro electric thruster':thrQ};
 // Yakıt tankı yakıt hacmine göre büyür ya da küçülür (yaklaşık; tank grubunun kaba hacmine göre). Gövdeden taşacaksa uyarı ayrıca verilir.
 function tankFit(g){if(!(DZ?.vol>0))return;g.updateMatrixWorld(true);const inv=new THREE.Matrix4(),bx=new THREE.Box3(),q=new THREE.Box3(),v=new THREE.Vector3();
   g.traverse(o=>{if(!o.userData.mk0?.some(k=>k.en==='Propellant tank'))return;inv.copy(o.matrixWorld).invert();bx.makeEmpty();
@@ -3430,15 +3459,18 @@ function tankFit(g){if(!(DZ?.vol>0))return;g.updateMatrixWorld(true);const inv=n
 function sailAdd(g,b){if(!DZ?.sail)return null;let f=null;g.traverse(o=>{if(!f&&o.userData.mk0?.some(k=>k.en==='Drag sail (stowed)'))f=o});if(!f)return null;
   const s=DZ.sail.side,q=grp(f,0,0,.12*b);q.userData.wing=q.userData.sail=true;part(q,box(s,s,Math.max(.002,s*.0015)),'foilS');around(4,(c,n)=>rod(q,[0,0,.01*b],[c*s*.707,n*s*.707,.004],Math.max(.008,s*.004),'cfrp',6),PI/4);
   part(q,cyl(.06*b,.08*b,.06*b,20),'dark',0,0,-.02*b,HP,0,0);return q}
+// Kazanç düşükken ağ geçidi antenleri boynuz çizilir (antAt); etiket adı ve açıklaması buna göre
+const gwHorn=(o={userData:{}})=>(mark(o,0,0,0,'Ağ geçidi boynuz antenleri','Gateway horn antennas','İnternet omurgasına bağlı yer istasyonlarıyla konuşur. Kazanç düşük olduğu için çanak yerine küçük boynuz anten yeter.','Talks to ground stations connected to the internet backbone. The gain is low, so a small horn does the job of a dish.'),(({p,...k})=>k)(o.userData.mk0[0]));
 // Tasarımdan gelen özellikler: itki türü, parlaklık azaltan koyu kaplama, ölçüler (D) ve göreve özel iç donanım
-const ourSpec=()=>{const D=typeof LAST!=='undefined'&&LAST?ourDims(S,LAST):null;return {prop:S.sus.prop,dark:!!S.sus.brightness,D,kit:D?.kit||''}};
+const ourSpec=()=>{const D=typeof LAST!=='undefined'&&LAST?ourDims(S,LAST):null;return {prop:S.sus.prop,dark:!!S.sus.brightness,D,kit:D?.kit||'',mt:S.m.type}};
 function buildModel(kind,mass,seed,name,o={}){
-  mdlInit();const b=KIND_B[kind]||sizeOf(mass),g=new THREE.Group();INKIND=kind;DZ=o.D||null;let marks,sail;
+  mdlInit();const cu=kind==='cube'?cubeU(mass):null,b=cu?CUBE_B:KIND_B[kind]||(mass>0?sizeOf(mass):1),g=new THREE.Group();INKIND=kind;DZ=o.D||null;let marks,sail;if(cu)o={...o,cu};
   try{(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);tankFit(g);sail=sailAdd(g,b);marks=bakeModel(g)}finally{DZ=null}const wings=[];if(sail)sail.visible=false;
-  if(o.D)for(const k of marks){const f=MARKQ[k.en];if(f)k.q=()=>f(o.D)}
-  const bb=new THREE.Box3(),q=new THREE.Box3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld))}if(m.userData.sun)wings.push(m)});
+  if(o.D)for(const k of marks){if(k.en==='Gateway dishes'&&o.D.antD<.12)Object.assign(k,gwHorn());const f=MARKQ[k.en];if(f)k.q=()=>f(o.D)} // 12 cm altında çanak değil boynuz çizilir: etiket de öyle
+  const bb=new THREE.Box3(),q=new THREE.Box3(),P=[],v=new THREE.Vector3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+    const a=m.geometry.attributes.position,k=Math.max(1,Math.ceil(a.count/600));for(let i=0;i<a.count;i+=k){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z)}}if(m.userData.sun)wings.push(m)}); // P: kamera yerleşimi için seyreltilmiş köşe noktaları (m)
   function own(m){for(let p=m;p;p=p.parent)if(p.userData.inner||p.userData.sail)return true;return false}
-  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b,marks,wings,bb,sail,D:o.D||null};return g}
+  const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b:cu?Math.max(cu.X,cu.Y,cu.Z):b,marks,wings,bb,pts:new Float32Array(P),sail,D:o.D||null,cu};return g}
 // Kanatları Güneş'e çevirir (hücreler yerel +Y; dönüş ekseni X). Takla atan nesnelerde çağrılmaz.
 let _sq,_sv;
 function modelSun(m){if(!m.userData.wings?.length)return;_sq=_sq||new THREE.Quaternion();_sv=_sv||new THREE.Vector3();_sv.copy(G.earthMat.uniforms.sun.value).applyQuaternion(_sq.copy(m.quaternion).invert());const a=Math.atan2(_sv.z,_sv.y);for(const w of m.userData.wings)w.rotation.x=a}
@@ -3467,6 +3499,7 @@ function otherKind(ob){if(ob.kind)return ob.kind;const fk=fleetKind(ob);if(fk)re
   if(/SENTINEL|LANDSAT|WORLDVIEW|PLEIADES|SPOT|GAOFEN|YAOGAN|JILIN|SKYSAT|GOKTURK|GÖKTÜRK|RASAT|IMECE|KOMPSAT|CARTOSAT|RESURS|KANOPUS|SUPERVIEW/.test(n))return 'eo';
   if(/IRIDIUM|GLOBALSTAR|ORBCOMM|LYNK|AST |BLUEBIRD|TURKSAT/.test(n))return 'com';
   return [...(ob.id||n)].reduce((a,c)=>a+c.charCodeAt(0),0)%3?'micro':'cube'}
+const kindTxt=(u,K=KIND_N())=>u.cu?`${u.cu.u}U ${K.cube} (${[u.cu.X,u.cu.Y,u.cu.Z].map(v=>fmt(v*100,0)).join(' × ')} cm)`:K[u.kind]; // küp uyduda boyutuyla: "3U CubeSat (10 × 10 × 34 cm)"
 const KIND_N=()=>({...Object.fromEntries(Object.entries(FLEET).map(([k,v])=>[k,L(v[0],v[1])])),eo:L('optik yer gözlem uydusu','optical Earth-observation satellite'),sar:L('radar uydusu','radar satellite'),com:L('haberleşme uydusu','communications satellite'),nav:L('konumlama uydusu','navigation satellite'),flat:L('düz gövdeli takımuydu uydusu','flat-panel constellation satellite'),cube:L('küp uydu','CubeSat'),srv:L('servis uydusu','servicing satellite'),tele:L('uzay teleskobu','space telescope'),mod:L('basınçlı modül','pressurised module'),
   iss:L('Uluslararası Uzay İstasyonu','International Space Station'),css:L('Tiangong istasyonu','Tiangong station'),caps:L('mürettebat/kargo kapsülü','crew/cargo capsule'),
   irid:L('Iridium (1. nesil)','Iridium (first generation)'),cylsat:L('silindir gövdeli uydu','cylindrical satellite'),wx:L('hava durumu uydusu','weather satellite'),rb:L('roket üst kademesi','rocket upper stage'),kkv:L('önleyici (kinetik)','kinetic interceptor'),deb:L('enkaz parçası','debris fragment')});
@@ -3934,9 +3967,16 @@ function inspStart(){
 function camUp(v){const c=G.controls;G.camera.up.copy(v);if(c._quat){c._quat.setFromUnitVectors(v,new THREE.Vector3(0,1,0));c._quatInverse.copy(c._quat).invert()}}
 function inspCam(ms){ // Güneş alan taraftan, önden ve hafif yukarıdan bakış; ms verilirse oraya uçulur
   if(G.insp.side)INSP.spin=false;const n=G.insp,m=n.m,p=m.position,up=p.clone().normalize(),fw=m.getWorldDirection(new THREE.Vector3()),side=new THREE.Vector3().crossVectors(up,fw).normalize(),sun=G.earthMat.uniforms.sun.value;if(side.dot(sun)<0)side.negate();if(fw.dot(sun)<-.2&&!m.userData.sail?.visible)fw.negate(); // açık yelken arkada kalsın
-  mdlEnv(up);const W=G.wrap.clientWidth,H=G.wrap.clientHeight,d=m.userData.len*MK*(m.userData.kind==='iss'||m.userData.kind==='css'?.95:.88)*Math.max(1,1.15*H/Math.max(1,W));
-  const ct=inspCtr(),to=n.side?sideDir():side.multiplyScalar(.5).addScaledVector(up,.16).addScaledVector(fw,.55).addScaledVector(sun,.6).normalize().multiplyScalar(d);G.controls.minDistance=modelMinDist(m);
+  mdlEnv(up);
+  const ct=inspCtr(),to=n.side?sideDir():side.multiplyScalar(.5).addScaledVector(up,.16).addScaledVector(fw,.55).addScaledVector(sun,.6).normalize();if(!n.side)to.multiplyScalar(inspFit(m,to,up));G.controls.minDistance=modelMinDist(m);
   n.fly={t0:performance.now(),ms:calm()?1:ms||700,from:G.camera.position.clone().sub(p).sub(ct),to,tg:G.controls.target.clone().sub(p).sub(ct),up0:G.camera.up.clone(),up1:up}}
+// Kameranın uzaklığı: modelin kutusunun sekiz köşesi ekranın orta bölümüne sığar; yanlarda etiketlere yer kalır. Bir küp uydu da yüz metrelik istasyon da ekranı aynı oranda doldurur,
+// uzun kanatlı modelde kanat ucu kameraya yaklaşıp ekrandan taşmaz. dir: modelden kameraya birim yön; dönüş sahne birimidir.
+function inspFit(m,dir,up){const c=G.camera,W=Math.max(1,G.wrap.clientWidth),H=Math.max(1,G.wrap.clientHeight),tv=Math.tan(c.fov*PI/360),ta=tv*W/H,u0=m.userData,P=u0.pts,v=new THREE.Vector3(),
+    f=dir.clone().negate(),r=new THREE.Vector3().crossVectors(f,up).normalize(),u=new THREE.Vector3().crossVectors(r,f),kx=W<760?.86:.74,ky=W<760?.52:.78,fit=()=>{const z=v.applyQuaternion(m.quaternion).multiplyScalar(MK).dot(f);d=Math.max(d,Math.abs(v.dot(r))/(kx*ta)-z,Math.abs(v.dot(u))/(ky*tv)-z)};let d=0;
+  for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]);fit()}
+  if(u0.sail?.visible){const h=u0.D.sail.side/2,s=u0.sail.getWorldPosition(new THREE.Vector3()).sub(m.position).applyQuaternion(m.quaternion.clone().invert()).divideScalar(m.scale.x);for(let i=0;i<4;i++){v.set(s.x+(i&1?h:-h),s.y+(i&2?h:-h),s.z);fit()}}
+  return Math.max(d,modelMinDist(m)*1.5)}
 // Uçuş nesneye göredir (uydu saniyede 7,5 km gider). Uzaklık logaritmik azalır: yaklaşma baştan sona aynı hızda hissedilir.
 function inspFly(){const n=G.insp,f=n.fly,k=clamp((performance.now()-f.t0)/f.ms,0,1),e=k<.5?4*k**3:1-(-2*k+2)**3/2,a=f.from.clone().normalize(),b=f.to.clone().normalize(),q=new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(a,b),e),
   d=Math.exp(Math.log(Math.max(1e-7,f.from.length()))*(1-e)+Math.log(f.to.length())*e),p=n.m.position.clone().add(inspCtr());camUp(f.up0.clone().lerp(f.up1,Math.min(1,e*1.6)).normalize());
@@ -3956,12 +3996,12 @@ function inspRay(on){const m=G.insp.m;INSP.ray=on;m.traverse(o=>{if(o.userData.i
   if(on){o.userData.m0=o.material;o.material=MDL.mat.ghost;o.userData.cs=o.castShadow;o.castShadow=false}else if(o.userData.m0){o.material=o.userData.m0;o.castShadow=o.userData.cs;delete o.userData.m0}});marksBuild()}
 
 /* ---- panel ---- */
-function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
+function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D,u.kind);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
   const b=(a,t,on)=>`<button class="gl-b ${on?'on':''}" data-gl="i:${a}"${on==null?'':` aria-pressed="${!!on}"`}>${t}</button>`,wo=box.querySelector('.insp-w')?.open; // Fotoğraf bir eylemdir, aç-kapa değil; uyarıların açık/kapalı hali yeniden çizimde korunur
   box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>${sideUI()}
    <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${b('dim',L('Ölçüler','Dimensions'),INSP.dim)}${u.sail?b('sail',L('Yelkeni aç','Open the sail'),u.sail.visible):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'),null)}</div>
    <div id="glPart" aria-live="polite"></div>${w.length?`<details class="insp-w" ${wo??G.wrap.clientWidth>=760?'open':''}><summary>${L('Tasarım uyarıları','Design warnings')} (${w.length})</summary><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
-   <small>${K[n.kind]} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
+   <small>${kindTxt(u,K)} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
   inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);$('#glSide').onchange=e=>sideSet(e.target.value);marksBuild()}
 function inspAct(a){if(!G.insp)return;if(a==='lab')INSP.lab=!INSP.lab;else if(a==='ray')inspRay(!INSP.ray);else if(a==='spin')INSP.spin=!INSP.spin;else if(a==='shot')INSP.shot=true;else if(a==='dim')INSP.dim=!INSP.dim;else if(a==='sail')inspSail();else if(a[0]==='m')return markShow(+a.slice(1));inspUI()}
 
@@ -4009,7 +4049,7 @@ function inspShift(){const n=G.insp,c=G.camera,W=G.wrap.clientWidth,H=G.wrap.cli
 function inspSail(){const u=G.insp.m.userData,s=u.sail;if(!s)return;s.visible=!s.visible;if(!s.visible){if(u.len0)u.len=u.len0}else{u.len0=u.len;const h=u.D.sail.side/2,b=u.bb;u.len=Math.hypot(Math.max(b.max.x,h)-Math.min(b.min.x,-h),Math.max(b.max.y,h)-Math.min(b.min.y,-h),b.max.z-b.min.z)}inspCam(700)}
 // Fotoğraf: çizimin hemen ardından kopyalanır; altına ad, tip ve ölçüler yazılır
 function inspShot(){INSP.shot=false;const n=G.insp,src=G.canvas,c=document.createElement('canvas'),x=c.getContext('2d');let cv=src;
-  if(n&&x){const W=c.width=src.width,H=c.height=src.height,s=Math.max(1,W/1200),h=36*s,t=[hInfo(n.h).name,KIND_N()[n.kind],dimTxt(n.m.userData)].join(' · ');x.drawImage(src,0,0);
+  if(n&&x){const W=c.width=src.width,H=c.height=src.height,s=Math.max(1,W/1200),h=36*s,t=[hInfo(n.h).name,kindTxt(n.m.userData),dimTxt(n.m.userData)].join(' · ');x.drawImage(src,0,0);
     const gr=x.createLinearGradient(0,H-h*1.8,0,H);gr.addColorStop(0,'rgba(6,10,18,0)');gr.addColorStop(1,'rgba(6,10,18,.85)');x.fillStyle=gr;x.fillRect(0,H-h*1.8,W,h*1.8);
     let z=15*s;const fnt=()=>x.font=`600 ${z}px "Saira Semi Condensed",sans-serif`;fnt();while(x.measureText(t).width>W*.78&&z>8){z*=.92;fnt()}
     x.textBaseline='middle';x.fillStyle='#e7ecf5';x.fillText(t,14*s,H-h/2);x.textAlign='right';x.fillStyle='#9be4ee';x.fillText('LEO İ.M.T.',W-14*s,H-h/2);cv=c}
@@ -4838,7 +4878,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','rasa','eo1','sen2','lnd8','eos','ple','skys','nusa','glob','sar','tsxr','icey','umb','wx','goes','spin','swot','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rasv','gees','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','soyuz','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','rasa','eo1','sen2','lnd8','eos','ple','skys','jl1','nusa','glob','sar','tsxr','icey','umb','wx','goes','spin','swot','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','soyuz','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5552,6 +5592,179 @@ fleetAdd(FLEET8B);kitFor('nav','gpsr','gps3','glok','glk2');
 FLEET_N.unshift([/^NAVSTAR (4[3-9]|5\d|6[0-4])\b/,'gpsr'],[/^NAVSTAR (7[7-9]|[89]\d)\b/,'gps3'],[/\[GLONASS-K2\]/,'glk2'],[/\[GLONASS-K1?\]/,'glok']);
 // Yayımlanmış değerler (onay bekliyor): gpsr 2032 (yörüngede 1080), gps3 3681–4400 (kuru 2161), glok 935–962, glk2 1645 kg. Hesap eski kütlelerle kalır.
 Object.assign(KIND_M,{gpsr:1630,gps3:1630,glok:1415,glk2:1415});
+
+/* ---- Kalabalık roket kademeleri: eskiden ortak "CZ-2 / CZ-4" ve "katı yakıtlı üst kademe" modellerine düşüyordu ----
+   Ölçüler J. McDowell'in GCAT "stages" tablosundandır (planet4589.org/space/gcat, tsv/tables/stages.tsv): boy, çap ve kuru kütle.
+   Eksenler stage() ile aynı: +Z uç (yük tarafı), −Z motor. Kademe takla attığı için (RB_KINDS) kanat ya da Güneş'e dönen parça yoktur. */
+// Ortak parçalar: kubbeli silindir kabuk, eteğe dizili perçinler, eski etiketlerin aynısı (sözlükte zaten var)
+function domedShell(g,r,L,mk,z=0,k=.32,dm=mk){bodyCyl(g,r,L,mk,0,0,z,HP,0,0,72);for(const s of [-1,1]){part(g,ball(r,56,HP),dm,0,0,z+s*L/2,s*HP,0,0).scale.y=k;part(g,tor(r*1.004,r*.013,72,6),'alu',0,0,z+s*L/2)}}
+const rbAdapter=(f,r)=>mark(f,0,r,r*.3,'Yük adaptörü','Payload adapter','Uydu buradan ayrılır; geride kalan kademe enkaz olur.','The satellite separates here; the stage left behind becomes debris.');
+const rbSpheres=(g,x,y,z)=>mark(g,x,y,z,'Basınç küreleri','Pressure spheres','Tankları basınçlı tutar; dayanıklı oldukları için yere ulaşabilen parçalardandır.','Keep the tanks pressurised; tough enough that some reach the ground.');
+const rbCase=(g,x,y,z)=>mark(g,x,y,z,'Karbon elyaf motor gövdesi','Carbon-fibre motor case','Katı yakıt bir kez tutuşunca durdurulamaz; iş bitince boş kabuk yörüngede kalır.','A solid motor cannot be stopped once lit; the empty case stays in orbit afterwards.');
+// Sıvı yakıtlı küçük motor: yanma odası, enjektör kafası, çan ve soğutma halkaları (lüle −Z yönünde, z0 motorun tepesi)
+function liqEngine(g,x,y,z0,re,le,rc=re*.42){const q=grp(g,x,y,z0);part(q,cyl(rc*.75,rc,rc*.9,28),'copper',0,0,-rc*.45,HP,0,0);part(q,cbox(rc*1.9,rc*1.5,rc*.5,rc*.08),'ti',0,0,rc*.1);
+  part(q,bell(rc*.45,re,le,48),'nozzle',0,0,-rc*.9,HP,0,0);for(let k=1;k<5;k++)part(q,tor((rc*.45+(re-rc*.45)*(k/5)**.6)*1.02,re*.018,40,5),k%2?'ti':'copper',0,0,-rc*.9-le*k/5);
+  for(const s of [-1,1])tube(q,[[s*rc*.9,0,rc*.2],[s*rc*1.3,rc*.3,-rc*.2],[s*rc*.8,0,-rc*.75]],rc*.09,'alu',10);return q}
+// Kademe eteğine eşit aralıklı perçin sırası
+const skirtRivets=(g,r,z,n=48)=>around(n,(c,s,a)=>part(g,cyl(r*.008,r*.008,r*.02,6),'ti',c*r*1.003,s*r*1.003,z,0,0,a-HP));
+
+/* CZ-4 / 4B / 4C üçüncü kademesi (L-14): Ø 2,9 m, tank bölümü 1,9 m, kuru 1000 kg, iki YF-40 motoru.
+   Kaynak: GCAT stages "CZ-4B Stage 3" (1,9 m × 2,9 m, 15,2 t, kuru 1000 kg); Wikipedia "YF-40" (motor 1,2 m boy, 0,63 m çap). Alet bölmesinin boyu temsilidir. */
+function cz4(g){const r=1.45,T=1.9;domedShell(g,r,T,'white',0,.3);skirtRivets(g,r,T/2-.04);skirtRivets(g,r,-T/2+.04);
+  for(let k=1;k<4;k++)part(g,tor(r*1.004,r*.008,72,4),'alu',0,0,-T/2+k*T/4);around(4,(c,s,a)=>part(wallAt(g,c*r,s*r,a,.25),cbox(.8,.5,.03,.01),'red',0,0,.015),PI/4);decal(wallAt(g,0,-r,-HP,-.2),'CZ-4',1.1,.4,0,0,.025);
+  // üstte alet bölmesi: konik etek, düz güverte üstünde güdüm, pil ve telemetri kutuları, ortada yük adaptörü
+  {tagBrk(part(g,cyl(1.1,r,.5,64,true),'alu',0,0,T/2+.25,HP,0,0),{t:'cyl',r:1.3,len:.5,mk:'alu'});const f=grp(g,0,0,T/2+.5);part(f,cyl(1.1,1.1,.04,64),'cfrp',0,0,-.02,HP,0,0);part(f,tor(1.1,.025,64,6),'alu');
+    around(6,(c,s,a,i)=>eqBox(f,c*.82,s*.82,.32,.24,.16,i%2?'white':'dark',{lab:i,rot:a+HP}));for(const a of [PI/6,PI*7/6])part(f,ball(.13,24),'tank',Math.cos(a)*.82,Math.sin(a)*.82,.13);
+    mark(f,.82,0,.2,'Alet bölmesi','Equipment bay','Roketin tamamının güdüm bilgisayarı, pilleri ve telemetri vericisi üçüncü kademenin üstünde durur.','The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.');
+    part(f,cyl(.6,.66,.3,56,true),'cfrp',0,0,.15,HP,0,0);part(f,tor(.6,.02,56,6),'alu',0,0,.3);around(24,(c,s)=>part(f,cyl(.012,.012,.04,6),'ti',c*.6,s*.6,.31,HP,0,0));rbAdapter(f,.6)}
+  // altta açık motor eteği; iki YF-40 yan yana, aralarında basınç küreleri ve yönelim iticileri
+  {tagBrk(part(g,cyl(r,r,.45,72,true),'alu',0,0,-T/2-.2,HP,0,0),{t:'cyl',r,len:.45,mk:'alu'});part(g,cyl(r*.97,r*.97,.45,72,true),'blk',0,0,-T/2-.2,HP,0,0);skirtRivets(g,r,-T/2-.42);
+    for(const s of [-1,1]){liqEngine(g,s*.55,0,-T/2-.5,.315,.95,.17);for(const t of [-1,1])rod(g,[s*.55,t*.12,-T/2-.5],[s*1.1,t*.6,-T/2-.3],.025,'ti',8)}
+    mark(g,.55,.3,-T/2-1.2,'Yeniden ateşlenebilen YF-40 motorları','Restartable YF-40 engines','İki motor birlikte yönlenerek kademeyi döndürür; CZ-4C’de yörüngede yeniden ateşlenebilir. Bu ailenin birkaç üçüncü kademesi yıllar sonra yörüngede parçalandı.','The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.');
+    around(4,(c,s,a,i)=>{part(g,ball(.2,24),i%2?'tank':'copper',c*.95,s*.95,-T/2-.35);part(g,tor(.202,.008,24,5),'ti',c*.95,s*.95,-T/2-.35)},PI/4);rbSpheres(g,.67,.67,-T/2-.35);
+    around(4,(c,s)=>nozzlePod(g,c*r*1.04,s*r*1.04,-T/2-.3,.05,0,0,Math.atan2(s,c)+HP),0);thrMark(g,r*1.1,0,-T/2-.3)}
+  const q=inner(g);part(q,ball(1.3,40),'tank',0,0,.45).scale.z=.55;part(q,ball(1.3,40),'copper',0,0,-.45).scale.z=.55;inTank(q,0,1.2,.45)}
+
+/* PSLV dördüncü kademesi (PS4): Ø 2,0 m, boy 2,6 m, kuru 920 kg; iki adet 7,3 kN basınç beslemeli motor (MMH / MON).
+   Kaynak: GCAT stages "PS4" (2,6 m × 2,0 m, kuru 920 kg); Wikipedia "Polar Satellite Launch Vehicle" (iki L-2-5 motoru, POEM platformu). Altın yalıtım ve kutu düzeni temsilidir. */
+function ps4(g){const r=1,T=1.25;domedShell(g,r,T,'foilG',0,.3,'tank');skirtRivets(g,r,T/2-.03,40);skirtRivets(g,r,-T/2+.03,40);
+  for(const a of [0,PI])part(g,box(.05,.03,T*.96),'alu',Math.cos(a)*r*1.01,Math.sin(a)*r*1.01,0,0,0,a);decal(wallAt(g,0,r,HP,0),'PSLV',.55,.2,0,0,.045);
+  // üstte araç donanım bölmesi (VEB): halka içinde güdüm, telemetri ve pil kutuları; ortada yük adaptörü
+  {const z=T/2+.15;tagBrk(part(g,cyl(r,r,.3,64,true),'cfrp',0,0,z,HP,0,0),{t:'cyl',r,len:.3,mk:'cfrp'});part(g,tor(r*1.004,.015,64,6),'alu',0,0,z+.15);const f=grp(g,0,0,z+.15);part(f,cyl(r*.98,r*.98,.03,64),'alu',0,0,-.015,HP,0,0);
+    around(5,(c,s,a,i)=>eqBox(f,c*.68,s*.68,.26,.2,.14,i%2?'white':'dark',{lab:i+2,rot:a+HP}),.3);gnss(f,-.25,.3,.12);
+    mark(f,.68,0,.18,'Araç donanım bölmesi','Vehicle equipment bay','Bütün PSLV’nin güdüm, telemetri ve güç kutuları bu halkadadır. 2019’dan beri biten kademe küçük deneyler için yörüngede platform olarak da kullanılıyor (POEM).','The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).');
+    part(f,cyl(.47,.5,.25,48,true),'alu',0,0,.12,HP,0,0);part(f,tor(.47,.018,48,6),'ti',0,0,.25);rbAdapter(f,.47)}
+  // altta iki motor ve tank basınç küreleri
+  {tagBrk(part(g,cyl(r,r*.92,.3,64,true),'alu',0,0,-T/2-.15,HP,0,0),{t:'cyl',r,len:.3,mk:'alu'});for(const s of [-1,1])liqEngine(g,s*.33,0,-T/2-.3,.17,.5,.09);
+    mark(g,.33,.17,-T/2-.7,'İki PS4 motoru','Twin PS4 engines','7,3 kN’luk iki küçük motor yeniden ateşlenebilir; böylece tek fırlatmada uydular farklı yörüngelere bırakılabilir.','Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.');
+    around(4,(c,s,a,i)=>part(g,ball(.12,20),i%2?'tank':'copper',c*.78,s*.78,-T/2-.22),PI/4);rbSpheres(g,.55,.55,-T/2-.22);around(4,(c,s)=>nozzlePod(g,c*r*.95,s*r*.95,-T/2-.2,.03,0,0,Math.atan2(s,c)+HP),PI/4)}
+  const q=inner(g);for(const s of [-1,1])part(q,ball(.7,36),s>0?'tank':'copper',0,0,s*.25).scale.z=.6;inTank(q,0,.8,.25)}
+
+/* Pegasus üçüncü kademesi: Orion 38 katı motoru Ø 0,97 m, boy 1,34 m, kuru 126 kg; önünde roketin aviyonik güvertesi.
+   Kaynak: GCAT stages "Orion 38" (1,3 m × 0,97 m, kuru 126 kg); Wikipedia "Pegasus (rocket)" (Ø 0,97 m, 1,34 m, boş 126 kg). Güverte düzeni temsilidir. */
+function peg(g){const r=.485,L=.5;domedShell(g,r,L,'cfrp',0,.45);rbCase(g,r,0,0);
+  {const z=-L/2-r*.45;part(g,cyl(r*.24,r*.3,.12,32),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.18,r*.58,.38,48),'nozzle',0,0,z,HP,0,0);for(let k=1;k<4;k++)part(g,tor((r*.18+r*.4*(k/4)**.6)*1.02,.006,36,4),'ti',0,0,z-.38*k/4);
+    mark(g,0,r*.4,z-.3,'Yönlendirilebilir lüle','Steerable nozzle','Esnek bağlantıyla birkaç derece oynayarak kademeyi yönlendirir.','Flexes a few degrees to steer the stage.')}
+  // aviyonik güvertesi: motorun önündeki kompozit halka, üstünde uçuş bilgisayarı, piller, GPS; ortada ayrılma halkası
+  {const z=L/2+r*.45;tagBrk(part(g,cyl(r,r*.98,.24,56,true),'cfrp',0,0,z-.02,HP,0,0),{t:'cyl',r,len:.24,mk:'cfrp'});const f=grp(g,0,0,z+.1);part(f,cyl(r,r,.025,56),'alu',0,0,0,HP,0,0);part(f,tor(r,.012,56,6),'alu',0,0,.012);
+    around(5,(c,s,a,i)=>eqBox(f,c*.33,s*.33,.15,.11,.08,i%2?'white':'dark',{lab:i+5,rot:a+HP}),.6);gnss(f,0,-.34,.07);around(3,(c,s,a)=>nozzlePod(f,c*.42,s*.42,.04,.018,0,0,a+HP),.2);
+    mark(f,.33,0,.1,'Aviyonik güvertesi','Avionics deck','Roketin uçuş bilgisayarı, pilleri ve GPS’i üçüncü kademededir. Pegasus yaklaşık 12 km’de uçaktan bırakıldıktan sonra ateşlenir.','The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.');
+    part(f,cyl(.2,.22,.1,40,true),'alu',0,0,.05,HP,0,0);part(f,tor(.2,.01,40,6),'ti',0,0,.1);rbAdapter(f,.2)}
+  around(8,(c,s)=>tube(g,[[c*r*1.01,s*r*1.01,-L/2],[c*r*1.015,s*r*1.015,0],[c*r*1.01,s*r*1.01,L/2+.1]],.006,s>0?'kapton':'copper',8))}
+
+/* Scout dördüncü kademesi (Altair X-248 / X-258 / Altair III): Ø 0,46–0,50 m, boy 1,5–1,8 m, kuru 24–33 kg; cam elyaf katı motor.
+   Kaynak: GCAT stages "X-248" (1,8 m × 0,46 m, kuru 24 kg) ve "Altair 2" (1,5 m × 0,46 m, kuru 33 kg). Ön bağlantı halkası temsilidir. */
+function scout(g){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
+  {const z=-L/2-r*.5;part(g,cyl(r*.3,r*.36,.1,28),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.22,r*.62,.3,40),'nozzle',0,0,z,HP,0,0)}
+  {const z=L/2+r*.5;part(g,cyl(r*.55,r*.95,.16,40,true),'alu',0,0,z-.02,HP,0,0);part(g,tor(r*.55,.008,40,6),'ti',0,0,z+.06);around(12,(c,s)=>part(g,cyl(.006,.006,.02,6),'ti',c*r*.55,s*r*.55,z+.07,HP,0,0));rbAdapter(grp(g,0,0,z+.06),r*.55)}
+  around(4,(c,s,a)=>part(g,box(.025,.012,L*.8),'alu',c*r*1.01,s*r*1.01,0,0,0,a+HP),PI/4);
+  mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
+
+/* IUS (Inertial Upper Stage) kademeleri. Birinci kademe SRM-1 (Orbus 21): Ø 2,3 m, boy 3,5 m, kuru 1115 kg. İkinci kademe SRM-2 (Orbus 6E) ve
+   donanım taşıyıcı bölüm: Ø 2,9 m, boy 2,1 m, kuru 1005 kg. Kaynak: GCAT stages "IUS SRM-1" ve "IUS SRM-2". Kutu ve tank düzeni temsilidir. */
+function ius1(g){const r=1.15,L=1.6;domedShell(g,r,L,'cfrp',.1,.5);
+  mark(g,0,r,0,'Kevlar sargılı motor gövdesi','Kevlar-wound motor case','Yaklaşık on ton katı yakıt taşır; yanma iki buçuk dakika kadar sürer.','Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.');
+  // ön ara bölüm: ikinci kademeye bağlanan kısa konik kabuk
+  {const z=.1+L/2;tagBrk(part(g,cyl(1.2,r,.55,64,true),'cfrp',0,0,z+.275,HP,0,0),{t:'cyl',r:1.18,len:.55,mk:'cfrp'});part(g,tor(1.2,.02,64,6),'alu',0,0,z+.55);skirtRivets(g,1.2,z+.53,36);around(6,(c,s)=>part(g,cbox(.12,.08,.06,.01),'ti',c*1.18,s*1.18,z+.45),.2)}
+  // arka etek ve gömülü lüle
+  {const z0=.1-L/2;tagBrk(part(g,cyl(r,r,.45,64,true),'cfrp',0,0,z0-.225,HP,0,0),{t:'cyl',r,len:.45,mk:'cfrp'});part(g,cyl(r*.97,r*.97,.45,64,true),'blk',0,0,z0-.225,HP,0,0);skirtRivets(g,r,z0-.43,36);
+    const z=z0-r*.5;part(g,cyl(.24,.3,.2,36),'ti',0,0,z,HP,0,0);part(g,bell(.2,.62,.7,56),'nozzle',0,0,z-.05,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.2+.42*(k/4)**.6)*1.02,.012,48,4),'ti',0,0,z-.05-.7*k/4);
+    mark(g,0,.5,z-.6,'Yönlendirilebilir lüle','Steerable nozzle','Esnek bağlantıyla birkaç derece oynayarak kademeyi yönlendirir.','Flexes a few degrees to steer the stage.')}}
+function ius2(g){const R=1.45,H=.6;
+  // donanım taşıyıcı bölüm: Ø 2,9 m halka, iç duvarda güdüm ve güç kutuları, güvertede yakıt tankları ve yönelim iticileri
+  {tagBrk(part(g,cyl(R,R,H,72,true),'foilS',0,0,0,HP,0,0),{t:'cyl',r:R,len:H,mk:'foilS'});part(g,cyl(R*.98,R*.98,H,72,true),'dark',0,0,0,HP,0,0);for(const s of [-1,1]){part(g,tor(R*1.004,.02,72,6),'alu',0,0,s*H/2);skirtRivets(g,R,s*(H/2-.03),48)}
+    decal(wallAt(g,0,-R,-HP,0),'IUS',.7,.3,0,0,.03);const f=grp(g,0,0,-.05);part(f,new THREE.RingGeometry(.82,R*.97,64),'alu',0,0,0);
+    around(10,(c,s,a,i)=>eqBox(wallAt(f,c*R*.96,s*R*.96,a+PI,.15),0,0,.34,.26,.12,i%3?'white':'dark',{lab:i}));
+    around(3,(c,s,a,i)=>{part(f,ball(.24,28),'tank',c*.98,s*.98,-.05);part(f,tor(.242,.01,28,5),'ti',c*.98,s*.98,-.05)},PI/6);
+    around(4,(c,s)=>nozzlePod(g,c*R*1.03,s*R*1.03,0,.05,0,0,Math.atan2(s,c)+HP),PI/4);thrMark(g,R*.75,R*.75,0);
+    mark(g,R,0,.1,'Donanım taşıyıcı bölüm','Equipment support section','İki kademenin de güdüm, güç ve yönelim donanımı buradadır. IUS; TDRS, Galileo, Ulysses ve Chandra’yı Uzay Mekiği’nden ve Titan roketlerinden yollarına çıkardı.','Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.');
+    {const t=grp(g,0,0,H/2);part(t,cyl(.75,.8,.18,56,true),'alu',0,0,.09,HP,0,0);part(t,tor(.75,.02,56,6),'ti',0,0,.18);around(24,(c,s)=>part(t,cyl(.012,.012,.04,6),'ti',c*.75,s*.75,.19,HP,0,0));rbAdapter(t,.75)}}
+  // SRM-2 motoru halkanın içinden aşağı uzanır; uzayan karbon çıkış konisi
+  {part(g,ball(.8,48),'cfrp',0,0,-.45).scale.z=.9;part(g,tor(.805,.02,56,6),'ti',0,0,-.45);const z=-1.15;part(g,cyl(.18,.26,.18,32),'ti',0,0,z,HP,0,0);part(g,bell(.14,.55,.55,56),'nozzle',0,0,z-.05,HP,0,0);for(let k=1;k<5;k++)part(g,tor((.14+.41*(k/5)**.6)*1.015,.01,48,4),'alu',0,0,z-.05-.55*k/5);
+    mark(g,0,.45,z-.45,'Uzayan karbon lüle','Extending carbon nozzle','Fırlatmada katlıdır; ayrılınca aşağı kayarak uzar ve verimi artırır.','Stowed at launch, it slides down after separation for better efficiency.')}}
+
+const FLEET8C={
+  cz4:['CZ-4 üçüncü kademesi (CZ-4 / 4B / 4C)','Long March 4 third stage (CZ-4 / 4B / 4C)',2.9,1000,g=>cz4(g)],
+  ps4:['PSLV dördüncü kademesi (PS4)','PSLV fourth stage (PS4)',2,920,g=>ps4(g)],
+  peg:['Pegasus üçüncü kademesi (Orion 38)','Pegasus third stage (Orion 38)',.97,126,g=>peg(g)],
+  scout:['Scout dördüncü kademesi (Altair)','Scout fourth stage (Altair)',.48,30,g=>scout(g)],
+  ius1:['IUS birinci kademesi (SRM-1)','IUS first stage (SRM-1)',2.3,1115,g=>ius1(g)],
+  ius2:['IUS ikinci kademesi (SRM-2)','IUS second stage (SRM-2)',2.9,1005,g=>ius2(g)],
+  // Rodnik-S (Strela-3M): Gonets-M'nin askerî eşi, aynı altıgen davul gövde; ~280 kg. Kaynak: russianspaceweb.com "Rodnik". Model gone ile ortak.
+  rodn:['Rodnik-S (Strela-3M)','Rodnik-S (Strela-3M)',1.2,280,(g,...a)=>MODEL_BUILD.gone(g,...a)]
+};
+fleetAdd(FLEET8C);for(const k of ['cz4','ps4','peg','scout','ius1','ius2'])RB_KINDS.add(k);
+STAGE_N.unshift([/^CZ-4[A-C]? /,'cz4'],[/PSLV/,'ps4'],[/^PEGASUS/,'peg'],[/^SCOUT/,'scout'],[/^IUS R\/B\(1\)/,'ius1'],[/^IUS R\/B/,'ius2']);
+FLEET_N.unshift([/\(RODNIK-S \d+\)/,'rodn']);
+// Hesap eski kütlelerle kalır (CZ-4 kademeleri czs ile 3000, katı yakıtlılar solid ile 1000, Rodnik cylsat ile 800 kg).
+// Yayımlanmış kuru kütleler yukarıdaki FLEET8C girdilerinde: cz4 1000, ps4 920, peg 126, scout 24–33, ius1 1115, ius2 1005, rodn ~280 kg.
+Object.assign(KIND_M,{cz4:3000,ps4:1000,peg:1000,scout:1000,ius1:1000,ius2:1000,rodn:800});
+
+/* ---- İkinci tur: yanlış ortak modele düşen kalabalık kademeler ve Jilin-1 ----
+   Breeze-M / Breeze-KM eskiden altı küreli Fregat olarak çiziliyordu; SL-6 R/B(2) (Molniya'nın Blok L'si) ve SL-12 R/B(AUX MOTOR) (Blok DM'nin SOZ itici kutuları)
+   tam bir Blok DM olarak çiziliyordu. Hesaptaki kütleler eski tiplerinkinde kalır (aşağıdaki Object.assign). */
+
+/* Breeze-M / Breeze-KM çekirdek kademesi: Ø 2,5 m, boy 2,5–2,65 m, kuru ~1,6 t; ana motor 14D30 oksitleyici tankının içindeki oyukta.
+   Breeze-M'nin halka biçimli ek tankı (APT) ayrı nesnedir. Kaynak: GCAT stages "Briz-KM" (2,5 m × 2,5 m, kuru 1700 kg); Khrunichev "Breeze-M" (sekize dek ateşleme). */
+function briz(g){const r=1.245,T=1.6;domedShell(g,r,T,'foilS',0,.28,'foilK');skirtRivets(g,r,T/2-.03,56);skirtRivets(g,r,-T/2+.03,56);
+  around(4,(c,s,a,i)=>quilt(wallAt(g,c*r,s*r,a,0),0,0,.9,1.3,i%2?'foilS':'foilK',.02,40+i),PI/4);
+  // üstte alet bölmesi ve yük adaptörü
+  {const z=T/2+.15;tagBrk(part(g,cyl(r,r,.3,72,true),'white',0,0,z,HP,0,0),{t:'cyl',r,len:.3,mk:'white'});part(g,tor(r*1.004,.02,72,6),'alu',0,0,z+.15);const f=grp(g,0,0,z+.15);part(f,new THREE.RingGeometry(.7,r*.99,64),'alu',0,0,-.01);
+    around(6,(c,s,a,i)=>eqBox(f,c*.95,s*.95,.3,.22,.14,i%2?'white':'dark',{lab:i+1,rot:a+HP}));part(f,cyl(.62,.7,.2,56,true),'cfrp',0,0,.1,HP,0,0);part(f,tor(.62,.02,56,6),'ti',0,0,.2);rbAdapter(f,.62)}
+  // altta oyuğa gömülü ana motor, dört yakıt oturtma iticisi, dört yönelim iticisi öbeği
+  {const z=-T/2-.25;part(g,cyl(.5,.62,.22,48,true),'blk',0,0,z+.1,HP,0,0);part(g,cyl(.16,.2,.2,32),'copper',0,0,z+.05,HP,0,0);part(g,bell(.12,.42,.45,48),'nozzle',0,0,z-.05,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.12+.3*(k/4)**.6)*1.02,.01,40,4),'ti',0,0,z-.05-.45*k/4);
+    mark(g,0,.42,z-.5,'Oyuğa gömülü ana motor','Recessed main engine','14D30 motoru oksitleyici tankının içindeki oyuğa oturur, kademe bu yüzden kısadır. Bir görevde sekize dek yeniden ateşlenebilir.','The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.');
+    around(4,(c,s)=>nozzlePod(g,c*r*1.03,s*r*1.03,-T/2+.15,.06,HP,0,0),PI/4);around(4,(c,s,a)=>{nozzlePod(g,c*r*1.02,s*r*1.02,-T/2+.15,.03,0,0,a+HP);for(const t of [-1,1])part(g,cyl(.012,.03,.06,10,true),'nozzle',c*r*1.02-s*t*.09,s*r*1.02+c*t*.09,-T/2+.15,0,0,a+HP+t*HP)},0);thrMark(g,r*1.05,0,-T/2+.15)}
+  const q=inner(g);part(q,ball(1.1,40),'tank',0,0,.35).scale.z=.5;part(q,tor(.85,.3,40,16),'copper',0,0,-.45);inTank(q,0,1,.35)}
+
+/* Blok L: Molniya roketinin dördüncü kademesi (SL-6 R/B(2)); Ø 2,4 m, boy 3,2 m, kuru 0,9–1,16 t; S1.5400 motoru, arka kısım açık kafes.
+   Kaynak: GCAT stages "Blok-L" / "Blok-ML" (3,2 m × 2,4 m, kuru 1160 / 999 kg). Boya ve kutu düzeni temsilidir. */
+function blkl(g){const r=1.2,T=1.5;domedShell(g,r,T,'olive',.4,.35,'olive');skirtRivets(g,r,.4+T/2-.03,48);for(let k=1;k<3;k++)part(g,tor(r*1.004,.012,72,4),'alu',0,0,.4-T/2+k*T/3);
+  around(4,(c,s,a,i)=>eqBox(wallAt(g,c*r,s*r,a,.55),0,0,.4,.32,.14,i%2?'white':'olive',{lab:i+3}),PI/4);
+  // önde yük adaptörü
+  {const f=grp(g,0,0,.4+T/2+r*.35);part(f,cyl(.55,.75,.3,56,true),'alu',0,0,-.1,HP,0,0);part(f,tor(.55,.02,56,6),'ti',0,0,.05);rbAdapter(f,.55)}
+  // arkada açık kafes ve S1.5400 motoru
+  {const z0=.4-T/2,z1=z0-1.15;part(g,tor(r,.03,72,6),'alu',0,0,z1);around(12,(c,s,a)=>{const n=a+PI/12;rod(g,[c*r*.98,s*r*.98,z0],[Math.cos(n)*r,Math.sin(n)*r,z1],.025,'alu',8);rod(g,[Math.cos(n)*r*.98,Math.sin(n)*r*.98,z0],[c*r,s*r,z1],.025,'alu',8)});
+    part(g,cyl(.2,.24,.3,32),'copper',0,0,z0-.4,HP,0,0);part(g,bell(.12,.42,.75,48),'nozzle',0,0,z0-.55,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.12+.3*(k/4)**.6)*1.02,.01,40,4),'ti',0,0,z0-.55-.75*k/4);
+    around(4,(c,s,a,i)=>part(g,ball(.16,20),i%2?'tank':'copper',c*.75,s*.75,z0-.3),PI/4);rbSpheres(g,.53,.53,z0-.3);
+    mark(g,0,.42,z0-1.1,'S1.5400 motoru','S1.5400 engine','Park yörüngesinde bir süre süzüldükten sonra ateşlenir ve Molniya uydularını uzun, basık yörüngelerine gönderir.','It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.')}}
+
+/* SOZ: Blok DM'nin iki yakıt oturtma itici kutusundan biri; ana motor çalışınca atılır. Kuru kütle 56 kg (Spaceflight101, "Russian rocket motor explodes in orbit").
+   NASA ODQN 24-3: 50'den fazlası yıllar sonra patladı. Ölçüleri yayımlanmadı; kutu, iki küresel tank ve iticiler temsilidir (yaklaşık 1,0 × 0,5 × 0,5 m). */
+function soz(g){bodyBox(g,.5,.45,.9,['olive','olive','olive','olive','dark','olive'],0,0,0,.03);for(const s of [-1,1]){part(g,ball(.17,24),'tank',s*.12,.32,.15);part(g,tor(.172,.008,24,5),'ti',s*.12,.32,.15)}
+  {const f=face(g,'nz',.5,.45,.9);for(const s of [-1,1])nozzlePod(f,s*.13,0,.08,.05,-HP,0,0);around(4,(c,s)=>part(f,cyl(.012,.012,.08,8),'ti',c*.2,s*.17,.04,HP,0,0),PI/4)}
+  {const f=face(g,'px',.5,.45,.9);for(const z of [-.25,.25])part(f,cbox(.12,.1,.08,.01),'ti',z,0,.04);around(3,(c,s)=>nozzlePod(f,c*.25,-.15,.04,.02,0,0,0),0)}
+  for(const y of [-.15,.15])tube(g,[[-.12,y+.2,.15],[0,y*.5,.3],[.12,y*.4,.4]],.012,'copper',10);
+  mark(g,.25,.1,0,'Yakıt oturtma itici kutusu (SOZ)','Ullage motor unit (SOZ)','Blok DM’nin ana motoru çalışmadan önce yakıtı tank dibine oturtur, sonra atılır. İçinde kalan yakıt yüzünden 50’den fazlası yıllar sonra patladı.','Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.')}
+
+/* Jilin-1 Gaofen 03 (03A / 03D / 3F): 42 kg, yaklaşık 1 m çözünürlüklü itme süpürme kamerası. Kaynak: Gunter's Space Page "Jilin-1 Gaofen 03A" (42 kg, 17 km şerit).
+   Gövde ve kanat ölçüleri yayımlanmadı; gövde ~0,5 × 0,5 × 0,8 m ve iki katlanır kanat temsilidir. Öteki Jilin-1 tipleri (Kuanfu, Gaofen 02, video) eski modelde kalır. */
+function jl1(g,b){const W=.5,H=.5,D=.8;bodyBox(g,W,H,D,['foilK','foilK','foilK','dark','foilG','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);part(f,cyl(.2,.2,.12,40,true),'blk',0,0,.06,HP,0,0);part(f,tor(.2,.012,40,6),'alu',0,0,.12);part(f,disc(.18,32),'lens',0,0,.02);patchAnt(f,.18,.3,.08);
+    mark(f,0,0,.12,'Görüntüleme teleskobu','Imaging telescope','Dar teleskop dik aşağı bakar. Jilin-1 filosunda bu 42 kg’lık uydulardan onlarcası yaklaşık 1 m çözünürlükle görüntü alır.','A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,61);gnss(f,.12,-.25,.08);ttc(f,-.12,.25,.07)}starTracker(g,.35,-.15,.3,-.25,-.4,0);
+  for(const s of [-1,1])longWing(g,s,W/2,.05,0,2,.5,.7,.35);const q=inner(g);battery(grp(q,0,0,.25),.4,3,2);boards(grp(q,0,0,-.2),.4,4)}
+
+const FLEET8D={
+  briz:['Breeze-M / Breeze-KM kademesi','Breeze-M / Breeze-KM stage',2.5,1700,g=>briz(g)],
+  blkl:['Blok L (Molniya dördüncü kademesi)','Blok L (Molniya fourth stage)',2.4,1000,g=>blkl(g)],
+  soz:['Blok DM yakıt oturtma itici kutusu (SOZ)','Block DM ullage motor unit (SOZ)',.6,56,g=>soz(g)],
+  jl1:['Jilin-1 Gaofen 03','Jilin-1 Gaofen 03',.55,42,(g,b)=>jl1(g,b)]
+};
+fleetAdd(FLEET8D);for(const k of ['briz','blkl','soz'])RB_KINDS.add(k);kitFor('opt','jl1');
+STAGE_N.unshift([/BREEZE/,'briz'],[/^SL-6 R\/B\(2\)/,'blkl'],[/^SL-12 R\/B\(AUX MOTOR\)/,'soz']);
+FLEET_N.unshift([/^JILIN-1 GAOFEN 0?3/,'jl1']);
+// Hesap eski kütlelerle kalır: briz freg ile 1000, blkl ve soz dm ile 2400, jl1 micro ile 100 kg. Yayımlanmış değerler FLEET8D girdilerinde.
+Object.assign(KIND_M,{briz:1000,blkl:2400,soz:2400,jl1:100});
+
+/* Rokot ikinci kademesi (SL-19 R/B, UR-100N füzesinin ikinci kademesi): Ø 2,5 m, boy 3,9 m, kuru ~2 t; RD-0235 ana motoru ve dört yönlendirme lülesi (RD-0236).
+   Kaynak: GCAT stages "UR-100NB" (3,9 m × 2,5 m, kuru 2000 kg, RD-0235). Üstündeki Breeze-KM ayrı nesnedir (briz). Gövde 3,4 m çizilir; adaptör ve motorla toplam ~5 m. */
+function rok2(g){const r=1.25,L=3.4;stage(g,r,L,{mk:'white',dome:'white',skirt:'olive',aft:'foilK',er:.3,el:.75,copv:4});
+  {const e=grp(g,0,0,-L*.4,0,PI,0);around(4,(c,s)=>{const q=grp(e,c*r*.75,s*r*.75,L*.02);part(q,cyl(.07,.08,.16,20),'copper',0,0,.1,HP,0,0);part(q,bell(.04,.13,.32,32),'nozzle',0,0,.18,-HP,0,0)},PI/4);
+    mark(e,r*.75,0,.5,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.')}
+  decal(wallAt(g,0,-r,-HP,.3),'ROKOT',.9,.32,0,0,.03)}
+fleetAdd({rok2:['Rokot ikinci kademesi (SL-19)','Rokot second stage (SL-19)',2.5,2000,g=>rok2(g)]});RB_KINDS.add('rok2');STAGE_N.unshift([/^SL-19 R\/B/,'rok2']);
+Object.assign(KIND_M,{rok2:1500}); // hesap eski genel kademe (rb) kütlesiyle kalır
 </script>
 <script>
 'use strict';
@@ -12284,6 +12497,9 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "{0} dBi at {1} band needs a {2} m dish, wider than the {3} m bus. It would need a folding antenna.":"{0} dBi im {1}-Band erfordern eine Schüssel von {2} m, breiter als der {3} m große Bus. Es wäre eine Faltantenne nötig.",
 "A {0} cm telescope does not fit the {1} m bus.":"Ein Teleskop mit {0} cm passt nicht in den {1} m großen Bus.",
 "{0} m² when open":"{0} m² geöffnet",
+"{0} m² (needs {1} m²)":"{0} m² (benötigt {1} m²)",
+"Gateway horn antennas":"Gateway-Hornantennen",
+"Talks to ground stations connected to the internet backbone. The gain is low, so a small horn does the job of a dish.":"Spricht mit Bodenstationen, die an das Internet-Backbone angeschlossen sind. Der Gewinn ist gering, daher genügt statt einer Schüssel eine kleine Hornantenne.",
 "Arm joint drives":"Gelenkantriebe des Arms",
 "Drive the motor in each joint of the robotic arm to the millimetre and limit the force at capture.":"Steuern den Motor in jedem Gelenk des Roboterarms millimetergenau und begrenzen beim Greifen die Kraft.",
 "Propellant transfer pump":"Treibstoff-Transferpumpe",
@@ -12329,7 +12545,42 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Counting the descent during the mission":"Mit dem Absinken während der Mission",
 "Without propulsion the satellite sinks during the mission; at the end of the mission about {0} remain before re-entry. The figure above and the score assume it is still in its mission orbit at the end.":"Ohne Antrieb sinkt der Satellit während der Mission; am Missionsende bleiben bis zum Wiedereintritt noch etwa {0}. Der obige Wert und die Bewertung nehmen an, dass er am Ende noch in seiner Missionsbahn ist.",
 "Re-enters before the mission ends":"Tritt vor Missionsende wieder ein",
-"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Ohne Antrieb tritt der Satellit etwa {0} nach dem Start wieder ein, vor dem Ende der geplanten {1}-jährigen Mission. Der obige Wert und die Bewertung nehmen an, dass er am Ende noch in seiner Missionsbahn ist."};
+"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Ohne Antrieb tritt der Satellit etwa {0} nach dem Start wieder ein, vor dem Ende der geplanten {1}-jährigen Mission. Der obige Wert und die Bewertung nehmen an, dass er am Ende noch in seiner Missionsbahn ist.",
+"Long March 4 third stage (CZ-4 / 4B / 4C)":"Dritte Stufe der Langer Marsch 4 (CZ-4 / 4B / 4C)",
+"PSLV fourth stage (PS4)":"Vierte Stufe der PSLV (PS4)",
+"Pegasus third stage (Orion 38)":"Dritte Stufe der Pegasus (Orion 38)",
+"Scout fourth stage (Altair)":"Vierte Stufe der Scout (Altair)",
+"IUS first stage (SRM-1)":"Erste Stufe der IUS (SRM-1)",
+"IUS second stage (SRM-2)":"Zweite Stufe der IUS (SRM-2)",
+"Rodnik-S (Strela-3M)":"Rodnik-S (Strela-3M)",
+"The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.":"Lenkrechner, Batterien und Telemetrie der ganzen Rakete sitzen oben auf der dritten Stufe.",
+"Restartable YF-40 engines":"Wiederzündbare YF-40-Triebwerke",
+"The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.":"Die beiden Triebwerke schwenken gemeinsam, um die Stufe zu steuern; bei der CZ-4C lassen sie sich im Orbit erneut zünden. Mehrere dritte Stufen dieser Familie sind Jahre nach dem Start im Orbit zerbrochen.",
+"The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).":"Lenkung, Telemetrie und Stromversorgung der ganzen PSLV sitzen in diesem Ring. Seit 2019 dient die ausgebrannte Stufe auch als Plattform im Orbit für kleine Experimente (POEM).",
+"Twin PS4 engines":"Zwei PS4-Triebwerke",
+"Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.":"Zwei kleine Triebwerke mit je 7,3 kN lassen sich wieder zünden, sodass ein Start Satelliten in verschiedenen Bahnen absetzen kann.",
+"Avionics deck":"Avionikdeck",
+"The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.":"Flugrechner, Batterien und GPS der Rakete sitzen auf der dritten Stufe. Die Pegasus wird in etwa 12 km Höhe von einem Flugzeug abgeworfen, bevor sie zündet.",
+"Spin-stabilised glass-fibre motor":"Drallstabilisierter Glasfasermotor",
+"The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.":"Die vierte Stufe hatte keine eigene Lenkung: Sie wurde vor der Trennung in Drehung versetzt und flog wie eine Gewehrkugel geradeaus.",
+"Kevlar-wound motor case":"Kevlar-gewickeltes Motorgehäuse",
+"Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.":"Enthält etwa zehn Tonnen Festtreibstoff; die Brenndauer beträgt rund zweieinhalb Minuten.",
+"Equipment support section":"Ausrüstungsträger",
+"Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.":"Hier sitzen Lenkung, Stromversorgung und Lageregelung für beide Stufen. Die IUS brachte TDRS, Galileo, Ulysses und Chandra vom Space Shuttle und von Titan-Raketen aus auf den Weg.",
+"Breeze-M / Breeze-KM stage":"Breeze-M- / Breeze-KM-Stufe",
+"Blok L (Molniya fourth stage)":"Blok L (vierte Stufe der Molnija)",
+"Block DM ullage motor unit (SOZ)":"Ullage-Motoreinheit des Block DM (SOZ)",
+"Jilin-1 Gaofen 03":"Jilin-1 Gaofen 03",
+"Recessed main engine":"Versenktes Haupttriebwerk",
+"The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.":"Das Triebwerk 14D30 sitzt in einer Mulde im Oxidatortank, deshalb ist die Stufe kurz. Es lässt sich in einer Mission bis zu achtmal neu zünden.",
+"S1.5400 engine":"Triebwerk S1.5400",
+"It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.":"Es zündet nach einer Freiflugphase im Parkorbit und schickt Molnija-Satelliten in ihre langen, elliptischen Bahnen.",
+"Ullage motor unit (SOZ)":"Ullage-Motoreinheit (SOZ)",
+"Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.":"Setzt den Treibstoff vor dem Start des Block-DM-Haupttriebwerks ab und wird dann abgeworfen. Wegen Treibstoffresten sind mehr als 50 davon Jahre später explodiert.",
+"A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.":"Ein kompaktes Teleskop blickt senkrecht nach unten. Dutzende dieser 42-kg-Satelliten der Jilin-1-Flotte nehmen Bilder mit etwa 1 m Auflösung auf.",
+"Rokot second stage (SL-19)":"Zweite Stufe der Rokot (SL-19)",
+"Steering vernier nozzles":"Steuerdüsen (Vernier)",
+"The main engine is fixed; four small swivelling nozzles steer the stage.":"Das Haupttriebwerk ist starr; vier kleine schwenkbare Düsen steuern die Stufe."};
 </script>
 <script>
 'use strict';
@@ -16353,6 +16604,9 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "{0} dBi at {1} band needs a {2} m dish, wider than the {3} m bus. It would need a folding antenna.":"{0} dBi en banda {1} requieren una antena de {2} m, más ancha que la plataforma de {3} m. Haría falta una antena plegable.",
 "A {0} cm telescope does not fit the {1} m bus.":"Un telescopio de {0} cm no cabe en la plataforma de {1} m.",
 "{0} m² when open":"{0} m² desplegada",
+"{0} m² (needs {1} m²)":"{0} m² (se necesitan {1} m²)",
+"Gateway horn antennas":"Antenas de bocina de pasarela",
+"Talks to ground stations connected to the internet backbone. The gain is low, so a small horn does the job of a dish.":"Habla con estaciones terrenas conectadas a la red troncal de internet. La ganancia es baja, así que basta una pequeña bocina en lugar de una parábola.",
 "Arm joint drives":"Accionamientos de las articulaciones del brazo",
 "Drive the motor in each joint of the robotic arm to the millimetre and limit the force at capture.":"Mueven al milímetro el motor de cada articulación del brazo robótico y limitan la fuerza en la captura.",
 "Propellant transfer pump":"Bomba de transferencia de propulsante",
@@ -16397,7 +16651,42 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Counting the descent during the mission":"Contando el descenso durante la misión",
 "Without propulsion the satellite sinks during the mission; at the end of the mission about {0} remain before re-entry. The figure above and the score assume it is still in its mission orbit at the end.":"Sin propulsión, el satélite desciende durante la misión; al final de la misión quedan unos {0} hasta la reentrada. La cifra de arriba y la puntuación suponen que al final sigue en su órbita de misión.",
 "Re-enters before the mission ends":"Reentra antes de que termine la misión",
-"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Sin propulsión, el satélite reentra unos {0} después del lanzamiento, antes de que termine la misión prevista de {1} años. La cifra de arriba y la puntuación suponen que al final sigue en su órbita de misión."};
+"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Sin propulsión, el satélite reentra unos {0} después del lanzamiento, antes de que termine la misión prevista de {1} años. La cifra de arriba y la puntuación suponen que al final sigue en su órbita de misión.",
+"Long March 4 third stage (CZ-4 / 4B / 4C)":"Tercera etapa del Larga Marcha 4 (CZ-4 / 4B / 4C)",
+"PSLV fourth stage (PS4)":"Cuarta etapa del PSLV (PS4)",
+"Pegasus third stage (Orion 38)":"Tercera etapa del Pegasus (Orion 38)",
+"Scout fourth stage (Altair)":"Cuarta etapa del Scout (Altair)",
+"IUS first stage (SRM-1)":"Primera etapa del IUS (SRM-1)",
+"IUS second stage (SRM-2)":"Segunda etapa del IUS (SRM-2)",
+"Rodnik-S (Strela-3M)":"Rodnik-S (Strela-3M)",
+"The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.":"El ordenador de guiado, las baterías y la telemetría de todo el cohete van encima de la tercera etapa.",
+"Restartable YF-40 engines":"Motores YF-40 reencendibles",
+"The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.":"Los dos motores se orientan juntos para dirigir la etapa y en el CZ-4C pueden reencenderse en órbita. Varias terceras etapas de esta familia se fragmentaron en órbita años después del lanzamiento.",
+"The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).":"Las unidades de guiado, telemetría y energía de todo el PSLV están en este anillo. Desde 2019 la etapa agotada también sirve como plataforma orbital para pequeños experimentos (POEM).",
+"Twin PS4 engines":"Dos motores PS4",
+"Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.":"Dos pequeños motores de 7,3 kN pueden reencenderse, así que un solo lanzamiento puede dejar satélites en órbitas distintas.",
+"Avionics deck":"Cubierta de aviónica",
+"The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.":"El ordenador de vuelo, las baterías y el GPS del cohete van en la tercera etapa. El Pegasus se suelta desde un avión a unos 12 km antes de encenderse.",
+"Spin-stabilised glass-fibre motor":"Motor de fibra de vidrio estabilizado por giro",
+"The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.":"La cuarta etapa no tenía guiado propio: se ponía a girar antes de la separación y volaba recta como una bala de fusil.",
+"Kevlar-wound motor case":"Carcasa de motor bobinada en Kevlar",
+"Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.":"Contiene unas diez toneladas de propulsante sólido; la combustión dura unos dos minutos y medio.",
+"Equipment support section":"Sección de soporte de equipos",
+"Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.":"Aquí se alojan el guiado, la energía y el control de actitud de ambas etapas. El IUS envió a TDRS, Galileo, Ulysses y Chandra a su destino desde el transbordador espacial y desde cohetes Titan.",
+"Breeze-M / Breeze-KM stage":"Etapa Breeze-M / Breeze-KM",
+"Blok L (Molniya fourth stage)":"Blok L (cuarta etapa del Molniya)",
+"Block DM ullage motor unit (SOZ)":"Unidad de motores de asentamiento del Bloque DM (SOZ)",
+"Jilin-1 Gaofen 03":"Jilin-1 Gaofen 03",
+"Recessed main engine":"Motor principal empotrado",
+"The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.":"El motor 14D30 va en una cavidad dentro del tanque de oxidante, por eso la etapa es corta. Puede reencenderse hasta ocho veces en una misión.",
+"S1.5400 engine":"Motor S1.5400",
+"It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.":"Se enciende tras un vuelo libre en órbita de aparcamiento y envía los satélites Molniya a sus largas órbitas elípticas.",
+"Ullage motor unit (SOZ)":"Unidad de motores de asentamiento (SOZ)",
+"Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.":"Asienta el propulsante antes de que arranque el motor principal del Bloque DM y luego se suelta. Por el propulsante sobrante, más de 50 explotaron años después.",
+"A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.":"Un telescopio compacto mira directamente hacia abajo. Decenas de estos satélites de 42 kg de la flota Jilin-1 toman imágenes con aproximadamente 1 m de resolución.",
+"Rokot second stage (SL-19)":"Segunda etapa del Rokot (SL-19)",
+"Steering vernier nozzles":"Toberas vernier de guiado",
+"The main engine is fixed; four small swivelling nozzles steer the stage.":"El motor principal es fijo; cuatro pequeñas toberas orientables dirigen la etapa."};
 </script>
 <script>
 'use strict';
@@ -20439,6 +20728,9 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "{0} dBi at {1} band needs a {2} m dish, wider than the {3} m bus. It would need a folding antenna.":"{0} dBi {1}-kaistalla vaatii {2} metrin lautasen, leveämmän kuin {3} metrin runko. Tarvittaisiin taittuva antenni.",
 "A {0} cm telescope does not fit the {1} m bus.":"{0} cm:n kaukoputki ei mahdu {1} metrin runkoon.",
 "{0} m² when open":"{0} m² avattuna",
+"{0} m² (needs {1} m²)":"{0} m² (tarvitaan {1} m²)",
+"Gateway horn antennas":"Gateway-torviantennit",
+"Talks to ground stations connected to the internet backbone. The gain is low, so a small horn does the job of a dish.":"Puhuu internetin runkoverkkoon yhdistettyjen maa-asemien kanssa. Vahvistus on pieni, joten lautasen sijaan riittää pieni torviantenni.",
 "Arm joint drives":"Käsivarren nivelkäytöt",
 "Drive the motor in each joint of the robotic arm to the millimetre and limit the force at capture.":"Ohjaavat robottikäden jokaisen nivelen moottoria millin tarkkuudella ja rajoittavat voimaa tartunnassa.",
 "Propellant transfer pump":"Ajoaineen siirtopumppu",
@@ -20483,7 +20775,42 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Counting the descent during the mission":"Kun tehtävän aikainen laskeutuminen huomioidaan",
 "Without propulsion the satellite sinks during the mission; at the end of the mission about {0} remain before re-entry. The figure above and the score assume it is still in its mission orbit at the end.":"Ilman propulsiota satelliitti laskeutuu tehtävän aikana; tehtävän lopussa paluuseen ilmakehään on jäljellä noin {0}. Yllä oleva luku ja pisteet olettavat, että se on lopussa yhä tehtäväradallaan.",
 "Re-enters before the mission ends":"Palaa ilmakehään ennen tehtävän loppua",
-"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Ilman propulsiota satelliitti palaa ilmakehään noin {0} laukaisun jälkeen, ennen suunnitellun {1} vuoden tehtävän loppua. Yllä oleva luku ja pisteet olettavat, että se on lopussa yhä tehtäväradallaan."};
+"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Ilman propulsiota satelliitti palaa ilmakehään noin {0} laukaisun jälkeen, ennen suunnitellun {1} vuoden tehtävän loppua. Yllä oleva luku ja pisteet olettavat, että se on lopussa yhä tehtäväradallaan.",
+"Long March 4 third stage (CZ-4 / 4B / 4C)":"Long March 4:n kolmas vaihe (CZ-4 / 4B / 4C)",
+"PSLV fourth stage (PS4)":"PSLV:n neljäs vaihe (PS4)",
+"Pegasus third stage (Orion 38)":"Pegasuksen kolmas vaihe (Orion 38)",
+"Scout fourth stage (Altair)":"Scoutin neljäs vaihe (Altair)",
+"IUS first stage (SRM-1)":"IUS:n ensimmäinen vaihe (SRM-1)",
+"IUS second stage (SRM-2)":"IUS:n toinen vaihe (SRM-2)",
+"Rodnik-S (Strela-3M)":"Rodnik-S (Strela-3M)",
+"The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.":"Koko raketin ohjaustietokone, akut ja telemetria ovat kolmannen vaiheen päällä.",
+"Restartable YF-40 engines":"Uudelleen sytytettävät YF-40-moottorit",
+"The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.":"Kaksi moottoria kääntyvät yhdessä ja ohjaavat vaihetta; CZ-4C:ssä ne voidaan sytyttää kiertoradalla uudelleen. Useita tämän perheen kolmansia vaiheita on hajonnut kiertoradalla vuosia laukaisun jälkeen.",
+"The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).":"Koko PSLV:n ohjaus-, telemetria- ja virtalaitteet ovat tässä renkaassa. Vuodesta 2019 loppuun palanut vaihe on toiminut myös pienten kokeiden alustana kiertoradalla (POEM).",
+"Twin PS4 engines":"Kaksi PS4-moottoria",
+"Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.":"Kaksi pientä 7,3 kN:n moottoria voidaan sytyttää uudelleen, joten yksi laukaisu voi jättää satelliitteja eri kiertoradoille.",
+"Avionics deck":"Avioniikkataso",
+"The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.":"Raketin lentotietokone, akut ja GPS ovat kolmannessa vaiheessa. Pegasus pudotetaan lentokoneesta noin 12 km:n korkeudessa ennen sytytystä.",
+"Spin-stabilised glass-fibre motor":"Pyörimällä vakautettu lasikuitumoottori",
+"The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.":"Neljännellä vaiheella ei ollut omaa ohjausta: se pyöräytettiin ennen erotusta, ja se lensi suoraan kuin kiväärin luoti.",
+"Kevlar-wound motor case":"Kevlarilla kierretty moottorin kuori",
+"Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.":"Sisältää noin kymmenen tonnia kiinteää ajoainetta; palaminen kestää noin kaksi ja puoli minuuttia.",
+"Equipment support section":"Laitteiden kantorakenne",
+"Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.":"Molempien vaiheiden ohjaus, virta ja asennonsäätö ovat täällä. IUS lähetti TDRS:n, Galileon, Ulyssesin ja Chandran matkaan avaruussukkulasta ja Titan-raketeista.",
+"Breeze-M / Breeze-KM stage":"Breeze-M- / Breeze-KM-vaihe",
+"Blok L (Molniya fourth stage)":"Blok L (Molnijan neljäs vaihe)",
+"Block DM ullage motor unit (SOZ)":"Block DM:n ajoaineen asettelumoottoriyksikkö (SOZ)",
+"Jilin-1 Gaofen 03":"Jilin-1 Gaofen 03",
+"Recessed main engine":"Upotettu päämoottori",
+"The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.":"14D30-moottori on hapetinsäiliön sisällä olevassa kolossa, joten vaihe on lyhyt. Sen voi sytyttää yhden tehtävän aikana jopa kahdeksan kertaa.",
+"S1.5400 engine":"S1.5400-moottori",
+"It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.":"Se sytytetään pysäköintiradalla liukumisen jälkeen ja se lähettää Molnija-satelliitit pitkille, soikeille radoilleen.",
+"Ullage motor unit (SOZ)":"Ajoaineen asettelumoottoriyksikkö (SOZ)",
+"Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.":"Painaa ajoaineen säiliön pohjalle ennen Block DM:n päämoottorin käynnistystä ja irrotetaan sitten. Jäljelle jääneen ajoaineen takia yli 50 niistä on räjähtänyt vuosia myöhemmin.",
+"A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.":"Pienikokoinen kaukoputki katsoo suoraan alas. Kymmenet näistä 42 kg:n Jilin-1-laivaston satelliiteista kuvaavat noin 1 m:n erotuskyvyllä.",
+"Rokot second stage (SL-19)":"Rokotin toinen vaihe (SL-19)",
+"Steering vernier nozzles":"Ohjaavat vernier-suuttimet",
+"The main engine is fixed; four small swivelling nozzles steer the stage.":"Päämoottori on kiinteä; neljä pientä kääntyvää suutinta ohjaa vaihetta."};
 </script>
 <script>
 'use strict';
@@ -24458,6 +24785,9 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "{0} dBi at {1} band needs a {2} m dish, wider than the {3} m bus. It would need a folding antenna.":"{0} dBi en bande {1} demandent une antenne de {2} m, plus large que la plateforme de {3} m. Il faudrait une antenne dépliable.",
 "A {0} cm telescope does not fit the {1} m bus.":"Un télescope de {0} cm ne tient pas dans la plateforme de {1} m.",
 "{0} m² when open":"{0} m² une fois déployée",
+"{0} m² (needs {1} m²)":"{0} m² (il en faut {1} m²)",
+"Gateway horn antennas":"Antennes cornets passerelles",
+"Talks to ground stations connected to the internet backbone. The gain is low, so a small horn does the job of a dish.":"Communique avec des stations au sol reliées à l’épine dorsale d’internet. Le gain est faible : un petit cornet suffit à la place d’une parabole.",
 "Arm joint drives":"Moteurs des articulations du bras",
 "Drive the motor in each joint of the robotic arm to the millimetre and limit the force at capture.":"Pilotent au millimètre le moteur de chaque articulation du bras robotique et limitent la force lors de la capture.",
 "Propellant transfer pump":"Pompe de transfert d’ergols",
@@ -24501,7 +24831,42 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Counting the descent during the mission":"En comptant la descente pendant la mission",
 "Without propulsion the satellite sinks during the mission; at the end of the mission about {0} remain before re-entry. The figure above and the score assume it is still in its mission orbit at the end.":"Sans propulsion, le satellite descend pendant la mission ; à la fin de la mission, il reste environ {0} avant la rentrée. La valeur ci-dessus et le score supposent qu’il est encore sur son orbite de mission à la fin.",
 "Re-enters before the mission ends":"Rentre avant la fin de la mission",
-"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Sans propulsion, le satellite rentre environ {0} après le lancement, avant la fin de la mission prévue de {1} ans. La valeur ci-dessus et le score supposent qu’il est encore sur son orbite de mission à la fin."};
+"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Sans propulsion, le satellite rentre environ {0} après le lancement, avant la fin de la mission prévue de {1} ans. La valeur ci-dessus et le score supposent qu’il est encore sur son orbite de mission à la fin.",
+"Long March 4 third stage (CZ-4 / 4B / 4C)":"Troisième étage de Longue Marche 4 (CZ-4 / 4B / 4C)",
+"PSLV fourth stage (PS4)":"Quatrième étage du PSLV (PS4)",
+"Pegasus third stage (Orion 38)":"Troisième étage de Pegasus (Orion 38)",
+"Scout fourth stage (Altair)":"Quatrième étage de Scout (Altair)",
+"IUS first stage (SRM-1)":"Premier étage de l’IUS (SRM-1)",
+"IUS second stage (SRM-2)":"Second étage de l’IUS (SRM-2)",
+"Rodnik-S (Strela-3M)":"Rodnik-S (Strela-3M)",
+"The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.":"L’ordinateur de guidage, les batteries et la télémesure de toute la fusée se trouvent au sommet du troisième étage.",
+"Restartable YF-40 engines":"Moteurs YF-40 réallumables",
+"The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.":"Les deux moteurs pivotent ensemble pour piloter l’étage ; sur le CZ-4C, ils peuvent être rallumés en orbite. Plusieurs troisièmes étages de cette famille se sont fragmentés en orbite des années après leur lancement.",
+"The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).":"Les unités de guidage, de télémesure et d’alimentation de tout le PSLV sont dans cet anneau. Depuis 2019, l’étage épuisé sert aussi de plateforme orbitale pour de petites expériences (POEM).",
+"Twin PS4 engines":"Deux moteurs PS4",
+"Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.":"Deux petits moteurs de 7,3 kN peuvent être rallumés : un seul lancement peut ainsi déposer des satellites sur des orbites différentes.",
+"Avionics deck":"Pont avionique",
+"The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.":"L’ordinateur de vol, les batteries et le GPS de la fusée sont sur le troisième étage. Pegasus est largué d’un avion à environ 12 km avant de s’allumer.",
+"Spin-stabilised glass-fibre motor":"Moteur en fibre de verre stabilisé par rotation",
+"The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.":"Le quatrième étage n’avait pas de guidage propre : mis en rotation avant la séparation, il filait droit comme une balle de fusil.",
+"Kevlar-wound motor case":"Enveloppe de moteur bobinée en Kevlar",
+"Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.":"Contient environ dix tonnes de propergol solide ; la combustion dure environ deux minutes et demie.",
+"Equipment support section":"Section de support des équipements",
+"Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.":"Le guidage, l’alimentation et le contrôle d’attitude des deux étages sont logés ici. L’IUS a envoyé TDRS, Galileo, Ulysses et Chandra vers leur destination depuis la navette spatiale et des fusées Titan.",
+"Breeze-M / Breeze-KM stage":"Étage Breeze-M / Breeze-KM",
+"Blok L (Molniya fourth stage)":"Blok L (quatrième étage de Molnia)",
+"Block DM ullage motor unit (SOZ)":"Bloc de moteurs de tassement du Bloc DM (SOZ)",
+"Jilin-1 Gaofen 03":"Jilin-1 Gaofen 03",
+"Recessed main engine":"Moteur principal encastré",
+"The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.":"Le moteur 14D30 est logé dans une cavité du réservoir d’oxydant, ce qui raccourcit l’étage. Il peut être rallumé jusqu’à huit fois par mission.",
+"S1.5400 engine":"Moteur S1.5400",
+"It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.":"Il s’allume après une phase balistique en orbite d’attente et envoie les satellites Molnia sur leurs longues orbites elliptiques.",
+"Ullage motor unit (SOZ)":"Bloc de moteurs de tassement (SOZ)",
+"Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.":"Plaque les ergols au fond des réservoirs avant l’allumage du moteur principal du Bloc DM, puis est largué. À cause des ergols restants, plus de 50 ont explosé des années plus tard.",
+"A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.":"Un télescope compact vise droit vers le bas. Des dizaines de ces satellites de 42 kg de la flotte Jilin-1 prennent des images à environ 1 m de résolution.",
+"Rokot second stage (SL-19)":"Second étage de Rokot (SL-19)",
+"Steering vernier nozzles":"Tuyères vernier de pilotage",
+"The main engine is fixed; four small swivelling nozzles steer the stage.":"Le moteur principal est fixe ; quatre petites tuyères orientables pilotent l’étage."};
 </script>
 <script>
 'use strict';
@@ -28516,6 +28881,9 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "{0} dBi at {1} band needs a {2} m dish, wider than the {3} m bus. It would need a folding antenna.":"{0} dBi na banda {1} exigem uma antena de {2} m, mais larga que a plataforma de {3} m. Seria necessária uma antena dobrável.",
 "A {0} cm telescope does not fit the {1} m bus.":"Um telescópio de {0} cm não cabe na plataforma de {1} m.",
 "{0} m² when open":"{0} m² aberta",
+"{0} m² (needs {1} m²)":"{0} m² (são necessários {1} m²)",
+"Gateway horn antennas":"Antenas corneta de gateway",
+"Talks to ground stations connected to the internet backbone. The gain is low, so a small horn does the job of a dish.":"Conversa com estações terrestres conectadas ao backbone da internet. O ganho é baixo, então uma pequena corneta substitui a parábola.",
 "Arm joint drives":"Acionamentos das articulações do braço",
 "Drive the motor in each joint of the robotic arm to the millimetre and limit the force at capture.":"Acionam com precisão milimétrica o motor de cada articulação do braço robótico e limitam a força na captura.",
 "Propellant transfer pump":"Bomba de transferência de propelente",
@@ -28562,7 +28930,42 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Counting the descent during the mission":"Contando a descida durante a missão",
 "Without propulsion the satellite sinks during the mission; at the end of the mission about {0} remain before re-entry. The figure above and the score assume it is still in its mission orbit at the end.":"Sem propulsão, o satélite desce durante a missão; ao fim da missão restam cerca de {0} até a reentrada. O valor acima e a pontuação supõem que ele ainda está na órbita da missão no final.",
 "Re-enters before the mission ends":"Reentra antes do fim da missão",
-"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Sem propulsão, o satélite reentra cerca de {0} após o lançamento, antes do fim da missão prevista de {1} anos. O valor acima e a pontuação supõem que ele ainda está na órbita da missão no final."};
+"Without propulsion the satellite re-enters about {0} after launch, before the planned {1}-year mission ends. The figure above and the score assume it is still in its mission orbit at the end.":"Sem propulsão, o satélite reentra cerca de {0} após o lançamento, antes do fim da missão prevista de {1} anos. O valor acima e a pontuação supõem que ele ainda está na órbita da missão no final.",
+"Long March 4 third stage (CZ-4 / 4B / 4C)":"Terceiro estágio do Longa Marcha 4 (CZ-4 / 4B / 4C)",
+"PSLV fourth stage (PS4)":"Quarto estágio do PSLV (PS4)",
+"Pegasus third stage (Orion 38)":"Terceiro estágio do Pegasus (Orion 38)",
+"Scout fourth stage (Altair)":"Quarto estágio do Scout (Altair)",
+"IUS first stage (SRM-1)":"Primeiro estágio do IUS (SRM-1)",
+"IUS second stage (SRM-2)":"Segundo estágio do IUS (SRM-2)",
+"Rodnik-S (Strela-3M)":"Rodnik-S (Strela-3M)",
+"The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.":"O computador de guiagem, as baterias e a telemetria de todo o foguete ficam no topo do terceiro estágio.",
+"Restartable YF-40 engines":"Motores YF-40 reacendíveis",
+"The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.":"Os dois motores giram juntos para dirigir o estágio e, no CZ-4C, podem ser reacesos em órbita. Vários terceiros estágios desta família se fragmentaram em órbita anos após o lançamento.",
+"The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).":"As unidades de guiagem, telemetria e energia de todo o PSLV ficam neste anel. Desde 2019 o estágio gasto também serve como plataforma orbital para pequenos experimentos (POEM).",
+"Twin PS4 engines":"Dois motores PS4",
+"Two small 7.3 kN engines can be restarted, so one launch can drop satellites into different orbits.":"Dois pequenos motores de 7,3 kN podem ser reacesos, assim um único lançamento pode deixar satélites em órbitas diferentes.",
+"Avionics deck":"Deck de aviônica",
+"The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.":"O computador de voo, as baterias e o GPS do foguete ficam no terceiro estágio. O Pegasus é solto de um avião a cerca de 12 km antes de acender.",
+"Spin-stabilised glass-fibre motor":"Motor de fibra de vidro estabilizado por rotação",
+"The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.":"O quarto estágio não tinha guiagem própria: era posto em rotação antes da separação e voava reto como uma bala de fuzil.",
+"Kevlar-wound motor case":"Carcaça de motor enrolada em Kevlar",
+"Holds about ten tonnes of solid propellant; the burn lasts about two and a half minutes.":"Contém cerca de dez toneladas de propelente sólido; a queima dura cerca de dois minutos e meio.",
+"Equipment support section":"Seção de suporte de equipamentos",
+"Guidance, power and attitude control for both stages are housed here. The IUS sent TDRS, Galileo, Ulysses and Chandra on their way from the Space Shuttle and Titan rockets.":"Aqui ficam a guiagem, a energia e o controle de atitude dos dois estágios. O IUS enviou TDRS, Galileo, Ulysses e Chandra a seus destinos a partir do ônibus espacial e de foguetes Titan.",
+"Breeze-M / Breeze-KM stage":"Estágio Breeze-M / Breeze-KM",
+"Blok L (Molniya fourth stage)":"Blok L (quarto estágio do Molniya)",
+"Block DM ullage motor unit (SOZ)":"Unidade de motores de assentamento do Bloco DM (SOZ)",
+"Jilin-1 Gaofen 03":"Jilin-1 Gaofen 03",
+"Recessed main engine":"Motor principal embutido",
+"The 14D30 engine sits in a cavity inside the oxidiser tank, which keeps the stage short. It can be restarted up to eight times in one mission.":"O motor 14D30 fica numa cavidade dentro do tanque de oxidante, por isso o estágio é curto. Pode ser reaceso até oito vezes numa missão.",
+"S1.5400 engine":"Motor S1.5400",
+"It is lit after a coast in parking orbit and sends Molniya satellites into their long, elliptical orbits.":"É aceso após um voo livre em órbita de estacionamento e envia os satélites Molniya para suas longas órbitas elípticas.",
+"Ullage motor unit (SOZ)":"Unidade de motores de assentamento (SOZ)",
+"Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.":"Assenta o propelente antes da partida do motor principal do Bloco DM e depois é descartada. Por causa do propelente restante, mais de 50 explodiram anos depois.",
+"A compact telescope looks straight down. Dozens of these 42 kg satellites in the Jilin-1 fleet take images with about 1 m resolution.":"Um telescópio compacto aponta direto para baixo. Dezenas destes satélites de 42 kg da frota Jilin-1 fazem imagens com cerca de 1 m de resolução.",
+"Rokot second stage (SL-19)":"Segundo estágio do Rokot (SL-19)",
+"Steering vernier nozzles":"Bocais vernier de direção",
+"The main engine is fixed; four small swivelling nozzles steer the stage.":"O motor principal é fixo; quatro pequenos bocais orientáveis dirigem o estágio."};
 </script>
 <script>
 'use strict';

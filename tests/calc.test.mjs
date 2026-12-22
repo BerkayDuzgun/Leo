@@ -628,7 +628,7 @@ test('takip verisi: IndexedDB yanıt vermezse bellekle sürer', async () => {
   assert.equal(await idb.get('x'), null); await idb.set('x', 5); assert.equal(await idb.get('x'), 5); await idb.del('x'); assert.equal(await idb.get('x'), null);
 });
 // Sizin uydunuzun 3B modeli: ölçüler hesabın ürettiği değerlerden gelir (THREE gerekmez; yalnız ölçü yardımcıları)
-const MD = vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/globe/models.js'), 'utf8') + ';({ourDims,ourWarn,ourKind,arr,cubeArr,flatArr,setDZ:d=>DZ=d})', ctx);
+const MD = vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/globe/models.js'), 'utf8') + ';({ourDims,ourWarn,ourKind,arr,cubeArr,flatArr,cubeU,cubeAp,MARKQ,setDZ:d=>DZ=d})', ctx);
 const design = mut => { const st = X.defaults(); mut?.(st); const R = X.compute(st); R.eng = X.engCalc(st, R); return [st, R, MD.ourDims(st, R)]; };
 test('model: panel alanı, radyatör, anten çapı ve tank tasarımdan gelir', () => {
   const [st, R, d] = design(s => { s.sus.prop = 'chem'; s.eng.txg = 30; s.reg.band = 'Ku'; s.m.mass = 500; });
@@ -651,6 +651,66 @@ test('model: uyarılar yalnız akla aykırı tasarımda, görev iç donanımı v
   const [st, R, d] = design(s => { s.img.day = false; s.m.mass = 300; }); assert.equal(d.kit, 'sar'); Object.assign(X.S, st); assert.equal(MD.ourKind(R), 'sar');
   assert.equal(design(s => { s.m.type = 'servicing'; })[2].kit, 'srv'); assert.equal(design(s => { s.sus.prop = 'none'; s.m.alt = 750; })[2].sail?.t, 5);
   Object.assign(X.S, X.defaults()); X.S.lang = l0;
+});
+// Gerçek araç tipleri (fleet*.js): ad → tip eşleşmesi ve hesapta kullanılan kütle. Modeller kurulmaz (THREE gerekmez); ölçüler tarayıcı testinde.
+const FL = (() => {
+  const c = { console, Math, Object, Set, Map, Array, RegExp, MODEL_BUILD: {}, KIND_B: {}, KIND_M: vm.runInNewContext('(' + /const KIND_M=(\{[^}]*\})/.exec(fs.readFileSync(path.join(ROOT, 'js/globe/conj.js'), 'utf8'))[1] + ')'), L: (a, b) => b, kitFor() {}, moreDetail() {} }; vm.createContext(c);
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, ''), mo = rd('js/globe/models.js'), ok = mo.slice(mo.indexOf('function otherKind'));
+  vm.runInContext(html.match(/js\/globe\/fleet\d*\.js/g).map(rd).join('\n;\n') + '\n;' + ok.slice(0, ok.indexOf('\nconst KIND_N')) + '\n;' + /const massOf=.*/.exec(rd('js/globe/conj.js'))[0].replace(/^const massOf=/, 'const CLS_M={a:500,p:1500,d:2},massOf=') +
+    '\n;globalThis.__f={fleetKind,otherKind,massOf,KIND_M,KIND_B,RB_KINDS,FLEET,FLEET_G};', c); return c.__f;
+})();
+test('model: kalabalık kademe grupları, Rodnik ve Jilin-1 kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = (n, cls = 'p') => FL.otherKind({ n, cls, id: '1' }), m = (n, cls = 'p') => FL.massOf({ n, cls, id: '1' });
+  const want = { 'CZ-4 R/B': 'cz4', 'CZ-4B R/B': 'cz4', 'CZ-4C R/B': 'cz4', 'CZ-2D R/B': 'czs', 'CZ-2C R/B': 'czs', 'PSLV R/B': 'ps4', 'RUBIN-8 & PSLV R/B': 'ps4', 'PEGASUS R/B': 'peg', 'PEGASUS R/B(2)': 'peg',
+    'SCOUT G-1 R/B': 'scout', 'SCOUT X-4 R/B': 'scout', 'IUS R/B(1)': 'ius1', 'IUS R/B(2)': 'ius2', 'TITAN 34D IUS R/B(2)': 'titn', 'THOR BURNER 2 R/B': 'solid', 'CZ-3B R/B': 'cz3',
+    'BREEZE-M R/B': 'briz', 'RS-44 & BREEZE-KM R/B': 'briz', 'FREGAT R/B': 'freg', 'YZ-1 R/B': 'freg', 'SL-6 R/B(2)': 'blkl', 'SL-12 R/B(2)': 'dm', 'BLOCK DM-SL R/B': 'dm', 'SL-12 R/B(AUX MOTOR)': 'soz', 'SL-19 R/B': 'rok2', 'SL-8 R/B': 'sl8' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.equal(k('COSMOS 2498 (RODNIK-S 12)', 'a'), 'rodn'); assert.equal(k('COSMOS 2251', 'a'), 'cylsat'); assert.equal(k('GONETS-M 21', 'a'), 'gone');
+  assert.equal(k('JILIN-1 GAOFEN 03D08', 'a'), 'jl1'); assert.equal(k('JILIN-1 GAOFEN 3A', 'a'), 'jl1'); assert.equal(k('JILIN-1 KUANFU 01', 'a'), 'micro'); assert.equal(k('JILIN-1 GAOFEN 2A', 'a'), 'micro');
+  // Kütle: yeni tip, eskiden düştüğü tipin kütlesini korur (yayımlanmış kütleler yalnız FLEET girdisinde)
+  const old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', rodn: 'cylsat', briz: 'freg', blkl: 'dm', soz: 'dm', jl1: 'micro' };
+  for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }
+  assert.deepEqual([m('CZ-4C R/B'), m('PSLV R/B'), m('IUS R/B(1)'), m('SCOUT A R/B'), m('PEGASUS R/B'), m('COSMOS 2416 (RODNIK-S 1)', 'a')], [3000, 1000, 1000, 1000, 1000, 800]);
+  assert.deepEqual(Object.keys(old).map(n => FL.FLEET[n][3]), [1000, 920, 126, 30, 1115, 1005, 280, 1700, 1000, 56, 42], 'yayımlanmış kuru kütleler');
+  assert.equal(m('SL-19 R/B'), 1500, 'Rokot kademesi eski genel kademe kütlesinde'); assert.ok(FL.RB_KINDS.has('rok2')); near(FL.KIND_B.rok2, 2.5, 1e-9);
+  assert.deepEqual([m('BREEZE-M R/B'), m('SL-6 R/B(2)'), m('SL-12 R/B(AUX MOTOR)'), m('JILIN-1 GAOFEN 03D50', 'a')], [1000, 2400, 2400, 100]);
+  for (const n of ['cz4', 'ps4', 'peg', 'scout', 'ius1', 'ius2', 'briz', 'blkl', 'soz']) assert.ok(FL.RB_KINDS.has(n), n + ' takla atan kademe');
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
+test('model: kademe ölçüleri yayımlanmış çaplarla aynı (GCAT stages tablosu)', () => {
+  // b = KIND_B: kademe çapı (m). Boy ve üçgen sayısı tarayıcı testinde ölçülür.
+  for (const [n, d] of Object.entries({ cz4: 2.9, ps4: 2.0, peg: 0.97, scout: 0.48, ius1: 2.3, ius2: 2.9, briz: 2.5, blkl: 2.4 })) near(FL.KIND_B[n], d, 0.03, n);
+});
+test('model: küp uydunun U boyutu kütleden, standart ölçüler; uyarılar gerçek gövdeyle', () => {
+  const U = m => MD.cubeU(m)?.u ?? null; assert.deepEqual([0, -1, NaN, 0.5, 1.6, 1.7, 3, 4.5, 6, 9, 12, 20, 24, 30, 32, 33].map(U), [null, null, null, 1, 1, 2, 2, 3, 3, 6, 6, 12, 12, 16, 16, null]);
+  let v0 = 0, u0 = 0; for (let m = 0.1; m <= 32; m += 0.1) { const c = MD.cubeU(m), v = c.X * c.Y * c.Z; assert.ok(c.u >= u0 && v >= v0 - 1e-12 && Math.abs(v / c.u - 0.1 * 0.1 * 0.1135) < 0.0005, String(m)); u0 = c.u; v0 = v; } // her U yaklaşık 10 × 10 × 11,35 cm
+  assert.deepEqual({ ...MD.cubeU(9) }, { u: 6, X: 0.1, Y: 0.2263, Z: 0.366 });
+  const l0 = X.S.lang; X.S.lang = 'en';
+  const [, R, d] = design(s => { s.m.mass = 4.5; s.m.count = 1; }); assert.equal(d.cu.u, 3); assert.equal(d.pt, 'std'); assert.equal(d.mt, 'eo'); near(d.b, X.sizeOf(4.5), 1e-12, 'hesabın gövde kenarı aynı');
+  assert.deepEqual([...MD.ourWarn(d)], [], 'küp sayılmazsa 150 W sığar'); const w = MD.ourWarn(d, 'cube').join(' '); assert.match(w, new RegExp(`solar arrays need ${X.fmt(R.eng.pow.area, 1).replace('.', '\\.')} m², ${X.fmt(R.eng.pow.area / (0.1 * 0.3405), 0)} times a bus face`));
+  assert.deepEqual([...MD.ourWarn(design(s => { s.m.mass = 4.5; s.eng.power = 20; })[2], 'cube')], [], '3U için 20 W olağan');
+  near(MD.cubeAp(MD.cubeU(4.5)), 0.078, 1e-9); assert.match(MD.ourWarn({ ...d, ap: 0.12 }, 'cube').join(' '), /12 cm telescope does not fit the 0\.10 m bus/); assert.doesNotMatch(MD.ourWarn({ ...d, ap: 0.07 }, 'cube').join(' '), /telescope/);
+  assert.match(MD.ourWarn({ ...d, pm: 1, vol: 1 / 1010 }, 'cube').join(' '), /1\.0 kg of propellant needs a 1\.0 litre tank, 29% of the bus volume/, 'küçük tank 0 litre yazılmaz');
+  X.S.lang = l0;
+});
+test('model: uç girdilerde ölçüler ve etiketler sayı kalır, hesap değişmez', () => {
+  const l0 = X.S.lang; X.S.lang = 'en'; const BADT = /NaN|undefined|Infinity|\[object/;
+  for (const mass of [0.01, 1, 25, 3000, 5e4]) for (const [power, txg, prop, point] of [[0, 0, 'none', 'coarse'], [1e4, 60, 'chem', 'fine'], [150, 6, 'elec', 'std'], [40, 20, 'green', 'std']]) {
+    const [st, R] = design(s => { Object.assign(s.m, { mass, count: 1 }); Object.assign(s.eng, { power, txg, point }); s.sus.prop = prop; }), k = JSON.stringify(R), d = MD.ourDims(st, R), tag = JSON.stringify([mass, power, txg, prop]);
+    assert.equal(JSON.stringify(R), k, 'hesap değişmez ' + tag); if (!d) continue;
+    for (const f of ['b', 'A', 'P', 'bat', 'rad', 'pm', 'vol', 'tankR', 'dv']) assert.ok(isFinite(d[f]) && d[f] >= 0, f + ' ' + tag + ' ' + d[f]); assert.ok(d.antD == null || isFinite(d.antD) && d.antD > 0, 'anten ' + tag);
+    const t = [...MD.ourWarn(d), ...MD.ourWarn(d, 'cube'), ...Object.values(MD.MARKQ).map(f => f(d) ?? '')].join('|'); assert.doesNotMatch(t, BADT, tag + ' ' + t);
+  }
+  X.S.lang = l0;
+});
+test('model: etiket değerleri Mühendislik adımındaki yazımla aynı', () => {
+  const l0 = X.S.lang; X.S.lang = 'en'; const Q = MD.MARKQ;
+  for (const mut of [s => { s.sus.prop = 'chem'; s.m.mass = 500; }, s => { s.m.mass = 20; s.eng.power = 900; s.sus.prop = 'green'; }, s => { s.m.mass = 3000; s.eng.power = 12000; }, s => { s.sus.prop = 'elec'; }]) {
+    const [, R, d] = design(mut), E = R.eng; assert.equal(Q['Solar array'](d), X.fmt(E.pow.area, 2) + ' m²'); if (E.prop.isp) assert.equal(Q['Chemical thruster'](d), `Isp ${E.prop.isp} s · Δv ${X.fmt(E.prop.dv, 0)} m/s`, 'Isp Mühendislikteki gibi binlik ayırıcısız'); assert.equal(Q['Lithium-ion battery'](d), X.fmt(E.pow.batt, 0) + ' Wh');
+    if (E.prop.m > 0) assert.ok(Q['Propellant tank'](d).startsWith(X.fmt(E.prop.m, 1) + ' kg'), Q['Propellant tank'](d));
+    const r = Q['Radiator (mirror tiles)'](d); assert.ok(r.startsWith(X.fmt(E.th.rad, 2) + ' m²')); assert.equal(/needs/.test(r), !E.th.fit, r); if (!E.th.fit) assert.ok(r.includes(X.fmt(E.th.A, 2)), 'Mühendislikteki gereken alan');
+  }
+  X.S.lang = l0;
 });
 test('bağlantı: en yüksek hız bant genişliğiyle sınırlanır, yalnızca gösterimde', () => {
   const l0 = X.S.lang; X.S.lang = 'en'; const st = X.defaults(); Object.assign(st.m, { mass: 4, count: 1 }); st.reg.band = 'S'; st.eng.txg = 20; st.eng.urate = 1e5; st.eng.geirp = 90; X.setS(st); st.lang = 'en';
