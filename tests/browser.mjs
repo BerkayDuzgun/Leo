@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { geomSweep } from './geom.mjs';
+import { markScan } from './marks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE = path.join(ROOT, 'yayin');
 const exe = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => p && fs.existsSync(p));
@@ -251,7 +252,8 @@ const tests = {
     assert.deepEqual(c, [true, true, true]); assert.deepEqual(p.errs, []); await p.close(); },
   'küre: uç tasarımlarda sizin uydunuzun modeli bozulmaz (NaN yok, ölçüler makul, kamera sığdırır)': async b => {
     const p = await page(b, { globe: true, lang: 'en' });
-    const o = await p.evaluate(async () => {
+    // üç parçada: yavaş makinede tek uzun çağrı protokol süresini aşıyordu
+    await p.evaluate(async () => {
       const bad = [], seen = {}, s0 = clone(S), D = []; let gw = 0;
       for (const mass of [0.01, 1.2, 2.5, 4.5, 9, 20, 30, 150, 2500, 5e4]) for (const [power, prop, txg, point] of [[0, 'none', 0, 'coarse'], [150, 'elec', 6, 'std'], [2e4, 'chem', 45, 'fine'], [40, 'green', 30, 'std']]) D.push({ mass, power, prop, txg, point });
       for (const [type, day, count] of [['eo', false, 1], ['internet', true, 200], ['internet', true, 6], ['servicing', true, 2], ['tourism', true, 1]]) for (const mass of [3, 400]) for (const txg of [6, 20]) D.push({ mass, power: 300, prop: 'chem', txg, point: 'std', type, day, count });
@@ -263,7 +265,10 @@ const tests = {
       for (const d of D) { S.m.mass = d.mass; S.m.type = d.type || 'eo'; S.m.count = d.count || 12; S.m.crewed = d.type === 'tourism'; S.img.day = d.day ?? true; Object.assign(S.eng, { power: d.power, txg: d.txg, point: d.point }); S.sus.prop = d.prop; renderForms(); update();
         const tag = JSON.stringify(d), k = ourKind(LAST), m = buildModel(k, LAST.mass, 7, S.m.name, ourSpec()), mk = m.userData.marks.map(q => q.en); seen[k] = 1; chk(m, k + ' ' + tag);
         /* yalnız manyetik yönelimde yıldız izleyici, itkisizde itici çizilmez */ if (d.point === 'coarse' && mk.includes('Star tracker')) bad.push(k + ' yıldız izleyici ' + tag); if (d.prop === 'none' && mk.some(e => /thruster/i.test(e))) bad.push(k + ' itici ' + tag); const hz = m.userData.D?.antD < .12; if (mk.includes(hz ? 'Gateway dishes' : 'Gateway horn antennas')) bad.push(k + ' ağ geçidi adı ' + tag); if (k === 'flat' && hz) gw = 1; disposeTree(m); }
-      for (const k of Object.keys(MODEL_BUILD)) for (const mass of [0.5, 4e4]) { S.m.mass = mass; S.eng.power = 5e3; renderForms(); update(); const m = buildModel(k, LAST.mass, 7, 'X', ourSpec()); chk(m, 'forced ' + k + ' ' + mass); disposeTree(m); }
+      window.__T = { bad, seen, s0, gw, chk }; });
+    const kinds = await p.evaluate(() => Object.keys(MODEL_BUILD));
+    for (let i = 0; i < kinds.length; i += 40) await p.evaluate(ks => { for (const k of ks) for (const mass of [0.5, 4e4]) { S.m.mass = mass; S.eng.power = 5e3; renderForms(); update(); const m = buildModel(k, LAST.mass, 7, 'X', ourSpec()); __T.chk(m, 'forced ' + k + ' ' + mass); disposeTree(m); } }, kinds.slice(i, i + 40));
+    const o = await p.evaluate(async () => { const { bad, seen, s0, gw } = __T;
       const cat = buildModel('cube', 4.7, 7, '', {}), catOk = [cat.userData.cu?.u, cat.userData.marks.some(k => /thruster|sail/i.test(k.en))]; disposeTree(cat); // katalogdaki küp uydu: itki bilinmiyor, itici çizilmez
       S.m.mass = 4.5; S.eng.power = 20; S.m.type = 'eo'; S.m.crewed = false; renderForms(); update(); select({ kind: 'mine', i: 0 }); inspStart(); await __settle(); /* yük altında kamera uçuşu uzun sürebilir */ const cu = G.insp.m.userData.cu, sm = document.querySelector('.gl-info .insp small').textContent;
         const v = new THREE.Vector3(), W = G.wrap.clientWidth, H = G.wrap.clientHeight, P = G.insp.m.userData.pts; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; G.insp.m.updateMatrixWorld(true); for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(G.insp.m.matrixWorld).project(G.camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
@@ -273,6 +278,17 @@ const tests = {
   'WebGL yokken her küre düğmesi nedenini söyler': async b => {
     const p = await b.newPage(); await p.evaluateOnNewDocument(() => { localStorage.setItem('leo-seen', '1'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.setRequestInterception(true); p.on('request', r => /^(data|blob):/.test(r.url()) || r.url().startsWith(BASE) || /(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(new URL(r.url()).hostname) ? r.continue() : r.abort());
     await p.goto(BASE); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&GL.nogl', { timeout: 60000 }); /* GL.failed yetmez: yük altında kütüphaneler 15 sn’de gelmezse de konur ve düğmeler başka bir neden söyler */ assert.deepEqual(await p.evaluate(async () => { showTab('risk'); const o = []; for (const id of ['btnRec', 'btnConj', 'btnHist', 'btnEye']) { document.querySelector('#toast').textContent = ''; document.getElementById(id).click(); for (let i = 0; i < 100 && !/could not start/.test(document.querySelector('#toast').textContent); i++) await new Promise(r => setTimeout(r, 50)); if (!/could not start/.test(document.querySelector('#toast').textContent)) o.push(id + ': ' + document.querySelector('#toast').textContent); } return o; }), []); },
+  'küre: parça etiketleri parçanın üstünde: her etiket noktası bir parçaya yakın (bütün modeller ve sizin uydunuzun türleri)': async b => {
+    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready&&typeof buildModel==="function"', { timeout: 60000 }); const kinds = await p.evaluate(() => Object.keys(MODEL_BUILD)), R = [];
+    for (let i = 0; i < kinds.length; i += 25) R.push(...await p.evaluate(markScan, { kinds: kinds.slice(i, i + 25) }));
+    for (const k of ['eo', 'sar', 'com', 'flat', 'srv', 'nav', 'cube', 'mod']) R.push(...await p.evaluate(markScan, { own: ['eo', 'internet'].flatMap(mt => ['chem', 'elec', 'none'].map(pr => [k, mt, pr])) }));
+    // Etiket noktası en yakın parçanın kutusundan model boyunun %1'inden uzak olmasın (boşlukta duran ya da başka yere kaymış nokta).
+    // Açıklık, ağız gibi “içinden geçilen” yerler parçanın kutusu içinde kalır; bilerek boşlukta duran etiket şimdilik yok: ALLOW'a (tür|etiket) nedeniyle eklenir.
+    // FLEET: fleet*.js modellerinde düzeltilmeyi bekleyen noktalar (o dosyalar ayrı yürütülüyor); düzeltilen buradan silinir, yenisi eklenmez.
+    const FLEET = new Set(["nusa|UHF antennas","x37b|V-tail","peg|Avionics deck","rok2|Steering vernier nozzles","metop|Wind sensor (ASCAT)","ferg|Aiming for home-grown positioning","spin|Propellant spheres","blkl|Payload adapter","gok2|Star tracker","ps4|Vehicle equipment bay","sen6|Star tracker","wmap|Spectrometer","moln|Six-petal solar array","shut|Orbital manoeuvring engine","scout|Payload adapter","newh|Student dust counter","kick|Satellite dispensers","clou|Place in the satellite train"]);
+    const TOL = .01, ALLOW = {}, bad = R.filter(x => x.err || x.d > TOL && !ALLOW[x.tag.replace(/\/.*/, '') + '|' + x.en] && !FLEET.has(x.tag + '|' + x.en)).map(x => `${x.tag} | ${x.en} | ${x.err || (x.d * 100).toFixed(1) + '%'}`);
+    const fixed = [...FLEET].filter(f => !R.some(x => x.tag + '|' + x.en === f && x.d > TOL)); assert.deepEqual(fixed, [], 'düzelen fleet noktaları listeden silinsin');
+    assert.ok(R.length > 3000, String(R.length)); assert.deepEqual([...new Set(bad)], []); assert.deepEqual(p.errs, []); await p.close(); },
   'küre: bütün modellerin geometrisi taranır; kopuk parça, üst üste binen yüz, bozuk ya da ters dönmüş yüz yok, ölçü kutusu çizilene uyar': async b => {
     const p = await page(b, { globe: true }); await p.waitForFunction('typeof buildModel==="function"', { timeout: 60000 }); const kinds = await p.evaluate(() => Object.keys(MODEL_BUILD)), R = {};
     for (let i = 0; i < kinds.length; i += 25) Object.assign(R, await p.evaluate(geomSweep, { kinds: kinds.slice(i, i + 25) }));

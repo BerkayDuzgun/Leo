@@ -53,6 +53,7 @@
 - Translations: about 450 model part labels and names in German, French, Spanish, Portuguese and Finnish now use established spaceflight terms (for example Momentenkreisel, gyrodynes, matriz en fase, eclusa de ar), and every part label fits the phone label box; Turkish labels use the same terms as the rest of the site.
 - 3D models: a sweep of every model kind fixed parts that floated apart (Starliner service module, Meteor-M deck, Fengyun-3 dish, Swift struts, Chandrayaan-3 dish, Venera air brake, Varda capsule), end caps and panels that flickered where they lay exactly on another surface (16 spacecraft, Long March 4, Dove, Apollo LM), and stated sizes that did not match the drawing (for example Kepler showed a 3.4 m span for a 2.8 m model). A test now checks every model.
 - Model textures are uploaded while the globe is idle, removing a small hitch the first time a material appears.
+- Part labels point at their part: thruster labels sit on a nozzle instead of inside the housing, gateway horn labels on a horn, and the telescope door, flat-panel star tracker, station reboost engines, ISS Kibō and upper-stage helium sphere labels on their parts. A test checks every label of every model.
 
 ## 4.0.0 (December 2026)
 
