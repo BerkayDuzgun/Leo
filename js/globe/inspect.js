@@ -4,10 +4,14 @@
    mdlFrame() her karede çizimden hemen önce çağrılır: gölge kamerası ve etiketler. */
 const INSP={lab:true,ray:false,spin:false,shot:false,dim:false};
 
-function inspModel(h,force){const I=hInfo(h),R=LAST,mass=I.mine?R.mass:massOf(I.o),kind=force||(I.mine?ourKind(R):otherKind(I.o));
-  return buildModel(kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'',I.mine?ourSpec():{})}
+// Modelin kurulum girdileri; aynı girdiyle kurulmuş model (ik) yeniden kurulmadan kullanılabilir
+function inspArgs(h,force){const I=hInfo(h),R=LAST,mass=I.mine?R.mass:massOf(I.o),kind=force||(I.mine?ourKind(R):otherKind(I.o));
+  return [kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'',I.mine?ourSpec():{}]}
+function inspModel(h,force){const a=inspArgs(h,force),m=buildModel(...a);m.userData.ik=JSON.stringify(a);return m}
+// Yaklaşınca çizilen model ile inceleme modeli aynıdır: biri ötekine devredilir (büyük modeli kurmak telefonda saniyeyi bulur)
+const nearTake=h=>{const k=JSON.stringify(inspArgs(h)),i=NR.list.findIndex(e=>hKey(e.h)===hKey(h)&&e.m.userData.ik===k);if(i<0)return null;const m=NR.list.splice(i,1)[0].m;m.visible=true;return m};
 function inspStart(){
-  const h=G.sel;if(!h||GL.sim||G.kess)return;nearClear();const m=inspModel(h);
+  const h=G.sel;if(!h||GL.sim||G.kess)return;const m=nearTake(h)||inspModel(h);nearClear();
   G.insp={h,m,kind:m.userData.kind,a:.6,warp:CLK.warp,force:h.kind==='mine'?MYKIND:'',fly:null};G.scene.add(m);G.follow=h;G.fly=null;CLK.warp=1;$('#glWarp').value='1';CLK.t=Date.now();CLK.live=true;INSP.ray=INSP.spin=INSP.dim=false;INSP.lab=true;
   modelPose(m,h);G.selPt.visible=false;G.selLine.material.opacity=.25;toggleFull(true);inspCam(1700);inspUI()}
 // Kameranın "yukarı"sı: incelemede yerel zenit (Dünya altta), çıkışta dünya ekseni
@@ -31,7 +35,9 @@ function inspFly(){const n=G.insp,f=n.fly,k=clamp((performance.now()-f.t0)/f.ms,
 function inspFlyEnd(){const n=G.insp,f=n?.fly;if(!f)return;n.fly=null;camUp(f.up1);G.controls.target.copy(n.m.position).add(inspCtr())}
 function inspFrame(dtr){const n=G.insp;if(!modelPose(n.m,n.h))return;if(TUMBLE(n.kind)&&!n.side){n.a+=dtr*.12;n.m.rotateX(n.a)}else modelSun(n.m);
   if(n.fly)inspFly();G.selPt.visible=false;G.controls.autoRotate=INSP.spin&&!n.fly;G.controls.autoRotateSpeed=1.1}
-function inspEnd(back){const n=G.insp;if(!n)return;sideDrop(n);G.insp=null;G.scene.remove(n.m);disposeTree(n.m);G.controls.autoRotate=false;camUp(new THREE.Vector3(0,1,0));G.wrap.querySelector('.gl-marks')?.remove();G.wrap.querySelector('.gl-dims')?.remove();G.camera.clearViewOffset();if(CLK.warp===1&&n.warp>1){CLK.warp=n.warp;$('#glWarp').value=String(n.warp)}
+function inspEnd(back){const n=G.insp;if(!n)return;sideDrop(n);if(INSP.ray)inspRay(false);const u=n.m.userData;if(u.sail?.visible){u.sail.visible=false;if(u.len0)u.len=u.len0}G.insp=null;
+  if(u.ik===JSON.stringify(inspArgs(n.h)))NR.list.push({h:n.h,m:n.m,t0:performance.now()-1e3,a:hKey(n.h).length*.7+n.h.i%7}); // yaklaşma görünümü aynı modeli kullanır; istenmezse kendisi bırakır
+  else{G.scene.remove(n.m);disposeTree(n.m)}G.controls.autoRotate=false;camUp(new THREE.Vector3(0,1,0));G.wrap.querySelector('.gl-marks')?.remove();G.wrap.querySelector('.gl-dims')?.remove();G.camera.clearViewOffset();if(CLK.warp===1&&n.warp>1){CLK.warp=n.warp;$('#glWarp').value=String(n.warp)}
   G.selLine.material.opacity=.75;document.querySelector('.gl-info .insp')?.remove();inspBtn();G.controls.minDistance=.0003;if(back){G.selPt.visible=!!G.sel;followSel()}}
 const inspBtn=()=>{const b=$('#glInfo [data-gl="insp"]');if(b){b.textContent=G.insp?L('İncelemeden çık','Leave inspection'):L('Yakından incele','Inspect');b.classList.toggle('on',!!G.insp)}};
 function inspSwap(k){const n=G.insp;if(!n)return;const sk=n.side?.k;sideDrop(n);n.force=k;if(n.h.kind==='mine')MYKIND=k;G.scene.remove(n.m);disposeTree(n.m);n.m=inspModel(n.h,k);n.kind=n.m.userData.kind;n.a=.6;INSP.ray=false;G.scene.add(n.m);modelPose(n.m,n.h);if(sk)return sideSet(sk);inspCam(700);inspUI()}
@@ -90,10 +96,12 @@ const dimBars=()=>{const w=G.wrap.getBoundingClientRect();return ['#glInfo','.gl
   dimOk=(x,y,W,H,R)=>x>30&&x<W-30&&y>20&&y<H-20&&!R.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
 function dimsFrame(){const n=G.insp;let e=G.wrap.querySelector('.gl-dims');if(!INSP.dim||!n||n.fly||n.side){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('div');e.className='gl-dims';e.innerHTML=`<svg aria-hidden="true">${'<g><line/><line/><line/><text/></g>'.repeat(2)}</svg>`;G.wrap.appendChild(e)}e.hidden=false;
-  const m=n.m,bb=m.userData.bb,W=G.wrap.clientWidth,H=G.wrap.clientHeight,bars=dimBars(),y=bb.min.y,G2=e.querySelectorAll('g'),v=new THREE.Vector3(),pj=p=>{v.set(...p).applyMatrix4(m.matrixWorld).project(G.camera);return [(v.x+1)/2*W,(1-v.y)/2*H,v.z<1]},
+  const m=n.m,bb=m.userData.bb,W=G.wrap.clientWidth,H=G.wrap.clientHeight,bars=dimBars(),at0=[-1e9,-1e9],y=bb.min.y,G2=e.querySelectorAll('g'),v=new THREE.Vector3(),pj=p=>{v.set(...p).applyMatrix4(m.matrixWorld).project(G.camera);return [(v.x+1)/2*W,(1-v.y)/2*H,v.z<1]},
     at=(l,a,b)=>{l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1])};
   [[[bb.min.x,y,0],[bb.max.x,y,0],bb.max.x-bb.min.x],[[0,y,bb.min.z],[0,y,bb.max.z],bb.max.z-bb.min.z]].forEach(([a,b,len],i)=>{const g=G2[i],[l,c1,c2]=g.querySelectorAll('line'),A=pj(a),B=pj(b),dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*7,ny=dx/d*7,t=g.querySelector('text');
-    g.style.display=A[2]&&B[2]&&d>30?'':'none';at(l,A,B);at(c1,[A[0]-nx,A[1]-ny],[A[0]+nx,A[1]+ny]);at(c2,[B[0]-nx,B[1]-ny],[B[0]+nx,B[1]+ny]);const k=(i?[.25,.4,.15,.6,.75]:[.75,.6,.85,.4,.25]).find(k=>dimOk(A[0]+dx*k+nx*2.2,A[1]+dy*k+ny*2.2,W,H,bars))??(i?.25:.75);t.setAttribute('x',A[0]+dx*k+nx*2.2);t.setAttribute('y',A[1]+dy*k+ny*2.2);t.textContent=`${fmt(len,len<10?1:0)} m`})}
+    g.style.display=A[2]&&B[2]&&d>30?'':'none';at(l,A,B);at(c1,[A[0]-nx,A[1]-ny],[A[0]+nx,A[1]+ny]);at(c2,[B[0]-nx,B[1]-ny],[B[0]+nx,B[1]+ny]);const k=(i?[.25,.4,.15,.6,.75]:[.75,.6,.85,.4,.25]).find(k=>dimOk(A[0]+dx*k+nx*2.2,A[1]+dy*k+ny*2.2,W,H,bars)),k0=k??(i?.25:.75);let tx=A[0]+dx*k0+nx*2.2,ty=A[1]+dy*k0+ny*2.2;
+    if(k==null){tx=clamp(tx,30,W-30);for(let j=0;j<4;j++){const r=bars.find(r=>tx>r[0]&&tx<r[2]&&ty>r[1]&&ty<r[3])||(i&&Math.abs(tx-at0[0])<44&&Math.abs(ty-at0[1])<16?[0,at0[1]-18]:null);if(!r)break;ty=r[1]}ty=clamp(ty,20,H-20)} // çizgi baştan sona kartın ya da alt çubuğun altındaysa yazı hemen üstüne çıkar
+    if(!i){at0[0]=tx;at0[1]=ty}t.setAttribute('x',tx);t.setAttribute('y',ty);t.textContent=`${fmt(len,len<10?1:0)} m`})}
 // Telefonda inceleme kartı ekranın üst yarısını kaplar: görüntü kartın altındaki boş alana kaydırılır (izdüşüm kayar, kamera yerinde kalır)
 function inspShift(){const n=G.insp,c=G.camera,W=G.wrap.clientWidth,H=G.wrap.clientHeight,ib=$('#glInfo');let dy=0;
   if(W<760&&ib&&!ib.hidden){const b=ib.offsetTop+ib.offsetHeight;if(b>H*.3)dy=Math.round(clamp((b+H-110)/2-H/2,0,H*.3))}

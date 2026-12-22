@@ -149,7 +149,7 @@ gl_FragColor=vec4(A,1.);}`}));
   startWorker();
   CLK.last=performance.now();requestAnimationFrame(loop);
   if(LAST)globeSync(LAST);
-  (window.requestIdleCallback||(f=>setTimeout(f,3000)))(()=>setTimeout(()=>{if(!MDL)mdlInit()},1500),{timeout:8000}); // dokular önceden hazırlansın, ilk yaklaşmada takılmasın
+  (window.requestIdleCallback||(f=>setTimeout(f,3000)))(()=>setTimeout(()=>{if(!MDL)mdlInit();mdlWarm()},1500),{timeout:8000}); // dokular önceden hazırlansın, ilk yaklaşmada takılmasın
 }
 /* Ekran kartı sıfırlanınca (uyku, sürücü yenilenmesi, bellek darlığı) Three.js geometrileri ve resimli dokuları kendisi geri yükler.
    Kopyası sayfada kalmayanlar kaybolur: belleği hemen bırakılan karo ve bulut görüntüleri ile karta çizilmiş dokular. Bunlar yeniden hazırlanır. */

@@ -4109,4 +4109,7 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Carries dry cargo; once emptied it is filled with rubbish and burns up in the atmosphere.":"Bringt Trockenfracht; leer geräumt wird es mit Abfall gefüllt und verglüht in der Atmosphäre.",
 "Refuelling module":"Betankungsmodul",
 "Carries fuel and oxidiser for the station in unpressurised tanks.":"Bringt Treibstoff und Oxidator für die Station in drucklosen Tanks.",
-"Pléiades-class agile imager":"Wendiger Bildaufklärer der Pléiades-Klasse"};
+"Pléiades-class agile imager":"Wendiger Bildaufklärer der Pléiades-Klasse",
+"Tianhe solar wings":"Tianhe-Solarflügel",
+"The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Die ersten Flügel der Station, mit etwa halb so viel Fläche wie die Flügel der Labormodule; 2023–2024 vor Ort repariert.",
+"Cargo Dragon":"Cargo Dragon"};

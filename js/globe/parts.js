@@ -18,7 +18,10 @@ const mark=(o,x,y,z,tr,en,dtr,den)=>{(o.userData.mk0=o.userData.mk0||[]).push({p
 /* ---- geometriler ---- */
 function bell(r0,r1,len,s=32){const p=[];for(let i=0;i<=18;i++){const k=i/18;p.push(new THREE.Vector2(r0+(r1-r0)*Math.pow(k,.6),-k*len))}return new THREE.LatheGeometry(p,s)}
 function paraboloid(R,depth,s=40){const p=[];for(let i=0;i<=14;i++){const r=R*i/14;p.push(new THREE.Vector2(r,depth*(r/R)**2))}return new THREE.LatheGeometry(p,s)}
-function cbox(w,h,d,c){ // pahlı kutu
+// Pahlı kutu. Kesit üçgenlemesi pahalıdır ve aynı ölçüler bir modelde onlarca kez geçer: hazırlanan geometri saklanır, her çağrı kopyasını alır
+const CBOX=new Map();
+function cbox(w,h,d,c){const k=w+'|'+h+'|'+d+'|'+c;let g=CBOX.get(k);if(!g){g=cbox0(w,h,d,c);if(CBOX.size>800)CBOX.clear();CBOX.set(k,g)}return new THREE.BufferGeometry().copy(g)}
+function cbox0(w,h,d,c){
   c=Math.min(c??Math.min(w,h,d)*.12,Math.min(w,h,d)*.45);const a=w/2-c,e=h/2-c,s=new THREE.Shape([[-a-c,-e],[-a,-e-c],[a,-e-c],[a+c,-e],[a+c,e],[a,e+c],[-a,e+c],[-a-c,e]].map(q=>new THREE.Vector2(...q)));
   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(1e-6,d-2*c),bevelEnabled:true,bevelThickness:c,bevelSize:c*.7,bevelOffset:-c*.7,bevelSegments:1,curveSegments:1});g.translate(0,0,-(d-2*c)/2);return g}
 function quiltGeo(w,h,t,seed=1,n=14){ // yalıtım battaniyesi: kenarı bastırılmış, dikiş noktalarında çökük, hafif kırışık yüzey (+Z dışarı)

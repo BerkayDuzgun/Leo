@@ -21,11 +21,18 @@ const srv = http.createServer((q, r) => {
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${srv.address().port}/`;
 const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Saat sabitlenir: uyduların konumu, Güneş yönü ve sizin uydunuzun duruşu (dolayısıyla yakın görünümdeki yazıların yeri) duvar saatine bağlıdır.
+// Varsayılan: veri anlık görüntüsünden 6 saat sonra. LEO_T ile değiştirilir: ISO tarih ('2027-01-03T17:20Z') ya da veriye göre kayma ('+30h', '-2h', '+3d').
+const DATA_T = JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'manifest.json'), 'utf8')).t;
+const PIN_T = (v => { const m = /^([+-]\d+(?:\.\d+)?)([hd])$/.exec(v); if (m) return DATA_T + m[1] * (m[2] === 'd' ? 864e5 : 36e5); const t = Date.parse(v); assert.ok(isFinite(t), 'LEO_T okunamadı: ' + v); return t; })(process.env.LEO_T || '+6h');
+console.log('saat: ' + new Date(PIN_T).toISOString());
+// Sayfadaki Date, PIN_T'den başlayıp gerçek hızla ilerler (canlandırmalar ve bekleme süreleri değişmez)
+const pinClock = T => { const D = Date, N = D.now.bind(D), off = T - N(); function P(...a) { if (!new.target) return new D(N() + off).toString(); return a.length ? new D(...a) : new D(N() + off); } P.prototype = D.prototype; Object.setPrototypeOf(P, D); P.now = () => N() + off; P.parse = D.parse; P.UTC = D.UTC; globalThis.Date = P; };
 // globe: 3B kütüphaneleri de iner; kapalıyken dış sunucuların hepsi engellenir
 async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre } = {}) {
   const p = await b.newPage(), errs = [], reqs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
   await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
-  if (pre) await p.evaluateOnNewDocument(pre);
+  await p.evaluateOnNewDocument(pinClock, PIN_T); if (pre) await p.evaluateOnNewDocument(pre);
   await p.setRequestInterception(true);
   p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
@@ -171,6 +178,45 @@ const tests = {
     for (const [k, t0] of Object.entries({ tk4a: 126094, tk6a: 102618, gok2: 70380, rasa: 20598 })) assert.ok(o[k][3] <= t0, `${k} ${o[k][3]} üçgen > önceki ${t0}`);
     assert.ok(o.gok1[3] <= o.ple[3] && o.prog[3] <= o.soyuz[3], 'yeni modeller yerine geçtiklerinden ağır değil');
     assert.deepEqual(p.errs, []); },
+  'küre: öne çıkan araçların modelleri yayımlanmış ölçülere uyar (Tiangong, Sentinel-1, Chandra, Tianzhou, ICESat-2, Dragon)': async b => {
+    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const ks = ['css', 'snt1', 'chan', 'tzho', 'ices', 'envi', 'drgn', 'drgc', 'aqua', 'eos'];
+    const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
+      const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; };
+      m.traverse(x => { if (x.isMesh && !own(x)) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.map(q => q.en)]]; })), ks);
+    const rng = (k, i, a, z) => assert.ok(o[k][i] >= a && o[k][i] <= z, `${k} ${'xyz'[i]} ${o[k][i]}`);
+    rng('snt1', 0, 20, 22); rng('snt1', 2, 12, 12.6); // ESA: 21 m açıklık; eoPortal: 12,3 m SAR
+    rng('chan', 0, 19, 20); rng('tzho', 0, 14.5, 15.5); rng('ices', 0, 9.6, 10.4); // Chandra 19,5 m; Tianzhou 14,9 m; ICESat-2 ~10 m
+    rng('css', 2, 54, 57); rng('envi', 2, 24, 27); rng('drgn', 0, 3.9, 4.1); rng('drgn', 2, 7.9, 8.3); // Tiangong ~55,6 m; Envisat 26 m; Dragon Ø4 m, 8,1 m
+    assert.ok(o.css[4].includes('Tianhe solar wings') && o.css[4].includes('Flexible solar wings'), 'Tiangong: altı kanat');
+    assert.ok(!o.drgc[4].includes('SuperDraco escape engines') && !o.drgc[4].includes('Windows') && o.drgn[4].includes('SuperDraco escape engines'), 'Kargo Dragon: SuperDraco ve pencere yok');
+    for (const [k, t0] of Object.entries({ css: 106272, snt1: 65218, chan: 65328, tzho: 53012, ices: 70210, envi: 55886 })) assert.ok(o[k][3] <= t0, `${k} ${o[k][3]} üçgen > önceki ${t0}`);
+    rng('aqua', 0, 16.2, 17.2); assert.ok(o.aqua[3] <= o.eos[3], 'Aqua ortak modelden ağır değil'); // eoPortal: açılmış 16,70 m
+    assert.ok(o.drgc[3] <= o.drgn[3]); assert.deepEqual(p.errs, []); },
+  'küre: yakın model incelemeye yeniden kurulmadan geçer, bellek sızmaz, gölgelendiriciler önceden derlenir': async b => {
+    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      // gölgelendiriciler boşta derlenir: ilk yaklaşmada model malzemeleri için yeni program pek kalmaz
+      if (!MDL) mdlInit(); mdlWarm(); await MDL.warmP; await frame(); toggleFull(true); const p0 = G.renderer.info.programs.length;
+      const built = [], same = k => built.filter(x => x === k).length; const ob = window.buildModel; window.buildModel = (...a) => { built.push(JSON.stringify(a)); return ob(...a) };
+      select({ kind: 'mine', i: 0 }); followSel(); for (let i = 0; i < 60 && !NR.list.some(e => e.h.kind === 'mine'); i++) await w(100);
+      const nm = NR.list.find(e => e.h.kind === 'mine')?.m; await frame(); o.newPrograms = G.renderer.info.programs.length - p0;
+      // yaklaşmada kurulan model incelemede aynen kullanılır, çıkınca yaklaşma görünümüne geri verilir
+      const ik = nm.userData.ik, b0 = same(ik); inspStart(); o.same = G.insp.m === nm; o.builtOnEnter = same(ik) - b0; inspRay(true); const sail = G.insp.m.userData.sail; inspEnd(true);
+      o.back = NR.list.some(e => e.m === nm); let ghost = 0, inner = 0; nm.traverse(q => { if (q.userData.m0) ghost++; if (q.userData.inner && q.visible) inner++ }); o.clean = [ghost, inner, !!sail?.visible];
+      await w(800); o.builtOnLeave = same(ik) - b0; // başka yakın nesnelerin modelleri kurulabilir; aynısı kurulmaz
+      // zorlanmış tipte katalog modeli geri verilmez, atılır
+      const i = POP.objs.findIndex(q => /^ISS \(ZARYA/.test(q.n)); select({ kind: 'pop', i }); inspStart(); inspSwap('cube'); const cm = G.insp.m; inspEnd(true); o.forcedKept = NR.list.some(e => e.m === cm) || NR.pool.includes(cm);
+      window.buildModel = ob;
+      // sızıntı: modeller atılınca geometri ve doku sayısı başlangıca döner (harita karoları ayrı, sınırlı bir önbellektir)
+      const mem = async () => { inspEnd(false); nearClear(); while (NR.pool.length) disposeTree(NR.pool.pop()); await frame(); let t = 0, x = 0; for (const n of TL.node.values()) { if (n.mesh) t++; for (const k of ['d', 'n']) if (n[k]?.t) x++ } const m = G.renderer.info.memory; return [m.geometries - t, m.textures - x] };
+      const K = ['iss', 'css', 'tk4a', 'tele', 'eo', 'cube', 'sput', 'jwst'], cycle = async () => { select({ kind: 'mine', i: 0 }); inspStart(); for (const k of K) { inspSwap(k); if (k === 'tele') { inspRay(true); sideSet('iss') } await frame() } sideSet(''); inspSwap(''); inspEnd(true); await frame() };
+      await cycle(); const m0 = await mem(); for (let n = 0; n < 4; n++) await cycle(); o.mem = [m0, await mem()];
+      return o; });
+    assert.ok(r.newPrograms <= 4, 'new programs ' + r.newPrograms); assert.equal(r.same, true); assert.equal(r.builtOnEnter, 0); assert.equal(r.back, true); assert.deepEqual(r.clean, [0, 0, false]); assert.equal(r.builtOnLeave, 0);
+    assert.equal(r.forcedKept, false); assert.deepEqual(r.mem[1], r.mem[0]);
+    const c = await p.evaluate(() => { const a = cbox(1, .5, .3, .05), b = cbox(1, .5, .3, .05), z = cbox0(1, .5, .3, .05); a.translate(1, 0, 0); return [a !== b, b.attributes.position.array.join() === z.attributes.position.array.join(), JSON.stringify(b.groups) === JSON.stringify(z.groups)] });
+    assert.deepEqual(c, [true, true, true]); assert.deepEqual(p.errs, []); await p.close(); },
   'küre: uç tasarımlarda sizin uydunuzun modeli bozulmaz (NaN yok, ölçüler makul, kamera sığdırır)': async b => {
     const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
     const o = await p.evaluate(async () => {

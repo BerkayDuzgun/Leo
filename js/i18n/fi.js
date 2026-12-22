@@ -4135,4 +4135,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Carries dry cargo; once emptied it is filled with rubbish and burns up in the atmosphere.":"Kuljettaa kuivarahtia; tyhjennettynä se täytetään jätteellä ja palaa ilmakehässä.",
 "Refuelling module":"Tankkausmoduuli",
 "Carries fuel and oxidiser for the station in unpressurised tanks.":"Kuljettaa asemalle polttoainetta ja hapetinta paineistamattomissa säiliöissä.",
-"Pléiades-class agile imager":"Pléiades-luokan ketterä kuvaussatelliitti"};
+"Pléiades-class agile imager":"Pléiades-luokan ketterä kuvaussatelliitti",
+"Tianhe solar wings":"Tianhen aurinkosiivet",
+"The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Aseman ensimmäiset siivet, pinta-alaltaan noin puolet laboratoriomoduulien siivistä; korjattiin paikallaan 2023–2024.",
+"Cargo Dragon":"Cargo Dragon"};

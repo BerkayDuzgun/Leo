@@ -681,6 +681,14 @@ test('model: kademe ölçüleri yayımlanmış çaplarla aynı (GCAT stages tabl
   // b = KIND_B: kademe çapı (m). Boy ve üçgen sayısı tarayıcı testinde ölçülür.
   for (const [n, d] of Object.entries({ cz4: 2.9, ps4: 2.0, peg: 0.97, scout: 0.48, ius1: 2.3, ius2: 2.9, briz: 2.5, blkl: 2.4 })) near(FL.KIND_B[n], d, 0.03, n);
 });
+test('model: Kargo Dragon ve Aqua kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = n => FL.otherKind({ n, cls: 'a', id: '1' }), m = n => FL.massOf({ n, cls: 'a', id: '1' });
+  assert.deepEqual(['CREW DRAGON 13', 'DRAGON CRS-31', 'CARGO DRAGON C209', 'CRS-33'].map(k), ['drgn', 'drgc', 'drgc', 'drgc']);
+  assert.equal(m('DRAGON CRS-31'), m('CREW DRAGON 13')); assert.equal(FL.KIND_M.drgc, FL.KIND_M.drgn);
+  assert.ok(FL.FLEET_G().flatMap(g => g[1]).includes('drgc'));
+  // Aqua kendi kanat boyuyla çizilir; hesapta ortak 'eos' kütlesi kalır
+  assert.deepEqual(['AQUA', 'TERRA', 'AURA'].map(k), ['aqua', 'eos', 'eos']); assert.equal(m('AQUA'), m('TERRA')); assert.equal(FL.KIND_M.aqua, FL.KIND_M.eos); assert.equal(FL.FLEET.aqua[3], 2934);
+});
 test('model: GÖKTÜRK-1 ve Progress MS kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = n => FL.otherKind({ n, cls: 'a', id: '1' }), m = n => FL.massOf({ n, cls: 'a', id: '1' });
   const want = { 'GOKTURK 1A': 'gok1', 'GOKTURK 2': 'gok2', 'PLEIADES 1A': 'ple', 'HELIOS 2A': 'ple', 'PROGRESS-MS 34': 'prog', 'SOYUZ-MS 29': 'soyuz', 'SZ-21 MODULE': 'soyuz', 'SHENZHOU-24 (SZ-24)': 'shnz' };

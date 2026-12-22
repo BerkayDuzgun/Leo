@@ -305,3 +305,13 @@ kitFor('opt','gok1');
 FLEET_N.unshift([/^GOKTURK[- ]?1/,'gok1'],[/^PROGRESS/,'prog']);
 // Yayımlanmış kütleler: gok1 1060, prog ~7280 kg. Hesap, yerine geçtikleri modelin (ple, soyuz) kütlesiyle kalır:
 Object.assign(KIND_M,{gok1:1000,prog:7100});
+
+/* Cargo Dragon: Crew Dragon gövdesi; SuperDraco kaçış motoru, pencere, koltuk ve yaşam desteği yok (Wikipedia "SpaceX Dragon 2"). */
+fleetAdd({drgc:['Kargo Dragon','Cargo Dragon',4,12500,(g,b,sd,nm,o)=>FLEET.drgn[4](g,b,sd,nm,o,true)]});
+FLEET_N.unshift([/CARGO DRAGON|^DRAGON (CRS|C2\d\d)|^CRS-\d+/,'drgc']);
+Object.assign(KIND_M,{drgc:12500}); // hesap eski ortak Dragon (drgn) kütlesiyle kalır
+
+/* Aqua: ortak 'eos' gövdesi; tek kanat, açılmış hâlde 4,81 × 16,70 × 8,04 m (eoPortal "Aqua"). Kanat başka uydularla ortak modelde 12,6 m'de kalır. */
+fleetAdd({aqua:['Aqua','Aqua',2.6,2934,(g,b,sd,nm,o)=>FLEET.eos[4](g,b,sd,nm,o,true)]});kitFor('wx','aqua');
+FLEET_N.unshift([/^AQUA$/,'aqua']);
+Object.assign(KIND_M,{aqua:4000}); // hesap eski ortak 'eos' kütlesiyle kalır

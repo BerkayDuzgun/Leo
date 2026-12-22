@@ -74,6 +74,10 @@ function mdlShader(sh){
 #endif`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`{vec3 c=gl_FragColor.rgb*.82;gl_FragColor.rgb=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);}`)}
 function mdlRestore(){if(!MDL)return;const env=envTex(G.renderer);for(const m of Object.values(MDL.mat))if(m.envMap){m.envMap.dispose();m.envMap=env}}
+// Model malzemelerinin gölgelendiricileri boşta, arka planda derlenir: ilk yaklaşmada sayfa saniyelerce donmasın (telefonda derleme uzun sürer)
+function mdlWarm(){if(!MDL||MDL.warm||!G.renderer.compileAsync)return;MDL.warm=true;const g=new THREE.Group(),geo=new THREE.BoxGeometry(1,1,1);
+  for(const k in MDL.mat){const m=new THREE.Mesh(geo,MDL.mat[k]);m.castShadow=m.receiveShadow=true;g.add(m)}
+  MDL.warmP=G.renderer.compileAsync(g,G.camera,G.scene).catch(()=>{}).finally(()=>geo.dispose())}
 function mdlInit(){
   if(MDL)return MDL;MDL_SH.value=new THREE.Matrix4();
   const env=envTex(G.renderer),bump=cTex(512,512,foilDraw('#808080','#ffffff','#1a1a1a'),false);
