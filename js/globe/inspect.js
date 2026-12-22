@@ -51,11 +51,15 @@ function inspRay(on){const m=G.insp.m;INSP.ray=on;m.traverse(o=>{if(o.userData.i
 /* ---- panel ---- */
 function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D,u.kind);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
   const b=(a,t,on)=>`<button class="gl-b ${on?'on':''}" data-gl="i:${a}"${on==null?'':` aria-pressed="${!!on}"`}>${t}</button>`,wo=box.querySelector('.insp-w')?.open; // Fotoğraf bir eylemdir, aç-kapa değil; uyarıların açık/kapalı hali yeniden çizimde korunur
-  box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>${sideUI()}
+  box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} ${selBox('glKind',n.force?K[n.force]:L('Otomatik','Automatic'),`<option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}`)}</label>${sideUI()}
    <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${n.side?'':b('dim',L('Ölçüler','Dimensions'),INSP.dim)}${u.sail?b('sail',L('Yelkeni aç','Open the sail'),u.sail.visible):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'),null)}</div>
    <div id="glPart" aria-live="polite"></div>${w.length?`<details class="insp-w" ${wo??G.wrap.clientWidth>=760?'open':''}><summary>${L('Tasarım uyarıları','Design warnings')} (${w.length})</summary><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
    <small>${kindTxt(u,K)} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
-  inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);$('#glSide').onchange=e=>sideSet(e.target.value);marksBuild()}
+  inspBtn();$('#glKind').onchange=e=>{selShow(e.target);inspSwap(e.target.value)};$('#glSide').onchange=e=>{selShow(e.target);sideSet(e.target.value)};marksBuild()}
+/* Uzun model adları ("3U küp uydu, açılır kanatlı …", Almanca ve Fince bileşik sözcükler) seçim kutusuna sığmaz, kesilir. Seçili ad kutunun yerinde
+   satır kırarak yazılır; asıl seçim kutusu görünmez biçimde onun üstündedir: dokununca ya da klavyeyle açılan liste aynıdır. */
+const selBox=(id,t,opts)=>`<span class="gl-sel"><span class="gl-b gl-selv" aria-hidden="true">${esc(t)}</span><select class="gl-b" id="${id}" title="${esc(t)}">${opts}</select></span>`,
+  selShow=s=>{const t=s.selectedOptions[0]?.text||'';s.title=t;s.previousElementSibling.textContent=t};
 function inspAct(a){if(!G.insp)return;if(a==='lab')INSP.lab=!INSP.lab;else if(a==='ray')inspRay(!INSP.ray);else if(a==='spin')INSP.spin=!INSP.spin;else if(a==='shot')INSP.shot=true;else if(a==='dim')INSP.dim=!INSP.dim;else if(a==='sail')inspSail();else if(a[0]==='m')return markShow(+a.slice(1));inspUI()}
 
 /* ---- parça etiketleri ---- */

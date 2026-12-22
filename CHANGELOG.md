@@ -17,6 +17,7 @@
 - Turkish satellites checked against published sources: GÖKTÜRK-1 has its own model (Proteus bus, HiRI telescope, two fixed three-panel arrays) instead of the Pléiades model; GÖKTÜRK-2 now has a hexagonal body with three fixed arrays; RASAT has its published 70 × 70 × 55 cm size and no gravity boom; TÜRKSAT 4A/4B and 6A have three-panel wings and the published span and antennas, and TÜRKSAT 4B shows its own name. Progress MS cargo ships have their own model with a cargo and refuelling module instead of the crewed Soyuz descent module; the Block DM engine nozzle has its published length and Kuiper no longer shows two laser-link labels. Masses used in the calculations are unchanged.
 - Well-known spacecraft checked against published figures: Tiangong now shows all six solar wings (Tianhe kept its own pair); Sentinel-1 has its 21 m span and a right-looking tilted radar; Chandra (19.5 m), Tianzhou (14.9 m) and ICESat-2 (10 m) have their published array spans; the Envisat array shows its 14 panels; Cargo Dragon has its own model without escape engines or windows. Aqua has its published 16.7 m span instead of the shared Earth-science model’s 12.6 m. Masses used in the calculations are unchanged.
 - CubeSats up to 32 kg are drawn at their standard size (1U to 16U, for example 3U at 10 × 10 × 34 cm) with rails, hinged panels and a payload that follows the mission (camera, patch antennas, radar panels or a dish); the close-up caption gives the U size. A star tracker is drawn only with standard or fine pointing, thrusters only when propulsion is chosen. The calculation still uses its own bus size.
+- Own models for four groups that shared a generic one: Guowang (China SatNet, 258 objects), ICEYE radar microsatellites with the 3.25 m X-band antenna, GeeSAT and Kinéis. Masses unchanged.
 
 ### Faster
 
@@ -57,6 +58,7 @@
 - More part labels sit on their part: star trackers at the baffle mouth (GÖKTÜRK-1, GÖKTÜRK-2, Sentinel-6, OSIRIS-REx, Psyche), and points that were in empty space on 16 models (for example the X-37B tail, Rokot verniers, MetOp ASCAT, Molniya petals) now touch their part. The GLONASS laser reflector is no longer buried in its base plate.
 - Mir: the Shuttle docking module now sits at the outer end of Kristall, where STS-74 fitted it in 1995, instead of inside the core node. OSIRIS-REx and Psyche star trackers no longer touch the high-gain dish. The labelled Rokot vernier is one you can see from the side.
 - README and docs images that show 3D models were retaken with the current models (inspection, model gallery, deep space, phone, orbits, banner with 229 models).
+- Long model names in the inspection Model and Put beside menus are no longer cut off; the selected name wraps over two or three lines, on phones too.
 
 ## 4.0.0 (December 2026)
 

@@ -4120,4 +4120,16 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Satélite de imágenes ágil de clase Pléiades",
 "Tianhe solar wings":"Alas solares de Tianhe",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Las primeras alas de la estación, con cerca de la mitad de superficie que las de los laboratorios; reparadas en el sitio en 2023–2024.",
-"Cargo Dragon":"Dragon de carga","Parker Solar Probe":"Sonda Solar Parker"};
+"Cargo Dragon":"Dragon de carga","Parker Solar Probe":"Sonda Solar Parker",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"Microsatélite radar ICEYE",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (satélite de posicionamiento de Geely)",
+"Kinéis IoT nanosatellite":"Nanosatélite IoT Kinéis",
+"Flat, stackable body":"Cuerpo plano apilable",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Gracias a su cuerpo plano, diez satélites caben apilados en una cofia del Larga Marcha 5B.",
+"X-band radar antenna (3.25 m)":"Antena de radar en banda X (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Se despliega tras el lanzamiento y ve a través de nubes y oscuridad con un detalle de aproximadamente 1 metro.",
+"IoT antenna":"Antena IoT",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Escucha mensajes cortos de pequeñas balizas en animales, barcos y sensores de todo el planeta.",
+"Fixed solar wings (6 panels)":"Alas solares fijas (6 paneles)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se despliegan una sola vez, unos treinta minutos después de la separación, y luego quedan fijas."};

@@ -311,7 +311,11 @@ button.num{border:0;cursor:pointer}button.num:hover{color:#fff;text-decoration:u
 .ev{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}.ev h4{font:600 17px var(--display)}.ev p{font-size:13.5px;color:var(--muted);flex:1}.ev>small{color:var(--muted);font-size:12px}
 .ev dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}.ev dt{color:var(--muted)}.ev dd{margin:0;font-family:var(--mono)}
 .gl-info .insp{margin-top:8px;display:grid;gap:7px;border-top:1px solid rgba(148,161,185,.25);padding-top:8px}
-.gl-info .insp label{font-size:12px;color:#94a1b9;display:flex;align-items:center;gap:6px}.gl-info .insp select{flex:1;min-width:0;max-width:230px}.gl-info .insp option{background:#0d1420}
+.gl-info .insp label{font-size:12px;color:#94a1b9;display:flex;align-items:center;gap:6px}.gl-info .insp select{flex:1;min-width:0;max-width:230px}
+/* seçili model adı kutuda satır kırarak tam görünür; görünmez seçim kutusu onun üstündedir */
+.gl-info .insp .gl-sel{position:relative;flex:1;min-width:0;display:grid}.gl-info .insp .gl-sel>select{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;opacity:0}
+.gl-selv{display:flex;align-items:center;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-right:22px;position:relative}.gl-selv::after{content:'';position:absolute;right:8px;top:50%;margin-top:-2px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0}
+.gl-sel:hover>.gl-selv{border-color:#ff7a4d}.gl-sel:focus-within>.gl-selv{outline:2px solid #4dbccb;outline-offset:1px}.gl-info .insp option{background:#0d1420}
 .gl-info .insp .row{gap:5px;flex-wrap:wrap}.gl-b.on{border-color:#4dbccb;color:#9be4ee}
 #glPart:empty{display:none}#glPart{background:rgba(77,188,203,.12);border-left:2px solid #4dbccb;padding:6px 8px;font-size:12.5px}#glPart span{display:block;color:#c9d3e4;margin-top:2px}
 .gl-marks{opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.gl-marks svg{position:absolute;inset:0;width:100%;height:100%}
@@ -4019,11 +4023,15 @@ function inspRay(on){const m=G.insp.m;INSP.ray=on;m.traverse(o=>{if(o.userData.i
 /* ---- panel ---- */
 function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D,u.kind);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
   const b=(a,t,on)=>`<button class="gl-b ${on?'on':''}" data-gl="i:${a}"${on==null?'':` aria-pressed="${!!on}"`}>${t}</button>`,wo=box.querySelector('.insp-w')?.open; // Fotoğraf bir eylemdir, aç-kapa değil; uyarıların açık/kapalı hali yeniden çizimde korunur
-  box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>${sideUI()}
+  box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} ${selBox('glKind',n.force?K[n.force]:L('Otomatik','Automatic'),`<option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}`)}</label>${sideUI()}
    <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${n.side?'':b('dim',L('Ölçüler','Dimensions'),INSP.dim)}${u.sail?b('sail',L('Yelkeni aç','Open the sail'),u.sail.visible):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'),null)}</div>
    <div id="glPart" aria-live="polite"></div>${w.length?`<details class="insp-w" ${wo??G.wrap.clientWidth>=760?'open':''}><summary>${L('Tasarım uyarıları','Design warnings')} (${w.length})</summary><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
    <small>${kindTxt(u,K)} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
-  inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);$('#glSide').onchange=e=>sideSet(e.target.value);marksBuild()}
+  inspBtn();$('#glKind').onchange=e=>{selShow(e.target);inspSwap(e.target.value)};$('#glSide').onchange=e=>{selShow(e.target);sideSet(e.target.value)};marksBuild()}
+/* Uzun model adları ("3U küp uydu, açılır kanatlı …", Almanca ve Fince bileşik sözcükler) seçim kutusuna sığmaz, kesilir. Seçili ad kutunun yerinde
+   satır kırarak yazılır; asıl seçim kutusu görünmez biçimde onun üstündedir: dokununca ya da klavyeyle açılan liste aynıdır. */
+const selBox=(id,t,opts)=>`<span class="gl-sel"><span class="gl-b gl-selv" aria-hidden="true">${esc(t)}</span><select class="gl-b" id="${id}" title="${esc(t)}">${opts}</select></span>`,
+  selShow=s=>{const t=s.selectedOptions[0]?.text||'';s.title=t;s.previousElementSibling.textContent=t};
 function inspAct(a){if(!G.insp)return;if(a==='lab')INSP.lab=!INSP.lab;else if(a==='ray')inspRay(!INSP.ray);else if(a==='spin')INSP.spin=!INSP.spin;else if(a==='shot')INSP.shot=true;else if(a==='dim')INSP.dim=!INSP.dim;else if(a==='sail')inspSail();else if(a[0]==='m')return markShow(+a.slice(1));inspUI()}
 
 /* ---- parça etiketleri ---- */
@@ -4145,7 +4153,7 @@ function sideFrame(){ // ölçek belirlendikten sonra, çizimden hemen önce
 function sideUI(){const n=G.insp,K=KIND_N(),s=n.side,opt=k=>`<option value="${k}" ${s?.k===k?'selected':''}>${K[k]}</option>`;let t='';
   if(s){const a=sideMax(n.m),b=sideMax(s.m),m1=n.force?KIND_M[n.kind]||500:n.h.kind==='mine'?LAST.mass:massOf(POP.objs[n.h.i]),m2=KIND_M[s.k]||500,r=(x,y)=>x>=y?x/y:y/x,big=b>=a;
     const eq=r(a,b)<1.05;t=`<small>${cap1(L(`${eq?'İkisi hemen hemen aynı uzunlukta.':`${esc(big?K[s.k]:nameOf(n))} diğerinin ${fmt(r(a,b),1)} katı uzunlukta.`} Kütleler: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`,Tx`${eq?Tx('They are about the same length.'):Tx`${esc(big?K[s.k]:nameOf(n))} is ${fmt(r(a,b),1)} times as long as the other.`} Masses: ${esc(nameOf(n))} ${fmt(m1,0)} kg, ${K[s.k]} ${fmt(m2,m2<10?1:0)} kg.`))}</small>`}
-  return `<label>${L('Yanına koy','Put beside')} <select class="gl-b" id="glSide"><option value="">${L('Yok','None')}</option><optgroup label="${L('Öne çıkanlar','Highlights')}">${SIDE_TOP.map(opt).join('')}</optgroup>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.filter(k=>!SIDE_TOP.includes(k)).map(opt).join('')}</optgroup>`).join('')}</select></label>${t}`}
+  return `<label>${L('Yanına koy','Put beside')} ${selBox('glSide',s?K[s.k]:L('Yok','None'),`<option value="">${L('Yok','None')}</option><optgroup label="${L('Öne çıkanlar','Highlights')}">${SIDE_TOP.map(opt).join('')}</optgroup>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.filter(k=>!SIDE_TOP.includes(k)).map(opt).join('')}</optgroup>`).join('')}`)}</label>${t}`}
 function sideShow(){whenGlobe(()=>{if(GL.sim){recAbort();simEnd()}if(G.kess)kessEnd();eyeEnd();select(litSat());inspStart();inspSwap('sput');sideSet('slk2')})} // hazır örnek: ilk uydu ile bugünün uydusu
 </script>
 <script>
@@ -4925,7 +4933,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','jl1','nusa','glob','sar','tsxr','icey','umb','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','jl1','nusa','glob','sar','tsxr','icey','icex','umb','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5863,6 +5871,49 @@ Object.assign(KIND_M,{drgc:12500}); // hesap eski ortak Dragon (drgn) kütlesiyl
 fleetAdd({aqua:['Aqua','Aqua',2.6,2934,(g,b,sd,nm,o)=>FLEET.eos[4](g,b,sd,nm,o,true)]});kitFor('wx','aqua');
 FLEET_N.unshift([/^AQUA$/,'aqua']);
 Object.assign(KIND_M,{aqua:4000}); // hesap eski ortak 'eos' kütlesiyle kalır
+
+/* ---- Kalabalık ama ortak model kullanan dört tip kendi modeline geçer (hesaptaki kütle değişmez) ----
+   Guowang (HULIANWANG DIGUI): resmî ölçü yayımlanmadı. Space.skyrocket.de "Hulianwang Digui" ve KeepTrack profilleri: ~3,0 × 1,0 m kutu gövde, iki güneş kanadı,
+     açık hâliyle ~10 m. Gövde kalınlığı yayımlanmadı; on uydu bir CZ-5B burnuna üst üste sığdığı için yassı (0,45 m) çizilir.
+   ICEYE: eoPortal "ICEYE constellation" ve "ICEYE-X1": fırlatmada 0,7 m yüksek, 0,6 m geniş gövde; X bant SAR anteni açılınca 3,25 × 0,4 m; ilk nesil 85 kg.
+   GeeSAT: KeepTrack/Space.skyrocket.de "GeeSAT-1": ~1 m boy, ~0,5 m kesit, iki kanatla ~2 m açıklık, 130 kg.
+   Kinéis: FCC başvurusu (SAT-PDR-20191011-00113): gövde 450 × 260 × 240 mm, açık hâli 1,2 m zarf içinde; iki kanatta altı panel (KeepTrack), açıldıktan sonra sabit; CNES: 30 kg. */
+function gwdg(g){const W=1,H=.45,D=3;bodyBox(g,W,H,D,['foilG','foilG','foilK','dark','foilK','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);for(const k of [-1,0,1]){part(f,cbox(.86,.86,.06,.02),'alu',0,k*.95,.03);part(f,box(.78,.78,.02),'arr',0,k*.95,.07)}
+    mark(f,0,.95,.08,'Kullanıcı faz dizili anteni','User phased array','Geniş bant demetlerini yere yöneltir.','Steers broadband beams to the ground.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,3,'foilK',.02,41);gnss(f,.28,1.25,.1);ttc(f,-.28,1.25,.08)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),3,1,'foilG',.015,d==='px'?43:47);
+  mark(g,.515,.1,1.1,'Yassı, üst üste dizilen gövde','Flat, stackable body','Yassı gövde sayesinde Uzun Yürüyüş 5B burnuna on uydu üst üste sığar.','The flat body lets ten satellites ride stacked in one Long March 5B fairing.');
+  {const f=face(g,'nz',W,H,D);quilts(f,1,1,'foilK',.015,49);hall(f,0,0,.03,.07);mark(f,0,0,.06,'Elektrikli itici','Electric thruster','Görev sonunda uyduyu indirir.','Lowers the satellite at end of life.')}
+  quilts(face(g,'pz',W,H,D),1,1,'foilK',.015,53);
+  for(const s of [-1,1]){const q=starTracker(g,.6,s*.25,H/2+.02,-1.2,-.45,s*.45);if(s>0)stMark(q,.06,.174,0)}
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,3,1.35,2.4,1);innards(g,W,H,D,1,{prop:'elec'})}
+function icex(g){const W=.6,H=.6,D=.7;bodyBox(g,W,H,D,['foilK','foilK','cell','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);const q=sarArr(f,0,0,3.25,.4,5,1,.04);mark(q,1,0,.045,'X bant radar anteni (3,25 m)','X-band radar antenna (3.25 m)','Fırlatmadan sonra açılır; bulutun ve gecenin ardını yaklaşık 1 metre ayrıntıyla görür.','Unfolds after launch and sees through cloud and darkness with about 1-metre detail.')}
+  {const f=face(g,'py',W,H,D);cellPlate(f,0,-.05,.52,.5,.012);patchAnt(f,.18,.28,.08)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),1,2,'foilK',.015,d==='px'?55:57);quilts(face(g,'nz',W,H,D),1,1,'foilG',.015,59);
+  {const q=starTracker(g,.35,.17,H/2,.2,-.4,.4);stMark(q,.035,.1,0)}innards(g,W,H,D,.5)}
+function gee1(g){const W=.5,H=.5,D=1;bodyBox(g,W,H,D,['foilK','foilK','foilK','white','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);part(f,cbox(.4,.4,.04,.01),'white',0,.2,.02);for(let i=0;i<7;i++){const a=i*PI/3,r=i?.12:0;part(f,cyl(.045,.045,.02,24),'gold',Math.cos(a)*r,.2+Math.sin(a)*r,.05,HP,0,0)}
+    mark(f,.12,.2,.06,'Konum düzeltme anteni','Position-correction antenna','Sürücüsüz araçlara santimetre düzeyinde konum düzeltmesi yayar.','Broadcasts centimetre-level corrections for self-driving cars.');patchAnt(f,0,-.28,.1)}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,61);gnss(f,0,.3,.12)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),2,1,'foilG',.012,d==='px'?63:65);
+  {const f=face(g,'nz',W,H,D);hall(f,0,0,.02,.045);mark(f,0,0,.04,'Elektrikli itici','Electric thruster','Görev sonunda uyduyu indirir.','Lowers the satellite at end of life.')}
+  {const q=starTracker(g,.4,.12,H/2,-.3,-.4,.4);stMark(q,.04,.116,0)}
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,1,.5,.8,.6);innards(g,W,H,D,.45,{prop:'elec'})}
+function kins(g){const W=.26,H=.24,D=.45;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);patchAnt(f,0,.08,.12);around(4,(c,s)=>rod(f,[c*.08,s*.08-.08,.01],[c*.34,s*.34-.08,.02],.003,'gold',6),PI/4);
+    mark(f,0,.08,.017,'Nesnelerin interneti anteni','IoT antenna','Hayvanlara, teknelere ve sensörlere takılı küçük vericilerin kısa mesajlarını dünyanın her yerinden duyar.','Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.')}
+  quilts(face(g,'py',W,H,D),1,2,'foilK',.01,67);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilG',.01,d==='pz'?69:71);
+  for(const s of [-1,1]){const Q=grp(g,0,.02,0);Q.userData.wing=true;for(let i=0;i<3;i++){const x=s*(W/2+.02+.075+i*.15);part(Q,box(.14,.008,.42),'cfrp',x,0,0);part(Q,box(.13,.004,.4),'cell',x,.005,0);part(Q,cyl(.006,.006,.38,8),'ti',x-s*.0725,0,0,HP,0,0)}
+    if(s>0)mark(Q,W/2+.02+.075+.15,.007,.1,'Sabit güneş kanatları (6 panel)','Fixed solar wings (6 panels)','Ayrıldıktan yarım saat kadar sonra bir kez açılır, sonra yerinde kalır.','Unfold once, about half an hour after separation, and then stay fixed.')}
+  {const q=starTracker(g,.25,.07,H/2,-.12,-.4,.4);stMark(q,.025,.0725,0)}innards(g,W,H,D,.22,{prop:'none'})}
+fleetAdd({gwdg:['Guowang (Çin uydu interneti)','Guowang (China SatNet)',1.5,750,g=>gwdg(g)],icex:['ICEYE radar mikro uydusu','ICEYE radar microsatellite',.7,85,g=>icex(g)],
+  gee1:['GeeSAT (Geely konumlama uydusu)','GeeSAT (Geely positioning satellite)',.8,130,g=>gee1(g)],kins:['Kinéis IoT nano uydusu','Kinéis IoT nanosatellite',.45,30,g=>kins(g)]});
+
+FLEET_N.unshift([/^HULIANWANG DIGUI/,'gwdg'],[/^ICEYE/,'icex'],[/^GEESAT/,'gee1'],[/^KINEIS/,'kins']);
+// Hesap eski kütlelerle kalır: gwdg qian ile, icex icey ile, gee1 gees ile, kins hawk ile. Yayımlanmış ya da tahmini kütleler FLEET girdilerinde.
+Object.assign(KIND_M,{gwdg:KIND_M.qian,icex:KIND_M.icey,gee1:KIND_M.gees,kins:KIND_M.hawk});
 </script>
 <script>
 'use strict';
@@ -12697,7 +12748,19 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Wendiger Erdbeobachter (Pléiades-Klasse)",
 "Tianhe solar wings":"Tianhe-Solarflügel",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Die ersten Flügel der Station, mit etwa halb so viel Fläche wie die Flügel der Labormodule; 2023–2024 vor Ort repariert.",
-"Cargo Dragon":"Cargo Dragon"};
+"Cargo Dragon":"Cargo Dragon",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"ICEYE-Radar-Mikrosatellit",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (Geely-Positionierungssatellit)",
+"Kinéis IoT nanosatellite":"Kinéis-IoT-Nanosatellit",
+"Flat, stackable body":"Flacher, stapelbarer Körper",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Dank des flachen Körpers passen zehn Satelliten übereinander in eine Nutzlastverkleidung der Langer Marsch 5B.",
+"X-band radar antenna (3.25 m)":"X-Band-Radarantenne (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Entfaltet sich nach dem Start und sieht durch Wolken und Dunkelheit mit etwa 1 Meter Auflösung.",
+"IoT antenna":"IoT-Antenne",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Empfängt kurze Nachrichten kleiner Sender an Tieren, Booten und Sensoren überall auf der Erde.",
+"Fixed solar wings (6 panels)":"Feste Solarflügel (6 Paneele)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Entfalten sich einmal, etwa eine halbe Stunde nach der Abtrennung, und bleiben dann fest."};
 </script>
 <script>
 'use strict';
@@ -16822,7 +16885,19 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Satélite de imágenes ágil de clase Pléiades",
 "Tianhe solar wings":"Alas solares de Tianhe",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Las primeras alas de la estación, con cerca de la mitad de superficie que las de los laboratorios; reparadas en el sitio en 2023–2024.",
-"Cargo Dragon":"Dragon de carga","Parker Solar Probe":"Sonda Solar Parker"};
+"Cargo Dragon":"Dragon de carga","Parker Solar Probe":"Sonda Solar Parker",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"Microsatélite radar ICEYE",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (satélite de posicionamiento de Geely)",
+"Kinéis IoT nanosatellite":"Nanosatélite IoT Kinéis",
+"Flat, stackable body":"Cuerpo plano apilable",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Gracias a su cuerpo plano, diez satélites caben apilados en una cofia del Larga Marcha 5B.",
+"X-band radar antenna (3.25 m)":"Antena de radar en banda X (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Se despliega tras el lanzamiento y ve a través de nubes y oscuridad con un detalle de aproximadamente 1 metro.",
+"IoT antenna":"Antena IoT",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Escucha mensajes cortos de pequeñas balizas en animales, barcos y sensores de todo el planeta.",
+"Fixed solar wings (6 panels)":"Alas solares fijas (6 paneles)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se despliegan una sola vez, unos treinta minutos después de la separación, y luego quedan fijas."};
 </script>
 <script>
 'use strict';
@@ -20965,7 +21040,19 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Pléiades-luokan ketterä kuvaussatelliitti",
 "Tianhe solar wings":"Tianhen aurinkosiivet",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Aseman ensimmäiset siivet, pinta-alaltaan noin puolet laboratoriomoduulien siivistä; korjattiin paikallaan 2023–2024.",
-"Cargo Dragon":"Cargo Dragon"};
+"Cargo Dragon":"Cargo Dragon",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"ICEYE-tutkamikrosatelliitti",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (Geelyn paikannussatelliitti)",
+"Kinéis IoT nanosatellite":"Kinéis-IoT-nanosatelliitti",
+"Flat, stackable body":"Litteä, pinottava runko",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Litteän rungon ansiosta kymmenen satelliittia mahtuu pinoon yhden Pitkä marssi 5B -kantoraketin kärkisuojaan.",
+"X-band radar antenna (3.25 m)":"X-kaistan tutka-antenni (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Avautuu laukaisun jälkeen ja näkee pilvien ja pimeyden läpi noin metrin tarkkuudella.",
+"IoT antenna":"IoT-antenni",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Kuulee lyhyitä viestejä eläimiin, veneisiin ja antureihin kiinnitetyistä pienistä lähettimistä kaikkialla maapallolla.",
+"Fixed solar wings (6 panels)":"Kiinteät aurinkosiivet (6 paneelia)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Avautuvat kerran, noin puoli tuntia irtoamisen jälkeen, ja pysyvät sitten paikallaan."};
 </script>
 <script>
 'use strict';
@@ -25040,7 +25127,19 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Imageur agile de classe Pléiades",
 "Tianhe solar wings":"Ailes solaires de Tianhe",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Les premières ailes de la station, d’environ la moitié de la surface de celles des laboratoires ; réparées sur place en 2023–2024.",
-"Cargo Dragon":"Dragon cargo","Molniya / Meridian":"Molnia / Meridian"};
+"Cargo Dragon":"Dragon cargo","Molniya / Meridian":"Molnia / Meridian",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"Microsatellite radar ICEYE",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (satellite de positionnement Geely)",
+"Kinéis IoT nanosatellite":"Nanosatellite IoT Kinéis",
+"Flat, stackable body":"Corps plat empilable",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Grâce à son corps plat, dix satellites tiennent empilés sous une coiffe de Longue Marche 5B.",
+"X-band radar antenna (3.25 m)":"Antenne radar en bande X (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Se déploie après le lancement et voit à travers les nuages et l’obscurité avec un détail d’environ 1 mètre.",
+"IoT antenna":"Antenne IoT",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Capte les messages courts de petites balises posées sur des animaux, des bateaux et des capteurs partout sur Terre.",
+"Fixed solar wings (6 panels)":"Ailes solaires fixes (6 panneaux)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se déploient une seule fois, environ une demi-heure après la séparation, puis restent fixes."};
 </script>
 <script>
 'use strict';
@@ -29158,7 +29257,19 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Satélite de imagens ágil da classe Pléiades",
 "Tianhe solar wings":"Asas solares do Tianhe",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"As primeiras asas da estação, com cerca de metade da área das asas dos laboratórios; reparadas no local em 2023–2024.",
-"Cargo Dragon":"Dragon de carga","Mission Extension Vehicle (MEV)":"Veículo de Extensão de Missão (MEV)","Parker Solar Probe":"Sonda Solar Parker"};
+"Cargo Dragon":"Dragon de carga","Mission Extension Vehicle (MEV)":"Veículo de Extensão de Missão (MEV)","Parker Solar Probe":"Sonda Solar Parker",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"Microssatélite radar ICEYE",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (satélite de posicionamento da Geely)",
+"Kinéis IoT nanosatellite":"Nanossatélite IoT Kinéis",
+"Flat, stackable body":"Corpo plano empilhável",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Graças ao corpo plano, dez satélites cabem empilhados em uma coifa do Longa Marcha 5B.",
+"X-band radar antenna (3.25 m)":"Antena de radar em banda X (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Abre depois do lançamento e enxerga através de nuvens e da escuridão com detalhe de cerca de 1 metro.",
+"IoT antenna":"Antena IoT",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Recebe mensagens curtas de pequenos transmissores em animais, barcos e sensores em qualquer lugar da Terra.",
+"Fixed solar wings (6 panels)":"Asas solares fixas (6 painéis)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Abrem uma única vez, cerca de meia hora após a separação, e depois ficam fixas."};
 </script>
 <script>
 'use strict';

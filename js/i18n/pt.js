@@ -4113,4 +4113,16 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Satélite de imagens ágil da classe Pléiades",
 "Tianhe solar wings":"Asas solares do Tianhe",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"As primeiras asas da estação, com cerca de metade da área das asas dos laboratórios; reparadas no local em 2023–2024.",
-"Cargo Dragon":"Dragon de carga","Mission Extension Vehicle (MEV)":"Veículo de Extensão de Missão (MEV)","Parker Solar Probe":"Sonda Solar Parker"};
+"Cargo Dragon":"Dragon de carga","Mission Extension Vehicle (MEV)":"Veículo de Extensão de Missão (MEV)","Parker Solar Probe":"Sonda Solar Parker",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"Microssatélite radar ICEYE",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (satélite de posicionamento da Geely)",
+"Kinéis IoT nanosatellite":"Nanossatélite IoT Kinéis",
+"Flat, stackable body":"Corpo plano empilhável",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Graças ao corpo plano, dez satélites cabem empilhados em uma coifa do Longa Marcha 5B.",
+"X-band radar antenna (3.25 m)":"Antena de radar em banda X (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Abre depois do lançamento e enxerga através de nuvens e da escuridão com detalhe de cerca de 1 metro.",
+"IoT antenna":"Antena IoT",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Recebe mensagens curtas de pequenos transmissores em animais, barcos e sensores em qualquer lugar da Terra.",
+"Fixed solar wings (6 panels)":"Asas solares fixas (6 painéis)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Abrem uma única vez, cerca de meia hora após a separação, e depois ficam fixas."};

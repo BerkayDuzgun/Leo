@@ -4112,4 +4112,16 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Wendiger Erdbeobachter (Pléiades-Klasse)",
 "Tianhe solar wings":"Tianhe-Solarflügel",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Die ersten Flügel der Station, mit etwa halb so viel Fläche wie die Flügel der Labormodule; 2023–2024 vor Ort repariert.",
-"Cargo Dragon":"Cargo Dragon"};
+"Cargo Dragon":"Cargo Dragon",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"ICEYE-Radar-Mikrosatellit",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (Geely-Positionierungssatellit)",
+"Kinéis IoT nanosatellite":"Kinéis-IoT-Nanosatellit",
+"Flat, stackable body":"Flacher, stapelbarer Körper",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Dank des flachen Körpers passen zehn Satelliten übereinander in eine Nutzlastverkleidung der Langer Marsch 5B.",
+"X-band radar antenna (3.25 m)":"X-Band-Radarantenne (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Entfaltet sich nach dem Start und sieht durch Wolken und Dunkelheit mit etwa 1 Meter Auflösung.",
+"IoT antenna":"IoT-Antenne",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Empfängt kurze Nachrichten kleiner Sender an Tieren, Booten und Sensoren überall auf der Erde.",
+"Fixed solar wings (6 panels)":"Feste Solarflügel (6 Paneele)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Entfalten sich einmal, etwa eine halbe Stunde nach der Abtrennung, und bleiben dann fest."};

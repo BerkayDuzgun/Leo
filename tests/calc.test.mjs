@@ -677,6 +677,17 @@ test('model: kalabalık kademe grupları, Rodnik ve Jilin-1 kendi modellerine d�
   for (const n of ['cz4', 'ps4', 'peg', 'scout', 'ius1', 'ius2', 'briz', 'blkl', 'soz']) assert.ok(FL.RB_KINDS.has(n), n + ' takla atan kademe');
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
 });
+test('model: kalabalık uydu tipleri (Guowang, ICEYE, GeeSAT, Kinéis) kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = (n) => FL.otherKind({ n, cls: 'a', id: '1' }), m = (n) => FL.massOf({ n, cls: 'a', id: '1' });
+  const want = { 'HULIANWANG DIGUI-01': 'gwdg', 'HULIANWANG DIGUI-17': 'gwdg', 'HULIANWANG JISHU-03': 'qian', 'QIANFAN-12': 'qian', 'ICEYE-X27': 'icex', 'STRIX-1': 'icey', 'PIESAT-1 01': 'icey',
+    'GEESAT-1A 03': 'gee1', 'CENTISPACE-1 S5': 'gees', 'KINEIS-1A': 'kins', 'HAWK-8A': 'hawk', 'TIANMU-1 03': 'hawk' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  const old = { gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk' };
+  for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }
+  assert.deepEqual([m('HULIANWANG DIGUI-01'), m('ICEYE-X27'), m('GEESAT-1A 03'), m('KINEIS-1A')], [300, 100, 130, 30]);
+  assert.deepEqual(Object.keys(old).map(n => FL.FLEET[n][3]), [750, 85, 130, 30], 'yayımlanmış ya da tahmini kütleler');
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
 test('model: kademe ölçüleri yayımlanmış çaplarla aynı (GCAT stages tablosu)', () => {
   // b = KIND_B: kademe çapı (m). Boy ve üçgen sayısı tarayıcı testinde ölçülür.
   for (const [n, d] of Object.entries({ cz4: 2.9, ps4: 2.0, peg: 0.97, scout: 0.48, ius1: 2.3, ius2: 2.9, briz: 2.5, blkl: 2.4 })) near(FL.KIND_B[n], d, 0.03, n);

@@ -135,11 +135,13 @@ const tests = {
   'küre: kalabalık kademelerin modelleri yayımlanmış ölçülere uyar, yerine geçtikleri modelden ağır değil': async b => {
     const p = await page(b, { globe: true });
     // [çap alt–üst, boy alt–üst] (m): GCAT stages tablosu; çıkıntılar (itici, adaptör) için pay bırakıldı
-    const want = { cz4: [2.9, 3.3, 3.5, 4.6], ps4: [2.0, 2.2, 2.4, 2.8], peg: [0.97, 1.05, 1.3, 1.7], scout: [0.46, 0.52, 1.5, 1.8], ius1: [2.3, 2.5, 3.3, 3.7], ius2: [2.9, 3.05, 2.0, 2.4], briz: [2.5, 2.65, 2.4, 3.0], blkl: [2.4, 2.55, 3.0, 3.6], rok2: [2.5, 2.95, 3.8, 5.2] }, old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', jl1: 'micro' };
+    const want = { cz4: [2.9, 3.3, 3.5, 4.6], ps4: [2.0, 2.2, 2.4, 2.8], peg: [0.97, 1.05, 1.3, 1.7], scout: [0.46, 0.52, 1.5, 1.8], ius1: [2.3, 2.5, 3.3, 3.7], ius2: [2.9, 3.05, 2.0, 2.4], briz: [2.5, 2.65, 2.4, 3.0], blkl: [2.4, 2.55, 3.0, 3.6], rok2: [2.5, 2.95, 3.8, 5.2] }, old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', jl1: 'micro', gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk' };
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       m.traverse(x => { if (x.isMesh) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.length]]; })), [...new Set([...Object.keys(want), ...Object.keys(old), ...Object.values(old)])]);
     for (const [k, [d0, d1, l0, l1]] of Object.entries(want)) { const [x, y, z, t, n] = o[k]; assert.ok(x >= d0 && x <= d1 && y >= d0 && y <= d1, `${k} çap ${x} ${y}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 2, k + ' etiket'); }
     for (const [k, o0] of Object.entries(old)) assert.ok(o[k][3] <= o[o0][3], `${k} ${o[k][3]} üçgen, yerine geçtiği ${o0} ${o[o0][3]}`); // eski ortak modelden ağır değil
+    // uydular: [açıklık alt–üst, boy alt–üst] (m): Guowang ~10 × 3 m (izleyici kaynakları), ICEYE anteni 3,25 m, GeeSAT ~2 × 1 m, Kinéis 1,2 m zarf, 0,45 m gövde
+    for (const [k, [s0, s1, l0, l1]] of Object.entries({ gwdg: [9.6, 10.6, 2.95, 3.3], icex: [3.2, 3.45, 0.65, 0.9], gee1: [1.85, 2.1, 0.95, 1.2], kins: [1.1, 1.25, 0.42, 0.65] })) { const [x, , z, , n] = o[k]; assert.ok(x >= s0 && x <= s1, `${k} açıklık ${x}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 3, k + ' etiket'); }
     assert.deepEqual(p.errs, []); },
   'küre: yakından inceleme durumu nesneler arasında sızmaz; yan yana yazıları, ölçüler ve yelken etiketi doğru (bilgisayar ve telefon)': async b => {
     const p = await page(b, { globe: true, lang: 'en' });
@@ -224,6 +226,29 @@ const tests = {
     assert.ok(Math.max(...gr) <= gr[0] + 2, 'geometries without tiles ' + gr.join(',') + ' ' + D); assert.ok(r.out.every(o => o[2] <= gr[0] + 2 + o[0]), 'geometries above tiles ' + D);
     assert.ok(Math.max(...xr) <= xr[0] + r.mdlTex, 'textures without tiles ' + xr.join(',') + ' (+' + r.mdlTex + ') ' + D); assert.ok(r.out.every(o => o[5] === 0), 'near models at home ' + D);
     assert.deepEqual(p.errs, []); await p.close(); },
+  'küre: incelemede uzun model adları Model ve Yanına koy kutularında kesilmeden okunur (telefon ve masaüstü, tr, de, fi)': async b => {
+    // tek sayfa: dil ve ekran boyutu sayfa içinde değişir (yavaş makinede dört sayfa açmak zaman aşımına uğrar)
+    const bad = [], p = await page(b, { globe: true, lang: 'tr', w: 390, h: 844 });
+    for (const [lang, w, h] of [['tr', 390, 844], ['de', 390, 844], ['fi', 390, 844], ['de', 1280, 760]]) {
+      if (w !== p.viewport().width) { await p.setViewport({ width: w, height: h }); await new Promise(r => setTimeout(r, 600)); }
+      const r = await p.evaluate(async lang => { const w = ms => new Promise(r => setTimeout(r, ms)), at = () => POP.objs.findIndex(o => /^TURKSAT 6A/.test(o.n)); let i = at(); for (let k = 0; k < 100 && i < 0; k++) { await w(100); i = at() } if (i < 0) return 'no TURKSAT 6A ' + POP.objs.length;
+        if (S.lang !== lang) { await setLang(lang); for (let k = 0; k < 50 && S.lang !== lang; k++) await w(50) }
+        select({ kind: 'pop', i }); inspStart(); await w(300);
+        // ekranda görünen yazı seçili adın tamamı olmalı: görünür kutu ya seçim kutusunun kendisidir ya da onun yerine yazılan ad
+        const shown = id => { const s = document.getElementById(id), t = s.selectedOptions[0].text, cs = getComputedStyle(s);
+          if (cs.opacity !== '0' && cs.visibility !== 'hidden') { const g = document.createElement('canvas').getContext('2d'); g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const room = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16; return g.measureText(t).width <= room ? '' : id + ' cut: ' + t; }
+          const v = s.previousElementSibling, r = v.getBoundingClientRect(), q = s.getBoundingClientRect();
+          if (v.textContent !== t) return id + ' shows "' + v.textContent + '" not "' + t + '"';
+          if (v.scrollWidth > v.clientWidth || v.scrollHeight > v.clientHeight + 1) return id + ' overflows: ' + t;
+          if (Math.abs(r.left - q.left) > 1 || Math.abs(r.top - q.top) > 1 || Math.abs(r.width - q.width) > 1 || Math.abs(r.height - q.height) > 1) return id + ': the select does not cover its name';
+          return s.title === t ? '' : id + ' title'; };
+        const long = id => [...document.getElementById(id).options].sort((a, b) => b.text.length - a.text.length)[0].value, out = [];
+        const k = long('glKind'); inspSwap(k); await w(100); out.push(shown('glKind'));
+        const s = document.getElementById('glSide'); s.value = long('glSide'); s.dispatchEvent(new Event('change')); await w(100); out.push(shown('glSide'), shown('glKind'));
+        inspEnd(); select(null); return out.filter(Boolean).join('; '); }, lang);
+      if (r) bad.push(lang + ' ' + w + ': ' + r);
+    }
+    assert.deepEqual(bad, []); assert.deepEqual(p.errs, []); await p.close(); },
   'küre: uydunun gözünden bakışta ekrandaki her karo hedef ayrıntıda netleşir, budama görüneni atmaz': async b => {
     const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 });
     const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
@@ -265,7 +290,9 @@ const tests = {
       // sızıntı: modeller atılınca geometri ve doku sayısı başlangıca döner (harita karoları ayrı, sınırlı bir önbellektir)
       const mem = async () => { inspEnd(false); select(null); G.follow = G.fly = null; G.controls.target.set(0, 0, 0); const sd = G.earthMat.uniforms.sun.value.clone().normalize(); for (const d of [12, 18, 30, 50]) { G.camera.position.copy(sd).multiplyScalar(-d); if (!nearScan().length) break } nearClear(); while (NR.pool.length) disposeTree(NR.pool.pop()); await frame(); o.near = (o.near || 0) + NR.list.length; const fc = []; G.scene.traverse(q => { if (q.frustumCulled) { fc.push(q); q.frustumCulled = false } }); G.renderer.render(G.scene, G.camera); fc.forEach(q => q.frustumCulled = true); /* görüş dışındaki nesneler de (Ay gibi) bir kez çizilir: ilk çizimde yüklenen ağ ve doku iki sayımda da yer alır */ /* kamera Güneş’in karşısında, yakınında nesne olmayan bir yerde: yakın model kalmaz, Güneş görüntüsü her ölçümde çizilir (ilk çizimde bir kez yüklenen ortak kaynaklar sayımı bozmaz) */ let t = 0, x = 0; for (const n of TL.node.values()) { if (n.mesh) t++; for (const k of ['d', 'n']) if (n[k]?.t) x++ } const m = G.renderer.info.memory; return [m.geometries - t, m.textures - x] };
       const K = ['iss', 'css', 'tk4a', 'tele', 'eo', 'cube', 'sput', 'jwst'], cycle = async () => { select({ kind: 'mine', i: 0 }); inspStart(); for (const k of K) { inspSwap(k); if (k === 'tele') { inspRay(true); sideSet('iss') } await frame() } sideSet(''); inspSwap(''); inspEnd(true); await frame() };
-      await cycle(); const m0 = await mem(); for (let n = 0; n < 4; n++) await cycle(); o.mem = [m0, await mem()];
+      // Dünyanın su ve kabartma haritası, Ay ve bulut dokuları CDN'den sonradan gelir (o zamana dek 2 piksellik yer tutucu durur); yük altında ağ boşaldıktan sonra da yerine konabilir. İlk ölçümden önce beklenir: geç gelen doku sızıntı sayılmasın
+      const ph = () => { const L = []; G.scene.traverse(q => { for (const m of [].concat(q.material || [])) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map(x => x?.value)]) if (v?.isTexture && v.image && v.image.width <= 2) L.push(q.name || q.type) }); return L }, t0 = performance.now(); for (let k = 0; k < 300 && ph().length; k++) await w(100); o.wait = [Math.round(performance.now() - t0), ph()];
+      await cycle(); let m0 = await mem(); for (let k = 0; k < 10; k++) { await w(1000); const m = await mem(); if (String(m) === String(m0)) break; m0 = m } /* bulut gibi başta boş (null) olan dokular da geç gelebilir: sayım iki ölçüm üst üste aynı olunca başlar */ for (let n = 0; n < 4; n++) await cycle(); o.mem = [m0, await mem()];
       return o; });
     assert.ok(r.newPrograms <= 4, 'new programs ' + r.newPrograms); assert.equal(r.same, true); assert.equal(r.builtOnEnter, 0); assert.equal(r.back, true); assert.deepEqual(r.clean, [0, 0, false]); assert.equal(r.builtOnLeave, 0);
     assert.equal(r.texUp, 0, "model textures not uploaded"); assert.equal(r.forcedKept, false); assert.equal(r.near, 0); assert.deepEqual(r.mem[1], r.mem[0]);

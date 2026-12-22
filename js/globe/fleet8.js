@@ -315,3 +315,46 @@ Object.assign(KIND_M,{drgc:12500}); // hesap eski ortak Dragon (drgn) kütlesiyl
 fleetAdd({aqua:['Aqua','Aqua',2.6,2934,(g,b,sd,nm,o)=>FLEET.eos[4](g,b,sd,nm,o,true)]});kitFor('wx','aqua');
 FLEET_N.unshift([/^AQUA$/,'aqua']);
 Object.assign(KIND_M,{aqua:4000}); // hesap eski ortak 'eos' kütlesiyle kalır
+
+/* ---- Kalabalık ama ortak model kullanan dört tip kendi modeline geçer (hesaptaki kütle değişmez) ----
+   Guowang (HULIANWANG DIGUI): resmî ölçü yayımlanmadı. Space.skyrocket.de "Hulianwang Digui" ve KeepTrack profilleri: ~3,0 × 1,0 m kutu gövde, iki güneş kanadı,
+     açık hâliyle ~10 m. Gövde kalınlığı yayımlanmadı; on uydu bir CZ-5B burnuna üst üste sığdığı için yassı (0,45 m) çizilir.
+   ICEYE: eoPortal "ICEYE constellation" ve "ICEYE-X1": fırlatmada 0,7 m yüksek, 0,6 m geniş gövde; X bant SAR anteni açılınca 3,25 × 0,4 m; ilk nesil 85 kg.
+   GeeSAT: KeepTrack/Space.skyrocket.de "GeeSAT-1": ~1 m boy, ~0,5 m kesit, iki kanatla ~2 m açıklık, 130 kg.
+   Kinéis: FCC başvurusu (SAT-PDR-20191011-00113): gövde 450 × 260 × 240 mm, açık hâli 1,2 m zarf içinde; iki kanatta altı panel (KeepTrack), açıldıktan sonra sabit; CNES: 30 kg. */
+function gwdg(g){const W=1,H=.45,D=3;bodyBox(g,W,H,D,['foilG','foilG','foilK','dark','foilK','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);for(const k of [-1,0,1]){part(f,cbox(.86,.86,.06,.02),'alu',0,k*.95,.03);part(f,box(.78,.78,.02),'arr',0,k*.95,.07)}
+    mark(f,0,.95,.08,'Kullanıcı faz dizili anteni','User phased array','Geniş bant demetlerini yere yöneltir.','Steers broadband beams to the ground.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,3,'foilK',.02,41);gnss(f,.28,1.25,.1);ttc(f,-.28,1.25,.08)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),3,1,'foilG',.015,d==='px'?43:47);
+  mark(g,.515,.1,1.1,'Yassı, üst üste dizilen gövde','Flat, stackable body','Yassı gövde sayesinde Uzun Yürüyüş 5B burnuna on uydu üst üste sığar.','The flat body lets ten satellites ride stacked in one Long March 5B fairing.');
+  {const f=face(g,'nz',W,H,D);quilts(f,1,1,'foilK',.015,49);hall(f,0,0,.03,.07);mark(f,0,0,.06,'Elektrikli itici','Electric thruster','Görev sonunda uyduyu indirir.','Lowers the satellite at end of life.')}
+  quilts(face(g,'pz',W,H,D),1,1,'foilK',.015,53);
+  for(const s of [-1,1]){const q=starTracker(g,.6,s*.25,H/2+.02,-1.2,-.45,s*.45);if(s>0)stMark(q,.06,.174,0)}
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,3,1.35,2.4,1);innards(g,W,H,D,1,{prop:'elec'})}
+function icex(g){const W=.6,H=.6,D=.7;bodyBox(g,W,H,D,['foilK','foilK','cell','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);const q=sarArr(f,0,0,3.25,.4,5,1,.04);mark(q,1,0,.045,'X bant radar anteni (3,25 m)','X-band radar antenna (3.25 m)','Fırlatmadan sonra açılır; bulutun ve gecenin ardını yaklaşık 1 metre ayrıntıyla görür.','Unfolds after launch and sees through cloud and darkness with about 1-metre detail.')}
+  {const f=face(g,'py',W,H,D);cellPlate(f,0,-.05,.52,.5,.012);patchAnt(f,.18,.28,.08)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),1,2,'foilK',.015,d==='px'?55:57);quilts(face(g,'nz',W,H,D),1,1,'foilG',.015,59);
+  {const q=starTracker(g,.35,.17,H/2,.2,-.4,.4);stMark(q,.035,.1,0)}innards(g,W,H,D,.5)}
+function gee1(g){const W=.5,H=.5,D=1;bodyBox(g,W,H,D,['foilK','foilK','foilK','white','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);part(f,cbox(.4,.4,.04,.01),'white',0,.2,.02);for(let i=0;i<7;i++){const a=i*PI/3,r=i?.12:0;part(f,cyl(.045,.045,.02,24),'gold',Math.cos(a)*r,.2+Math.sin(a)*r,.05,HP,0,0)}
+    mark(f,.12,.2,.06,'Konum düzeltme anteni','Position-correction antenna','Sürücüsüz araçlara santimetre düzeyinde konum düzeltmesi yayar.','Broadcasts centimetre-level corrections for self-driving cars.');patchAnt(f,0,-.28,.1)}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,61);gnss(f,0,.3,.12)}
+  for(const d of ['px','nx'])quilts(face(g,d,W,H,D),2,1,'foilG',.012,d==='px'?63:65);
+  {const f=face(g,'nz',W,H,D);hall(f,0,0,.02,.045);mark(f,0,0,.04,'Elektrikli itici','Electric thruster','Görev sonunda uyduyu indirir.','Lowers the satellite at end of life.')}
+  {const q=starTracker(g,.4,.12,H/2,-.3,-.4,.4);stMark(q,.04,.116,0)}
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,1,.5,.8,.6);innards(g,W,H,D,.45,{prop:'elec'})}
+function kins(g){const W=.26,H=.24,D=.45;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);patchAnt(f,0,.08,.12);around(4,(c,s)=>rod(f,[c*.08,s*.08-.08,.01],[c*.34,s*.34-.08,.02],.003,'gold',6),PI/4);
+    mark(f,0,.08,.017,'Nesnelerin interneti anteni','IoT antenna','Hayvanlara, teknelere ve sensörlere takılı küçük vericilerin kısa mesajlarını dünyanın her yerinden duyar.','Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.')}
+  quilts(face(g,'py',W,H,D),1,2,'foilK',.01,67);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilG',.01,d==='pz'?69:71);
+  for(const s of [-1,1]){const Q=grp(g,0,.02,0);Q.userData.wing=true;for(let i=0;i<3;i++){const x=s*(W/2+.02+.075+i*.15);part(Q,box(.14,.008,.42),'cfrp',x,0,0);part(Q,box(.13,.004,.4),'cell',x,.005,0);part(Q,cyl(.006,.006,.38,8),'ti',x-s*.0725,0,0,HP,0,0)}
+    if(s>0)mark(Q,W/2+.02+.075+.15,.007,.1,'Sabit güneş kanatları (6 panel)','Fixed solar wings (6 panels)','Ayrıldıktan yarım saat kadar sonra bir kez açılır, sonra yerinde kalır.','Unfold once, about half an hour after separation, and then stay fixed.')}
+  {const q=starTracker(g,.25,.07,H/2,-.12,-.4,.4);stMark(q,.025,.0725,0)}innards(g,W,H,D,.22,{prop:'none'})}
+fleetAdd({gwdg:['Guowang (Çin uydu interneti)','Guowang (China SatNet)',1.5,750,g=>gwdg(g)],icex:['ICEYE radar mikro uydusu','ICEYE radar microsatellite',.7,85,g=>icex(g)],
+  gee1:['GeeSAT (Geely konumlama uydusu)','GeeSAT (Geely positioning satellite)',.8,130,g=>gee1(g)],kins:['Kinéis IoT nano uydusu','Kinéis IoT nanosatellite',.45,30,g=>kins(g)]});
+
+FLEET_N.unshift([/^HULIANWANG DIGUI/,'gwdg'],[/^ICEYE/,'icex'],[/^GEESAT/,'gee1'],[/^KINEIS/,'kins']);
+// Hesap eski kütlelerle kalır: gwdg qian ile, icex icey ile, gee1 gees ile, kins hawk ile. Yayımlanmış ya da tahmini kütleler FLEET girdilerinde.
+Object.assign(KIND_M,{gwdg:KIND_M.qian,icex:KIND_M.icey,gee1:KIND_M.gees,kins:KIND_M.hawk});

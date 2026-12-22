@@ -4070,4 +4070,16 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Imageur agile de classe Pléiades",
 "Tianhe solar wings":"Ailes solaires de Tianhe",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Les premières ailes de la station, d’environ la moitié de la surface de celles des laboratoires ; réparées sur place en 2023–2024.",
-"Cargo Dragon":"Dragon cargo","Molniya / Meridian":"Molnia / Meridian"};
+"Cargo Dragon":"Dragon cargo","Molniya / Meridian":"Molnia / Meridian",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"Microsatellite radar ICEYE",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (satellite de positionnement Geely)",
+"Kinéis IoT nanosatellite":"Nanosatellite IoT Kinéis",
+"Flat, stackable body":"Corps plat empilable",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Grâce à son corps plat, dix satellites tiennent empilés sous une coiffe de Longue Marche 5B.",
+"X-band radar antenna (3.25 m)":"Antenne radar en bande X (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Se déploie après le lancement et voit à travers les nuages et l’obscurité avec un détail d’environ 1 mètre.",
+"IoT antenna":"Antenne IoT",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Capte les messages courts de petites balises posées sur des animaux, des bateaux et des capteurs partout sur Terre.",
+"Fixed solar wings (6 panels)":"Ailes solaires fixes (6 panneaux)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Se déploient une seule fois, environ une demi-heure après la séparation, puis restent fixes."};

@@ -4138,4 +4138,16 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pléiades-class agile imager":"Pléiades-luokan ketterä kuvaussatelliitti",
 "Tianhe solar wings":"Tianhen aurinkosiivet",
 "The station’s first wings, with about half the area of the laboratory wings; repaired in place in 2023–2024.":"Aseman ensimmäiset siivet, pinta-alaltaan noin puolet laboratoriomoduulien siivistä; korjattiin paikallaan 2023–2024.",
-"Cargo Dragon":"Cargo Dragon"};
+"Cargo Dragon":"Cargo Dragon",
+"Guowang (China SatNet)":"Guowang (China SatNet)",
+"ICEYE radar microsatellite":"ICEYE-tutkamikrosatelliitti",
+"GeeSAT (Geely positioning satellite)":"GeeSAT (Geelyn paikannussatelliitti)",
+"Kinéis IoT nanosatellite":"Kinéis-IoT-nanosatelliitti",
+"Flat, stackable body":"Litteä, pinottava runko",
+"The flat body lets ten satellites ride stacked in one Long March 5B fairing.":"Litteän rungon ansiosta kymmenen satelliittia mahtuu pinoon yhden Pitkä marssi 5B -kantoraketin kärkisuojaan.",
+"X-band radar antenna (3.25 m)":"X-kaistan tutka-antenni (3,25 m)",
+"Unfolds after launch and sees through cloud and darkness with about 1-metre detail.":"Avautuu laukaisun jälkeen ja näkee pilvien ja pimeyden läpi noin metrin tarkkuudella.",
+"IoT antenna":"IoT-antenni",
+"Hears short messages from small beacons on animals, boats and sensors anywhere on Earth.":"Kuulee lyhyitä viestejä eläimiin, veneisiin ja antureihin kiinnitetyistä pienistä lähettimistä kaikkialla maapallolla.",
+"Fixed solar wings (6 panels)":"Kiinteät aurinkosiivet (6 paneelia)",
+"Unfold once, about half an hour after separation, and then stay fixed.":"Avautuvat kerran, noin puoli tuntia irtoamisen jälkeen, ja pysyvät sitten paikallaan."};
