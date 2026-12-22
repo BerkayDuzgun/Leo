@@ -285,7 +285,7 @@ const tests = {
     // Etiket noktası en yakın parçanın kutusundan model boyunun %1'inden uzak olmasın (boşlukta duran ya da başka yere kaymış nokta).
     // Açıklık, ağız gibi “içinden geçilen” yerler parçanın kutusu içinde kalır; bilerek boşlukta duran etiket şimdilik yok: ALLOW'a (tür|etiket) nedeniyle eklenir.
     // FLEET: fleet*.js modellerinde düzeltilmeyi bekleyen noktalar (o dosyalar ayrı yürütülüyor); düzeltilen buradan silinir, yenisi eklenmez.
-    const FLEET = new Set(["nusa|UHF antennas","x37b|V-tail","peg|Avionics deck","rok2|Steering vernier nozzles","metop|Wind sensor (ASCAT)","ferg|Aiming for home-grown positioning","spin|Propellant spheres","blkl|Payload adapter","gok2|Star tracker","ps4|Vehicle equipment bay","sen6|Star tracker","wmap|Spectrometer","moln|Six-petal solar array","shut|Orbital manoeuvring engine","scout|Payload adapter","newh|Student dust counter","kick|Satellite dispensers","clou|Place in the satellite train"]);
+    const FLEET = new Set([]);
     const TOL = .01, ALLOW = {}, bad = R.filter(x => x.err || x.d > TOL && !ALLOW[x.tag.replace(/\/.*/, '') + '|' + x.en] && !FLEET.has(x.tag + '|' + x.en)).map(x => `${x.tag} | ${x.en} | ${x.err || (x.d * 100).toFixed(1) + '%'}`);
     const fixed = [...FLEET].filter(f => !R.some(x => x.tag + '|' + x.en === f && x.d > TOL)); assert.deepEqual(fixed, [], 'düzelen fleet noktaları listeden silinsin');
     assert.ok(R.length > 3000, String(R.length)); assert.deepEqual([...new Set(bad)], []); assert.deepEqual(p.errs, []); await p.close(); },

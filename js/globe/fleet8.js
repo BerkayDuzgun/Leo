@@ -111,7 +111,7 @@ Object.assign(KIND_M,{gpsr:1630,gps3:1630,glok:1415,glk2:1415});
    Eksenler stage() ile aynı: +Z uç (yük tarafı), −Z motor. Kademe takla attığı için (RB_KINDS) kanat ya da Güneş'e dönen parça yoktur. */
 // Ortak parçalar: kubbeli silindir kabuk, eteğe dizili perçinler, eski etiketlerin aynısı (sözlükte zaten var)
 function domedShell(g,r,L,mk,z=0,k=.32,dm=mk){bodyCyl(g,r,L,mk,0,0,z,HP,0,0,72);for(const s of [-1,1]){part(g,ball(r,56,HP),dm,0,0,z+s*L/2,s*HP,0,0).scale.y=k;part(g,tor(r*1.004,r*.013,72,6),'alu',0,0,z+s*L/2)}}
-const rbAdapter=(f,r)=>mark(f,0,r,r*.3,'Yük adaptörü','Payload adapter','Uydu buradan ayrılır; geride kalan kademe enkaz olur.','The satellite separates here; the stage left behind becomes debris.');
+const rbAdapter=(f,r,z=r*.3)=>mark(f,0,r,z,'Yük adaptörü','Payload adapter','Uydu buradan ayrılır; geride kalan kademe enkaz olur.','The satellite separates here; the stage left behind becomes debris.');
 const rbSpheres=(g,x,y,z)=>mark(g,x,y,z,'Basınç küreleri','Pressure spheres','Tankları basınçlı tutar; dayanıklı oldukları için yere ulaşabilen parçalardandır.','Keep the tanks pressurised; tough enough that some reach the ground.');
 const rbCase=(g,x,y,z)=>mark(g,x,y,z,'Karbon elyaf motor gövdesi','Carbon-fibre motor case','Katı yakıt bir kez tutuşunca durdurulamaz; iş bitince boş kabuk yörüngede kalır.','A solid motor cannot be stopped once lit; the empty case stays in orbit afterwards.');
 // Sıvı yakıtlı küçük motor: yanma odası, enjektör kafası, çan ve soğutma halkaları (lüle −Z yönünde, z0 motorun tepesi)
@@ -145,7 +145,7 @@ function ps4(g){const r=1,T=1.25;domedShell(g,r,T,'foilG',0,.3,'tank');skirtRive
   // üstte araç donanım bölmesi (VEB): halka içinde güdüm, telemetri ve pil kutuları; ortada yük adaptörü
   {const z=T/2+.15;tagBrk(part(g,cyl(r,r,.3,64,true),'cfrp',0,0,z,HP,0,0),{t:'cyl',r,len:.3,mk:'cfrp'});part(g,tor(r*1.004,.015,64,6),'alu',0,0,z+.15);const f=grp(g,0,0,z+.15);part(f,cyl(r*.98,r*.98,.03,64),'alu',0,0,-.015,HP,0,0);
     around(5,(c,s,a,i)=>eqBox(f,c*.68,s*.68,.26,.2,.14,i%2?'white':'dark',{lab:i+2,rot:a+HP}),.3);gnss(f,-.25,.3,.12);
-    mark(f,.68,0,.18,'Araç donanım bölmesi','Vehicle equipment bay','Bütün PSLV’nin güdüm, telemetri ve güç kutuları bu halkadadır. 2019’dan beri biten kademe küçük deneyler için yörüngede platform olarak da kullanılıyor (POEM).','The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).');
+    mark(f,.65,.2,.14,'Araç donanım bölmesi','Vehicle equipment bay','Bütün PSLV’nin güdüm, telemetri ve güç kutuları bu halkadadır. 2019’dan beri biten kademe küçük deneyler için yörüngede platform olarak da kullanılıyor (POEM).','The guidance, telemetry and power units for the whole PSLV sit in this ring. Since 2019 the spent stage has also served as an orbital platform for small experiments (POEM).');
     part(f,cyl(.47,.5,.25,48,true),'alu',0,0,.12,HP,0,0);part(f,tor(.47,.018,48,6),'ti',0,0,.25);rbAdapter(f,.47)}
   // altta iki motor ve tank basınç küreleri
   {tagBrk(part(g,cyl(r,r*.92,.3,64,true),'alu',0,0,-T/2-.15,HP,0,0),{t:'cyl',r,len:.3,mk:'alu'});for(const s of [-1,1])liqEngine(g,s*.33,0,-T/2-.3,.17,.5,.09);
@@ -161,7 +161,7 @@ function peg(g){const r=.485,L=.5;domedShell(g,r,L,'cfrp',0,.45);rbCase(g,r,0,0)
   // aviyonik güvertesi: motorun önündeki kompozit halka, üstünde uçuş bilgisayarı, piller, GPS; ortada ayrılma halkası
   {const z=L/2+r*.45;tagBrk(part(g,cyl(r,r*.98,.24,56,true),'cfrp',0,0,z-.02,HP,0,0),{t:'cyl',r,len:.24,mk:'cfrp'});const f=grp(g,0,0,z+.1);part(f,cyl(r,r,.025,56),'alu',0,0,0,HP,0,0);part(f,tor(r,.012,56,6),'alu',0,0,.012);
     around(5,(c,s,a,i)=>eqBox(f,c*.33,s*.33,.15,.11,.08,i%2?'white':'dark',{lab:i+5,rot:a+HP}),.6);gnss(f,0,-.34,.07);around(3,(c,s,a)=>nozzlePod(f,c*.42,s*.42,.04,.018,0,0,a+HP),.2);
-    mark(f,.33,0,.1,'Aviyonik güvertesi','Avionics deck','Roketin uçuş bilgisayarı, pilleri ve GPS’i üçüncü kademededir. Pegasus yaklaşık 12 km’de uçaktan bırakıldıktan sonra ateşlenir.','The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.');
+    mark(f,.272,.186,.08,'Aviyonik güvertesi','Avionics deck','Roketin uçuş bilgisayarı, pilleri ve GPS’i üçüncü kademededir. Pegasus yaklaşık 12 km’de uçaktan bırakıldıktan sonra ateşlenir.','The rocket’s flight computer, batteries and GPS ride on the third stage. Pegasus is dropped from an aircraft at about 12 km before it ignites.');
     part(f,cyl(.2,.22,.1,40,true),'alu',0,0,.05,HP,0,0);part(f,tor(.2,.01,40,6),'ti',0,0,.1);rbAdapter(f,.2)}
   around(8,(c,s)=>tube(g,[[c*r*1.01,s*r*1.01,-L/2],[c*r*1.015,s*r*1.015,0],[c*r*1.01,s*r*1.01,L/2+.1]],.006,s>0?'kapton':'copper',8))}
 
@@ -169,7 +169,7 @@ function peg(g){const r=.485,L=.5;domedShell(g,r,L,'cfrp',0,.45);rbCase(g,r,0,0)
    Kaynak: GCAT stages "X-248" (1,8 m × 0,46 m, kuru 24 kg) ve "Altair 2" (1,5 m × 0,46 m, kuru 33 kg). Ön bağlantı halkası temsilidir. */
 function scout(g){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
   {const z=-L/2-r*.5;part(g,cyl(r*.3,r*.36,.1,28),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.22,r*.62,.3,40),'nozzle',0,0,z,HP,0,0)}
-  {const z=L/2+r*.5;part(g,cyl(r*.55,r*.95,.16,40,true),'alu',0,0,z-.02,HP,0,0);part(g,tor(r*.55,.008,40,6),'ti',0,0,z+.06);around(12,(c,s)=>part(g,cyl(.006,.006,.02,6),'ti',c*r*.55,s*r*.55,z+.07,HP,0,0));rbAdapter(grp(g,0,0,z+.06),r*.55)}
+  {const z=L/2+r*.5;part(g,cyl(r*.55,r*.95,.16,40,true),'alu',0,0,z-.02,HP,0,0);part(g,tor(r*.55,.008,40,6),'ti',0,0,z+.06);around(12,(c,s)=>part(g,cyl(.006,.006,.02,6),'ti',c*r*.55,s*r*.55,z+.07,HP,0,0));rbAdapter(grp(g,0,0,z+.06),r*.55,0)}
   around(4,(c,s,a)=>part(g,box(.025,.012,L*.8),'alu',c*r*1.01,s*r*1.01,0,0,0,a+HP),PI/4);
   mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
 
@@ -235,7 +235,7 @@ function briz(g){const r=1.245,T=1.6;domedShell(g,r,T,'foilS',0,.28,'foilK');ski
 function blkl(g){const r=1.2,T=1.5;domedShell(g,r,T,'olive',.4,.35,'olive');skirtRivets(g,r,.4+T/2-.03,48);for(let k=1;k<3;k++)part(g,tor(r*1.004,.012,72,4),'alu',0,0,.4-T/2+k*T/3);
   around(4,(c,s,a,i)=>eqBox(wallAt(g,c*r,s*r,a,.55),0,0,.4,.32,.14,i%2?'white':'olive',{lab:i+3}),PI/4);
   // önde yük adaptörü
-  {const f=grp(g,0,0,.4+T/2+r*.35);part(f,cyl(.55,.75,.3,56,true),'alu',0,0,-.1,HP,0,0);part(f,tor(.55,.02,56,6),'ti',0,0,.05);rbAdapter(f,.55)}
+  {const f=grp(g,0,0,.4+T/2+r*.35);part(f,cyl(.55,.75,.3,56,true),'alu',0,0,-.1,HP,0,0);part(f,tor(.55,.02,56,6),'ti',0,0,.05);rbAdapter(f,.55,.05)}
   // arkada açık kafes ve S1.5400 motoru
   {const z0=.4-T/2,z1=z0-1.15;part(g,tor(r,.03,72,6),'alu',0,0,z1);around(12,(c,s,a)=>{const n=a+PI/12;rod(g,[c*r*.98,s*r*.98,z0],[Math.cos(n)*r,Math.sin(n)*r,z1],.025,'alu',8);rod(g,[Math.cos(n)*r*.98,Math.sin(n)*r*.98,z0],[c*r,s*r,z1],.025,'alu',8)});
     part(g,cyl(.2,.24,.3,32),'copper',0,0,z0-.4,HP,0,0);part(g,bell(.12,.42,.75,48),'nozzle',0,0,z0-.55,HP,0,0);for(let k=1;k<4;k++)part(g,tor((.12+.3*(k/4)**.6)*1.02,.01,40,4),'ti',0,0,z0-.55-.75*k/4);
@@ -274,7 +274,7 @@ Object.assign(KIND_M,{briz:1000,blkl:2400,soz:2400,jl1:100});
    Kaynak: GCAT stages "UR-100NB" (3,9 m × 2,5 m, kuru 2000 kg, RD-0235). Üstündeki Breeze-KM ayrı nesnedir (briz). Gövde 3,4 m çizilir; adaptör ve motorla toplam ~5 m. */
 function rok2(g){const r=1.25,L=3.4;stage(g,r,L,{mk:'white',dome:'white',skirt:'olive',aft:'foilK',er:.3,el:.75,copv:4});
   {const e=grp(g,0,0,-L*.4,0,PI,0);around(4,(c,s)=>{const q=grp(e,c*r*.75,s*r*.75,L*.02);part(q,cyl(.07,.08,.16,20),'copper',0,0,.1,HP,0,0);part(q,bell(.04,.13,.32,32),'nozzle',0,0,.18,-HP,0,0)},PI/4);
-    mark(e,r*.75,0,.5,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.')}
+    mark(e,r*.53+.08,r*.53+.08,.45,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.')}
   decal(wallAt(g,0,-r,-HP,.3),'ROKOT',.9,.32,0,0,.03)}
 fleetAdd({rok2:['Rokot ikinci kademesi (SL-19)','Rokot second stage (SL-19)',2.5,2000,g=>rok2(g)]});RB_KINDS.add('rok2');STAGE_N.unshift([/^SL-19 R\/B/,'rok2']);
 Object.assign(KIND_M,{rok2:1500}); // hesap eski genel kademe (rb) kütlesiyle kalır
@@ -288,7 +288,7 @@ function gok1(g){const B=1;bodyBox(g,B,B,B,['rad','rad','foilK','foilK','foilG',
   {const f=face(g,'pz',B,B,B,0,.7,0);quilts(f,2,2,'foilG',.025,31);decal(f,'GÖKTÜRK-1',.7,.18,0,.3,.04);eqBox(f,-.2,-.15,.3,.22,.08,'white',{lab:1});umbil(f,.25,-.2,.08)}
   {const f=face(g,'nz',B,B,B,0,.7,0);quilts(f,2,2,'foilG',.025,32);horn(f,.3,.25,.14);horn(f,-.3,.25,.14)}
   for(const d of ['px','nx'])radiator(face(g,d,B,B,B,0,.7,0),0,0,.88,.88,3,4,.015);
-  mark(g,.4,1.05,.4,'Proteus platformu','Proteus platform','Thales Alenia Space ile CNES’in geliştirdiği gövde; uçuş bilgisayarı, güç ve yönelim donanımı burada.','Bus developed by Thales Alenia Space and CNES; holds the flight computer, power and attitude hardware.');
+  mark(g,.35,1,.51,'Proteus platformu','Proteus platform','Thales Alenia Space ile CNES’in geliştirdiği gövde; uçuş bilgisayarı, güç ve yönelim donanımı burada.','Bus developed by Thales Alenia Space and CNES; holds the flight computer, power and attitude hardware.');
   // HiRI zarfı: 0,98 (x) × 1,0 (y) kutu + 1,2 m güneşlik; toplam ~2,2 m
   {tagBrk(part(g,cbox(.96,1,1.55,.05),'foilK',0,-.3,0),{t:'box',w:.96,h:1,d:1.55,mk:'foilK'});const f=face(g,'ny',.96,1,1.55,0,-.3,0);const T=grp(f,0,.2,0);
    tagBrk(part(T,cyl(.37,.37,1.2,48,true),'foilK',0,0,.6,HP,0,0),{t:'cyl',r:.37,len:1.2,mk:'foilK'});part(T,cyl(.355,.355,1.2,48,true),'blk',0,0,.605,HP,0,0);for(const z of [.02,.6,1.18])part(T,tor(.375,.012,48,6),'alu',0,0,z);
@@ -299,7 +299,7 @@ function gok1(g){const B=1;bodyBox(g,B,B,B,['rad','rad','foilK','foilK','foilG',
    mark(h,0,0,.12,'İki eksenli X bant anteni','Two-axis X-band antenna','Yer istasyonunu izleyerek görüntüleri indirir.','Tracks the ground station to send images down.')}
   {const W=grp(g,0,1.22,0);W.userData.wing=true;for(const s of [-1,1]){for(let i=0;i<3;i++)solarPanel(W,.6,s*(.08+.2+i*.4),0,0,.38,1.55,.02);for(const k of [-.5,.5])rod(g,[s*.45,1.2,k],[s*.9,1.2,k],.012,'cfrp',6)}
    mark(W,.9,.05,.4,'Güneş panelleri (2 × 3 panel)','Solar arrays (two wings of three panels)','Dünya’ya bakmayan yüze sabitlenmiştir; dönmez.','Fixed to the face away from Earth; they do not turn.')}
-  for(const s of [-1,1])starTracker(g,.8,s*.3,.95,-.53,-1.1,s*.4);stMark(g,.3,.95,-.6);innards(g,B,B,B,1,{y:.7})}
+  for(const s of [-1,1]){const q=starTracker(g,.8,s*.3,.95,-.53,-1.1,s*.4);if(s>0)stMark(q,.08,.232,0)}innards(g,B,B,B,1,{y:.7})}
 fleetAdd({gok1:['GÖKTÜRK-1','GÖKTÜRK-1',1.3,1060,g=>gok1(g)],prog:['Progress MS kargo aracı','Progress MS cargo ship',2.2,7100,(g,b,sd,nm,o)=>FLEET.soyuz[4](g,b,sd,nm,o,true)]});
 kitFor('opt','gok1');
 FLEET_N.unshift([/^GOKTURK[- ]?1/,'gok1'],[/^PROGRESS/,'prog']);
