@@ -14,6 +14,7 @@
 - Starlink V1.0, V1.5 and Direct to Cell satellites (about 3,700 objects) have their own 3D models instead of the generic flat-panel model; TÜRKSAT 5A, Sentinel-2 and Landsat 8/9 have their own entries.
 - Rocket bodies: the Long March 4 third stage, the PSLV fourth stage (PS4), both IUS stages, the Pegasus third stage and the Scout fourth stage (about 200 objects) have their own 3D models sized from the GCAT stage table, instead of the shared Long March and solid-motor models; Rodnik-S satellites use the Gonets-M model. Masses used in the calculations are unchanged.
 - More rocket-body models: Breeze-M/KM upper stages were drawn as Fregat, Molniya Blok L stages and Block DM ullage motor units (SOZ) were drawn as a whole Block DM; each now has its own model (about 260 objects). Rokot second stages (SL-19) and Jilin-1 Gaofen 03 satellites also have their own models. Masses used in the calculations are unchanged.
+- Turkish satellites checked against published sources: GÖKTÜRK-1 has its own model (Proteus bus, HiRI telescope, two fixed three-panel arrays) instead of the Pléiades model; GÖKTÜRK-2 now has a hexagonal body with three fixed arrays; RASAT has its published 70 × 70 × 55 cm size and no gravity boom; TÜRKSAT 4A/4B and 6A have three-panel wings and the published span and antennas, and TÜRKSAT 4B shows its own name. Progress MS cargo ships have their own model with a cargo and refuelling module instead of the crewed Soyuz descent module; the Block DM engine nozzle has its published length and Kuiper no longer shows two laser-link labels. Masses used in the calculations are unchanged.
 - CubeSats up to 32 kg are drawn at their standard size (1U to 16U, for example 3U at 10 × 10 × 34 cm) with rails, hinged panels and a payload that follows the mission (camera, patch antennas, radar panels or a dish); the close-up caption gives the U size. A star tracker is drawn only with standard or fine pointing, thrusters only when propulsion is chosen. The calculation still uses its own bus size.
 
 ### Faster
@@ -42,6 +43,8 @@
 - The close-up camera frames every model, from a 1U CubeSat to a 30 m module, including long wings, radar panels and the opened sail.
 - Part labels match what is drawn and the Engineering step: a small gateway antenna drawn as a horn is called a horn, Isp is written as in the Engineering step (1500 s), and areas and propellant use the same rounding.
 - Browser tests run at most eight browsers at once; starting all of them together overloaded the processor and made page loads time out at random.
+- Close-up view: a forced model stays shown in the Model menu after leaving and returning; Dimensions turn off for each new object; Put beside hides Dimensions, brings Part names and Rotate back when removed, counts the opened sail and keeps its labels off the person figure, the zoom buttons and each other; the open sail is labelled “open”; on phones, dimension numbers stay clear of the card and bars; the close and pause buttons have spoken names.
+- Progress cargo ships have their own model (cargo and refuelling modules, no windows); the Block DM nozzle has its published size; Kuiper shows one laser-link label.
 
 ## 4.0.0 (December 2026)
 

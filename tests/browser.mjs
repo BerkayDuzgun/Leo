@@ -125,6 +125,52 @@ const tests = {
     for (const [k, [d0, d1, l0, l1]] of Object.entries(want)) { const [x, y, z, t, n] = o[k]; assert.ok(x >= d0 && x <= d1 && y >= d0 && y <= d1, `${k} çap ${x} ${y}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 2, k + ' etiket'); }
     for (const [k, o0] of Object.entries(old)) assert.ok(o[k][3] <= o[o0][3], `${k} ${o[k][3]} üçgen, yerine geçtiği ${o0} ${o[o0][3]}`); // eski ortak modelden ağır değil
     assert.deepEqual(p.errs, []); },
+  'küre: yakından inceleme durumu nesneler arasında sızmaz; yan yana yazıları, ölçüler ve yelken etiketi doğru (bilgisayar ve telefon)': async b => {
+    const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}; Object.assign(S.m, { type: 'eo', mass: 150, alt: 720 }); S.sus.prop = 'none'; renderForms(); update(); toggleFull(true); select({ kind: 'mine', i: 0 });
+      // ekran okuyucu adları: simge düğmelerin adı var
+      o.close = document.querySelector('#glInfo [data-gl="close"]').getAttribute('aria-label'); o.play = document.querySelector('#glPlay').getAttribute('aria-label');
+      inspStart(); await w(300); inspAct('dim'); inspSwap('tele'); await w(200); inspEnd(true); select({ kind: 'mine', i: 0 }); inspStart(); await w(300);
+      // zorlanan model çıkıp girince de seçili görünür; ölçüler yeni incelemede kapalı başlar
+      o.again = [G.insp.kind, document.querySelector('#glKind').value, INSP.dim, !!document.querySelector('#glInfo [data-gl="i:dim"][aria-pressed="true"]')];
+      inspSwap(''); await w(200); o.auto = [G.insp.kind, document.querySelector('#glKind').value, MYKIND];
+      INSP.spin = true; inspUI(); sideSet('iss'); await w(300); o.inSide = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]'), document.querySelector('.gl-info .insp label+small').textContent];
+      sideSet(''); await w(200); o.after = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]')];
+      // açılan yelkenin etiketi ve yan yana ölçüsü yelkeni de sayar
+      inspAct('sail'); await w(200); o.sail = [...document.querySelectorAll('.gl-marks button')].map(e => e.textContent).filter(t => /sail/.test(t));
+      const s0 = sideMax(G.insp.m), b0 = G.insp.m.userData.bb.getSize(new THREE.Vector3()); o.sailBox = [s0, Math.max(b0.x, b0.y, b0.z), G.insp.m.userData.D.sail.side];
+      sideSet('cube'); await w(300); o.sailSide = document.querySelector('.gl-side .s0').textContent; inspAct('sail'); await w(300); o.closedSide = document.querySelector('.gl-side .s0').textContent; sideSet(''); inspEnd(true); return o; });
+    assert.equal(r.close, 'Close'); assert.equal(r.play, 'Pause / resume');
+    assert.deepEqual(r.again, ['tele', 'tele', false, false]); assert.deepEqual(r.auto, ['eo', '', '']);
+    assert.deepEqual(r.inSide.slice(0, 3), [false, false, false]); assert.match(r.inSide[3], /^[A-Z]/); assert.deepEqual(r.after, [true, true, true]);
+    assert.ok(r.sail.length === 1 && /^Drag sail \(open\) [\d.]+ m²$/.test(r.sail[0]), r.sail.join('|'));
+    assert.ok(r.sailBox[0] >= r.sailBox[2] * .99 && r.sailBox[0] > r.sailBox[1], r.sailBox.join(' ')); assert.notEqual(r.sailSide, r.closedSide);
+    assert.deepEqual(p.errs, []); await p.close();
+    // telefonda: yan yana yazıları birbirini, yakınlaştırma düğmelerini ve alt çubuğu örtmez; ölçü yazıları da
+    const q = await page(b, { globe: true, lang: 'tr', w: 390, h: 844 }); await q.waitForFunction('GL.ready', { timeout: 60000 });
+    const t = await q.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], bars = () => ['.gl-zoom', '.gl-bar'].map(s => R(document.querySelector(s))), out = [];
+      toggleFull(true); select({ kind: 'mine', i: 0 }); inspStart(); for (const [k, s] of [['tele', 'cube'], ['iss', 'cube'], ['', 'iss'], ['cube', 'iss']]) { inspSwap(k); sideSet(s); await w(1400); const L3 = [...document.querySelectorAll('.gl-side span')].filter(e => e.style.display !== 'none').map(R);
+        for (let i = 0; i < L3.length; i++) { for (let j = i + 1; j < L3.length; j++) if (hit(L3[i], L3[j])) out.push(`${k}/${s}: ${i}-${j}`); for (const z of bars()) if (hit(L3[i], z)) out.push(`${k}/${s}: ${i} bar`) } }
+      sideSet(''); inspSwap(''); INSP.dim = true; inspUI(); await w(1400); for (const e of document.querySelectorAll('.gl-dims text')) if (e.parentNode.style.display !== 'none') for (const z of [...bars(), R(document.querySelector('#glInfo'))]) if (hit(R(e), z)) out.push('dim ' + e.textContent);
+      return out; });
+    assert.deepEqual(t, []); assert.deepEqual(q.errs, []); await q.close(); },
+  'küre: Türk uydularının modelleri yayımlanmış ölçülere uyar; Progress ve Block DM düzeltmeleri': async b => {
+    const p = await page(b, { globe: true }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    const ks = ['tk4a', 'tk6a', 'gok1', 'ple', 'gok2', 'rasa', 'dm', 'kuip', 'prog', 'soyuz'];
+    const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
+      const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; }; // içi gösterilmezken çizilen üçgenler
+      m.traverse(x => { if (x.isMesh && !own(x)) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.map(q => q.en)]]; })), ks);
+    const rng = (k, i, a, z) => assert.ok(o[k][i] >= a && o[k][i] <= z, `${k} ${'xyz'[i]} ${o[k][i]}`);
+    rng('tk4a', 0, 24, 26.5); rng('tk6a', 0, 19.5, 22); // 4B uçtan uca 25,3 m (Spaceflight101); 6A iki ~10 m kanat (Bilim ve Teknik 2024)
+    rng('gok1', 0, 2.4, 2.7); rng('gok1', 1, 3.6, 4.3); rng('gok1', 2, 1.5, 1.7); // eoPortal: 4,2 × 2,5 × 1,6 m
+    rng('rasa', 0, .7, .9); rng('rasa', 1, .55, 1); rng('dm', 2, 5.2, 6.3); // RASAT 700 × 700 × 554 mm, denge kolu yok; Block DM GCAT 5,6–6,3 m
+    assert.ok(o.gok2[4].includes('Fixed solar arrays') && !o.gok2[4].includes('Solar array drive (SADA)'), 'GÖKTÜRK-2 sabit paneller: ' + o.gok2[4]);
+    assert.ok(!o.rasa[4].includes('Gravity boom'), 'RASAT denge kolu'); assert.ok(!o.kuip[4].includes('Laser link') && o.kuip[4].includes('Laser link terminal'), 'Kuiper tek lazer etiketi');
+    assert.ok(o.prog[4].includes('Cargo module') && o.prog[4].includes('Refuelling module') && !o.prog[4].includes('Descent module'), 'Progress: ' + o.prog[4]);
+    assert.ok(o.soyuz[4].includes('Descent module'), 'Soyuz iniş modülü');
+    for (const [k, t0] of Object.entries({ tk4a: 126094, tk6a: 102618, gok2: 70380, rasa: 20598 })) assert.ok(o[k][3] <= t0, `${k} ${o[k][3]} üçgen > önceki ${t0}`);
+    assert.ok(o.gok1[3] <= o.ple[3] && o.prog[3] <= o.soyuz[3], 'yeni modeller yerine geçtiklerinden ağır değil');
+    assert.deepEqual(p.errs, []); },
   'küre: uç tasarımlarda sizin uydunuzun modeli bozulmaz (NaN yok, ölçüler makul, kamera sığdırır)': async b => {
     const p = await page(b, { globe: true, lang: 'en' }); await p.waitForFunction('GL.ready', { timeout: 60000 });
     const o = await p.evaluate(async () => {

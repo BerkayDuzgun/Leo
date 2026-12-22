@@ -681,6 +681,15 @@ test('model: kademe ölçüleri yayımlanmış çaplarla aynı (GCAT stages tabl
   // b = KIND_B: kademe çapı (m). Boy ve üçgen sayısı tarayıcı testinde ölçülür.
   for (const [n, d] of Object.entries({ cz4: 2.9, ps4: 2.0, peg: 0.97, scout: 0.48, ius1: 2.3, ius2: 2.9, briz: 2.5, blkl: 2.4 })) near(FL.KIND_B[n], d, 0.03, n);
 });
+test('model: GÖKTÜRK-1 ve Progress MS kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = n => FL.otherKind({ n, cls: 'a', id: '1' }), m = n => FL.massOf({ n, cls: 'a', id: '1' });
+  const want = { 'GOKTURK 1A': 'gok1', 'GOKTURK 2': 'gok2', 'PLEIADES 1A': 'ple', 'HELIOS 2A': 'ple', 'PROGRESS-MS 34': 'prog', 'SOYUZ-MS 29': 'soyuz', 'SZ-21 MODULE': 'soyuz', 'SHENZHOU-24 (SZ-24)': 'shnz' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.deepEqual([m('GOKTURK 1A'), m('PLEIADES 1A'), m('PROGRESS-MS 34'), m('SOYUZ-MS 29')], [1000, 1000, 7100, 7100]);
+  assert.equal(FL.KIND_M.gok1, FL.KIND_M.ple); assert.equal(FL.KIND_M.prog, FL.KIND_M.soyuz);
+  assert.deepEqual([FL.FLEET.gok1[3], FL.FLEET.prog[3]], [1060, 7100], 'yayımlanmış kütle (eoPortal Göktürk-1) yalnız FLEET girdisinde');
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['gok1', 'prog']) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
 test('model: küp uydunun U boyutu kütleden, standart ölçüler; uyarılar gerçek gövdeyle', () => {
   const U = m => MD.cubeU(m)?.u ?? null; assert.deepEqual([0, -1, NaN, 0.5, 1.6, 1.7, 3, 4.5, 6, 9, 12, 20, 24, 30, 32, 33].map(U), [null, null, null, 1, 1, 2, 2, 3, 3, 6, 6, 12, 12, 16, 16, null]);
   let v0 = 0, u0 = 0; for (let m = 0.1; m <= 32; m += 0.1) { const c = MD.cubeU(m), v = c.X * c.Y * c.Z; assert.ok(c.u >= u0 && v >= v0 - 1e-12 && Math.abs(v / c.u - 0.1 * 0.1 * 0.1135) < 0.0005, String(m)); u0 = c.u; v0 = v; } // her U yaklaşık 10 × 10 × 11,35 cm

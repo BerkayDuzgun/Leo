@@ -267,7 +267,7 @@ function select(h){
   const I=hInfo(h);selLine(h,I);
   const near=I.o&&LAST?.near?.find(c=>c.o===I.o);
   box.innerHTML=`<b>${esc(I.name)}</b><small>${esc(I.sub)}</small>${near?`<small>${L('Yörüngenize uzaklık','Distance to your orbit')}: ${fmt(near.d,0)} km · Δi ${fmt(near.di,1)}°</small>`:''}
-   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o&&!I.o.hi?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button><button class="gl-b" data-gl="eye">${L('Uydunun gözünden','Satellite’s view')}</button>${I.o&&!I.o.hi?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close">✕</button></div>`;
+   <div class="row" style="margin-top:6px;gap:6px"><button class="gl-b" data-gl="follow">${L('Takip et','Follow')}</button>${I.o&&!I.o.hi?`<button class="gl-b pri" data-gl="sim">${L('Çarpışmayı simüle et','Simulate collision')}</button>`:''}<button class="gl-b" data-gl="insp">${L('Yakından incele','Inspect')}</button><button class="gl-b" data-gl="eye">${L('Uydunun gözünden','Satellite’s view')}</button>${I.o&&!I.o.hi?`<button class="gl-b" data-gl="pass">${L('Ne zaman geçer?','When does it pass?')}</button>`:''}<button class="gl-b" data-gl="close" aria-label="${L('Kapat','Close')}">✕</button></div>`;
   box.hidden=false;
 }
 function selLine(h,I){ // seçili nesnenin yörüngesi: bir periyot boyunca SGP4 (yoksa dairesel)
@@ -364,7 +364,7 @@ function loop(now){
 let glKey='',glPopV=-1;
 function globeSync(R){
   if(!GL.ready)return;
-  if(GL.lang!==S.lang){GL.lang=S.lang;const sq=$('#glSearch');sq.placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');sq.setAttribute('aria-label',sq.placeholder);$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glClock').title=L('Tarih ve saat seç (UTC)','Choose a date and time (UTC)');$('#glDate').setAttribute('aria-label',$('#glClock').title);$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
+  if(GL.lang!==S.lang){GL.lang=S.lang;const sq=$('#glSearch');sq.placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');sq.setAttribute('aria-label',sq.placeholder);$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glPlay').setAttribute('aria-label',L('Duraklat / sürdür','Pause / resume'));$('#glNow').textContent=L('Şimdi','Now');$('#glClock').title=L('Tarih ve saat seç (UTC)','Choose a date and time (UTC)');$('#glDate').setAttribute('aria-label',$('#glClock').title);$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
     G.canvas.setAttribute('aria-label',L('3B küre. Ok tuşları döndürür, artı ve eksi yaklaştırır, 0 genel görünüme döner, Enter ortadaki nesneyi seçer.','3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.'));fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');$('#glLayersBtn').setAttribute('aria-label',L('Katmanlar','Layers'));layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
   const key=[R.h,R.o.e,R.inc,R.count,S.eng.planes,S.eng.ltan,S.eng.isl,S.eng.elev,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');

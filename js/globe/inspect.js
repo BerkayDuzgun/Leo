@@ -8,7 +8,7 @@ function inspModel(h,force){const I=hInfo(h),R=LAST,mass=I.mine?R.mass:massOf(I.
   return buildModel(kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'',I.mine?ourSpec():{})}
 function inspStart(){
   const h=G.sel;if(!h||GL.sim||G.kess)return;nearClear();const m=inspModel(h);
-  G.insp={h,m,kind:m.userData.kind,a:.6,warp:CLK.warp,force:'',fly:null};G.scene.add(m);G.follow=h;G.fly=null;CLK.warp=1;$('#glWarp').value='1';CLK.t=Date.now();CLK.live=true;INSP.ray=INSP.spin=false;INSP.lab=true;
+  G.insp={h,m,kind:m.userData.kind,a:.6,warp:CLK.warp,force:h.kind==='mine'?MYKIND:'',fly:null};G.scene.add(m);G.follow=h;G.fly=null;CLK.warp=1;$('#glWarp').value='1';CLK.t=Date.now();CLK.live=true;INSP.ray=INSP.spin=INSP.dim=false;INSP.lab=true;
   modelPose(m,h);G.selPt.visible=false;G.selLine.material.opacity=.25;toggleFull(true);inspCam(1700);inspUI()}
 // Kameranın "yukarı"sı: incelemede yerel zenit (Dünya altta), çıkışta dünya ekseni
 function camUp(v){const c=G.controls;G.camera.up.copy(v);if(c._quat){c._quat.setFromUnitVectors(v,new THREE.Vector3(0,1,0));c._quatInverse.copy(c._quat).invert()}}
@@ -46,18 +46,21 @@ function inspRay(on){const m=G.insp.m;INSP.ray=on;m.traverse(o=>{if(o.userData.i
 function inspUI(){const n=G.insp,box=$('#glInfo'),K=KIND_N(),u=n.m.userData,w=ourWarn(u.D,u.kind);let c=0;n.m.traverse(o=>{if(o.isMesh)c+=o.userData.sub?o.userData.sub.length:1});box.querySelector('.insp')?.remove();
   const b=(a,t,on)=>`<button class="gl-b ${on?'on':''}" data-gl="i:${a}"${on==null?'':` aria-pressed="${!!on}"`}>${t}</button>`,wo=box.querySelector('.insp-w')?.open; // Fotoğraf bir eylemdir, aç-kapa değil; uyarıların açık/kapalı hali yeniden çizimde korunur
   box.insertAdjacentHTML('beforeend',`<div class="insp"><label>${L('Model','Model')} <select class="gl-b" id="glKind"><option value="">${L('Otomatik','Automatic')}</option>${FLEET_G().map(([t,ks])=>`<optgroup label="${t}">${ks.map(k=>`<option value="${k}" ${n.force===k?'selected':''}>${K[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>${sideUI()}
-   <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${b('dim',L('Ölçüler','Dimensions'),INSP.dim)}${u.sail?b('sail',L('Yelkeni aç','Open the sail'),u.sail.visible):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'),null)}</div>
+   <div class="row">${b('lab',L('Parça adları','Part names'),INSP.lab)}${hasInner(n.m)?b('ray',L('İçini göster','Show inside'),INSP.ray):''}${n.side?'':b('dim',L('Ölçüler','Dimensions'),INSP.dim)}${u.sail?b('sail',L('Yelkeni aç','Open the sail'),u.sail.visible):''}${b('spin',L('Döndür','Rotate'),INSP.spin)}${b('shot',L('Fotoğraf','Photo'),null)}</div>
    <div id="glPart" aria-live="polite"></div>${w.length?`<details class="insp-w" ${wo??G.wrap.clientWidth>=760?'open':''}><summary>${L('Tasarım uyarıları','Design warnings')} (${w.length})</summary><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
    <small>${kindTxt(u,K)} · ${fmt(c,0)} ${L('parça','parts')} · ${dimTxt(u)} · ${u.D?L('ölçüler tasarımınızdan','sized from your design'):L('temsili model, gerçek ölçek','illustrative model, real scale')}</small></div>`);
   inspBtn();$('#glKind').onchange=e=>inspSwap(e.target.value);$('#glSide').onchange=e=>sideSet(e.target.value);marksBuild()}
 function inspAct(a){if(!G.insp)return;if(a==='lab')INSP.lab=!INSP.lab;else if(a==='ray')inspRay(!INSP.ray);else if(a==='spin')INSP.spin=!INSP.spin;else if(a==='shot')INSP.shot=true;else if(a==='dim')INSP.dim=!INSP.dim;else if(a==='sail')inspSail();else if(a[0]==='m')return markShow(+a.slice(1));inspUI()}
 
 /* ---- parça etiketleri ---- */
+// Açılmış yelkenin etiketi "katlı" demez; değer açık yelkenin alanıdır
+const sailOpen=k=>k.en==='Drag sail (stowed)'&&!!G.insp?.m.userData.sail?.visible,mkT=k=>sailOpen(k)?L('Sürükleme yelkeni (açık)','Drag sail (open)'):L(k.tr,k.en),
+  mkV=k=>{if(!sailOpen(k))return k.q?.();const a=G.insp.m.userData.D.sail.a;return `${fmt(a,a<10?1:0)} m²`};
 function marksBuild(){const n=G.insp;G.wrap.querySelector('.gl-marks')?.remove();n.pick=null;const p=$('#glPart');if(p)p.innerHTML='';if(!INSP.lab)return n.marks=null;
   n.marks=n.m.userData.marks.filter(k=>!!k.o.userData.inner===INSP.ray);const e=document.createElement('div');e.className='gl-marks';
-  e.innerHTML=`<svg aria-hidden="true">${n.marks.map(()=>'<polyline/>').join('')}</svg>${n.marks.map((k,i)=>{const v=k.q?.();return `<i></i><button data-gl="i:m${i}" aria-pressed="false">${L(k.tr,k.en)}${v?` <b>${v}</b>`:''}</button>`}).join('')}`;G.wrap.appendChild(e);
+  e.innerHTML=`<svg aria-hidden="true">${n.marks.map(()=>'<polyline/>').join('')}</svg>${n.marks.map((k,i)=>{const v=mkV(k);return `<i></i><button data-gl="i:m${i}" aria-pressed="false">${mkT(k)}${v?` <b>${v}</b>`:''}</button>`}).join('')}`;G.wrap.appendChild(e);
   n.mEl={e,l:[...e.querySelectorAll('polyline')],d:[...e.querySelectorAll('i')],b:[...e.querySelectorAll('button')]};n.marks.forEach((k,i)=>k.w=n.mEl.b[i].offsetWidth||120)}
-function markShow(i){const n=G.insp,k=n.marks?.[i];if(!k)return;n.pick=n.pick===i?null:i;const v=k.q?.();$('#glPart').innerHTML=n.pick==null?'':`<b>${L(k.tr,k.en)}${v?' · '+v:''}</b><span>${L(k.dtr,k.den)}</span>`;n.mEl.b.forEach((b,j)=>{b.classList.toggle('on',j===n.pick);b.setAttribute('aria-pressed',j===n.pick)})}
+function markShow(i){const n=G.insp,k=n.marks?.[i];if(!k)return;n.pick=n.pick===i?null:i;const v=mkV(k);$('#glPart').innerHTML=n.pick==null?'':`<b>${mkT(k)}${v?' · '+v:''}</b><span>${L(k.dtr,k.den)}</span>`;n.mEl.b.forEach((b,j)=>{b.classList.toggle('on',j===n.pick);b.setAttribute('aria-pressed',j===n.pick)})}
 function marksFrame(){const n=G.insp;if(!n?.marks||!n.mEl)return;const show=n.m.userData.px>170&&!(n.fly&&performance.now()-n.fly.t0<n.fly.ms*.82);n.mEl.e.classList.toggle('on',show);if(!show)return;const W=G.wrap.clientWidth,H=G.wrap.clientHeight,cam=G.camera,v=G.tmp,small=W<760;G.proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   const cd=cam.position.distanceTo(n.m.position),P=n.marks.map((k,i)=>{v.copy(k.v).applyMatrix4(k.o.matrixWorld);const far=cam.position.distanceTo(v)>cd*1.02;v.applyMatrix4(cam.matrixWorldInverse);const z=v.z;v.applyMatrix4(cam.projectionMatrix);return {i,x:(v.x+1)/2*W,y:(1-v.y)/2*H,ok:z<0&&Math.abs(v.x)<1&&Math.abs(v.y)<1,far,w:k.w,z}});
   for(const p of P)if(p.ok&&P.some(q=>q!==p&&q.ok&&n.marks[q.i].tr===n.marks[p.i].tr&&(q.z>p.z||q.z===p.z&&q.i<p.i)))p.ok=false; // iki yüzde de olan parça bir kez yazılır: kameraya yakın olan
@@ -82,18 +85,21 @@ function mdlFrame(){
   mdlShadow(null,0,false)}
 /* ---- ölçüler: gövdenin altında açıklık (X) ve boy (Z) çizgileri; yazılar kesişme noktasından uzakta ---- */
 const dimTxt=u=>{const s=u.bb.getSize(new THREE.Vector3()),f=v=>fmt(v,v<10?1:0);return L(`açıklık ${f(s.x)} m · boy ${f(s.z)} m · yükseklik ${f(s.y)} m`,Tx`span ${f(s.x)} m · length ${f(s.z)} m · height ${f(s.y)} m`)};
+// Ölçü yazısı ekranın içinde, kartın, alt çubuğun ve yakınlaştırma düğmelerinin dışında kalır
+const dimBars=()=>{const w=G.wrap.getBoundingClientRect();return ['#glInfo','.gl-zoom','.gl-bar'].map(s=>G.wrap.querySelector(s)).filter(e=>e&&!e.hidden&&e.offsetWidth).map(e=>{const r=e.getBoundingClientRect();return [r.left-w.left-30,r.top-w.top-12,r.right-w.left+30,r.bottom-w.top+12]})},
+  dimOk=(x,y,W,H,R)=>x>30&&x<W-30&&y>20&&y<H-20&&!R.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
 function dimsFrame(){const n=G.insp;let e=G.wrap.querySelector('.gl-dims');if(!INSP.dim||!n||n.fly||n.side){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('div');e.className='gl-dims';e.innerHTML=`<svg aria-hidden="true">${'<g><line/><line/><line/><text/></g>'.repeat(2)}</svg>`;G.wrap.appendChild(e)}e.hidden=false;
-  const m=n.m,bb=m.userData.bb,W=G.wrap.clientWidth,H=G.wrap.clientHeight,y=bb.min.y,G2=e.querySelectorAll('g'),v=new THREE.Vector3(),pj=p=>{v.set(...p).applyMatrix4(m.matrixWorld).project(G.camera);return [(v.x+1)/2*W,(1-v.y)/2*H,v.z<1]},
+  const m=n.m,bb=m.userData.bb,W=G.wrap.clientWidth,H=G.wrap.clientHeight,bars=dimBars(),y=bb.min.y,G2=e.querySelectorAll('g'),v=new THREE.Vector3(),pj=p=>{v.set(...p).applyMatrix4(m.matrixWorld).project(G.camera);return [(v.x+1)/2*W,(1-v.y)/2*H,v.z<1]},
     at=(l,a,b)=>{l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1])};
   [[[bb.min.x,y,0],[bb.max.x,y,0],bb.max.x-bb.min.x],[[0,y,bb.min.z],[0,y,bb.max.z],bb.max.z-bb.min.z]].forEach(([a,b,len],i)=>{const g=G2[i],[l,c1,c2]=g.querySelectorAll('line'),A=pj(a),B=pj(b),dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*7,ny=dx/d*7,t=g.querySelector('text');
-    g.style.display=A[2]&&B[2]&&d>30?'':'none';at(l,A,B);at(c1,[A[0]-nx,A[1]-ny],[A[0]+nx,A[1]+ny]);at(c2,[B[0]-nx,B[1]-ny],[B[0]+nx,B[1]+ny]);const k=i?.25:.75;t.setAttribute('x',A[0]+dx*k+nx*2.2);t.setAttribute('y',A[1]+dy*k+ny*2.2);t.textContent=`${fmt(len,len<10?1:0)} m`})}
+    g.style.display=A[2]&&B[2]&&d>30?'':'none';at(l,A,B);at(c1,[A[0]-nx,A[1]-ny],[A[0]+nx,A[1]+ny]);at(c2,[B[0]-nx,B[1]-ny],[B[0]+nx,B[1]+ny]);const k=(i?[.25,.4,.15,.6,.75]:[.75,.6,.85,.4,.25]).find(k=>dimOk(A[0]+dx*k+nx*2.2,A[1]+dy*k+ny*2.2,W,H,bars))??(i?.25:.75);t.setAttribute('x',A[0]+dx*k+nx*2.2);t.setAttribute('y',A[1]+dy*k+ny*2.2);t.textContent=`${fmt(len,len<10?1:0)} m`})}
 // Telefonda inceleme kartı ekranın üst yarısını kaplar: görüntü kartın altındaki boş alana kaydırılır (izdüşüm kayar, kamera yerinde kalır)
 function inspShift(){const n=G.insp,c=G.camera,W=G.wrap.clientWidth,H=G.wrap.clientHeight,ib=$('#glInfo');let dy=0;
   if(W<760&&ib&&!ib.hidden){const b=ib.offsetTop+ib.offsetHeight;if(b>H*.3)dy=Math.round(clamp((b+H-110)/2-H/2,0,H*.3))}
   const k=`${W}x${H}:${dy}`;if(n.vk===k)return;n.vk=k;if(dy)c.setViewOffset(W,H,0,-dy,W,H);else c.clearViewOffset()}
 // Açılmış yelken: kamera yelkeni de sığdıracak kadar uzaklaşır
-function inspSail(){const u=G.insp.m.userData,s=u.sail;if(!s)return;s.visible=!s.visible;if(!s.visible){if(u.len0)u.len=u.len0}else{u.len0=u.len;const h=u.D.sail.side/2,b=u.bb;u.len=Math.hypot(Math.max(b.max.x,h)-Math.min(b.min.x,-h),Math.max(b.max.y,h)-Math.min(b.min.y,-h),b.max.z-b.min.z)}inspCam(700)}
+function inspSail(){const u=G.insp.m.userData,s=u.sail;if(!s)return;s.visible=!s.visible;if(!s.visible){if(u.len0)u.len=u.len0}else{u.len0=u.len;const h=u.D.sail.side/2,b=u.bb;u.len=Math.hypot(Math.max(b.max.x,h)-Math.min(b.min.x,-h),Math.max(b.max.y,h)-Math.min(b.min.y,-h),b.max.z-b.min.z)}if(G.insp.side)sideSet(G.insp.side.k);else inspCam(700)}
 // Fotoğraf: çizimin hemen ardından kopyalanır; altına ad, tip ve ölçüler yazılır
 function inspShot(){INSP.shot=false;const n=G.insp,src=G.canvas,c=document.createElement('canvas'),x=c.getContext('2d');let cv=src;
   if(n&&x){const W=c.width=src.width,H=c.height=src.height,s=Math.max(1,W/1200),h=36*s,t=[hInfo(n.h).name,kindTxt(n.m.userData),dimTxt(n.m.userData)].join(' · ');x.drawImage(src,0,0);

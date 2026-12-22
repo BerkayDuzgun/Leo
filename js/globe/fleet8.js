@@ -278,3 +278,30 @@ function rok2(g){const r=1.25,L=3.4;stage(g,r,L,{mk:'white',dome:'white',skirt:'
   decal(wallAt(g,0,-r,-HP,.3),'ROKOT',.9,.32,0,0,.03)}
 fleetAdd({rok2:['Rokot ikinci kademesi (SL-19)','Rokot second stage (SL-19)',2.5,2000,g=>rok2(g)]});RB_KINDS.add('rok2');STAGE_N.unshift([/^SL-19 R\/B/,'rok2']);
 Object.assign(KIND_M,{rok2:1500}); // hesap eski genel kademe (rb) kütlesiyle kalır
+
+/* ---- Göktürk-1 ve Progress MS ----
+   GÖKTÜRK-1: Thales Alenia Space/CNES Proteus platformu, ana yüklenici Telespazio; 1060 kg; 4,2 × 2,5 × 1,6 m. Üçer panelli iki güneş kanadı
+   Dünya'ya bakmayan yüze sabittir. S bant için iki besleme boynuzu, X bant indirme için iki eksenli yalpa üstünde anten. HiRI teleskobu:
+   Korsch düzenli üç aynalı optik, 65 cm açıklık, zarf 1,59 × 0,98 × 2,24 m, açıklık kapağı var (eoPortal "Göktürk-1"). Proteus gövdesi ~1 m küp
+   çizilir; teleskop zarfı gövdenin altında, Dünya'ya bakar. Model önceden ortak 'ple' (Pléiades) modelini kullanıyordu. */
+function gok1(g){const B=1;bodyBox(g,B,B,B,['rad','rad','foilK','foilK','foilG','foilG'],0,.7,0);
+  {const f=face(g,'pz',B,B,B,0,.7,0);quilts(f,2,2,'foilG',.025,31);decal(f,'GÖKTÜRK-1',.7,.18,0,.3,.04);eqBox(f,-.2,-.15,.3,.22,.08,'white',{lab:1});umbil(f,.25,-.2,.08)}
+  {const f=face(g,'nz',B,B,B,0,.7,0);quilts(f,2,2,'foilG',.025,32);horn(f,.3,.25,.14);horn(f,-.3,.25,.14)}
+  for(const d of ['px','nx'])radiator(face(g,d,B,B,B,0,.7,0),0,0,.88,.88,3,4,.015);
+  mark(g,.4,1.05,.4,'Proteus platformu','Proteus platform','Thales Alenia Space ile CNES’in geliştirdiği gövde; uçuş bilgisayarı, güç ve yönelim donanımı burada.','Bus developed by Thales Alenia Space and CNES; holds the flight computer, power and attitude hardware.');
+  // HiRI zarfı: 0,98 (x) × 1,0 (y) kutu + 1,2 m güneşlik; toplam ~2,2 m
+  {tagBrk(part(g,cbox(.96,1,1.55,.05),'foilK',0,-.3,0),{t:'box',w:.96,h:1,d:1.55,mk:'foilK'});const f=face(g,'ny',.96,1,1.55,0,-.3,0);const T=grp(f,0,.2,0);
+   tagBrk(part(T,cyl(.37,.37,1.2,48,true),'foilK',0,0,.6,HP,0,0),{t:'cyl',r:.37,len:1.2,mk:'foilK'});part(T,cyl(.355,.355,1.2,48,true),'blk',0,0,.605,HP,0,0);for(const z of [.02,.6,1.18])part(T,tor(.375,.012,48,6),'alu',0,0,z);
+   part(T,paraboloid(.325,.06,48),'mirror',0,0,.05,HP,0,0);{const c=grp(T,0,.37,1.2,-.35,0,0);part(c,cyl(.38,.38,.03,40),'white',0,0,.37,0,0,0);part(c,cyl(.03,.03,.2,10),'ti',0,0,0,0,0,HP)}
+   mark(T,.3,.2,1,'HiRI teleskobu (65 cm açıklık)','HiRI telescope (65 cm aperture)','Korsch düzenli üç aynalı optik; aynalar silisyum karbürden. Önündeki kapak onu parçacıklardan korur.','Korsch-type three-mirror optics with silicon-carbide mirrors. The cover in front shields it from particles.')}
+  // X bant: iki eksenli yalpa üstünde anten, teleskop zarfının yan yüzünde
+  {const f=face(g,'px',.96,1,1.55,0,-.3,0),y=grp(f,.45,.3,0,0,0,0);part(y,cyl(.06,.07,.12,20),'alu',0,0,.06,HP,0,0);const u=grp(y,0,0,.14,.5,0,0);part(u,cbox(.1,.06,.08,.01),'dark',0,0,0);const h=grp(u,0,0,.05);part(h,cyl(.07,.035,.12,20,true),'gold',0,0,.06,HP,0,0);
+   mark(h,0,0,.12,'İki eksenli X bant anteni','Two-axis X-band antenna','Yer istasyonunu izleyerek görüntüleri indirir.','Tracks the ground station to send images down.')}
+  {const W=grp(g,0,1.22,0);W.userData.wing=true;for(const s of [-1,1]){for(let i=0;i<3;i++)solarPanel(W,.6,s*(.08+.2+i*.4),0,0,.38,1.55,.02);for(const k of [-.5,.5])rod(g,[s*.45,1.2,k],[s*.9,1.2,k],.012,'cfrp',6)}
+   mark(W,.9,.05,.4,'Güneş panelleri (üçer panelli iki kanat)','Solar arrays (two wings of three panels)','Dünya’ya bakmayan yüze sabitlenmiştir; dönmez.','Fixed to the face away from Earth; they do not turn.')}
+  for(const s of [-1,1])starTracker(g,.8,s*.3,.95,-.53,-1.1,s*.4);stMark(g,.3,.95,-.6);innards(g,B,B,B,1,{y:.7})}
+fleetAdd({gok1:['GÖKTÜRK-1','GÖKTÜRK-1',1.3,1060,g=>gok1(g)],prog:['Progress MS kargo aracı','Progress MS cargo ship',2.2,7100,(g,b,sd,nm,o)=>FLEET.soyuz[4](g,b,sd,nm,o,true)]});
+kitFor('opt','gok1');
+FLEET_N.unshift([/^GOKTURK[- ]?1/,'gok1'],[/^PROGRESS/,'prog']);
+// Yayımlanmış kütleler: gok1 1060, prog ~7280 kg. Hesap, yerine geçtikleri modelin (ple, soyuz) kütlesiyle kalır:
+Object.assign(KIND_M,{gok1:1000,prog:7100});
