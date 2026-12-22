@@ -45,19 +45,25 @@ void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec
 #include <logdepthbuf_vertex>
 }`;
 const TILE_FRAG=`#include <logdepthbuf_pars_fragment>
-uniform sampler2D tA,tB,tN,waterT;uniform vec4 xA,xB,xN,xG;uniform float mixK,hasNight,fA,fB,nx;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
+uniform sampler2D tA,tB,tN,waterT,tR;uniform vec4 xA,xB,xN,xG,xR;uniform float mixK,hasNight,fA,fB,nx;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
 ${EARTH_LIT}
-// f: 1 Sentinel-2, 2 Esri, −1 bekleyen karo. Sentinel-2 görüntüsü Blue Marble'dan koyu ve soluktur; parlaklığı ve doygunluğu ona yaklaştırılır
-vec3 fine(vec3 c,float f){if(f<0.)return pow(c,vec3(.88))*1.3; // ayrıntılı karo beklenirken NASA görüntüsü de aynı parlaklığa çekilir
-vec3 q=pow(c,vec3(.88))*vec3(1.85,1.72,1.6);if(f>1.5)return pow(c,vec3(.9))*1.3;return mix(c,max(mix(vec3(dot(q,vec3(.3,.59,.11))),q,1.18),0.),f);}
+/* f: 1 Sentinel-2, 2 Esri, 0 ve −1 NASA (−1: ayrıntılı karo bekleniyor). Uzaktan görünen her şey Blue Marble'dır (tek parça doku ve GIBS); Sentinel-2 ona uydurulur.
+   Aynı yerin iki görüntüsü 12 bölgede (çöl, orman, dağ, tarla, kıyı) karşılaştırılıp kanal başına güç yasası bulundu (beyaz beyaz kalsın diye üç kanalda aynı kazanç; tuz gölü morarmaz). Sentinel-2 parlak yerde Blue Marble'ın 1,5–2,4 katıdır,
+   koyu ormanda fazla mavi taşır. Eski ayar onu bir de 2–5 kat parlatıyordu: 250 km'nin altına inince yer birden turuncuya dönüyordu.
+   Açık deniz Sentinel-2'de koyu gri, Blue Marble'da batimetrili mavidir: suda (kıyı maskesi, koyu ve mavimsi piksel) yüklü en yakın NASA karosunun (500 m) rengi kalır, kıyı açığında dikiş olmaz.
+   30–90 km'den yakında ise Sentinel-2 denizi görünür: NASA görüntüsü orada bulanıktır, ekrandaki her şey zaten Sentinel-2'dir. */
+vec3 gRef;float wRef;
+vec3 fine(vec3 c,float f){if(f<.5)return c;if(f>1.5)return pow(c,vec3(.9))*1.3;
+return mix(.6*pow(c,vec3(.896,.896,1.12)),gRef,wRef*smoothstep(.07,.035,dot(c,vec3(.3,.59,.11)))*smoothstep(-.004,.004,c.b-c.g));} // koyu orman su sayılmasın: suda mavi yeşilden fazladır
 // Gece ışıkları 500 m/pikseldir: büyütülünce kare kare görünmesin diye kübik yumuşatılır
 vec3 soft(sampler2D t,vec2 u){vec2 z=vec2(textureSize(t,0)),p=u*z-.5,f=fract(p),o=1.-f;float m=1.-smoothstep(.4,.9,max(fwidth(p.x),fwidth(p.y)));vec3 c=texture2D(t,u).rgb;if(m<=0.)return c;p-=f;
 vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z,r=(p+1.5+e/h)/z;
 return mix(c,(textureLod(t,q,0.).rgb*g.x+textureLod(t,vec2(r.x,q.y),0.).rgb*h.x)*g.y+(textureLod(t,vec2(q.x,r.y),0.).rgb*g.x+textureLod(t,r,0.).rgb*h.x)*h.y,m);}
 void main(){
 #include <logdepthbuf_fragment>
+vec2 g=xG.xy+vUv*xG.zw;float w=texture2D(waterT,g).r;gRef=texture2D(tR,xR.xy+vUv*xR.zw).rgb;wRef=smoothstep(.35,.85,w)*smoothstep(.03,.09,distance(cameraPosition,vW));
 vec3 day=mix(fine(texture2D(tA,xA.xy+vUv*xA.zw).rgb,fA),fine(texture2D(tB,xB.xy+vUv*xB.zw).rgb,fB),mixK);
-gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,texture2D(waterT,xG.xy+vUv*xG.zw).r,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
+gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,w,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
 
@@ -75,7 +81,7 @@ function tileMesh(n){if(n.mesh)return n.mesh;const w=n.E-n.W,h=n.N-n.S,a=Math.ma
   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;I.push(k,k+a+1,k+1,k+1,k+a+1,k+a+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
   const e=G.earthMat.uniforms,v=()=>({value:new THREE.Vector4(0,0,1,1)}),gx=tileGlobal(n);
-  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
+  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
   n.mesh=new THREE.Mesh(g,m);n.mesh.frustumCulled=false;n.mesh.matrixAutoUpdate=false;n.mesh.matrix.makeTranslation(n.c.x*RE*KM,n.c.y*RE*KM,n.c.z*RE*KM);n.mesh.matrixWorldNeedsUpdate=true; // köşeler karo merkezine göredir: metre ölçeğinde titreme olmasın
   TL.grp.add(n.mesh);return n.mesh}
 // Karo uv'sinin tek parça dokudaki ve üst karodaki yeri: [x, y, genişlik, yükseklik]
@@ -149,6 +155,7 @@ function tilesFrame(now){
     else if(back||u.tB.value!==bt&&u.mixK.value>=1){const first=back||!u.tB.value,fine=b&&b.z>7?b.d.f:n.z>7?-1:0;u.fA.value=first?fine:u.fB.value;u.fB.value=fine;u.tA.value=first?bt:u.tB.value;u.xA.value.copy(u.xB.value);u.tB.value=bt;u.xB.value.set(...(b?tileIn(n,b):tileGlobal(n)));if(first)u.xA.value.copy(u.xB.value);n.from=n.src;n.src=b;n.t0=first?0:now}
     if(n.from)n.from.used=TL.frame;u.mixK.value=n.t0?smooth01((now-n.t0)/650):1;if(u.mixK.value>=1&&n.from!==n.src){n.from=n.src;u.tA.value=u.tB.value;u.fA.value=u.fB.value;u.xA.value.copy(u.xB.value)}
     if(b&&b.z>7)fineN|=b.d.f;
+    if(n.z>7){let r=null;for(let a=tileUp(n);a;a=tileUp(a))if(a.z<=7&&a.d?.st===2){r=a;a.used=TL.frame;break}u.tR.value=r?r.d.t:U.dayT.value;u.xR.value.set(...(r?tileIn(n,r):tileGlobal(n)))} // denizin rengi (bkz. fine)
     const q=tileBest(n,'n');u.tN.value=q?q.n.t:U.nightT.value;u.xN.value.set(...(q?tileIn(n,q):tileGlobal(n)));u.hasNight.value=q?1:U.hasNight.value}
   tileCredit(fineN);
   // görünen her yer netleşince, ekranın ortasındaki bir sonraki ayrıntı düzeyi önceden alınır: yaklaşınca beklenmez
