@@ -36,6 +36,7 @@ It runs entirely in the browser, with nothing to install and no account. Your pr
 ### 🌍 Orbit, as it is now
 - About 22,000 satellites, rocket bodies and pieces of debris at their computed positions
 - NASA cloud imagery from the last full day, 5,044 real stars, and the Moon and Sun in place
+- Twilight on the Earth, and an aurora that follows NOAA's live Kp index
 - Close approaches expected this week, playable in 3D
 - What is passing overhead, and what is about to re-enter
 
@@ -43,7 +44,8 @@ It runs entirely in the browser, with nothing to install and no account. Your pr
 <td width="50%" valign="top">
 
 ### 🛰️ Spacecraft up close
-- 223 satellite, station and rocket models in real size
+- 229 satellite, station and rocket models in real size
+- Your own satellite drawn from your design: arrays, antenna, tank and radiator sized from the budgets
 - Part names, and a look inside that changes with the mission
 - Side-by-side size comparison with a person for scale
 - The view from any satellite, and an eight-stop deep space tour
@@ -66,9 +68,10 @@ It runs entirely in the browser, with nothing to install and no account. Your pr
 ### 💰 Business and engineering
 - NPV, IRR, payback, three scenarios and a 1,500-trial Monte Carlo run
 - Tax, loans, satellite failures and spares, development years, and costs that grow with business
-- Funding rounds, market size and launch vehicle comparison
+- Funding rounds, the effect of a late launch, the exit split, market size and launch vehicle comparison
 - Link, power, propellant, mass, pointing, heat and radiation budgets
-- Coverage, ground contact, data storage, camera sharpness and cloud cover
+- Coverage, ground contact, antennas shared by the fleet, data storage, camera sharpness and cloud cover
+- Time and propellant to fill the orbital planes, and the size of a drag sail when there is no active de-orbit
 - A search for the best altitude, number of satellites and planes
 - Compliance and sustainability checklists, with options for Türkiye, the USA and France
 - PDF, PowerPoint and web reports, and an Excel file with live formulas
@@ -93,15 +96,15 @@ Click the search box and pick one of the **Highlights**, such as the ISS, Hubble
 <img src="docs/img/inspect.jpg" alt="TÜRKSAT 6A with labelled parts, and the same satellite with its interior visible" width="100%">
 
 <details>
-<summary><b>Model gallery: 30 of the 223 models</b></summary>
+<summary><b>Model gallery: 30 of the 229 models</b></summary>
 <br>
 
 <img src="docs/img/models.jpg" alt="Thirty spacecraft models, from Sputnik 1 and Apollo to the James Webb telescope and Starship" width="100%">
 
 | Group | Some of the models |
 |---|---|
-| Communications and navigation | Starlink, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT 3A, 4A and 6A, Inmarsat, GPS, GLONASS, Galileo, BeiDou, NavIC |
-| Earth observation | Landsat, GÖKTÜRK-2, İMECE, ICEYE, NISAR, Sentinel-1, GOES, Meteosat, SWOT, ICESat-2, GRACE-FO, MetOp, Envisat |
+| Communications and navigation | Starlink V1.0, V1.5, V2 Mini and Direct to Cell, Kuiper, OneWeb, Iridium, Globalstar, O3b, TÜRKSAT 3A, 4A, 5A and 6A, Inmarsat, GPS, GLONASS, Galileo, BeiDou, NavIC |
+| Earth observation | Landsat, Sentinel-2, GÖKTÜRK-2, İMECE, ICEYE, NISAR, Sentinel-1, GOES, Meteosat, SWOT, ICESat-2, GRACE-FO, MetOp, Envisat |
 | Astronomy and science | Hubble class, James Webb, Chandra, Gaia, Euclid, Kepler, TESS, Planck, SDO, SOHO, Fermi |
 | Small satellites and servicing | Dove, Lemur-2, HawkEye 360, GHGSat, LightSail, BİLSAT-1, İTÜpSAT1, MEV, ADRAS-J |
 | Stations and crew vehicles | ISS, Tiangong, Mir, Skylab, Salyut, Soyuz, Shenzhou, Crew Dragon, Starliner, Orion, Space Shuttle, Buran, Starship |
@@ -414,7 +417,7 @@ The [technical notes](docs/TECHNICAL.md) cover the formulas, the scoring rules, 
 | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Earth imagery and clouds |
 | [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017) | Closer ground imagery, 10 m per pixel |
 | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics, GIS User Community) | Building-level imagery. On by default only on localhost; a published site needs an ArcGIS key in `js/globe/tiles.js` |
-| [NOAA SWPC](https://www.swpc.noaa.gov) | Solar activity |
+| [NOAA SWPC](https://www.swpc.noaa.gov) | Solar activity, and the Kp index for the aurora on the globe |
 | [NASA POWER](https://power.larc.nasa.gov/) | Monthly cloud cover, 2001–2025 |
 | [J. McDowell, GCAT](https://www.planet4589.org/space/stats/acdec.html) | Counts of abandoned bodies and parts |
 | [Frankfurter](https://frankfurter.dev), [ExchangeRate-API](https://www.exchangerate-api.com) | Exchange rates |
@@ -445,7 +448,7 @@ The DOI [10.5281/zenodo.25447274](https://doi.org/10.5281/zenodo.25447274) alway
 }
 ```
 
-A 50-page paper explains every function, formula and test of the tool: [Low Earth Orbit İ.M.T.: an open-source tool that links business feasibility with orbital debris risk](https://doi.org/10.5281/zenodo.25448375) (preprint, not peer reviewed). Cite it when you refer to the methods or the validation results.
+A 50-page paper explains every function, formula and test of the tool: [Low Earth Orbit İ.M.T.: an open-source tool that links business feasibility with orbital debris risk](https://doi.org/10.5281/zenodo.25448375) (preprint, not peer reviewed). Cite it when you refer to the methods or the validation results. The paper describes version 3.0.0; the [technical notes](docs/TECHNICAL.md#changes-since-the-paper) list which numbers can differ in later versions, and why.
 
 ```bibtex
 @misc{duzgun_leo_imt_paper_2026,

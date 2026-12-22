@@ -14,12 +14,14 @@ These notes are for developers and technical reviewers. To install or use the si
 |---|---|
 | Find your way around the code | [Architecture](#architecture), [File guide](#file-guide) |
 | Check the numbers | [Calculation model](#calculation-model), [Scores](#scores), [Collisions](#collisions), [Cascade model](#cascade-model) |
+| Compare the site with the paper | [Changes since the paper](#changes-since-the-paper) |
 | Know where the data comes from | [Tracking data](#tracking-data), [Globe and imagery](#globe-and-imagery) |
 | Run, change or publish the site | [Development](#development), [Publishing and security](#publishing-and-security) |
 
 <details>
 <summary><b>Full contents</b></summary>
 
+- [Changes since the paper](#changes-since-the-paper)
 - [Architecture](#architecture)
   - [File guide](#file-guide)
 - [Tracking data](#tracking-data)
@@ -30,6 +32,11 @@ These notes are for developers and technical reviewers. To install or use the si
   - [Coverage and ground contact](#coverage-and-ground-contact)
   - [Link, power and propellant](#link-power-and-propellant)
   - [Mass, pointing, heat and data delay](#mass-pointing-heat-and-data-delay)
+  - [Data, radiation, camera and clouds](#data-radiation-camera-and-clouds)
+  - [Station sharing, plane spreading and drag sail](#station-sharing-plane-spreading-and-drag-sail)
+  - [Falling debris and launch carbon](#falling-debris-and-launch-carbon)
+  - [Search for the best designs](#search-for-the-best-designs)
+  - [Files for other programs](#files-for-other-programs)
 - [Scores](#scores)
 - [Collisions](#collisions)
   - [Statistics](#statistics)
@@ -58,6 +65,22 @@ These notes are for developers and technical reviewers. To install or use the si
 
 </details>
 
+## Changes since the paper
+
+The [paper](https://doi.org/10.5281/zenodo.25448375) describes version 3.0.0. This section lists what can make a number on the site differ from a number in the paper, and why. The [release notes](../CHANGELOG.md) list every change.
+
+**One scoring rule is new.** The [engineering limit](#scores) caps the overall score at 49 when a design does not work physically, and at 34 when it fails in two or more ways. It came in 4.0.0. With the new options left off, the finance, compliance, sustainability and risk resilience scores give the same values as in 3.0.0 for the same inputs and tracking data. None of the nine ready-made business models reaches the limit.
+
+**Tracking data changes with the date.** Object density and the cascade model use the tracking data of the day, as in 3.0.0, so the risk resilience score moves a little with each refresh. With fewer than 3,000 objects loaded, a built-in sample takes over. In 4.0.0 this sample was moved to the lower Starlink shells of December 2026 (about 470 km instead of 550 km). Without tracking data, the default project now scores 61.1 instead of 60.6, and the nine business models move by up to 0.9 points. Only risk resilience changes.
+
+**The wait until an image reaches the ground is longer.** In 3.0.0 the imaging card took half the average time between station passes. It now uses the simulated gaps between contacts, the same as the [data delay card](#mass-pointing-heat-and-data-delay), because passes come in clusters. For the default project the wait goes from 0.86 hours to 2.0 hours. No score uses it.
+
+**Everything else is off until you turn it on.** The options added in 4.0.0 and since (tax, loan, development years, satellite count, failures and spares, cost that grows, customer acquisition, correlated Monte Carlo trials, crossing time, plane spreading and the others in this document) start switched off or empty. A project from 3.0.0, or a share link made with it, gives the same results apart from the points above. Some options change the scores once you turn them on: the cash flow options through the finance score, and the crossing time and plane spreading through the power and propellant budgets, which the engineering limit checks.
+
+**The globe changes no numbers.** Models, twilight, the aurora and the other pictures only read the results. See [Spacecraft models](#spacecraft-models) for the masses used in the collision tools.
+
+To check these statements, the nine business models and the default project were computed with the code of version 3.0.0 and of today, both without tracking data.
+
 ## Architecture
 
 The site is plain JavaScript, HTML and CSS. There is no framework and no server code: every calculation runs in the visitor's browser.
@@ -84,6 +107,7 @@ flowchart TB
   TLE --> W --> G
   TLE --> C
   NOAA --> C
+  NOAA -. Kp index .-> G
   S --> C --> UI
   C --> G
   C --> R
@@ -130,8 +154,8 @@ flowchart TB
 | `util.js` | DOM helpers, language, number and currency formatting |
 | `state.js` | Default project, merging, localStorage |
 | `calc.js` | Orbit, cash flow, scores, engineering budgets, Monte Carlo, schedule |
-| `plus.js` | Crossing time, command link, data storage, radiation dose, camera, clouds, falling debris, launch carbon, disposal rules, orbit and calendar files |
-| `biz.js` | Customers and market, funding rounds, imaging plan |
+| `plus.js` | Crossing time, command link, data storage, plane spreading, drag sail, station sharing, radiation dose, camera, clouds, falling debris, launch carbon, disposal rules, orbit and calendar files |
+| `biz.js` | Customers and market, funding rounds, late launch, exit value, imaging plan |
 | `spaceweather.js` | NOAA F10.7 solar flux: monthly measurements since 2007, cycle forecast, lifetime scaling |
 | `storm.js` | Density rise, altitude loss and position drift in a solar storm |
 | `share.js` | Share links and cleaning of imported projects |
@@ -179,8 +203,8 @@ flowchart TB
 |---|---|
 | `globe.js` | Three.js globe: SGP4 worker, layers, search, follow, time speed |
 | `links.js` | Links between your satellites and the data path to the ground |
-| `tiles.js` | Earth up close: ground imagery and night lights |
-| `space.js` | Stars, Milky Way, Sun, Moon, clouds, aurora, borders, constellations |
+| `tiles.js` | Earth up close: ground imagery, night lights and twilight (`earthLit()`) |
+| `space.js` | Stars, Milky Way, Sun, Moon, clouds, aurora with the live Kp index, borders, constellations |
 | `touch.js` | Phone, tablet and keyboard control |
 | `eye.js` | View from a satellite, ground lock, footprint map, horizon circle |
 | `near.js` | Turns nearby dots into models as you approach |
@@ -190,7 +214,7 @@ flowchart TB
 | `materials.js` | Model textures, materials, shadow fix |
 | `parts.js` | Part library: panels, antennas, thrusters, insulation, interior hardware |
 | `inside.js` | 24 mission-specific interiors, from amplifier tubes to experiment racks |
-| `models.js` | 18 generic models and the choice of model |
+| `models.js` | 18 generic models, the choice of model, and your own satellite sized from the design (`ourDims()`) |
 | `fleet.js` | 26 real types: Starlink V2, geostationary, GLONASS, Landsat, Soyuz, Falcon 9… plus name matching and highlights |
 | `fleet2.js` | 25 real types: Kuiper, ICEYE, Dove, O3b, NISAR, Fermi, Tianzhou… |
 | `fleet3.js` | 17 real types: TÜRKSAT 6A, GÖKTÜRK-2, İMECE, GPS, Galileo, BeiDou… |
@@ -198,6 +222,7 @@ flowchart TB
 | `fleet5.js` | 37 real types: Sentinel-1, WorldView, MetOp, Envisat, NavIC, LightSail… |
 | `fleet6.js` | 34 real types: Voyager, Cassini, Juno, Gaia, Vostok, Apollo, Skylab, Saturn V… |
 | `fleet7.js` | 51 real types: TÜRKSAT 3A and 4A, TESS, SDO, Europa Clipper, Buran, Starship… |
+| `fleet8.js` | 6 real types: Starlink V1.0, V1.5 and Direct to Cell, TÜRKSAT 5A, Sentinel-2, Landsat 8/9; the masses the collision tools use for them |
 | `conj.js` | Encounter statistics and the 3D collision |
 | `breakup.js` | NASA Standard Breakup Model and fragment lifetime |
 | `fx.js` | Moment of impact: advancing fracture, sparks, foil, plasma |
@@ -345,7 +370,7 @@ Figures are yearly, over a horizon of 3 to 15 years.
 | Cost | Operations + insurance, flat unless you enter a yearly increase |
 | Yearly price change (optional) | Multiplies revenue on top of growth |
 | Tax (optional) | On revenue − cost − depreciation − interest. The investment is written off evenly over the design life, and losses carry forward |
-| Loan (optional) | Covers part of the investment; equal yearly payments. NPV and IRR are then on the owners' money |
+| Loan (optional) | Covers part of the investment and is drawn with it. Equal yearly payments over the term, $`L\,i/(1-(1+i)^{-n})`$; interest is on the remaining balance. NPV and IRR are then on the owners' money. The yearly cash tables on the site, in the reports and in the CSV show the loan received in its own column, so each row adds up to its net. The Excel file has Investment and Loan received columns at the end |
 | Altitude and cost (optional) | Launch cost is divided by the relative lift capacity, $`1-0.00025\,(h-500)`$, and revenue moves by the percentage you enter per 100 km |
 | Replacement (optional) | Launch + half the development cost each time the design life ends |
 | Development years (optional) | Development and ground segment are spread evenly over 1 to 6 years, the last one being year 0. NPV is then discounted to the first year of spending |
@@ -364,15 +389,15 @@ Figures are yearly, over a horizon of 3 to 15 years.
 | Base | × 1 | × 1 | as entered |
 | Optimistic | × 1.20 | × 0.95 | +5 points |
 
-All optional items start switched off, so older projects and share links give the same result as before. The Excel file repeats this table with cell formulas; a test recalculates them and compares the results with the site.
+Replacement is on by default, as in 3.0.0. All other optional items start switched off, so older projects and share links give the same result as before. The code is `cash()` in `js/core/calc.js`. The Excel file repeats this table with cell formulas; a test recalculates them and compares the results with the site.
 
 The **sensitivity chart** moves one input at a time: revenue, investment and operating cost by ±20%, and growth by ±5 points. Each label names the adverse change first (for investment, +20%), in the same order as the two numbers beside the bar.
 
 The **market card** can fill in the revenue boxes: each source is reachable customers × share won × yearly price. The **funding card** works month by month. Development is spread over the time before launch, 40% of the launch price falls 12 months before launch and 60% in the launch month, and the ground segment over the last 12 months. Revenue starts after three months of commissioning.
 
-**Late launch.** The funding card repeats this month by month for a launch 6, 12 and 24 months later. Development, the ground segment and the first launch payment stay on their planned dates. The last launch payment, yearly costs and revenue move with the launch. Until then a share of the average monthly development spending goes on; you choose it, and it starts at 100%. The rounds keep their dates.
+**Late launch.** The funding card repeats this month by month for a launch 6, 12 and 24 months later. Development, the ground segment and the first launch payment stay on their planned dates. The last launch payment, yearly costs and revenue move with the launch. Until then a share of the average monthly development spending goes on; you choose it, and it starts at 100%. A loan does not cover this extra spending. The rounds keep their dates. The table shows the funding need and the month the money runs out; it does not change the yearly cash flow or the scores. The code is `fundFlows()` and `fundCalc()` in `js/core/biz.js`, called with a delay of 0, 6, 12 and 24 months.
 
-**Exit value.** By default everyone is paid by ownership. With the 1× non-participating preference on, each investor takes the larger of the money put in and the value of its shares. Rounds with the lowest price per share convert first. If the exit value does not cover the preferences, it is split in proportion to the amounts invested.
+**Exit value.** The exit value is the last year's revenue × the multiple you enter (4 by default). By default everyone is paid by ownership. With the 1× non-participating preference on (off by default), each investor takes the larger of the money put in and the value of its shares. Rounds with the lowest price per share convert first. If the exit value does not cover the preferences, it is split in proportion to the amounts invested. The code is `exitSplit()` in `js/core/biz.js`. It does not affect the scores.
 
 ### Monte Carlo
 
@@ -441,10 +466,10 @@ These four cards raise a warning when the design does not add up. Only the mass 
 
 | Card | Method |
 |---|---|
-| **Mass** | Power, propellant, pointing and link terminals are calculated. The rest are typical shares of the satellite mass: payload 25% (or your own value), structure 20%, cabling 5%, computer 4%, thermal 3%, radio 3%. A 10% margin is added |
-| **Pointing** | Four disturbing torques (gravity gradient, sunlight, air, magnetic field) and the time for a 30° turn give the size of four reaction wheels and the magnetic rods. The body is a cube. Component masses come from rough power laws |
+| **Mass** | Power, propellant, pointing and link terminals are calculated. Power is battery + array + 0.02 kg per watt; propulsion hardware is 3% of the satellite mass + 12% of the propellant; the radiator adds 3.3 kg/m² to the thermal share. The rest are typical shares of the satellite mass: payload 25% (or your own value), structure 20%, cabling 5%, computer 4%, thermal 3%, radio 3%. A 10% margin is added to everything except the propellant |
+| **Pointing** | Four disturbing torques (gravity gradient, sunlight, air, magnetic field) and the time for a 30° turn give the size of four reaction wheels and the magnetic rods. The body is a cube with an edge of 0.22 × mass^⅓ metres (`sizeOf()` in `js/globe/conj.js`), the same size the 3D model uses. Component masses come from rough power laws |
 | **Heat** | The body is insulated and heat leaves through a radiator. Its area holds 35 °C in the hottest case; the temperature after the longest eclipse follows from the same area at 70% power, and a heater keeps 0 °C |
-| **Data delay** | Without links, the average wait until the next station contact, from the gaps in a 14-day simulation (sum of squared gaps ÷ twice the total time). With links between satellites, data is passed from neighbour to neighbour to one that sees a station: 5 ms per relay, 8 kg and 40 W per terminal. Neighbours must see each other above 80 km |
+| **Data delay** | Without links, the average wait from a random moment until the next station contact. One satellite on the circular orbit with J2 drift is followed for 14 days in 30-second steps over the selected stations; the wait is the sum of squared gaps ÷ twice the total time. Three days would make the result depend on the start time by up to 30%; 14 days bring this below 3%. The imaging card uses the same wait (`waitAvg()` in `js/core/calc.js`). With links between satellites, data is passed from neighbour to neighbour to one that sees a station: 5 ms per relay, 8 kg and 40 W per terminal. Neighbours must see each other above 80 km |
 
 ### Data, radiation, camera and clouds
 
@@ -459,13 +484,13 @@ These cards do not change the scores. Data storage and the camera appear after y
 
 ### Station sharing, plane spreading and drag sail
 
-These cards do not change the scores by themselves. The Δv of plane spreading goes into the propellant budget and appears only after you enter a release altitude.
+These cards do not change the scores by themselves. The Δv of plane spreading goes into the propellant budget and appears only after you enter a release altitude, so it can bring a design under the [engineering limit](#scores). The code is `shareSim()`, `phaseCalc()` and `sailCalc()` in `js/core/plus.js`.
 
 | Card | Method |
 |---|---|
-| **Station sharing** | One antenna talks to one satellite at a time. The fleet (up to 600 satellites; larger fleets are sampled) is propagated for 1 to 3 days in 30 or 60 second steps. At each step the antennas are handed out, starting with the station that sees the fewest satellites. The share is served time ÷ time in view of any station. "Needed" is the smallest tried number of antennas that serves 99%. Shown for two satellites or more |
-| **Plane spreading** | All satellites are released into one plane and drift at the difference between the J2 nodal rates of the release and working altitudes. Each plane is raised by a Hohmann transfer when it reaches its place: time to the last plane = (planes − 1) × spacing ÷ drift rate. Station keeping while waiting uses the same rule as the working orbit. Circular orbits only |
-| **Drag sail** | Lifetime is inversely proportional to area ÷ mass, starting from the typical satellite of the lifetime table (0.013 m²/kg). A tumbling flat sheet has half its area as average cross-section: sail area = 2 × 0.013 × mass × (lifetime ÷ target − 1). Shown when there is no active de-orbit and the natural lifetime is above 5 years |
+| **Station sharing** | One antenna talks to one satellite at a time. The fleet (up to 600 satellites; larger fleets are sampled) is propagated for 1 to 3 days in 30 or 60 second steps. At each step the antennas are handed out, starting with the station that sees the fewest satellites. The share is served time ÷ time in view of any station. "Needed" is the smallest tried number of antennas (1, 2, 3, 4, 6, 8, 12 and so on up to 128, plus the number you entered, 1 by default) that serves 99%. Shown for two satellites or more |
+| **Plane spreading** | All satellites are released into one plane and drift at the difference between the J2 nodal rates of the release and working altitudes. Each plane is raised by a Hohmann transfer when it reaches its place: time to the last plane = (planes − 1) × spacing ÷ drift rate. The spacing is 360° ÷ planes, or 180° ÷ planes between 80° and 100° inclination, where planes are spread over half a circle. Station keeping while waiting uses the same rule as the working orbit. The card warns if the last plane is not filled within the design life. Off until you enter a release altitude; circular orbits only |
+| **Drag sail** | Lifetime is inversely proportional to area ÷ mass, starting from the typical satellite of the lifetime table (0.013 m²/kg). A tumbling flat sheet has half its area as average cross-section: sail area = 2 × 0.013 × mass × (lifetime ÷ target − 1), for targets of 25, 5 and 1 years that are shorter than the lifetime. Shown when there is no active de-orbit and the natural lifetime is above 5 years. The sail does not enter the mass budget or the scores |
 
 ### Falling debris and launch carbon
 
@@ -491,7 +516,7 @@ The search tries about eight altitudes in the range recommended for the business
 \text{Overall}=0.40\,\text{Finance}+0.25\,\text{Compliance}+0.20\,\text{Sustainability}+0.15\,\text{Risk resilience}
 ```
 
-**Engineering limit.** The overall score cannot pass 49 if one of these is true, or 34 if two or more are: the link margin is negative, propellant takes more than half of the satellite mass, or the subsystems need more than 110% of it. The link counts only when a band is chosen. The four part scores stay as they are, and the site also shows the total without the limit. None of the nine ready-made business models reaches this limit.
+**Engineering limit.** The overall score cannot pass 49 if one of these is true, or 34 if two or more are: the link margin is negative, propellant takes more than half of the satellite mass, or the subsystems need more than 110% of it. The link counts only when a band is chosen. The four part scores stay as they are, and the site also shows the total without the limit. None of the nine ready-made business models reaches this limit. The check uses the same link, power, propellant and mass budgets as the Engineering step, without the heat simulation and the contact time. The rule came in 4.0.0 and is the only change to the scores since the paper. The code is `engGate()` in `js/core/calc.js`; the score without the limit is kept as `R.raw`.
 
 The verdict changes at 80, 65, 50 and 35 points.
 
@@ -785,6 +810,8 @@ From far away the Earth is a single texture of about 10 km per pixel. Below 9,00
 
 **At night** only city lights show from far away. As you zoom in, the archive image brightens so that you can still find a place.
 
+**Twilight.** The light follows the height of the Sun above the horizon at each point. Day and night blend between about −7° and +10°. City lights come on as the Sun sinks from +2° to −12°, through civil and nautical twilight. Below about 19° the day side turns red-orange towards the terminator, and the haze at the edge of the Earth turns orange in that band. The blue light of the sky fades out at −18°, the end of astronomical twilight. On the night side a faint green line of airglow is drawn at about 95 km, the height of the oxygen emission at 557.7 nm. The same shader, `earthLit()` in `js/globe/tiles.js`, lights the single texture and the tiles, so the seam does not show. Twilight is drawn only; no calculation uses it.
+
 **From a satellite.** In the satellite's view you can lock on to a point on the ground. The camera keeps it in the centre until it drops below the horizon. None of these images are live: they are cloud-free composites or archive pictures.
 
 ### Clouds and stars
@@ -792,18 +819,37 @@ From far away the Earth is a single texture of about 10 km per pixel. Below 9,00
 - **Clouds** come from the last full day of NASA's NOAA-20 satellite. Bright, colourless pixels count as cloud, and a comparison with the cloud-free map removes snow and desert. The date is in the layer menu. There is no image during polar night, so no clouds are drawn there, and without a connection the layer stays empty. The fine texture seen very close is illustrative, and clouds fade as you descend.
 - **Stars** take their position, brightness and colour from the Hipparcos catalogue: 5,044 of them.
 - **The Sun and Moon** are in their true direction. The Moon also has its true distance, size and phase.
-- The Milky Way texture and the shape of the aurora are illustrative.
+- **The aurora** follows NOAA's planetary Kp index, a 3-hour value for the last 7 days. It is fetched when the page is idle and again every 3 hours. If the globe clock lies within 6 hours of the start of a published value, that value places the oval: its centre moves about 2.35° of magnetic latitude towards the equator for each step of Kp, from 67° at Kp 3, and it widens and brightens. The layer list shows the Kp in use. Offline, or at other times, the oval stays at a representative position (about Kp 3). The solar storm card overrides both with Kp 5 to 9 for G1 to G5. The code is `kpLoad()` and `aurora()` in `js/globe/space.js`. The shape and colours are illustrative, and no calculation uses the aurora.
+- The Milky Way texture is illustrative.
 
 ### Spacecraft models
 
 <img src="img/inspect.jpg" alt="TÜRKSAT 6A with labelled parts, and the same satellite with its interior visible" width="100%">
 
-There are 223 models: 18 generic and 205 real types. They are built in code from a part library, and their textures (foil, solar cells, radiators, paint) are drawn on a canvas, so no model files are downloaded. Sizes are close to the published figures; surface detail is illustrative.
+There are 229 models: 18 generic and 211 real types. They are built in code from a part library, and their textures (foil, solar cells, radiators, paint) are drawn on a canvas, so no model files are downloaded. Sizes are close to the published figures; surface detail is illustrative.
 
 - **Choosing a model.** A real object gets its model from its name. An unknown name becomes a small satellite or a CubeSat. Your own satellite is chosen by mission type, and its propulsion and dark coating follow your design. Spacecraft that are no longer in orbit or not in the public data, such as Sputnik 1, Apollo, Voyager and Mir, can be opened from the list in the inspection view.
 - **Approaching on the globe.** Within about 700 km, the nearest five dots turn into models. They are drawn larger so you can see them, and shrink to true size over the last 100 metres or so. With the pointer on a satellite, the camera locks on until you zoom well out. Above 60× time speed, nearby models are hidden.
 - **Inspecting.** **Part names** explains each part. **Show inside** opens the body, with hardware to suit the mission: amplifier tubes for communications, atomic clocks for navigation, capacitors for radar. **Photo** saves a PNG. Solar panels follow the Sun.
 - **Highlights.** Clicking the empty search box lists well-known objects such as the ISS, TÜRKSAT 6A, GÖKTÜRK-1, İMECE, Hubble and GPS.
+- **Starlink.** Catalogue names STARLINK-1000 to 2999 get the V1.0 model, STARLINK-3000 to 9999 the V1.5 model, and names from STARLINK-10000 to 19999 marked DTC the Direct to Cell model, about 3,700 objects in all. Names from STARLINK-30000 get the V2 Mini model.
+
+**Your own satellite.** Its close-up model follows the design. `ourDims()` in `js/globe/models.js` reads the results of the Engineering step and the parts are sized from them. Nothing is calculated again, and no result changes.
+
+| Part | Size taken from |
+|---|---|
+| Body | A cube with an edge of 0.22 × mass^⅓ metres, as in the pointing card |
+| Solar arrays | The array area of the power budget, shared between the wings. Each wing keeps its panel shape and gets up to 6 panels (1 to 4 per side on a CubeSat) |
+| Downlink antenna | The transmit gain you enter: $`G = 0.55\,(\pi D/\lambda)^2`$, so $`D = (\lambda/\pi)\sqrt{G/0.55}`$, with λ from the frequency of the chosen band. Below 12 cm a horn is drawn instead of a dish |
+| Propellant tank | Propellant mass ÷ density: 1,010 kg/m³ for hydrazine, 1,470 for green propellant (AF-M315E), 1,600 for xenon at 150 bar. The tank drawing is scaled by the cube root of the volume, between 0.15 and 1.9 times its normal size, so its size is approximate |
+| Radiator | The area of the heat card, at most the whole body surface |
+| Telescope | The diameter you enter in the camera card, or else the smallest diameter at which diffraction does not blur the ground pixel. Only when focal length and pixel size are entered |
+| Drag sail | Only without propulsion: the 5-year size from the drag sail card, or the 25-year size if the lifetime is shorter than that. **Open the sail** shows it deployed |
+| Interior | The mission's hardware; radar hardware for Earth observation without daylight imaging |
+
+Part labels show these numbers. The close-up view also warns when the design would be hard to build: arrays larger than 12 body faces, a radiator larger than the body, a tank over a quarter of the body volume, a dish wider than 1.2 times the body, or a telescope wider than 0.9 times the body (`ourWarn()`). The warnings are not part of the score.
+
+**Masses.** Each real type has a published mass. The collision tools use `massOf()` in `js/globe/conj.js` for the energy of an impact and the number of fragments; no score uses it. Six types were added after 4.0.0: Starlink V1.0 (260 kg), V1.5 (303 kg) and Direct to Cell (about 800 kg, an estimate), TÜRKSAT 5A (3,500 kg), Sentinel-2 (1,140 kg) and Landsat 8/9 (2,700 kg). For these, `massOf()` still uses the masses of the models the objects had before: 500 kg for the three Starlink types (the mass of a generic active satellite), 4,500 kg for TÜRKSAT 5A and 2,000 kg for Sentinel-2 and Landsat. The new values wait for the maintainer's approval (`js/globe/fleet8.js`). For the same reason the catalogue's H3 upper stages are not yet matched to the H-IIA stage model, which would raise their mass from 1,500 to 3,100 kg.
 
 ## Report centre
 

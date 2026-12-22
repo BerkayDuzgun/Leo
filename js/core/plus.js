@@ -19,6 +19,17 @@ const UPF={L:1.64,S:2.07,C:6.2,X:7.2,Ku:14.25,Ka:29}; // GHz, her bandın yerden
 function upCalc(st,R,E){const b=st.reg.band;if(!b||!UPF[b]||!E.link)return null;const e=st.eng,f=UPF[b],fspl=92.45+20*Math.log10(E.link.d)+20*Math.log10(f),k=Math.max(.01,nz(e.urate)),cn0=nz(e.geirp)-fspl-ATM[b]-1+nz(e.sgt)+228.6,ebn0=cn0-10*Math.log10(k*1e3);
   return {f,fspl,cn0,ebn0,margin:ebn0-4.5,rate:k,max:Math.pow(10,(cn0-7.5)/10)/1e3}}
 
+/* ---------- en yüksek hızın bant sınırı (yalnızca gösterim) ----------
+   Güç bütçesi bant genişliğini bilmez: güçlü bir bağlantıda 3 dB marjla bulunan hız, bir uyduya ayrılabilen frekans genişliğini aşar.
+   Gösterilen: güçle bulunan hız ile (tipik bant genişliği × hertz başına en çok 4 bit, DVB-S2X'in üst ucu) arasından küçük olanı.
+   Skor, günlük veri ve veri bütçesi bunu kullanmaz; girilen veri hızıyla hesaplanır. */
+const BWD={L:1,S:5,C:100,X:375,Ku:500,Ka:1500},BWU={L:.5,S:1,C:5,X:5,Ku:10,Ka:20},SPE=4; // MHz: indirme ve komut için tipik genişlik
+/* ---------- itkisiz uydunun görev sonunda kalan ömrü (yalnızca gösterim) ----------
+   R.sus.end (skor ve kurallar) uydunun görev bittiğinde hâlâ görev yörüngesinde olduğunu varsayar. İtki yoksa uydu görev boyunca alçalır:
+   fırlatmadan başlayan doğal ömürden görev süresi düşülür (ay ay akıda o.decay de fırlatma ayından başlar). */
+const susLeft=R=>R.sus.hasProp||R.sus.act?null:R.o.decay-R.life; // yıl; ≤ 0: görev bitmeden atmosfere girer
+const rateCap=(v,b,up)=>{const B=(up?BWU:BWD)[b],c=B?B*SPE*(up?1e3:1):Infinity;return {v:Math.min(v,c),c,B,lim:v>c}}; // v: Mbps (indirme) ya da kbps (komut, up)
+
 /* ---------- veri üretimi ve depolama ---------- */
 function dataCalc(st,R,E){const e=st.eng,r=nz(e.drate);if(!(r>0))return null;const made=r*clamp(nz(e.duty),0,R.o.period)*R.o.revs*60/8/1000,down=E.link?E.link.gb:0,need=made*Math.max(nz(E.gap),R.o.period)/1440,store=Math.max(0,nz(e.store));
   return {made,down,need,store,fill:made>down&&store?store/(made-down):null,duty:made>0?clamp(down/made,0,1):1}}

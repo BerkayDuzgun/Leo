@@ -14,6 +14,10 @@ function Tx(s,...v){
 const L=(tr,en)=>S.lang==='tr'?tr:S.lang==='en'?en:trd(en);
 const lcN=s=>S.lang==='de'?s:String(s).toLocaleLowerCase(nLoc()); // cümle içinde küçük harf; Almancada adlar büyük kalır
 const pcW=n=>({tr:'%'+n,en:n+'%',pt:n+'%'})[S.lang]??n+'\u00a0%'; // yüzde işaretinin yeri dile göre değişir
+// Türkçede sayıdan sonra iyelik eki, okunuşun son sözcüğüne göre: ekI('%81') → %81’i, ekI('%6') → %6’sı; de=true ile bulunma eki de: %12’sinde
+const ekI=(s,de)=>{s=String(s);const d=(s.includes(',')?s.split(',').pop():s).replace(/\D/g,''),z=d.length-d.replace(/0+$/,'').length,c=+d[d.length-1-z]||0,
+  e=!/[1-9]/.test(d)?'ı':z===0?['ı','i','si','ü','ü','i','sı','si','i','u'][c]:z===1?['','u','si','u','ı','si','ı','i','i','ı'][c]:z===2?'ü':z<6?'i':z<9?'u':'ı';
+  return s+'’'+e+(de?(/[ıu]$/.test(e)?'nda':'nde'):'')};
 // Dil seçimi projeden ayrı saklanır: yenileme, yeni proje ya da paylaşılan bağlantı onu değiştirmez
 const LANGKEY='leo-lang';
 // ?lang=tr gibi bir bağlantı dili seçer ve seçim saklanır

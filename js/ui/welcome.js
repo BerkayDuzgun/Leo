@@ -45,7 +45,7 @@ function tourStep(i){
   $('#tourPop')?.remove();$('#tourHole')?.remove();const T=TOUR();tourI=i;if(i<0||i>=T.length){tourI=-1;tabView('auto');$('#btnHelp')?.focus({preventScroll:true});return}
   const [sel,h,t]=T[i],el=$(sel);if(!el)return tourStep(i+1);if(sel==='.scorebar .wrap')scrollTo({top:0});else el.scrollIntoView({block:!i?'nearest':el.offsetHeight>innerHeight*.5?'start':'center'});
   requestAnimationFrame(()=>{if(tourI!==i)return;const o=document.createElement('div'),p=document.createElement('div');
-    o.id='tourHole';p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-label',h);p.setAttribute('aria-describedby','tourTx');
+    o.id='tourHole';o.setAttribute('aria-hidden','true');p.id='tourPop';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label',L(`Tanıtım, adım ${i+1} / ${T.length}: ${h}`,Tx`Tour, step ${i+1} of ${T.length}: ${h}`));p.setAttribute('aria-describedby','tourTx');
     p.innerHTML=`<small>${i+1} / ${T.length}</small><b>${h}</b><p id="tourTx">${t}</p><div class="row"><button class="btn sm" data-w="end">${L('Bitir','Finish')}</button>${i<T.length-1?`<button class="btn sm pri" data-w="next">${L('Sonraki','Next')}</button>`:''}</div>`;document.body.append(o,p);
     tourPlace(el,sel);(p.querySelector('.pri')||p.querySelector('button')).focus({preventScroll:true});cancelAnimationFrame(tourRaf);const tick=()=>{if(tourI!==i||!o.isConnected)return;tourPlace(el,sel);tourRaf=requestAnimationFrame(tick)};tourRaf=requestAnimationFrame(tick)})}
 /* Çerçeve ve kutu her karede hedefin gerçek yerine konur: sayfa kayınca, yazı tipi geç yüklenip düzen değişince ya da skor şeridi büyüyünce kaymaz.

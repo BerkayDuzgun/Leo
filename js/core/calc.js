@@ -243,10 +243,10 @@ function engBase(st,R,E,F,quick){
   const P=Math.max(1,nz(e.power)),eta=clamp(nz(st.sus.solar),5,45)/100,Te=E.sun?E.sun.eclMin:o.eclMin,Td=o.period-Te,psa=P*(Te/.6+Td/.8)/Td,area=psa/(1361*eta*.85*Math.pow(.975,R.life)),batt=P*Te/60/(.3*.9);
   E.pow={P,psa,area,batt,battKg:batt/150,arrKg:area*2.8,cycles:Te>0?o.revs*365*R.life:0,Te,dod:Te>0?.3:0}; // Te: hesaba giren en uzun gölge (dk); geçiş saati seçiliyse o saate göre
   E.pow.frac=(E.pow.battKg+E.pow.arrKg)/R.mass;
-  if(E.pow.frac>.35)F('warn',`Güç sistemi (panel + batarya) uydu kütlesinin yaklaşık %${fmt(E.pow.frac*100,0)} kadarı. Güç tüketimi bu kütle için yüksek.`,Tx`The power system (array + battery) is about ${fmt(E.pow.frac*100,0)}% of satellite mass. Power draw is high for this mass.`);
+  if(E.pow.frac>.35)F('warn',`Güç sistemi (panel + batarya) uydu kütlesinin yaklaşık ${ekI('%'+fmt(E.pow.frac*100,0))}. Güç tüketimi bu kütle için yüksek.`,Tx`The power system (array + battery) is about ${fmt(E.pow.frac*100,0)}% of satellite mass. Power draw is high for this mass.`);
   const isp=ISP[st.sus.prop]||0,dvK=o.dvKeep*R.life,dvD=st.sus.deorbit?o.dvDeorbit:0,dvC=st.sus.cola?1.5*R.life:0,ph=E.ph=phaseCalc(st,R,E),dvR=ph?ph.dv+ph.dvH:0,dv=(dvK+dvD+dvC+dvR)*1.1;
   E.prop={isp,dvK,dvD,dvC,dvR,dv,m:isp?R.mass*(1-Math.exp(-dv/(9.80665*isp))):null};E.prop.frac=E.prop.m==null?null:E.prop.m/R.mass;
-  if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin %${fmt(E.prop.frac*100,0)} kadarı. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,Tx`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
+  if(E.prop.frac>.3)F('warn',`Yakıt, uydu kütlesinin ${ekI('%'+fmt(E.prop.frac*100,0))}. Daha yüksek irtifa ya da elektrikli itki değerlendirin.`,Tx`Propellant is ${fmt(E.prop.frac*100,0)}% of satellite mass. Consider a higher altitude or electric propulsion.`);
   E.adc=adcCalc(st,R,E);E.th=thermCalc(st,R,E,quick);E.isl=islCalc(st,R,E);E.mass=massCalc(st,R,E);
   if(E.mass.left<0)F('warn',`Kütle bütçesi tutmuyor: alt sistemlerin toplamı %10 payla ${fmt(E.mass.tot,R.mass<50?1:0)} kg, girilen uydu kütlesi ${fmt(R.mass,R.mass<50?1:0)} kg.`,Tx`The mass budget does not close: subsystems add up to ${fmt(E.mass.tot,R.mass<50?1:0)} kg with a 10% margin, against the satellite mass of ${fmt(R.mass,R.mass<50?1:0)} kg you entered.`);
   return E;

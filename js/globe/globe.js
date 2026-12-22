@@ -50,7 +50,7 @@ function globeInit(){
   host.innerHTML=`<div class="gl-wrap" id="glWrap"><canvas id="glCanvas"></canvas>
    <div class="gl-tip" id="glTip" hidden></div>
    <div class="gl-top"><div class="gl-search"><input id="glSearch" autocomplete="off" spellcheck="false"><div id="glSug" class="gl-sug" hidden></div></div>
-    <button class="gl-b" id="glLayersBtn">☰</button><button class="gl-b" id="glFull">⛶</button></div>
+    <button class="gl-b" id="glLayersBtn" aria-expanded="false" aria-controls="glLayers">☰</button><button class="gl-b" id="glFull">⛶</button></div>
    <div class="gl-layers" id="glLayers" hidden></div>
    <div class="gl-info" id="glInfo" hidden></div>
    <div class="gl-hud" id="glHud" hidden></div>
@@ -293,13 +293,15 @@ function searchSuggest(){
 }
 function globeClick(e){
   const b=e.target.closest('button,[data-gk]');if(!b)return;
+  // Düğmeyi yeniden çizen eylemlerden sonra klavye odağı aynı düğmeye döner
+  const fk=b.dataset.gl;if(fk&&document.activeElement===b)queueMicrotask(()=>{if(!b.isConnected)G.wrap.querySelector(`[data-gl="${fk}"]`)?.focus({preventScroll:true})});
   if(b.dataset.gk){select({kind:b.dataset.gk,i:+b.dataset.gi});followSel();$('#glSug').hidden=true;$('#glSearch').value='';if(b.dataset.ins)inspStart();return}
   const a=b.dataset.gl;
   if(a==='follow')followSel();else if(a==='eye')eyeStart(G.sel);else if(a&&a.startsWith('e:'))eyeAct(a.slice(2));else if(a&&a.startsWith('q:'))quakeAct(a.slice(2));else if(a==='insp'){G.insp?inspEnd(true):inspStart()}else if(a==='pass')passFromGlobe(POP.objs[G.sel.i]);else if(a==='close')select(null);else if(a==='sim'&&G.sel?.kind==='pop')conjStartFromGlobe(POP.objs[G.sel.i]);
   else if(a==='hl:')hlSet('');else if(a&&a.startsWith('lay:')){LAY[a.slice(4)]=!LAY[a.slice(4)];applyLayers();layersUI()}
   else if(a&&a.startsWith('i:'))inspAct(a.slice(2));
   else if(a&&GL.sim)simAction(a);
-  switch(b.id){case 'glFull':toggleFull();break;case 'glLayersBtn':$('#glLayers').hidden=!$('#glLayers').hidden;layersUI();break;
+  switch(b.id){case 'glFull':toggleFull();break;case 'glLayersBtn':$('#glLayers').hidden=!$('#glLayers').hidden;b.setAttribute('aria-expanded',!$('#glLayers').hidden);layersUI();break;
     case 'glNow':if(!GL.sim&&!G.kess){CLK.t=Date.now();CLK.live=CLK.play=true;CLK.warp=1;$('#glWarp').value='1';requestProp()}break;case 'glClock':clockOpen();break;case 'glPlay':CLK.play=!CLK.play;break;case 'glHome':homeView();break;case 'glMine':mineView();break}
 }
 /* Küre saatini elle ayarlama: saate basınca kutu açılır (UTC). Konumlar yörünge kaydından uzaklaştıkça bozulur;
@@ -309,11 +311,11 @@ function clockOpen(){if(GL.sim||G.kess)return;const d=$('#glDate');d.value=d.dat
 function clockSet(ok){const d=$('#glDate');if(d.hidden)return;const f=document.activeElement===d;d.hidden=true;$('#glClock').hidden=false;if(f)$('#glClock').focus({preventScroll:true});if(!ok||d.value===d.dataset.v||GL.sim||G.kess)return;const ep=TLE?TLE.epMed:Date.now(),t=clockFix(d.value,ep);if(t==null)return;
   CLK.t=t;CLK.live=false;CLK.warp=1;$('#glWarp').value='1';requestProp();if(Math.abs(t-ep)>14*864e5)toast(L('Takip verisinin tarihinden iki haftadan uzak bir an seçtiniz; konumlar yalnız yaklaşıktır.','This moment is more than two weeks from the tracking data; positions are only approximate.'))}
 function layersUI(){const n={a:L('Uydular','Payloads'),h:L('Yüksek yörünge (GPS, TÜRKSAT…)','High orbit (GPS, GEO…)'),p:L('Roket gövdeleri','Rocket bodies'),d:L('Enkaz','Debris'),mine:L('Sizin yörüngeniz','Your orbit'),st:L('Yer istasyonları','Ground stations'),coast:L('Kıyı çizgileri','Coastlines'),bord:L('Ülke sınırları','Country borders'),cloud:L('Bulutlar','Clouds')+cloudNote(),aur:L('Kutup ışıkları','Aurora')+aurNote(),cons:L('Takımyıldızlar','Constellations')};
-  $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}"><i></i>${n[k]}</button>`).join('')+hlSelect()}
+  $('#glLayers').innerHTML=Object.keys(n).map(k=>`<button class="gl-chk ${LAY[k]?'on':''}" data-gl="lay:${k}" aria-pressed="${!!LAY[k]}"><i></i>${n[k]}</button>`).join('')+hlSelect()}
 function applyLayers(){const s=GL.sim,k=G.kess;for(const c of POPC)POP.pts[c].visible=LAY[c]&&!(s&&s.P.ev&&!s.P.ev.now)&&!(k&&(k.all||c==='d'));G.mine.visible=G.minePts.visible=LAY.mine&&!s&&!k?.all;G.stations.visible=LAY.st;G.coast.visible=LAY.coast}
 // Yan panel position:sticky olduğu için kendi katman bağlamını oluşturur; tam ekranda küre <body>'ye taşınır ki skor şeridinin üstünde kalsın.
 function toggleFull(on){const w=G.wrap,f=on??!w.classList.contains('full');if(f&&w.parentElement!==document.body)document.body.appendChild(w);else if(!f&&w.parentElement!==$('#orbit3d'))$('#orbit3d').appendChild(w);w.classList.toggle('full',f);document.body.classList.toggle('gl-lock',f);fullBtn();G.lastW=0}
-function fullBtn(){const f=G.wrap.classList.contains('full');$('#glFull').textContent=f?'✕':COARSE?'⛶ '+L('Tam ekran','Full screen'):'⛶';$('#glFull').title=f?L('Tam ekrandan çık','Exit full screen'):L('Tam ekran','Full screen')}
+function fullBtn(){const f=G.wrap.classList.contains('full');$('#glFull').textContent=f?'✕':COARSE?'⛶ '+L('Tam ekran','Full screen'):'⛶';$('#glFull').title=f?L('Tam ekrandan çık','Exit full screen'):L('Tam ekran','Full screen');$('#glFull').setAttribute('aria-label',$('#glFull').title)}
 
 /* ---------------- ana döngü ---------------- */
 function loop(now){
@@ -363,7 +365,7 @@ let glKey='',glPopV=-1;
 function globeSync(R){
   if(!GL.ready)return;
   if(GL.lang!==S.lang){GL.lang=S.lang;const sq=$('#glSearch');sq.placeholder=L('Nesne ara: ad ya da NORAD','Search: name or NORAD');sq.setAttribute('aria-label',sq.placeholder);$('#glWarp').setAttribute('aria-label',L('Zaman hızı','Time speed'));$('#glNow').textContent=L('Şimdi','Now');$('#glClock').title=L('Tarih ve saat seç (UTC)','Choose a date and time (UTC)');$('#glDate').setAttribute('aria-label',$('#glClock').title);$('#glHome').textContent=L('Sıfırla','Reset');$('#glMine').textContent=L('Uydum','My sat');
-    G.canvas.setAttribute('aria-label',L('3B küre. Ok tuşları döndürür, artı ve eksi yaklaştırır, 0 genel görünüme döner, Enter ortadaki nesneyi seçer.','3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.'));fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');layersUI()}
+    G.canvas.setAttribute('aria-label',L('3B küre. Ok tuşları döndürür, artı ve eksi yaklaştırır, 0 genel görünüme döner, Enter ortadaki nesneyi seçer.','3D globe. Arrow keys turn it, plus and minus zoom, 0 returns to the overview, Enter selects the object in the centre.'));fullBtn();$$('.gl-zoom button').forEach(b=>b.setAttribute('aria-label',+b.dataset.z>0?L('Yaklaş','Zoom in'):L('Uzaklaş','Zoom out')));$('#glLayersBtn').title=L('Katmanlar','Layers');$('#glLayersBtn').setAttribute('aria-label',L('Katmanlar','Layers'));layersUI()}
   if(glPopV!==tleV){glPopV=tleV;popKeep()}
   const key=[R.h,R.o.e,R.inc,R.count,S.eng.planes,S.eng.ltan,S.eng.isl,S.eng.elev,S.m.name,Object.keys(ST).filter(k=>S.eng.st[k]).join(',')].join('|');
   if(key!==glKey){glKey=key;mineBuild(R);linksBuild(R);stationsBuild();applyLayers();const gone=h=>h?.kind==='mine'&&h.i>=G.mineDef.sats.length;if(gone(G.follow))G.follow=null;if(gone(G.sel)||gone(G.insp?.h))select(null)}

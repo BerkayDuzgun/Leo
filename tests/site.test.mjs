@@ -77,3 +77,9 @@ test('çevrimdışı: yarım inen güncelleme eski sürümü bozmaz', async () =
 test('çevrimdışı: ilk ziyarette inen dil sözlüğü saklanır, başka site saklanmaz', async () => {
   const b = await swBox(() => 'x'); await b.fire('message', { data: { type: 'keep', urls: [b.SC + 'js/i18n/de.js', 'https://baska.test/a.js'] } }); assert.equal(await b.text('js/i18n/de.js'), 'x'); assert.equal(await b.text('https://baska.test/a.js'), undefined); assert.match(read('js/ui/app.js'), /js\/i18n\//);
 });
+test('koddaki her İngilizce cümle beş sözlükte de var (tek sözcükler ve kısaltmalar İngilizce kalabilir)', async () => {
+  const { usedStrings } = await import('./i18n-scan.mjs'), used = usedStrings(ROOT), D = {}, words = s => (s.match(/\p{L}{2,}/gu) || []).length;
+  for (const l of ['de', 'fr', 'es', 'pt', 'fi']) vm.runInNewContext(read('js/i18n/' + l + '.js'), { I18N: D });
+  assert.ok(used.size > 3000, 'tarayıcı metinleri bulamıyor: ' + used.size);
+  for (const l in D) { const miss = [...used.keys()].filter(s => words(s) >= 4 && !(s in D[l])); assert.deepEqual(miss.map(s => s + '  ←  ' + [...used.get(s)].join(', ')), [], l + ' sözlüğünde eksik'); }
+});

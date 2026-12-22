@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/forms.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/export.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js', 'js/ui/welcome.js', 'js/ui/compare.js', 'js/ui/find.js'];
-const exportsList = 'chFund,GOAL,goalV,SENSN,sensV,swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
+const exportsList = 'secAdc,rateCap,susLeft,susLeftLi,chFund,GOAL,goalV,SENSN,sensV,swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -317,6 +317,13 @@ test('afet senaryosu: süre tutarlı, radar ve ek uydu yavaşlatmaz', () => {
   assert.ok(b.med <= o.med, 'daha çok uydu');
   if (o.ev) assert.ok(o.ev.cmd <= o.ev.shot && o.ev.shot <= o.ev.down);
   const no = JSON.parse(JSON.stringify(st)); for (const k in no.eng.st) no.eng.st[k] = false; assert.equal(X.quakeRun(no, R, 38.42, 27.14, { t0 }).none, 'st'); X.GL.t0 = eski;
+});
+test('afet senaryosu: hızlandırılmış hesap eski adım adım hesapla birebir aynı', () => {
+  // beklenen değerler 4.0.0 sürümünün (her adımda tam trigonometri) çıktısıdır
+  const st = X.defaults(); st.m = { ...st.m, alt: 520, inc: 97.5, mass: 120 }; st.eng.st.ankara = st.eng.st.svalbard = true; X.setS(st); const eski = X.GL.t0; X.GL.t0 = Date.UTC(2026, 5, 1, 18);
+  const got = [[6, 3, false], [6, 3, true], [40, 5, false]].map(([n, pl, sar]) => { st.m.count = n; st.eng.planes = pl; const R = X.compute(st); R.eng = X.engCalc(st, R); const r = X.quakeRun(st, R, 38.42, 27.14, { t0: Date.UTC(2026, 5, 1), sar }); return [r.med, r.p10, r.p90, r.best, r.worst, r.ok, [r.ev.q, r.ev.cmd, r.ev.shot, r.ev.down, r.ev.k1, r.ev.k2]] });
+  X.GL.t0 = eski; X.setS(X.defaults());
+  assert.deepEqual(got, [[559, 91.66666666666667, 1765, 15, 2912, 1, [1, 520, 22640, 22640, 'svalbard', 'ankara']], [209.66666666666666, 53, 628.3333333333334, 15, 975, 1, [5, 5780, 12160, 12160, 'svalbard', 'ankara']], [123.33333333333333, 24.333333333333336, 621.6666666666666, 15, 765.6666666666666, 1, [36, 10820, 17200, 17200, 'svalbard', 'ankara']]]);
 });
 
 /* ---------- v3.1 ekleri ---------- */
@@ -644,4 +651,25 @@ test('model: uyarılar yalnız akla aykırı tasarımda, görev iç donanımı v
   const [st, R, d] = design(s => { s.img.day = false; s.m.mass = 300; }); assert.equal(d.kit, 'sar'); Object.assign(X.S, st); assert.equal(MD.ourKind(R), 'sar');
   assert.equal(design(s => { s.m.type = 'servicing'; })[2].kit, 'srv'); assert.equal(design(s => { s.sus.prop = 'none'; s.m.alt = 750; })[2].sail?.t, 5);
   Object.assign(X.S, X.defaults()); X.S.lang = l0;
+});
+test('bağlantı: en yüksek hız bant genişliğiyle sınırlanır, yalnızca gösterimde', () => {
+  const l0 = X.S.lang; X.S.lang = 'en'; const st = X.defaults(); Object.assign(st.m, { mass: 4, count: 1 }); st.reg.band = 'S'; st.eng.txg = 20; st.eng.urate = 1e5; st.eng.geirp = 90; X.setS(st); st.lang = 'en';
+  const R = X.compute(st); R.eng = X.engCalc(st, R); const l = R.eng.link, m = X.rateCap(l.maxRate, 'S');
+  assert.ok(l.maxRate > 100, 'güç bütçesi değişmedi'); assert.deepEqual([m.v, m.lim, m.B], [20, true, 5]); assert.equal(l.gb, l.margin >= 0 ? l.rate * R.eng.contact * 60 / 8 / 1000 : 0, 'günlük veri girilen hızla');
+  assert.deepEqual([X.rateCap(50, 'X').v, X.rateCap(50, 'X').lim, X.rateCap(1e4, 'Ka').v, X.rateCap(3e4, 'S', true).v, X.rateCap(5, '').v], [50, false, 6000, 4000, 5]);
+  const u = JSON.stringify(X.secUp(R)); assert.match(u, /limited by bandwidth/); assert.match(u, /"4.0","Mbps"/); X.S.lang = l0; X.setS(X.defaults());
+});
+test('sürdürülebilirlik: itkisiz uydunun görev sonunda kalan ömrü ek satırda, skor aynı', () => {
+  const st = X.defaults(); Object.assign(st.m, { alt: 500, life: 3, mass: 4, count: 1 }); st.sus.prop = 'none'; st.sus.deorbit = false; st.env.sw = 'off'; X.setS(st); st.lang = 'en';
+  const R = X.compute(st); near(R.sus.end, 5, .05, 'skorun kullandığı süre değişmedi'); assert.equal(R.sus.deKey, 'passive5'); near(X.susLeft(R), R.sus.end - 3, 1e-9);
+  assert.match(X.susLeftLi(R), /about 2\.0 years remain before re-entry/);
+  st.m.alt = 400; assert.match(X.susLeftLi(X.compute(st)), /re-enters about 1\.0 years? after launch, before the planned 3-year mission ends/);
+  st.sus.prop = 'green'; assert.equal(X.susLeftLi(X.compute(st)), ''); st.sus.prop = 'none'; st.sus.deorbit = true; assert.equal(X.susLeftLi(X.compute(st)), '', 'aktif çıkış planı varken gösterilmez');
+  X.setS(X.defaults());
+});
+test('yönelim kontrolü: küp uydunun küçük momentleri 0,0 görünmez', () => {
+  const st = X.defaults(); Object.assign(st.m, { alt: 500, inc: 97.4, mass: 1.3, count: 1 }); st.eng.power = 2; X.setS(st); const R = X.compute(st); R.eng = X.engCalc(st, R); const a = X.secAdc(R);
+  const k = Object.fromEntries(a.k.map(([n, v, u]) => [n, v + ' ' + u])), r = a.rows.map(x => x[1]);
+  assert.match(k['Wheel momentum'], /^0[.,]9 mN·m·s$/); assert.ok(r.every(v => !/^0[.,]0 /.test(v)), r.join(' | ')); assert.match(r[0], /nN·m$/);
+  st.m.mass = 150; const R2 = X.compute(st); R2.eng = X.engCalc(st, R2); assert.match(X.secAdc(R2).k[2][2], /^N·m·s$/); X.setS(X.defaults());
 });

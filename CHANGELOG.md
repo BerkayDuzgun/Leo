@@ -4,6 +4,8 @@
 
 ### Added
 
+- Without propulsion, the de-orbit card adds the lifetime left at the end of the mission, counting the descent during the mission, or warns that the satellite re-enters before the mission ends. The existing figure and the score are unchanged.
+- GPS satellites are shown by block (IIR/IIR-M, IIF, GPS III) and GLONASS-K/K2 have their own model.
 - The close-up 3D model of your own satellite follows your design: solar arrays, radiators, antenna, propellant tank, telescope, drag sail and the X-ray interior are sized from the engineering budgets and mission, and part labels show the real numbers.
 - Close-up view: design warnings, a span and length overlay, an **Open the sail** view and photos with a caption.
 - The text report includes the sensitivity of NPV.
@@ -13,10 +15,19 @@
 
 ### Faster
 
+- The Engineering step opens about three times faster: the disaster-scenario card draws at once and computes its result a moment later, with identical results.
 - Phones load half-size day and night textures, about 67 MB less graphics memory, and the globe does no position work while the clock is paused.
 
 ### Fixed
 
+- “Highest rate with 3 dB margin” is limited by a typical bandwidth for the band and 4 bit/s/Hz, with a note stating the assumption; a 4 kg S-band CubeSat showed 2,348 Mbps. Scores, daily volume and the data budget are unchanged.
+- Very small attitude torques and wheel momenta of CubeSats are shown in nN·m and mN·m·s instead of 0.0.
+- The ISS has its real layout: Columbus on the starboard side, Kibō on the port side, Unity, Tranquility and the Cupola, a truss of about 110 m and eight roll-out arrays (iROSA). Hubble has its published 4.2 m diameter and arrays; the Tiangong module lengths and the GPS IIF size follow published figures.
+- Translations: the NPV sensitivity sentence and the investment chart caption in the report were in English in the other languages; a test now fails when a used sentence is missing from any language.
+- Turkish: percentages take the right suffix (“%81’i”, “%6’sı”) instead of “… kadarı”; clearer wording of design warnings and part labels.
+- The imaging card says that the wait comes from a 14-day simulation of the gaps between station contacts.
+- Accessibility: keyboard focus stays on the globe button you pressed; layer and part-label buttons announce on and off; the layer button, full-screen button and tour steps have spoken names; the tour is announced as a dialog.
+- Phones: the Highlight list in the globe’s layer menu is no longer cut to a few letters.
 - Sensitivity chart labels name both directions in the order of the numbers (for example “Capex +20% / −20%”), and the favourable value keeps its sign.
 - The funding table in the reports starts with the opening cash and says that funding rounds appear only in the last column.
 - Compare: after a second snapshot, “What changed?” shows the previous snapshot against the open project instead of two identical designs.
@@ -28,7 +39,7 @@
 
 ## 4.0.0 (December 2026)
 
-Scores can differ from version 3.0.0 in one case: when a design does not work physically. The published paper describes version 3.0.0. Everything else below is off until you turn it on, so other projects and shared links give the same numbers as before.
+Scores can differ from version 3.0.0 in one case: when a design does not work physically. Without tracking data, the risk resilience score can also move by up to about 1 point, because the built-in sample of objects now follows the lower Starlink shells. The published paper describes version 3.0.0; [Changes since the paper](docs/TECHNICAL.md#changes-since-the-paper) lists every difference. Everything else below is off until you turn it on, so other projects and shared links give the same numbers as before.
 
 ### Changes to the score
 
