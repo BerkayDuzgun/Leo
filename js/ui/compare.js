@@ -13,10 +13,13 @@ function cmpDiff(x,y){const A=cmpSide(x),B=cmpSide(y),diff=[],of=(Z,g)=>new Map(
   return {diff,out:A.out.map((r,i)=>[r[0],r[1],B.out[i][1],r[2]||''])}}
 function outDiff(){
   const sc=S.scenarios;if(!sc.length)return '';for(const [k,d] of [['a',sc.length-1],['b',-1]])if(!(CMPD[k]>=-1&&CMPD[k]<sc.length))CMPD[k]=d;
-  const nm=i=>i<0?(S.m.name||L('Adsız','Untitled'))+' '+L('(açık proje)','(open project)'):sc[i].name,st=i=>i<0?S:sc[i].state,D=cmpDiff(st(CMPD.a),st(CMPD.b)),has=v=>v!=null&&isFinite(v);
-  const sel=(k,l)=>`<div class="fld"><label for="cd-${k}">${l}</label><div class="inp"><select id="cd-${k}" data-cd="${k}">${[-1,...sc.keys()].map(i=>`<option value="${i}" ${CMPD[k]===i?'selected':''}>${esc(nm(i))}</option>`).join('')}</select></div></div>`;
+  // Aynı adı taşıyan kayıtlar (ör. dosyadan eklenen iki “OrbitTech”) seçimde ayırt edilsin: ada irtifa, o yetmezse kayıt zamanı, o da yetmezse sıra no eklenir. Kayıtlı ad değişmez.
+  const nm=i=>i<0?(S.m.name||L('Adsız','Untitled'))+' '+L('(açık proje)','(open project)'):sc[i].name,key=i=>nm(i).trim().toLowerCase(),dup=(i,f)=>[-1,...sc.keys()].some(j=>j!==i&&f(j)===f(i)),xs=[i=>`${sc[i].sum.alt} km`,i=>`${sc[i].sum.alt} km · ${sc[i].ts}`],
+   ext=i=>{if(i<0||!dup(i,key))return '';const f=xs.find(f=>!dup(i,j=>j<0?'':key(j)+'|'+f(j)));return f?f(i):`${xs[0](i)} · #${i+1}`},lab=i=>nm(i)+(ext(i)?' · '+ext(i):''),
+   st=i=>i<0?S:sc[i].state,D=cmpDiff(st(CMPD.a),st(CMPD.b)),has=v=>v!=null&&isFinite(v),hd=i=>esc(short(nm(i),28))+(ext(i)?`<br><span class="muted small">${esc(ext(i))}</span>`:'');
+  const sel=(k,l)=>`<div class="fld"><label for="cd-${k}">${l}</label><div class="inp"><select id="cd-${k}" data-cd="${k}">${[-1,...sc.keys()].map(i=>`<option value="${i}" ${CMPD[k]===i?'selected':''}>${esc(lab(i))}</option>`).join('')}</select></div></div>`;
   const val=v=>has(v)?fmt(v,1):'–',dl=(a,b)=>!has(a)||!has(b)?'–':Math.abs(b-a)<.05?'=':(b>a?'+':'−')+fmt(Math.abs(b-a),1);
-  const tbl=(c,h,rows)=>`<div class="tbl" style="margin-top:14px"><table class="${c}"><thead><tr><th>${h}</th><th>${esc(short(nm(CMPD.a),28))}</th><th>${esc(short(nm(CMPD.b),28))}</th>${c==='cdf'?'':`<th>${L('Fark','Difference')}</th>`}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const tbl=(c,h,rows)=>`<div class="tbl" style="margin-top:14px"><table class="${c}"><thead><tr><th>${h}</th><th>${hd(CMPD.a)}</th><th>${hd(CMPD.b)}</th>${c==='cdf'?'':`<th>${L('Fark','Difference')}</th>`}</tr></thead><tbody>${rows}</tbody></table></div>`;
   return `<div class="card" id="cmpDiff"><h3>${L('Neler değişti?','What changed?')}</h3><p class="lead">${L('İki tasarım seçin: yalnızca farklı olan girdiler ve bunların sonuçlara etkisi yazılır.','Pick two designs to see only the inputs that differ and what they do to the results.')}</p>
    <div class="grid">${sel('a',L('İlk tasarım','First design'))}${sel('b',L('İkinci tasarım','Second design'))}</div>
    ${D.diff.length?tbl('cdf',L('Farklı girdi','Input that differs'),D.diff.map(([g,k,a,b])=>`<tr><td>${esc(k)}<br><span class="muted small">${esc(g)}</span></td><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join(''))+tbl('cdr',L('Sonuç','Result'),D.out.map(([k,a,b,u])=>`<tr><td>${k}${u?` <span class="muted">(${u})</span>`:''}</td><td class="n">${val(a)}</td><td class="n">${val(b)}</td><td class="n"><b>${dl(a,b)}</b></td></tr>`).join(''))

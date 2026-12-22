@@ -2136,6 +2136,7 @@ function plotOrbit(R){
   const C={a:[cssv('--teal'),TLE?L('Uydu','Payload'):L('Aktif','Active')],p:[cssv('--muted'),TLE?L('Roket gövdesi','Rocket body'):L('Devre dışı','Defunct')],d:[cssv('--bad'),L('Enkaz','Debris')],u:[cssv('--accent'),S.m.name||L('Sizin yörüngeniz','Your orbit')]};
   $('#legend').innerHTML=Object.values(C).map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')+`<span><i style="background:var(--ink);height:7px;width:7px;border-radius:50%"></i>${L('Yer istasyonu','Ground station')}</span>`;
   $('#orbitLede').textContent=TLE?L(`Döndürmek için sürükleyin. ${fmt(TLE.objs.length,0)} nesne ${tleSrc()}; konumlar sayfanın açıldığı ana göre yaklaşıktır.`,Tx`Drag to rotate. ${fmt(TLE.objs.length,0)} objects ${tleSrc(1)}; positions are approximate for the moment the page opened.`):L('Döndürmek için sürükleyin. Referans nesneler temsili bir katalogdur; gerçek veri için Risk adımından TLE yükleyin.','Drag to rotate. Reference objects are an illustrative catalogue; load a TLE file in the Risk step for real data.');
+  if(GL.late)$('#orbitLede').textContent+=' '+L('3B küre yavaş bağlantı yüzünden hâlâ yükleniyor; gelince bu görünümün yerini alacak.','The 3D globe is still loading on a slow connection; it will replace this view when it arrives.');
   if(!window.Plotly&&!GL.nogl&&!plotOrbit.no)return void extLib('Plotly').catch(()=>{plotOrbit.no=true}).then(()=>{if(LAST&&!GL.ready)plotOrbit(LAST)});
   if(!window.Plotly||GL.nogl){el.innerHTML=`<p class="muted small" style="padding:16px">${GL.nogl?L('Tarayıcınızda 3B çizim (WebGL) kapalı ya da desteklenmiyor. Tarayıcı ayarlarından donanım hızlandırmayı açın. Hesaplar ve raporlar etkilenmez.','3D drawing (WebGL) is off or not supported in your browser. Turn on hardware acceleration in the browser settings. Calculations and reports are unaffected.'):L('3B görünüm yüklenemedi (çevrimdışı olabilirsiniz). Hesaplar etkilenmez.','The 3D view could not load (you may be offline). Calculations are unaffected.')}</p>`;return}
   if(key===orbitKey)return; orbitKey=key;
@@ -2434,7 +2435,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tleCfg.mo
    - Popülasyon (≈19 bin nesne) bir Web Worker'da SGP4 ile yayılır; aradaki karelerde her nesne kendi yörünge
      düzleminde döndürülür (ucuz ve akıcı). Worker yoksa dairesel yörünge + J2 yaklaşımına düşülür. */
 
-const GL={ready:false,failed:false,lang:null};
+const GL={ready:false,failed:false,late:false,lang:null};
 const KM=1/1000, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
 const TEX='https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/';
 const CLK={t:Date.now(),warp:1,play:true,last:0,live:true}; // live: saat gerçek zamanı izler (1×, oynuyor, zaman kaydırılmamış)
@@ -2802,9 +2803,12 @@ function globeSync(R){
   $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#f2c14e',L('Yüksek yörünge','High orbit')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')],...(LNK.on?[['#7be0d6',L('Uydular arası bağlantı','Inter-satellite links')],['#ffd166',L('Verinin yere iniş yolu','Data path to the ground')]]:[])].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
 }
 // Dar ekranda küre sayfanın altındadır: açılışı bekletmesin diye görünmeye yaklaşınca ya da sayfa boştayken kurulur
-addEventListener('libs-ready',()=>{if(!innerWidth||innerWidth>1020)return globeInit();let io,done=false;const go=()=>{if(done)return;done=true;io?.disconnect();globeInit()};try{io=new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:'500px'});io.observe($('#side'))}catch(e){return go()}
+// yavaş bağlantı: kütüphaneler 15 sn'den geç geldiyse yedek görünüm, küre gerçekten kurulana dek (telefonda görünür olunca) çizilmeye devam eder
+const glStart=()=>{if(GL.failed&&!GL.nogl)GL.failed=GL.late=false;globeInit()};
+addEventListener('libs-ready',()=>{
+  if(!innerWidth||innerWidth>1020)return glStart();let io,done=false;const go=()=>{if(done)return;done=true;io?.disconnect();glStart()};try{io=new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:'500px'});io.observe($('#side'))}catch(e){return go()}
   SPLASH.done.then(()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go(),1200))});
-addEventListener('libs-failed',()=>{GL.failed=true;if(LAST)plotOrbit(LAST)});
+addEventListener('libs-failed',e=>{GL.failed=true;GL.late=!!e.detail?.slow;if(LAST)plotOrbit(LAST)}); // late: hâlâ bekleniyor, yedek görünümde not çıkar
 </script>
 <script>
 'use strict';
@@ -7340,10 +7344,13 @@ function cmpDiff(x,y){const A=cmpSide(x),B=cmpSide(y),diff=[],of=(Z,g)=>new Map(
   return {diff,out:A.out.map((r,i)=>[r[0],r[1],B.out[i][1],r[2]||''])}}
 function outDiff(){
   const sc=S.scenarios;if(!sc.length)return '';for(const [k,d] of [['a',sc.length-1],['b',-1]])if(!(CMPD[k]>=-1&&CMPD[k]<sc.length))CMPD[k]=d;
-  const nm=i=>i<0?(S.m.name||L('Adsız','Untitled'))+' '+L('(açık proje)','(open project)'):sc[i].name,st=i=>i<0?S:sc[i].state,D=cmpDiff(st(CMPD.a),st(CMPD.b)),has=v=>v!=null&&isFinite(v);
-  const sel=(k,l)=>`<div class="fld"><label for="cd-${k}">${l}</label><div class="inp"><select id="cd-${k}" data-cd="${k}">${[-1,...sc.keys()].map(i=>`<option value="${i}" ${CMPD[k]===i?'selected':''}>${esc(nm(i))}</option>`).join('')}</select></div></div>`;
+  // Aynı adı taşıyan kayıtlar (ör. dosyadan eklenen iki “OrbitTech”) seçimde ayırt edilsin: ada irtifa, o yetmezse kayıt zamanı, o da yetmezse sıra no eklenir. Kayıtlı ad değişmez.
+  const nm=i=>i<0?(S.m.name||L('Adsız','Untitled'))+' '+L('(açık proje)','(open project)'):sc[i].name,key=i=>nm(i).trim().toLowerCase(),dup=(i,f)=>[-1,...sc.keys()].some(j=>j!==i&&f(j)===f(i)),xs=[i=>`${sc[i].sum.alt} km`,i=>`${sc[i].sum.alt} km · ${sc[i].ts}`],
+   ext=i=>{if(i<0||!dup(i,key))return '';const f=xs.find(f=>!dup(i,j=>j<0?'':key(j)+'|'+f(j)));return f?f(i):`${xs[0](i)} · #${i+1}`},lab=i=>nm(i)+(ext(i)?' · '+ext(i):''),
+   st=i=>i<0?S:sc[i].state,D=cmpDiff(st(CMPD.a),st(CMPD.b)),has=v=>v!=null&&isFinite(v),hd=i=>esc(short(nm(i),28))+(ext(i)?`<br><span class="muted small">${esc(ext(i))}</span>`:'');
+  const sel=(k,l)=>`<div class="fld"><label for="cd-${k}">${l}</label><div class="inp"><select id="cd-${k}" data-cd="${k}">${[-1,...sc.keys()].map(i=>`<option value="${i}" ${CMPD[k]===i?'selected':''}>${esc(lab(i))}</option>`).join('')}</select></div></div>`;
   const val=v=>has(v)?fmt(v,1):'–',dl=(a,b)=>!has(a)||!has(b)?'–':Math.abs(b-a)<.05?'=':(b>a?'+':'−')+fmt(Math.abs(b-a),1);
-  const tbl=(c,h,rows)=>`<div class="tbl" style="margin-top:14px"><table class="${c}"><thead><tr><th>${h}</th><th>${esc(short(nm(CMPD.a),28))}</th><th>${esc(short(nm(CMPD.b),28))}</th>${c==='cdf'?'':`<th>${L('Fark','Difference')}</th>`}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const tbl=(c,h,rows)=>`<div class="tbl" style="margin-top:14px"><table class="${c}"><thead><tr><th>${h}</th><th>${hd(CMPD.a)}</th><th>${hd(CMPD.b)}</th>${c==='cdf'?'':`<th>${L('Fark','Difference')}</th>`}</tr></thead><tbody>${rows}</tbody></table></div>`;
   return `<div class="card" id="cmpDiff"><h3>${L('Neler değişti?','What changed?')}</h3><p class="lead">${L('İki tasarım seçin: yalnızca farklı olan girdiler ve bunların sonuçlara etkisi yazılır.','Pick two designs to see only the inputs that differ and what they do to the results.')}</p>
    <div class="grid">${sel('a',L('İlk tasarım','First design'))}${sel('b',L('İkinci tasarım','Second design'))}</div>
    ${D.diff.length?tbl('cdf',L('Farklı girdi','Input that differs'),D.diff.map(([g,k,a,b])=>`<tr><td>${esc(k)}<br><span class="muted small">${esc(g)}</span></td><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join(''))+tbl('cdr',L('Sonuç','Result'),D.out.map(([k,a,b,u])=>`<tr><td>${k}${u?` <span class="muted">(${u})</span>`:''}</td><td class="n">${val(a)}</td><td class="n">${val(b)}</td><td class="n"><b>${dl(a,b)}</b></td></tr>`).join(''))
@@ -12801,7 +12808,8 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Antenne für Navigationsergänzung",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Sendet zusätzliche Navigationssignale, mit denen GPS- und BeiDou-Empfänger ihre Position schneller und genauer bestimmen.",
 "Radio-signal sensing antennas":"Antennen zur Funksignalerfassung",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Hört die Funksignale von Schiffen ab und ortet sie, auch „dunkle“ Schiffe mit abgeschaltetem Transponder."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Hört die Funksignale von Schiffen ab und ortet sie, auch „dunkle“ Schiffe mit abgeschaltetem Transponder.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Der 3D-Globus lädt wegen einer langsamen Verbindung noch; sobald er da ist, ersetzt er diese Ansicht."};
 </script>
 <script>
 'use strict';
@@ -16947,7 +16955,8 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Antena de aumentación de navegación",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Emite señales de navegación adicionales que ayudan a los receptores GPS y BeiDou a fijar su posición más rápido y con más precisión.",
 "Radio-signal sensing antennas":"Antenas de detección de radio",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"El globo 3D aún se está cargando por una conexión lenta; sustituirá esta vista en cuanto llegue."};
 </script>
 <script>
 'use strict';
@@ -21111,7 +21120,8 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Navigoinnin täydennysantenni",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Lähettää lisänavigointisignaaleja, joiden avulla GPS- ja BeiDou-vastaanottimet määrittävät sijaintinsa nopeammin ja tarkemmin.",
 "Radio-signal sensing antennas":"Radiosignaalien havaintoantennit",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"3D-maapallo latautuu vielä hitaan yhteyden takia; se korvaa tämän näkymän heti kun se saapuu."};
 </script>
 <script>
 'use strict';
@@ -25207,7 +25217,8 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Antenne d’augmentation de navigation",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Diffuse des signaux de navigation supplémentaires qui aident les récepteurs GPS et BeiDou à se positionner plus vite et plus précisément.",
 "Radio-signal sensing antennas":"Antennes de détection radio",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Écoute les signaux radio émis par les navires pour les localiser, y compris les navires « sombres » au transpondeur éteint."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Écoute les signaux radio émis par les navires pour les localiser, y compris les navires « sombres » au transpondeur éteint.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Le globe 3D est encore en cours de chargement à cause d’une connexion lente ; il remplacera cette vue dès son arrivée."};
 </script>
 <script>
 'use strict';
@@ -29346,7 +29357,8 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Antena de aumento de navegação",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Transmite sinais de navegação extras que ajudam receptores GPS e BeiDou a fixar a posição mais rápido e com mais precisão.",
 "Radio-signal sensing antennas":"Antenas de detecção de rádio",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escuta os sinais de rádio que os navios emitem para localizá-los, inclusive navios “escuros” com o transponder desligado."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escuta os sinais de rádio que os navios emitem para localizá-los, inclusive navios “escuros” com o transponder desligado.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"O globo 3D ainda está carregando por causa de uma conexão lenta; ele substituirá esta visualização assim que chegar."};
 </script>
 <script>
 'use strict';
@@ -29579,11 +29591,12 @@ try{const jb=$('#btnGlobeJump');new IntersectionObserver(([e])=>{jb.dataset.up=e
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-const fail=()=>{if(!window.THREE)dispatchEvent(new Event('libs-failed'))},to=setTimeout(fail,15000);
+// 15 sn içinde gelmezse yedek görünüme geçilir ama beklemeye devam edilir (slow); betik geç inerse libs-ready yine gelir ve küre yedeğin yerini alır
+const fail=slow=>{if(!window.THREE)dispatchEvent(new CustomEvent('libs-failed',{detail:{slow}}))},to=setTimeout(()=>fail(true),15000);
 try{
   const [THREE,{OrbitControls},satellite]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm')]);
   clearTimeout(to);Object.assign(window,{THREE,OrbitControls,satellite});dispatchEvent(new Event('libs-ready'));
-}catch(e){clearTimeout(to);console.warn('3B kütüphaneler yüklenemedi',e);fail()}
+}catch(e){clearTimeout(to);console.warn('3B kütüphaneler yüklenemedi',e);fail(false)}
 </script>
 <script>
 /* Uzay çağı zaman çizgisi verisi: 70910 nesne, CelesTrak uydu kataloğu (2026-12-19). tools/gecmis.mjs üretir; elle değiştirmeyin. */

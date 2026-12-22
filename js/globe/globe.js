@@ -7,7 +7,7 @@
    - Popülasyon (≈19 bin nesne) bir Web Worker'da SGP4 ile yayılır; aradaki karelerde her nesne kendi yörünge
      düzleminde döndürülür (ucuz ve akıcı). Worker yoksa dairesel yörünge + J2 yaklaşımına düşülür. */
 
-const GL={ready:false,failed:false,lang:null};
+const GL={ready:false,failed:false,late:false,lang:null};
 const KM=1/1000, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
 const TEX='https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/';
 const CLK={t:Date.now(),warp:1,play:true,last:0,live:true}; // live: saat gerçek zamanı izler (1×, oynuyor, zaman kaydırılmamış)
@@ -375,6 +375,9 @@ function globeSync(R){
   $('#legend').innerHTML=[['#4dbccb',L('Uydu','Payload')],['#b7c0d0',L('Roket gövdesi','Rocket body')],['#ff6b5a',L('Enkaz','Debris')],['#f2c14e',L('Yüksek yörünge','High orbit')],['#ff7a4d',S.m.name||L('Sizin yörüngeniz','Your orbit')],...(LNK.on?[['#7be0d6',L('Uydular arası bağlantı','Inter-satellite links')],['#ffd166',L('Verinin yere iniş yolu','Data path to the ground')]]:[])].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
 }
 // Dar ekranda küre sayfanın altındadır: açılışı bekletmesin diye görünmeye yaklaşınca ya da sayfa boştayken kurulur
-addEventListener('libs-ready',()=>{if(!innerWidth||innerWidth>1020)return globeInit();let io,done=false;const go=()=>{if(done)return;done=true;io?.disconnect();globeInit()};try{io=new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:'500px'});io.observe($('#side'))}catch(e){return go()}
+// yavaş bağlantı: kütüphaneler 15 sn'den geç geldiyse yedek görünüm, küre gerçekten kurulana dek (telefonda görünür olunca) çizilmeye devam eder
+const glStart=()=>{if(GL.failed&&!GL.nogl)GL.failed=GL.late=false;globeInit()};
+addEventListener('libs-ready',()=>{
+  if(!innerWidth||innerWidth>1020)return glStart();let io,done=false;const go=()=>{if(done)return;done=true;io?.disconnect();glStart()};try{io=new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:'500px'});io.observe($('#side'))}catch(e){return go()}
   SPLASH.done.then(()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go(),1200))});
-addEventListener('libs-failed',()=>{GL.failed=true;if(LAST)plotOrbit(LAST)});
+addEventListener('libs-failed',e=>{GL.failed=true;GL.late=!!e.detail?.slow;if(LAST)plotOrbit(LAST)}); // late: hâlâ bekleniyor, yedek görünümde not çıkar

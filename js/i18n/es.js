@@ -4141,4 +4141,5 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Antena de aumentación de navegación",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Emite señales de navegación adicionales que ayudan a los receptores GPS y BeiDou a fijar su posición más rápido y con más precisión.",
 "Radio-signal sensing antennas":"Antenas de detección de radio",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"El globo 3D aún se está cargando por una conexión lenta; sustituirá esta vista en cuanto llegue."};

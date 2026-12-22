@@ -297,11 +297,12 @@
 <!-- 3B küre kütüphaneleri (Three.js, OrbitControls, satellite.js/SGP4). Yüklenemezse eski Plotly görünümü kullanılır. -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-const fail=()=>{if(!window.THREE)dispatchEvent(new Event('libs-failed'))},to=setTimeout(fail,15000);
+// 15 sn içinde gelmezse yedek görünüme geçilir ama beklemeye devam edilir (slow); betik geç inerse libs-ready yine gelir ve küre yedeğin yerini alır
+const fail=slow=>{if(!window.THREE)dispatchEvent(new CustomEvent('libs-failed',{detail:{slow}}))},to=setTimeout(()=>fail(true),15000);
 try{
   const [THREE,{OrbitControls},satellite]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm')]);
   clearTimeout(to);Object.assign(window,{THREE,OrbitControls,satellite});dispatchEvent(new Event('libs-ready'));
-}catch(e){clearTimeout(to);console.warn('3B kütüphaneler yüklenemedi',e);fail()}
+}catch(e){clearTimeout(to);console.warn('3B kütüphaneler yüklenemedi',e);fail(false)}
 </script>
 </body>
 </html>

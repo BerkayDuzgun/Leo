@@ -772,3 +772,9 @@ test('yönelim kontrolü: küp uydunun küçük momentleri 0,0 görünmez', () =
   assert.match(k['Wheel momentum'], /^0[.,]9 mN·m·s$/); assert.ok(r.every(v => !/^0[.,]0 /.test(v)), r.join(' | ')); assert.match(r[0], /nN·m$/);
   st.m.mass = 150; const R2 = X.compute(st); R2.eng = X.engCalc(st, R2); assert.match(X.secAdc(R2).k[2][2], /^N·m·s$/); X.setS(X.defaults());
 });
+
+test('kütle bütçesi: “Pay (%10)” etiketi hesapta kullanılan payla aynı, her iş modelinde', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/ui/budgets.js'), 'utf8'), m = /mar:L\('Pay \(%(\d+)\)','Margin \((\d+)%\)'\)/.exec(src); assert.ok(m, 'etiket bulunamadı'); assert.equal(m[1], m[2]);
+  for (const t of Object.keys(X.TYPES)) { const st = X.defaults(); st.m.type = t; Object.assign(st.m, X.clone(X.TYPES[t].p)); const R = X.compute(st), E = X.engCalc(st, R);
+    near(E.mass.mar / E.mass.dry, m[1] / 100, 1e-12, t); assert.equal(E.mass.it.find(x => x[0] === 'mar')[1], E.mass.mar, t); }
+});

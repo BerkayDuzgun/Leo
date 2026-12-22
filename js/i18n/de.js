@@ -4133,4 +4133,5 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Antenne für Navigationsergänzung",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Sendet zusätzliche Navigationssignale, mit denen GPS- und BeiDou-Empfänger ihre Position schneller und genauer bestimmen.",
 "Radio-signal sensing antennas":"Antennen zur Funksignalerfassung",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Hört die Funksignale von Schiffen ab und ortet sie, auch „dunkle“ Schiffe mit abgeschaltetem Transponder."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Hört die Funksignale von Schiffen ab und ortet sie, auch „dunkle“ Schiffe mit abgeschaltetem Transponder.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Der 3D-Globus lädt wegen einer langsamen Verbindung noch; sobald er da ist, ersetzt er diese Ansicht."};

@@ -4159,4 +4159,5 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Navigation augmentation antenna":"Navigoinnin täydennysantenni",
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Lähettää lisänavigointisignaaleja, joiden avulla GPS- ja BeiDou-vastaanottimet määrittävät sijaintinsa nopeammin ja tarkemmin.",
 "Radio-signal sensing antennas":"Radiosignaalien havaintoantennit",
-"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä."};
+"Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä.",
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"3D-maapallo latautuu vielä hitaan yhteyden takia; se korvaa tämän näkymän heti kun se saapuu."};

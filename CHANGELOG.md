@@ -61,6 +61,8 @@
 - README and docs images that show 3D models were retaken with the current models (inspection, model gallery, deep space, phone, orbits, banner with 229 models).
 - Long model names in the inspection Model and Put beside menus are no longer cut off; the selected name wraps over two or three lines, on phones too.
 - Phone: in side by side, long craft names such as the International Space Station wrap instead of being cut off (German, Finnish, Turkish and others).
+- Slow connections: when three.js arrives after the 15 s fallback, the 3D globe now replaces the fallback view properly; meanwhile the fallback says the globe is still loading, and on phones it keeps updating until the globe actually starts.
+- Compare step: saved designs with the same name are told apart by altitude, save time or list number in the pickers and table headers. Saved names are unchanged.
 
 ## 4.0.0 (December 2026)
 

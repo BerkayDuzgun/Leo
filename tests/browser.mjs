@@ -35,17 +35,17 @@ const pinClock = T => { const D = Date, N = D.now.bind(D), off = T - N(); functi
 const GLOBE_READY = 'GL.ready&&!!TLE&&!tleSt.busy&&glPopV===tleV&&POP.ok';
 // sabit süre yerine: inceleme kamerasının uçuşu bitip iki kare daha çizilene dek bekler (ölçü yazıları ve yan yana yazıları karede yerleşir)
 const SETTLE = () => { window.__settle = async (max = 30000) => { const t = performance.now(), f = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); do await f(); while (G.insp?.fly && performance.now() - t < max); await f(); }; };
-async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre } = {}) {
+async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre, slow } = {}) {
   const p = await b.newPage(), errs = [], reqs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
   await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
   if (process.env.LEO_CPU) await p.emulateCPUThrottling(+process.env.LEO_CPU); // yavaş makine (CI) benzetimi: LEO_CPU=4
   await p.evaluateOnNewDocument(pinClock, PIN_T); if (globe) await p.evaluateOnNewDocument(SETTLE); if (pre) await p.evaluateOnNewDocument(pre);
   await p.setRequestInterception(true);
-  p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
+  p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (slow && slow[0].test(r.url())) return void setTimeout(() => r.continue().catch(() => {}), slow[1]); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   p.on('console', m => { if (/Content Security Policy/.test(m.text())) errs.push(m.text()); });
   await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 });
-  if (globe) await p.waitForFunction(GLOBE_READY, { timeout: 90000 });
+  if (globe && !slow) await p.waitForFunction(GLOBE_READY, { timeout: 90000 }); // slow: sınama küreyi kendisi bekler
   p.errs = errs; p.reqs = reqs; return p;
 }
 const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
@@ -95,6 +95,13 @@ const tests = {
     const o = await p.evaluate(() => [S.scenarios[0].name, document.querySelector('#cmpDiff .cdf').innerText, document.querySelectorAll('#cmpDiff i').length, [...document.querySelectorAll('#cmpDiff .tbl')].map(e => e.scrollWidth - e.clientWidth)]); assert.equal(o[0], '<i>ilk'); assert.match(o[1], /520 km[^]*700 km/); assert.equal(o[2], 0); assert.ok(o[3].every(x => x <= 1), String(o[3]));
     await p.click('#btnSnap'); assert.match(await p.evaluate(() => document.querySelector('#cmpDiff .cdf')?.innerText ?? ''), /520 km[^]*700 km/, 'ikinci kayıttan sonra fark hâlâ görünür');
     assert.ok(await p.evaluate(() => [...document.querySelectorAll('[data-pick]')].every(e => e.tagName === 'BUTTON' && document.getElementById(e.dataset.pick)?.type === 'file'))); await p.evaluate(() => document.querySelector('#cmpIn').addEventListener('click', e => { e.preventDefault(); window.picked = true; })); await p.focus('[data-pick=cmpIn]'); await p.keyboard.press('Enter'); await p.waitForFunction('window.picked', { timeout: 5000 }); assert.deepEqual(p.errs, []); },
+  'karşılaştır: aynı adlı kayıtlar seçimde ve başlıkta ayırt edilir, kayıtlı ad değişmez': async b => {
+    const p = await page(b, { w: 390 }); const o = await p.evaluate(() => { showTab('compare'); const R0 = compute(S), a = scenarioOf(S, R0, 'OrbitTech'), s2 = clone(S); s2.m.alt = 700; const c = scenarioOf(s2, compute(s2), 'OrbitTech'), s3 = clone(s2); s3.fin.tax = 20; const d = { ...scenarioOf(s3, compute(s3), 'OrbitTech'), ts: c.ts };
+      S.scenarios = [a, c, d, scenarioOf(S, R0, 'Plan B')]; CMPD = { a: 1, b: 2 }; update(); const opt = id => [...document.querySelectorAll(id + ' option')].map(e => e.textContent), th = [...document.querySelectorAll('#cmpDiff .cdf th')].slice(1).map(e => e.innerText.replace(/\s+/g, ' '));
+      return { A: opt('#cd-a'), B: opt('#cd-b'), th, names: S.scenarios.map(x => x.name), ow: document.documentElement.scrollWidth - innerWidth }; });
+    assert.equal(new Set(o.A).size, o.A.length, 'seçenekler ayırt edilmiyor: ' + o.A.join(' | ')); assert.deepEqual(o.A, o.B);
+    assert.equal(o.A[1], 'OrbitTech · 520 km'); assert.equal(o.A[2], 'OrbitTech · 700 km · #2'); assert.equal(o.A[3], 'OrbitTech · 700 km · #3'); assert.equal(o.A[4], 'Plan B'); assert.match(o.A[0], /^OrbitTech \(open project\)$/);
+    assert.notEqual(o.th[0], o.th[1], 'başlıklar aynı: ' + o.th); assert.deepEqual(o.names, ['OrbitTech', 'OrbitTech', 'OrbitTech', 'Plan B']); assert.ok(o.ow <= 1, String(o.ow)); assert.deepEqual(p.errs, []); },
   'ilk ziyaret: dil önerisi, tur ve odak skor şeridinin altında kalmaz': async b => {
     const p = await page(b, { w: 390 }); await p.evaluate(() => { localStorage.removeItem('leo-lang'); Object.defineProperty(navigator, 'languages', { get: () => ['tr-TR'] }); welcomeOpen(); }); await p.click('[data-wl=tr]'); await p.waitForFunction(() => S.lang === 'tr' && document.activeElement.matches('#welcome .lang') && !document.documentElement.dataset.vt, { timeout: 5000 }); assert.match(await p.$eval('meta[name=description]', e => e.content), /^Uydu girişiminiz/);
     await p.click('[data-w=ex]'); for (let i = 0; i < 5; i++) { await sleep(500); const o = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return [r('#tourHole').top, r('#scorebar').bottom, TOUR()[tourI][0], !!document.activeElement.closest('#tourPop')]; }); assert.ok(o[2].startsWith('.scorebar') || o[0] >= o[1] - 8, String(o)); assert.ok(o[3]); await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('#tourPop')), 'odak turdan kaçtı'); if (i < 4) await p.click('#tourPop [data-w=next]'); }
@@ -132,6 +139,22 @@ const tests = {
     const o = await p.evaluate(async () => { const u = G.insp.m.userData, l0 = u.len; inspAct('sail'); INSP.dim = true; inspUI(); await __settle(); return [u.sail.visible, u.len > l0, document.querySelector('.gl-dims')?.textContent, document.querySelector('.gl-info .insp small').textContent]; });
     assert.deepEqual(o.slice(0, 2), [true, true]); assert.match(o[2], /^[\d.]+ m[\d.]+ m$/); assert.match(o[3], /span [\d.]+ m · length [\d.]+ m · height [\d.]+ m · sized from your design/);
     await p.evaluate(() => inspEnd(true)); assert.equal(await p.evaluate(() => !!document.querySelector('.gl-dims')), false); assert.deepEqual(p.errs, []); },
+  'küre: yavaş bağlantıda Three.js 15 saniyeden geç gelse de küre açılır; o sırada yedek görünüm ve “hâlâ yükleniyor” notu görünür': async b => {
+    // three.module.min.js 18 sn geç gelir: 15. saniyede yedek görünüme geçilir, betik inince küre kurulur
+    const p = await page(b, { lang: 'en', globe: true, slow: [/three\.module\.min\.js/, 18000], pre: () => addEventListener('libs-failed', e => setTimeout(() => { window.__fb = [GL.failed, GL.ready, !!e.detail?.slow, document.querySelector('#orbitLede').textContent]; }, 0)) });
+    const mid = await (await p.waitForFunction('window.__fb', { timeout: 30000 })).jsonValue();
+    assert.deepEqual(mid.slice(0, 3), [true, false, true], 'yedek görünüm'); assert.match(mid[3], /still loading/, 'hâlâ yükleniyor notu');
+    await p.waitForFunction(GLOBE_READY, { timeout: 90000 });
+    const o = await p.evaluate(() => [GL.failed, !!document.querySelector('#orbit3d #glCanvas'), !!document.querySelector('#orbit3d .js-plotly-plot'), document.querySelector('#orbitLede').textContent]);
+    assert.deepEqual(o.slice(0, 3), [false, true, false], 'küre yedek görünümün yerini alır'); assert.doesNotMatch(o[3], /still loading/);
+    assert.deepEqual(p.errs, []); },
+  'küre: telefonda Three.js geç gelince yedek görünüm küre kurulana dek güncellenmeye devam eder': async b => {
+    // dar ekranda küre görünür olunca kurulur: libs-ready ile kurulum arasında GL.failed açık kalmalı ki girdiler değişince yedek görünüm yeniden çizilsin
+    const p = await page(b, { lang: 'en', w: 390, h: 844, globe: true, slow: [/three\.module\.min\.js/, 18000], pre: () => addEventListener('libs-ready', () => queueMicrotask(() => { window.__lr = [GL.failed, GL.ready]; })) });
+    const lr = await (await p.waitForFunction('window.__lr', { timeout: 40000 })).jsonValue();
+    assert.deepEqual(lr, [true, false], 'küre kurulmadan yedek görünüm bırakılmamalı');
+    await p.evaluate(() => document.querySelector('#side').scrollIntoView()); await p.waitForFunction(GLOBE_READY, { timeout: 90000 });
+    assert.equal(await p.evaluate(() => GL.failed), false); assert.deepEqual(p.errs, []); },
   'küre: kalabalık kademelerin modelleri yayımlanmış ölçülere uyar, yerine geçtikleri modelden ağır değil': async b => {
     const p = await page(b, { globe: true });
     // [çap alt–üst, boy alt–üst] (m): GCAT stages tablosu; çıkıntılar (itici, adaptör) için pay bırakıldı
