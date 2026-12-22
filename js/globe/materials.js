@@ -77,7 +77,8 @@ function mdlRestore(){if(!MDL)return;const env=envTex(G.renderer);for(const m of
 // Model malzemelerinin gölgelendiricileri boşta, arka planda derlenir: ilk yaklaşmada sayfa saniyelerce donmasın (telefonda derleme uzun sürer)
 function mdlWarm(){if(!MDL||MDL.warm||!G.renderer.compileAsync)return;MDL.warm=true;const g=new THREE.Group(),geo=new THREE.BoxGeometry(1,1,1);
   for(const k in MDL.mat){const m=new THREE.Mesh(geo,MDL.mat[k]);m.castShadow=m.receiveShadow=true;g.add(m)}
-  MDL.warmP=G.renderer.compileAsync(g,G.camera,G.scene).catch(()=>{}).finally(()=>geo.dispose())}
+  MDL.warmP=G.renderer.compileAsync(g,G.camera,G.scene).catch(()=>{}).finally(()=>{geo.dispose();for(const t of mdlTex())G.renderer.initTexture(t)})} // dokular da önceden yüklenir: ilk kullanımda yüklenmez, takılma olmaz
+function mdlTex(){const s=new Set();for(const v of Object.values(MDL))if(v?.isTexture)s.add(v);for(const m of Object.values(MDL.mat))for(const k in m)if(m[k]?.isTexture)s.add(m[k]);return [...s]}
 function mdlInit(){
   if(MDL)return MDL;MDL_SH.value=new THREE.Matrix4();
   const env=envTex(G.renderer),bump=cTex(512,512,foilDraw('#808080','#ffffff','#1a1a1a'),false);

@@ -131,7 +131,7 @@ function cz4(g){const r=1.45,T=1.9;domedShell(g,r,T,'white',0,.3);skirtRivets(g,
     mark(f,.82,0,.2,'Alet bölmesi','Equipment bay','Roketin tamamının güdüm bilgisayarı, pilleri ve telemetri vericisi üçüncü kademenin üstünde durur.','The guidance computer, batteries and telemetry for the whole rocket ride on top of the third stage.');
     part(f,cyl(.6,.66,.3,56,true),'cfrp',0,0,.15,HP,0,0);part(f,tor(.6,.02,56,6),'alu',0,0,.3);around(24,(c,s)=>part(f,cyl(.012,.012,.04,6),'ti',c*.6,s*.6,.31,HP,0,0));rbAdapter(f,.6)}
   // altta açık motor eteği; iki YF-40 yan yana, aralarında basınç küreleri ve yönelim iticileri
-  {tagBrk(part(g,cyl(r,r,.45,72,true),'alu',0,0,-T/2-.2,HP,0,0),{t:'cyl',r,len:.45,mk:'alu'});part(g,cyl(r*.97,r*.97,.45,72,true),'blk',0,0,-T/2-.2,HP,0,0);skirtRivets(g,r,-T/2-.42);
+  {tagBrk(part(g,cyl(r,r,.45,72,true),'alu',0,0,-T/2-.225,HP,0,0),{t:'cyl',r,len:.45,mk:'alu'});part(g,cyl(r*.97,r*.97,.45,72,true),'blk',0,0,-T/2-.225,HP,0,0);skirtRivets(g,r,-T/2-.42);
     for(const s of [-1,1]){liqEngine(g,s*.55,0,-T/2-.5,.315,.95,.17);for(const t of [-1,1])rod(g,[s*.55,t*.12,-T/2-.5],[s*1.1,t*.6,-T/2-.3],.025,'ti',8)}
     mark(g,.55,.3,-T/2-1.2,'Tekrar ateşlenen YF-40 motorları','Restartable YF-40 engines','İki motor birlikte yönlenerek kademeyi döndürür; CZ-4C’de yörüngede yeniden ateşlenebilir. Bu ailenin birkaç üçüncü kademesi yıllar sonra yörüngede parçalandı.','The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.');
     around(4,(c,s,a,i)=>{part(g,ball(.2,24),i%2?'tank':'copper',c*.95,s*.95,-T/2-.35);part(g,tor(.202,.008,24,5),'ti',c*.95,s*.95,-T/2-.35)},PI/4);rbSpheres(g,.67,.67,-T/2-.35);

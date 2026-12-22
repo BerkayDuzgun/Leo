@@ -303,9 +303,9 @@ const gwHorn=(o={userData:{}})=>(mark(o,0,0,0,'Ağ geçidi huni antenleri','Gate
 const ourSpec=()=>{const D=typeof LAST!=='undefined'&&LAST?ourDims(S,LAST):null;return {prop:S.sus.prop,dark:!!S.sus.brightness,D,kit:D?.kit||'',mt:S.m.type}};
 function buildModel(kind,mass,seed,name,o={}){
   mdlInit();const cu=kind==='cube'?cubeU(mass):null,b=cu?CUBE_B:KIND_B[kind]||(mass>0?sizeOf(mass):1),g=new THREE.Group();INKIND=kind;DZ=o.D||null;let marks,sail;if(cu)o={...o,cu};
-  try{(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);tankFit(g);sail=sailAdd(g,b);marks=bakeModel(g)}finally{DZ=null}const wings=[];if(sail)sail.visible=false;
+  try{(MODEL_BUILD[kind]||MODEL_BUILD.com)(g,b,seed||1,name,o);tankFit(g);sail=sailAdd(g,b);marks=bakeModel(g)}finally{DZ=null}g.updateMatrixWorld(true);const wings=[];if(sail)sail.visible=false;
   if(o.D)for(const k of marks){if(k.en==='Gateway dishes'&&o.D.antD<.12)Object.assign(k,gwHorn());const f=MARKQ[k.en];if(f)k.q=()=>f(o.D)} // 12 cm altında çanak değil boynuz çizilir: etiket de öyle
-  const bb=new THREE.Box3(),q=new THREE.Box3(),P=[],v=new THREE.Vector3();g.traverse(m=>{if(m.isMesh&&!own(m)){m.geometry.computeBoundingBox();bb.union(q.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+  const bb=new THREE.Box3(),q=new THREE.Box3(),P=[],v=new THREE.Vector3();g.traverse(m=>{if(m.isMesh&&!own(m)){bb.expandByObject(m,true);
     const a=m.geometry.attributes.position,k=Math.max(1,Math.ceil(a.count/600));for(let i=0;i<a.count;i+=k){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z)}}if(m.userData.sun)wings.push(m)}); // P: kamera yerleşimi için seyreltilmiş köşe noktaları (m)
   function own(m){for(let p=m;p;p=p.parent)if(p.userData.inner||p.userData.sail)return true;return false}
   const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b:cu?Math.max(cu.X,cu.Y,cu.Z):b,marks,wings,bb,pts:new Float32Array(P),sail,D:o.D||null,cu};return g}
