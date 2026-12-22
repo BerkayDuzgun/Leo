@@ -18,6 +18,11 @@ test('index.html içindeki her satır içi betiğin özeti güvenlik başlığı
     assert.ok(csp.includes(h), 'vercel.json içinde eksik: ' + h + '  ←  ' + m[1].trim().slice(0, 60));
   }
 });
+test('Cloudflare yayını: wrangler.jsonc Vercel ile aynı klasörü yayınlar, bilinmeyen adreste 404 sayfası açılır', () => {
+  const w = JSON.parse(read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, ''));
+  assert.equal(w.assets.directory.replace(/^\.\//, ''), JSON.parse(read('vercel.json')).outputDirectory); assert.equal(w.assets.not_found_handling, '404-page');
+  assert.match(read('tools/pack.mjs'), /put\('_headers'/, 'başlıklar Cloudflare için de yazılır');
+});
 test('JavaScript kapalıyken uyarı Türkçe ve İngilizce, dili işaretli', () => {
   const n = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1]; assert.match(n, /<p lang="tr">[^<]*JavaScript gerektirir/); assert.match(n, /<p lang="en">[^<]*needs JavaScript/);
 });

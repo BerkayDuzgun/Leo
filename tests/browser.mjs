@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(SITE, u === '/' ? 'index.html' : u); for (const h of heads) r.setHeader(h.key, h.value);
   fs.readFile(f, (e, b) => e || !f.startsWith(SITE) ? r.writeHead(404, { 'Content-Type': MIME['.html'] }).end(fs.readFileSync(path.join(SITE, '404.html'))) : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b));
 });
-await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${srv.address().port}/`;
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = process.env.LEO_BASE || `http://127.0.0.1:${srv.address().port}/`; // LEO_BASE: başka sunucuda dene (ör. wrangler dev ile Cloudflare)
 const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Saat sabitlenir: uyduların konumu, Güneş yönü ve sizin uydunuzun duruşu (dolayısıyla yakın görünümdeki yazıların yeri) duvar saatine bağlıdır.

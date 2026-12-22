@@ -4,6 +4,7 @@
 
 ### Added
 
+- The site can also be published on Cloudflare Workers (`wrangler.jsonc`), with the same security headers as on Vercel. `SITE_URL` sets the address the page and sitemap point at.
 - Without propulsion, the de-orbit card adds the lifetime left at the end of the mission, counting the descent during the mission, or warns that the satellite re-enters before the mission ends. The existing figure and the score are unchanged.
 - GPS satellites are shown by block (IIR/IIR-M, IIF, GPS III) and GLONASS-K/K2 have their own model.
 - The close-up 3D model of your own satellite follows your design: solar arrays, radiators, antenna, propellant tank, telescope, drag sail and the X-ray interior are sized from the engineering budgets and mission, and part labels show the real numbers.

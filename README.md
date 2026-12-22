@@ -330,6 +330,8 @@ Then open `http://localhost:5173`. The globe and satellite data need an internet
 | `npm run test:site` | Opens the built site in Chrome or Edge and checks it (run `npm install` and the build first) |
 | `npm run veri` | Refreshes the satellite data that ships with the site |
 
+**Publish it elsewhere:** Vercel reads `vercel.json`. Cloudflare Workers reads `wrangler.jsonc`: build with `npm run build` and deploy with `npx wrangler deploy`. The build writes the same security headers to `yayin/_headers` for Cloudflare. Set `SITE_URL` (for example `SITE_URL=https://leoimt.com`) so the page, sitemap and robots file point at that address; without it they point at the Vercel address. `LEO_BASE=http://127.0.0.1:8787/ npm run test:site` runs the browser checks against `npx wrangler dev`.
+
 **Install it as an app:** press **Install app** on the site. If you don't see the button, choose *Add to Home Screen* in the browser menu (on iPhone: Safari → Share). The installed app also opens offline, using the last saved data.
 
 ## Using it

@@ -1,0 +1,11 @@
+// Cloudflare Workers yayını (leoimt.com). Vercel bu dosyayı kullanmaz; Vercel ayarı vercel.json içinde.
+// Derleme komutu: npm run build   Yayın komutu: npx wrangler deploy   Derleme değişkeni: SITE_URL=https://leoimt.com
+// Güvenlik ve önbellek başlıkları derlemede vercel.json'dan yayin/_headers dosyasına yazılır.
+{
+  "name": "leoimt",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./yayin",
+    "not_found_handling": "404-page"
+  }
+}

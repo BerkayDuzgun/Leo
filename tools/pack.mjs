@@ -27,8 +27,16 @@ const last = all.filter(x => !x.late).at(-1).f;
 html = html.replace(tag, (m, f) => f === first ? `<script src="${splash}"></script>\n` : f === last ? `<script src="${app}"></script>\n<script src="${models}" defer></script>\n` : '');
 const css = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n?/g)].map(m => m[1]), style = hashed('css/site.css', await min(css.map(read).join('\n'), 'css'));
 let k = 0; html = html.replace(/<link rel="stylesheet" href="css\/[^"]+">\n?/g, () => k++ ? '' : `<link rel="stylesheet" href="${style}">\n`);
+// Başka adreste yayın (Cloudflare, leoimt.com): SITE_URL verilirse sayfa, site haritası ve robots o adresi gösterir; verilmezse çıktı aynı kalır
+const SITE = (process.env.SITE_URL || '').trim().replace(/\/+$/, ''), VERCEL = 'https://leo-pied-delta.vercel.app';
+if (SITE && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(SITE)) throw Error('SITE_URL https://alan.adi biçiminde olmalı: ' + SITE);
+const here = s => SITE ? s.replaceAll(VERCEL, SITE) : s;
+html = here(html); for (const f of ['robots.txt', 'sitemap.xml']) put(f, here(read(f)));
 put('index.html', html);
 // Sürüm damgası: sw.js her yayında değişir, tarayıcı yeniden kurar ve eski paketleri önbellekten siler
 put('sw.js', read('sw.js').trimEnd() + `\n// sürüm ${crypto.createHash('sha256').update(html).digest('hex').slice(0, 10)}\n`);
+// Cloudflare (Workers ya da Pages) için başlıklar: vercel.json'dakilerin aynısı; içerik özetli dosyalar adıyla yazılır (Cloudflare kalıp kabul etmez)
+const vh = JSON.parse(read('vercel.json')).headers, block = (p, h) => p + '\n' + h.map(x => `  ${x.key}: ${x.value}`).join('\n');
+put('_headers', [block('/*', vh[0].headers), ...[app, models, splash, style].map(f => block('/' + f, vh[1].headers)), block('/fonts/*', vh[2].headers)].join('\n\n') + '\n');
 const kb = f => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
 console.log(`${all.length} betik → ${app} (${kb(app)}), ${models} (${kb(models)}); ${style} (${kb(style)}) → yayin/`);
