@@ -37,6 +37,8 @@ put('index.html', html);
 put('sw.js', read('sw.js').trimEnd() + `\n// sürüm ${crypto.createHash('sha256').update(html).digest('hex').slice(0, 10)}\n`);
 // Cloudflare (Workers ya da Pages) için başlıklar: vercel.json'dakilerin aynısı; içerik özetli dosyalar adıyla yazılır (Cloudflare kalıp kabul etmez)
 const vh = JSON.parse(read('vercel.json')).headers, block = (p, h) => p + '\n' + h.map(x => `  ${x.key}: ${x.value}`).join('\n');
-put('_headers', [block('/*', vh[0].headers), ...[app, models, splash, style].map(f => block('/' + f, vh[1].headers)), block('/fonts/*', vh[2].headers)].join('\n\n') + '\n');
+// Sayfanın kendisi: Cloudflare araya betik eklemesin (istatistik, Rocket Loader); eklerse güvenlik kuralı engeller, konsola hata düşer
+const page = '  Cache-Control: public, max-age=0, must-revalidate, no-transform';
+put('_headers', [block('/*', vh[0].headers), ...['/', '/index.html'].map(p => p + '\n' + page), ...[app, models, splash, style].map(f => block('/' + f, vh[1].headers)), block('/fonts/*', vh[2].headers)].join('\n\n') + '\n');
 const kb = f => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
 console.log(`${all.length} betik → ${app} (${kb(app)}), ${models} (${kb(models)}); ${style} (${kb(style)}) → yayin/`);
