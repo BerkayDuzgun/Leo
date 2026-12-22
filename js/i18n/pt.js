@@ -4173,4 +4173,14 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Deployable solar panels":"Painéis solares desdobráveis",
 "Folded against the sides for launch; springs open them after release.":"Dobrados contra as laterais no lançamento; molas os abrem após a separação.",
 "Photovoltaic radiators":"Radiadores fotovoltaicos",
-"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Resfriam a eletrônica de cada par de asas: sete painéis, 13,6 metros de comprimento, até 14 quilowatts de calor."};
+"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Resfriam a eletrônica de cada par de asas: sete painéis, 13,6 metros de comprimento, até 14 quilowatts de calor.",
+"11D49 engine and steering nozzles":"Motor 11D49 e bocais de direção",
+"Can be restarted in space; four small nozzles steer the stage with turbine exhaust.":"Pode ser religado no espaço; quatro bocais pequenos orientam o estágio com o escape da turbina.",
+"Hundreds still in orbit":"Centenas ainda em órbita",
+"Kosmos-3M flew more than 400 times between 1967 and 2010; its second stages are among the most common rocket bodies at 700–1,000 km.":"O Kosmos-3M voou mais de 400 vezes entre 1967 e 2010; seus segundos estágios estão entre os corpos de foguete mais comuns a 700–1.000 km.",
+"RD-120 main engine":"Motor principal RD-120",
+"Burns kerosene and liquid oxygen; the stage has flown on Zenit rockets since 1985.":"Queima querosene e oxigênio líquido; o estágio voa nos foguetes Zenit desde 1985.",
+"Oxygen tank":"Tanque de oxigênio",
+"The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"O tanque de oxigênio líquido e a estrutura inferior vieram do terceiro estágio H10 do Ariane 4.",
+"HM7B engine":"Motor HM7B",
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Queima hidrogênio e oxigênio; a família de motores vem dos terceiros estágios dos Ariane 1–4."};

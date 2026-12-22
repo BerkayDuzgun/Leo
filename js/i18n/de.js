@@ -4172,4 +4172,14 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Deployable solar panels":"Entfaltbare Solarpaneele",
 "Folded against the sides for launch; springs open them after release.":"Für den Start an den Seiten angelegt; Federn klappen sie nach der Abtrennung auf.",
 "Photovoltaic radiators":"Photovoltaik-Radiatoren",
-"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Kühlen die Elektronik jedes Flügelpaars: sieben Paneele, 13,6 Meter lang, bis zu 14 Kilowatt Wärme."};
+"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Kühlen die Elektronik jedes Flügelpaars: sieben Paneele, 13,6 Meter lang, bis zu 14 Kilowatt Wärme.",
+"11D49 engine and steering nozzles":"Triebwerk 11D49 und Steuerdüsen",
+"Can be restarted in space; four small nozzles steer the stage with turbine exhaust.":"Im All wiederzündbar; vier kleine Düsen steuern die Stufe mit dem Turbinenabgas.",
+"Hundreds still in orbit":"Hunderte noch im Orbit",
+"Kosmos-3M flew more than 400 times between 1967 and 2010; its second stages are among the most common rocket bodies at 700–1,000 km.":"Die Kosmos-3M flog von 1967 bis 2010 mehr als 400-mal; ihre zweiten Stufen gehören in 700–1.000 km Höhe zu den häufigsten Raketenkörpern.",
+"RD-120 main engine":"Haupttriebwerk RD-120",
+"Burns kerosene and liquid oxygen; the stage has flown on Zenit rockets since 1985.":"Verbrennt Kerosin und flüssigen Sauerstoff; die Stufe fliegt seit 1985 auf Zenit-Raketen.",
+"Oxygen tank":"Sauerstofftank",
+"The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"Der Flüssigsauerstofftank und die untere Struktur stammen von der dritten Stufe H10 der Ariane 4.",
+"HM7B engine":"Triebwerk HM7B",
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Verbrennt Wasserstoff und Sauerstoff; die Triebwerksfamilie stammt aus den dritten Stufen der Ariane 1–4."};

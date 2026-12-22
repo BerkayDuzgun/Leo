@@ -4198,4 +4198,14 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Deployable solar panels":"Avautuvat aurinkopaneelit",
 "Folded against the sides for launch; springs open them after release.":"Laukaisussa taitettuina kylkiä vasten; jouset avaavat ne irrotuksen jälkeen.",
 "Photovoltaic radiators":"Aurinkopaneelien radiaattorit",
-"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Jäähdyttävät kunkin siipiparin elektroniikkaa: seitsemän paneelia, 13,6 metriä pitkä, jopa 14 kilowattia lämpöä."};
+"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Jäähdyttävät kunkin siipiparin elektroniikkaa: seitsemän paneelia, 13,6 metriä pitkä, jopa 14 kilowattia lämpöä.",
+"11D49 engine and steering nozzles":"11D49-moottori ja ohjaussuuttimet",
+"Can be restarted in space; four small nozzles steer the stage with turbine exhaust.":"Voidaan sytyttää uudelleen avaruudessa; neljä pientä suutinta ohjaa vaihetta turbiinin pakokaasulla.",
+"Hundreds still in orbit":"Satoja yhä kiertoradalla",
+"Kosmos-3M flew more than 400 times between 1967 and 2010; its second stages are among the most common rocket bodies at 700–1,000 km.":"Kosmos-3M lensi yli 400 kertaa vuosina 1967–2010; sen toiset vaiheet ovat 700–1 000 km:n korkeudella yleisimpiä rakettikappaleita.",
+"RD-120 main engine":"RD-120-päämoottori",
+"Burns kerosene and liquid oxygen; the stage has flown on Zenit rockets since 1985.":"Polttaa kerosiinia ja nestemäistä happea; vaihe on lentänyt Zenit-raketeissa vuodesta 1985.",
+"Oxygen tank":"Happitankki",
+"The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"Nestehappitankki ja alarakenne otettiin Ariane 4:n kolmannesta H10-vaiheesta.",
+"HM7B engine":"HM7B-moottori",
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Polttaa vetyä ja happea; moottoriperhe on peräisin Ariane 1–4:n kolmansista vaiheista."};

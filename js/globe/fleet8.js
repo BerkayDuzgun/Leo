@@ -505,3 +505,59 @@ const PUB_M={
 const PUB_N={'Hubble':'HST','İMECE':'IMECE','Göktürk-1':'GOKTURK 1','Göktürk-2':'GOKTURK 2','Iridium NEXT':'IRIDIUM 106','NOAA-20':'NOAA 20'};
 function pubMass(ob){let o=ob;if(!ob.id&&!ob.kind){const n=PUB_N[ob.n]||ob.n||'';o={...ob,n,cls:ob.cls==='d'&&/R\/B/.test(n)?'p':ob.cls}}
   const k=o.cls!=='d'&&!o.kind?otherKind(o):'';return PUB_M[k]??KIND_M[k]??CLS_M[o.cls]??500}
+/* ---- Üçüncü tur: yörüngede en sık görülen kademelerin ölçüleri ----
+   Eski çizimler ortak stage() kalıbından geliyordu; kısa ve geniş kademelerde kubbe, adaptör ve lüle boyu fazla uzatıyordu.
+   Hesaptaki kütleler (KIND_M) ve tip eşleştirmesi değişmez; yalnız görünüm. Eksenler stage() ile aynı: +Z yük tarafı, −Z motor. */
+// Açık etek (içi karanlık): z0 üst kenar, h boy, r1 alt yarıçap
+function rbSkirt(g,r,z0,h,mk,r1=r){part(g,cyl(r,r1,h,72,true),mk,0,0,z0-h/2,HP,0,0);part(g,cyl(r*.98,r1*.98,h,72,true),'blk',0,0,z0-h/2,HP,0,0);part(g,tor(r1*1.003,r*.012,72,6),'alu',0,0,z0-h)}
+// Üst güverte: alet kutuları halkası ve yük adaptörü (rbAdapter etiketi); z güverte yüksekliği, a adaptör yarıçapı
+function rbDeck(g,r,z,a,n=6){const f=grp(g,0,0,z);part(f,new THREE.RingGeometry(a*1.05,r*.99,72),'alu',0,0,-.01);around(n,(c,s,q,i)=>eqBox(f,c*(a+r)*.52,s*(a+r)*.52,Math.min(.4,r*.24),Math.min(.3,r*.17),.12,i%2?'white':'dark',{lab:i+1,rot:q+HP}));
+  part(f,cyl(a,a*1.1,.2,56,true),'cfrp',0,0,.1,HP,0,0);part(f,tor(a,.02,56,6),'ti',0,0,.2);rbAdapter(f,a,.2);return f}
+const rbTanks=(g,x,y,z)=>mark(g,x,y,z,'Yakıt ve oksitleyici tankları','Propellant tanks','Görev sonunda boşaltılmazsa yıllar sonra patlayabilir; bu yüzden pasifleştirme gerekir.','Can explode years later if not emptied at end of mission, which is why passivation matters.');
+
+/* Kosmos-3M ikinci kademesi (SL-8 R/B): Ø 2,4 m, boy 6,0 m, kuru 1435 kg; tek 11D49 motoru, iki ateşleme (350 + 350 s), türbin egzozuyla çalışan yön lüleleri.
+   Kaynak: GCAT stages "S3M" (6,0 m × 2,40 m, kuru 1435 kg); Wikipedia "Kosmos-3M" (11D49, 157 kN, 350 + 350 s).
+   Eski çizimde gövdenin dışında dört yan tank vardı (yayımlanmış bir kaynağı yok) ve boy 6,9 m, çap 2,8 m çıkıyordu. */
+function rbSl8(g){const r=1.2,T=3.9,z=.75,zt=z+T/2,zb=z-T/2;domedShell(g,r,T,'whip',z,.3,'olive');for(let k=1;k<4;k++)part(g,tor(r*1.004,.012,72,4),'alu',0,0,zb+k*T/4);skirtRivets(g,r,zt-.03);skirtRivets(g,r,zb+.03);
+  part(g,cbox(.18,.1,T*.86,.02),'white',0,r+.04,z);for(let k=0;k<7;k++)part(g,box(.22,.03,.05),'alu',0,r+.01,zb+.3+k*(T-.6)/6);
+  rbSkirt(g,r,zt+.45,.45,'olive');rbDeck(g,r,zt+.45,.5);
+  rbSkirt(g,r,zb,.55,'olive',r*.96);around(4,(c,s,a,i)=>eqBox(wallAt(g,c*r*.98,s*r*.98,a,zb-.27),0,0,.36,.3,.1,i%2?'olive':'white',{lab:i+4}),PI/4);
+  // 11D49 ve dört yön lülesi (türbin egzozu)
+  liqEngine(g,0,0,zb-.15,.45,1.05,.22);around(4,(c,s,a)=>{const q=grp(g,c*.82,s*.82,zb-.4);part(q,cyl(.06,.07,.14,16),'ti',0,0,0,HP,0,0);part(q,bell(.04,.12,.3,28),'nozzle',0,0,-.07,HP,0,0);tube(g,[[c*.2,s*.2,zb-.25],[c*.5,s*.5,zb-.3],[c*.82,s*.82,zb-.33]],.03,'alu',10)},PI/4);
+  around(4,(c,s,a,i)=>part(g,ball(.15,20),i%2?'tank':'copper',c*.62,s*.62,zb-.3));rbSpheres(g,.44,.44,zb-.3);
+  mark(g,0,.45,zb-1.3,'11D49 motoru ve yön lüleleri','11D49 engine and steering nozzles','Uzayda yeniden ateşlenebilir; dört küçük lüle türbin egzozuyla kademeyi yönlendirir.','Can be restarted in space; four small nozzles steer the stage with turbine exhaust.');
+  rbTanks(g,-r*.71,r*.71,z+.8);mark(g,r*.71,-r*.71,z-.6,'Yüzlercesi hâlâ yörüngede','Hundreds still in orbit','Kosmos-3M 1967–2010 arasında 400’den fazla kez uçtu; ikinci kademeleri 700–1000 km’de en kalabalık roket gövdeleri arasındadır.','Kosmos-3M flew more than 400 times between 1967 and 2010; its second stages are among the most common rocket bodies at 700–1,000 km.');
+  const q=inner(g);part(q,ball(r*.92,40,HP),'tank',0,0,z+.3,-HP,0,0).scale.y=.4;part(q,cyl(r*.92,r*.92,T*.9,40,true),'ghost',0,0,z,HP,0,0)}
+
+/* Zenit ikinci kademesi (SL-16 R/B): Ø 3,9 m, boy 11,1–11,5 m, kuru ~9 t; RD-120 ana motoru sabit, dört odalı RD-8 yönlendirme motoru.
+   Kaynak: GCAT stages "11S772 Zenit.St2" (11,1 m × 3,90 m, kuru 9300 kg); Wikipedia "Zenit-2" (11,47 m, RD-120 + RD-8). Eski çizim 12,6 m × 4,6 m idi. */
+function rbSl16(g){const r=1.95,T=7.5,z=.95,zt=z+T/2,zb=z-T/2;domedShell(g,r,T,'whip',z,.3,'olive');for(let k=1;k<6;k++)part(g,tor(r*1.004,.016,80,4),'alu',0,0,zb+k*T/6);skirtRivets(g,r,zt-.04,72);skirtRivets(g,r,zb+.04,72);
+  part(g,cyl(r*1.003,r*1.003,.8,80,true),'olive',0,0,z+1.2,HP,0,0); // oksijen ve gazyağı tankları arasındaki bölüm
+  part(g,cbox(.26,.14,T*.88,.03),'white',0,r+.05,z);for(let k=0;k<9;k++)part(g,box(.3,.04,.06),'alu',0,r+.01,zb+.4+k*(T-.8)/8);
+  rbSkirt(g,r,zt+.55,.55,'olive');rbDeck(g,r,zt+.55,.9,8);
+  rbSkirt(g,r,zb,.75,'olive');
+  liqEngine(g,0,0,zb-.2,.95,2.5,.38);around(4,(c,s)=>{liqEngine(g,c*1.45,s*1.45,zb-.55,.17,.5,.1);rod(g,[c*1.45,s*1.45,zb-.45],[c*1.8,s*1.8,zb-.05],.04,'alu',8)},PI/4);
+  around(4,(c,s,a,i)=>part(g,ball(.28,24),i%2?'tank':'copper',c*1.1,s*1.1,zb-.35));rbSpheres(g,.78,.78,zb-.35);
+  mark(g,0,.95,zb-2.7,'RD-120 ana motoru','RD-120 main engine','Gazyağı ve sıvı oksijen yakar; bu kademe 1985’ten beri Zenit roketlerinde uçtu.','Burns kerosene and liquid oxygen; the stage has flown on Zenit rockets since 1985.');
+  mark(g,1.45*.71,-1.45*.71-.17,zb-1.1,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.');
+  rbTanks(g,-r*.71,r*.71,z+2.5);mark(g,r*.75,-r*.68,z-1,'Dokuz tonluk terk edilmiş gövde','Nine-tonne derelict body','Uzmanların en tehlikeli saydığı enkaz grubu: yaklaşık yirmi tanesi 840 km’de, birbirini kesen yörüngelerde dolaşıyor.','Experts rank these among the most dangerous debris: about twenty circle near 840 km on crossing orbits.');
+  const q=inner(g);part(q,ball(r*.92,40,HP),'tank',0,0,z+1.2,-HP,0,0).scale.y=.4;part(q,cyl(r*.92,r*.92,T*.9,40,true),'ghost',0,0,z,HP,0,0)}
+
+/* Ariane 5 ESC-A üst kademesi ve araç donanım bölmesi (ARIANE 5 R/B): Ø 5,4 m; ESC-A boyu 4,71 m, kuru 4540 kg; üstünde 1,56 m'lik donanım bölmesi (VEB) kalır.
+   Büyük sıvı hidrojen tankının altında, açık kafes içinde Ariane 4'ün H10 kademesinden alınmış oksijen tankı ve HM7B motoru (çıkış çapı ~1 m) vardır.
+   Kaynak: Wikipedia "Ariane 5" (ESC-A 4,711 m × 5,4 m, HM7B; LOX tankı ve alt yapı H10'dan); Arianespace Ariane 5 kullanıcı el kitabı (VEB 1,56 m).
+   Eski çizim 9,7 m × 6,3 m idi ve oksijen tankını motorun çevresinde simit gibi gösteriyordu. */
+function rbEsca(g){const r=2.7,z0=.8,z1=2.4;bodyCyl(g,r,z1-z0,'fabric',0,0,(z0+z1)/2,HP,0,0,80);part(g,ball(r,64,HP),'alu',0,0,z0,-HP,0,0).scale.y=.25;for(const z of [z0,z1])part(g,tor(r*1.003,.025,80,6),'alu',0,0,z);skirtRivets(g,r,z0+.04,80);
+  around(6,(c,s,a,i)=>part(wallAt(g,c*r,s*r,a,(z0+z1)/2),cbox(.9,1.2,.03,.01),i%2?'foilS':'white',0,0,.015),PI/6);
+  mark(g,-r*.71,r*.71,(z0+z1)/2,'Sıvı hidrojen tankı','Liquid hydrogen tank','−253 °C’de saklanır. 1986’da bir Ariane 1 kademesi patlayınca bütün kademelere yakıt boşaltma zorunlu kılındı.','Kept at −253 °C. After an Ariane 1 stage exploded in 1986, venting leftover propellant became mandatory.');
+  // araç donanım bölmesi (VEB) ve üst güverte
+  {const h=1.55;tagBrk(part(g,cyl(r,r,h,80,true),'cfrp',0,0,z1+h/2,HP,0,0),{t:'cyl',r,len:h,mk:'cfrp'});part(g,cyl(r*.985,r*.985,h,80,true),'blk',0,0,z1+h/2,HP,0,0);part(g,tor(r*1.003,.03,80,6),'alu',0,0,z1+h);
+    rbDeck(g,r,z1+h-.05,1.3,12);around(4,(c,s,a)=>nozzlePod(g,c*r*1.01,s*r*1.01,z1+.5,.05,0,0,a+HP),PI/4);
+    mark(g,r*.71,r*.71,z1+h*.6,'Araç donanım bölmesi','Vehicle equipment bay','Roketin bütün kılavuz bilgisayarı buradadır.','Holds the whole rocket’s guidance computers.')}
+  // alt yapı: açık kafes, H10 oksijen tankı, basınç küreleri, HM7B
+  {part(g,tor(1.25,.05,56,8),'alu',0,0,-1.0);around(12,(c,s,a)=>{const n=a+PI/12;rod(g,[c*2.45,s*2.45,z0-.05],[Math.cos(n)*1.25,Math.sin(n)*1.25,-1],.045,'cfrp',8);rod(g,[Math.cos(n)*2.45,Math.sin(n)*2.45,z0-.05],[c*1.25,s*1.25,-1],.045,'cfrp',8)});
+    part(g,tor(2.45,.05,72,8),'alu',0,0,z0-.05);part(g,ball(1.3,48),'foilS',0,0,-.6).scale.z=.5;part(g,tor(1.302,.02,56,6),'alu',0,0,-.6);
+    mark(g,1.3,0,-.6,'Oksijen tankı','Oxygen tank','Sıvı oksijen tankı ve alt yapı Ariane 4’ün H10 üçüncü kademesinden alındı.','The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.');
+    around(4,(c,s,a,i)=>part(g,ball(.32,28),i%2?'tank':'copper',c*1.85,s*1.85,.15),PI/4);rbSpheres(g,1.31,1.31,.15);
+    liqEngine(g,0,0,-1.2,.5,.85,.22);mark(g,0,.5,-2.1,'HM7B motoru','HM7B engine','Hidrojen ve oksijen yakar; Ariane 1–4’ün üçüncü kademelerinden gelen motor ailesindendir.','Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.')}
+  const q=inner(g);part(q,cyl(r*.92,r*.92,(z1-z0)*.9,48,true),'ghost',0,0,(z0+z1)/2,HP,0,0)}

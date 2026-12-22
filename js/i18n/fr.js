@@ -4130,4 +4130,14 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Deployable solar panels":"Panneaux solaires déployables",
 "Folded against the sides for launch; springs open them after release.":"Repliés contre les flancs au lancement ; des ressorts les ouvrent après la séparation.",
 "Photovoltaic radiators":"Radiateurs photovoltaïques",
-"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Refroidissent l’électronique de chaque paire d’ailes : sept panneaux, 13,6 mètres de long, jusqu’à 14 kilowatts de chaleur."};
+"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Refroidissent l’électronique de chaque paire d’ailes : sept panneaux, 13,6 mètres de long, jusqu’à 14 kilowatts de chaleur.",
+"11D49 engine and steering nozzles":"Moteur 11D49 et tuyères de pilotage",
+"Can be restarted in space; four small nozzles steer the stage with turbine exhaust.":"Réallumable dans l’espace ; quatre petites tuyères orientent l’étage grâce aux gaz d’échappement de la turbine.",
+"Hundreds still in orbit":"Des centaines encore en orbite",
+"Kosmos-3M flew more than 400 times between 1967 and 2010; its second stages are among the most common rocket bodies at 700–1,000 km.":"Kosmos-3M a volé plus de 400 fois entre 1967 et 2010 ; ses deuxièmes étages comptent parmi les corps de fusée les plus nombreux entre 700 et 1 000 km.",
+"RD-120 main engine":"Moteur principal RD-120",
+"Burns kerosene and liquid oxygen; the stage has flown on Zenit rockets since 1985.":"Brûle du kérosène et de l’oxygène liquide ; l’étage vole sur les fusées Zenit depuis 1985.",
+"Oxygen tank":"Réservoir d’oxygène",
+"The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"Le réservoir d’oxygène liquide et la structure inférieure viennent du troisième étage H10 d’Ariane 4.",
+"HM7B engine":"Moteur HM7B",
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Brûle de l’hydrogène et de l’oxygène ; cette famille de moteurs vient des troisièmes étages d’Ariane 1 à 4."};

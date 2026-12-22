@@ -4180,4 +4180,14 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Deployable solar panels":"Paneles solares desplegables",
 "Folded against the sides for launch; springs open them after release.":"Plegados contra los costados para el lanzamiento; unos resortes los abren tras la separación.",
 "Photovoltaic radiators":"Radiadores fotovoltaicos",
-"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Enfrían la electrónica de cada par de alas: siete paneles, 13,6 metros de largo, hasta 14 kilovatios de calor."};
+"Cool the electronics of each pair of wings: seven panels, 13.6 metres long, up to 14 kilowatts of heat.":"Enfrían la electrónica de cada par de alas: siete paneles, 13,6 metros de largo, hasta 14 kilovatios de calor.",
+"11D49 engine and steering nozzles":"Motor 11D49 y toberas de guiado",
+"Can be restarted in space; four small nozzles steer the stage with turbine exhaust.":"Puede reencenderse en el espacio; cuatro toberas pequeñas orientan la etapa con el escape de la turbina.",
+"Hundreds still in orbit":"Cientos siguen en órbita",
+"Kosmos-3M flew more than 400 times between 1967 and 2010; its second stages are among the most common rocket bodies at 700–1,000 km.":"El Kosmos-3M voló más de 400 veces entre 1967 y 2010; sus segundas etapas están entre los cuerpos de cohete más comunes a 700–1.000 km.",
+"RD-120 main engine":"Motor principal RD-120",
+"Burns kerosene and liquid oxygen; the stage has flown on Zenit rockets since 1985.":"Quema queroseno y oxígeno líquido; la etapa vuela en cohetes Zenit desde 1985.",
+"Oxygen tank":"Tanque de oxígeno",
+"The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"El tanque de oxígeno líquido y la estructura inferior proceden de la tercera etapa H10 del Ariane 4.",
+"HM7B engine":"Motor HM7B",
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Quema hidrógeno y oxígeno; la familia de motores procede de las terceras etapas de los Ariane 1–4."};
