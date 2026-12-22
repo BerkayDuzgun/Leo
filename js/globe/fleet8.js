@@ -274,7 +274,7 @@ Object.assign(KIND_M,{briz:1000,blkl:2400,soz:2400,jl1:100});
    Kaynak: GCAT stages "UR-100NB" (3,9 m × 2,5 m, kuru 2000 kg, RD-0235). Üstündeki Breeze-KM ayrı nesnedir (briz). Gövde 3,4 m çizilir; adaptör ve motorla toplam ~5 m. */
 function rok2(g){const r=1.25,L=3.4;stage(g,r,L,{mk:'white',dome:'white',skirt:'olive',aft:'foilK',er:.3,el:.75,copv:4});
   {const e=grp(g,0,0,-L*.4,0,PI,0);around(4,(c,s)=>{const q=grp(e,c*r*.75,s*r*.75,L*.02);part(q,cyl(.07,.08,.16,20),'copper',0,0,.1,HP,0,0);part(q,bell(.04,.13,.32,32),'nozzle',0,0,.18,-HP,0,0)},PI/4);
-    mark(e,r*.53+.08,r*.53+.08,.45,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.')}
+    mark(e,r*.53+.08,-r*.53-.08,.45,'Yönlendirme lüleleri','Steering vernier nozzles','Ana motor sabittir; kademeyi dört küçük döner lüle yönlendirir.','The main engine is fixed; four small swivelling nozzles steer the stage.')}
   decal(wallAt(g,0,-r,-HP,.3),'ROKOT',.9,.32,0,0,.03)}
 fleetAdd({rok2:['Rokot ikinci kademesi (SL-19)','Rokot second stage (SL-19)',2.5,2000,g=>rok2(g)]});RB_KINDS.add('rok2');STAGE_N.unshift([/^SL-19 R\/B/,'rok2']);
 Object.assign(KIND_M,{rok2:1500}); // hesap eski genel kademe (rb) kütlesiyle kalır

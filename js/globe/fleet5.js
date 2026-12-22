@@ -11,7 +11,7 @@ function bus(g,W,H,D,b,o={}){const m=o.mk||'foilG',n=(v,k)=>clamp(Math.round(v/b
   {const f=face(g,'py',W,H,D);quilts(f,n(W,2),n(D,2),o.m2||m,.025*b,o.sd||5);gnss(f,-W*.3,D*.36,.13*b);gnss(f,W*.3,D*.36,.13*b);ttc(f,W*.32,-D*.38,.12*b);sunSen(f,-W*.32,-D*.38,.06*b)}
   {const f=face(g,'pz',W,H,D);quilts(f,n(W,2),n(H,2),m,.025*b,(o.sd||5)+3);eqBox(f,-W*.22,H*.2,.28*b,.22*b,.08*b,'white',{lab:(o.sd||5)%12});umbil(f,W*.26,-H*.3,.08*b);harness(f,[[-W*.2,H*.05],[0,-H*.1],[W*.2,-H*.22]],.012*b,'copper',.03*b)}
   {const f=face(g,'nz',W,H,D);quilts(f,n(W,2),n(H,2),m,.025*b,(o.sd||5)+9);ring(f,b,.28);if(o.aft!==0)aft(f,b*.85,{prop:o.prop})}
-  if(o.st!==0)for(const s of [-1,1]){const q=starTracker(g,b*.8,s*W*.2,H/2+.035*b,-D*.12,-.45,s*.45);if(s>0)stMark(q,.08*b,.16*b,0)}
+  if(o.st!==0)for(const s of [-1,1]){const q=starTracker(g,b*.8,s*W*(o.stx||.2),H/2+.035*b,-D*(o.stz||.12),-.45,s*.45);if(s>0)stMark(q,.08*b,.16*b,0)}
   if(o.in!==0)innards(g,W,H,D,b,{prop:o.prop})}
 // Teleskop tüpü: gölgelik halkaları, ana ayna, ikincil ayna ve ayakları
 function scope(f,x,y,R,L,mk='foilK',mr='mirror'){const T=grp(f,x,y,0);tagBrk(part(T,cyl(R,R,L,60,true),mk,0,0,L/2,HP,0,0),{t:'cyl',r:R,len:L,mk});part(T,cyl(R*.96,R*.96,L,60,true),'blk',0,0,L/2+.004*R,HP,0,0);for(let k=1;k<7;k++)part(T,tor(R*.93,R*.015,52,5),'blk',0,0,L*k/7);for(const z of [.02,.5,.995])part(T,tor(R*1.01,R*.025,60,6),'alu',0,0,z*L);
