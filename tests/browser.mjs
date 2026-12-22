@@ -224,6 +224,27 @@ const tests = {
     assert.ok(Math.max(...gr) <= gr[0] + 2, 'geometries without tiles ' + gr.join(',') + ' ' + D); assert.ok(r.out.every(o => o[2] <= gr[0] + 2 + o[0]), 'geometries above tiles ' + D);
     assert.ok(Math.max(...xr) <= xr[0] + r.mdlTex, 'textures without tiles ' + xr.join(',') + ' (+' + r.mdlTex + ') ' + D); assert.ok(r.out.every(o => o[5] === 0), 'near models at home ' + D);
     assert.deepEqual(p.errs, []); await p.close(); },
+  'küre: uydunun gözünden bakışta ekrandaki her karo hedef ayrıntıda netleşir, budama görüneni atmaz': async b => {
+    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 });
+    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
+      // karo sunucuları testte kapalı: her karo küçük bir görüntüyle hemen gelir. Telefon boyutu: doku sınırı en dar olan (TL.max 60)
+      TL.esri = false; TL.ld = { load: (u, ok) => { createImageBitmap(new ImageData(8, 8)).then(ok) } };
+      const T = CLK.t, i = POP.objs.findIndex(o => o.n.startsWith('STARLINK')); if (i < 0) return { i }; CLK.live = false; CLK.warp = 0;
+      // uydu İstanbul'un 477 km üstüne konur, "Dümdüz aşağı" bakılır, görüş 59 km genişliğe daraltılır (README görüntüsündeki bakış)
+      window.modelPose = o => { CLK.t = T; const l = 28.99 * D2R + gmstAt(T), a = 41.04 * D2R, R = (RE + 477) * KM; o.position.set(Math.cos(a) * Math.cos(l) * R, Math.sin(a) * R, -Math.cos(a) * Math.sin(l) * R);
+        const Y = o.position.clone().normalize(), Z = new THREE.Vector3(0, 1, 0).addScaledVector(Y, -Y.y).normalize(), X = new THREE.Vector3().crossVectors(Y, Z); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); return true };
+      eyeStart({ kind: 'pop', i }); await w(1500); G.eye.fov = 4.2;
+      const best = n => { for (let a = n; a; a = a.up ? TL.node.get(a.up) : null) if (a.d?.st === 2) return a; return null },
+        state = () => { const v = TL.vis || []; return { leaves: v.length, z: [...new Set(v.map(n => n.z))], blur: v.filter(n => n.d?.st !== 2 && n.d?.st !== 4).map(n => n.z + '>' + (best(n)?.z ?? -1)), busy: TL.busy[0] + TL.busy[1], ready: TL.ready.length } };
+      let s, q = ''; for (let k = 0; k < 120; k++) { await w(250); s = state(); const j = JSON.stringify(s); if (Math.abs(G.camera.fov - G.eye.fov) < .01 && s.leaves && !s.blur.length && !s.busy && !s.ready && j === q) break; q = j } // iki ölçüm üst üste aynı ve tamamsa oturmuştur
+      // budama her 30 karede bir kendiliğinden çalışır; burada ayrıca zorlanır ve sonuç yeniden ölçülür
+      const lost = []; for (let k = 0; k < 5; k++) { const v = [...(TL.vis || [])]; tilesTrim(); for (const n of v) if (TL.node.get(tileKey(n.z, n.x, n.y)) !== n) lost.push(n.z + '/' + n.x + '/' + n.y); await w(200) } const after = state(), tex = [...TL.node.values()].reduce((c, n) => c + (n.d?.st === 2) + (n.n?.st === 2), 0);
+      eyeEnd(); return { s, after, lost, tex, max: TL.max }; });
+    assert.ok(!('i' in r), 'Starlink in catalogue'); const D = JSON.stringify(r);
+    assert.ok(r.s.leaves >= 4 && Math.min(...r.s.z) >= 10, 'leaves at target zoom ' + D);
+    assert.deepEqual(r.s.blur, [], 'every on-screen tile sharp after settling ' + D); assert.deepEqual(r.lost, [], 'trim keeps on-screen tiles ' + D); assert.deepEqual(r.after.blur, [], 'still sharp after trimming ' + D);
+    assert.equal(r.after.leaves, r.s.leaves, D); assert.ok(r.tex <= r.max, 'tile textures within cap ' + D);
+    assert.deepEqual(p.errs, []); await p.close(); },
   'küre: yakın model incelemeye yeniden kurulmadan geçer, bellek sızmaz, gölgelendiriciler önceden derlenir': async b => {
     const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 });
     // yük altında veri ve dokular geç gelir: katalog küreye geçmeden yakın modeller kurulursa yeni liste onları atar; geç gelen doku ve nokta katmanı bellek sayımını değiştirir

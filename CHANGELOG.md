@@ -56,6 +56,7 @@
 - Part labels point at their part: thruster labels sit on a nozzle instead of inside the housing, gateway horn labels on a horn, and the telescope door, flat-panel star tracker, station reboost engines, ISS Kibō and upper-stage helium sphere labels on their parts. A test checks every label of every model.
 - More part labels sit on their part: star trackers at the baffle mouth (GÖKTÜRK-1, GÖKTÜRK-2, Sentinel-6, OSIRIS-REx, Psyche), and points that were in empty space on 16 models (for example the X-37B tail, Rokot verniers, MetOp ASCAT, Molniya petals) now touch their part. The GLONASS laser reflector is no longer buried in its base plate.
 - Mir: the Shuttle docking module now sits at the outer end of Kristall, where STS-74 fitted it in 1995, instead of inside the core node. OSIRIS-REx and Psyche star trackers no longer touch the high-gain dish. The labelled Rokot vernier is one you can see from the side.
+- README and docs images that show 3D models were retaken with the current models (inspection, model gallery, deep space, phone, orbits, banner with 229 models).
 
 ## 4.0.0 (December 2026)
 
