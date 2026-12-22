@@ -14,7 +14,7 @@ const EOX='https://tiles.maps.eox.at/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMa
 const TILE_SRC={d:(z,x,y)=>z>7?EOX+[-180+x*288/2**z,90-(y+1)*288/2**z,-180+(x+1)*288/2**z,90-y*288/2**z].join():`${GIBS}BlueMarble_ShadedRelief_Bathymetry/default/500m/${z}/${y}/${x}.jpeg`,n:(z,x,y)=>`${GIBS}VIIRS_Black_Marble/default/2016-01-01/500m/${z}/${y}/${x}.png`};
 // Ayrıntılı görüntünün bulunduğu yerler: 180° kenarı ve kutuplar dışında kalan karolar
 const tileFine=n=>TL.esri?n.N-n.D>=-84&&n.N<=84:n.W>=-179.5&&n.W+n.D<=179.7&&n.N-n.D>=-60&&n.N<=82,tileHas=(n,k)=>n.z<=7||(k==='d'&&tileFine(n));
-const TL={node:new Map(),ready:[],want:[],busy:[0,0],frame:0,err:[0,0],pause:[0,0],esri:ESRI_ON,on:false,grp:null,max:170,nx:{value:0},load:new Map(),mc:new Map(),map:new Map(),okAt:-1e9},TILE_Z=()=>TL.esri?17:13,TILE_ALT=9,TILE_PX=1.25; // TILE_ALT: bu yüksekliğin (bin km) üstünde tek parça doku yeter
+const TL={node:new Map(),ready:[],want:[],busy:[0,0],frame:0,err:[0,0],pause:[0,0],esri:ESRI_ON,on:false,grp:null,max:170,nx:{value:0},load:new Map(),mc:new Map(),map:new Map(),okAt:-1e9,off:0},TILE_Z=()=>TL.esri?17:13,TILE_ALT=9,TILE_PX=1.25; // TILE_ALT: bu yüksekliğin (bin km) üstünde tek parça doku yeter
 
 /* Işıklandırma tek parça doku ile karolarda aynıdır, geçiş belli olmasın.
    x: yakından bakışta gece aydınlatması (0–1). Uzayda gece yüzey görünmez; yaklaşınca yer seçilsin diye arşiv görüntüsü ay ışığı tonunda açılır. */
@@ -110,8 +110,8 @@ function tilesFrame(now){
   const C=G.camera.position,alt=C.length()-RE*KM,on=alt<TILE_ALT;
   G.coast.material.opacity=.22*clamp((alt-1.2)/4,0,1);G.coast.visible=LAY.coast&&alt>1.2; // kaba kıyı çizgisi yakında gerçek kıyıyla örtüşmez
   if(!TL.grp){if(!on)return;TL.grp=new THREE.Group();G.earth.add(TL.grp);if(Math.min(innerWidth,innerHeight)<700)TL.max=60}
-  if(!on)tileCredit(0);if(on!==TL.on){TL.on=on;TL.grp.visible=on;G.earthMesh.visible=!on}
-  if(!on)return;TL.frame++;
+  if(!on)tileCredit(0);if(on!==TL.on){TL.on=on;TL.grp.visible=on;G.earthMesh.visible=!on;if(!on&&TL.node.size)tilesTrim(true)}
+  if(!on){if(++TL.off%90===0&&TL.node.size)tilesTrim(true);return}TL.frame++; // karolar gizliyken de sınıra indirilir: yakın inceleme ve uzaklaşma turlarında birikmesin
   const t0=performance.now();for(let i=0;i<4&&TL.ready.length&&performance.now()-t0<5;i++){const [o,b]=TL.ready.shift(),t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;G.renderer.initTexture(t);o.t=t;o.st=2}
   G.earth.updateMatrixWorld();G.camera.updateMatrixWorld();
   const inv=TL.inv||(TL.inv=new THREE.Matrix4()),pm=TL.pm||(TL.pm=new THREE.Matrix4()),fr=TL.fr||(TL.fr=new THREE.Frustum()),c=TL.c||(TL.c=new THREE.Vector3()),sun=TL.sun||(TL.sun=new THREE.Vector3()),sp=TL.sp||(TL.sp=new THREE.Sphere());
@@ -143,12 +143,15 @@ function tilesFrame(now){
   // görünen her yer netleşince, ekranın ortasındaki bir sonraki ayrıntı düzeyi önceden alınır: yaklaşınca beklenmez
   if(idle&&!COARSE&&TL.esri)for(const [n] of leaf)if(n.z>=7&&n.z<TILE_Z()&&n.d?.st===2){TL.pc.copy(n.c).multiplyScalar(R).applyMatrix4(pm);if(Math.hypot(TL.pc.x,TL.pc.y)<.45)for(let q=0;q<4;q++){const x=n.x*2+(q&1),y=n.y*2+(q>>1);if(-180+x*n.D/2>=180||90-y*n.D/2<=-90)continue;const a=tileNode(n.z+1,x,y);if(tileFine(a)){a.used=TL.frame;tileWant(a,'d',40)}}}
   if(TL.want.length){TL.want.sort((a,b)=>a[0]-b[0]);for(const [,n,k] of TL.want){if(TL.ready.length>=14)break;const h=n.z>7?1:0;if(TL.busy[h]<(h&&TL.esri?14:8)&&now>TL.pause[h]&&(!n[k]||n[k].st===3))tileLoad(n,k)}}
-  if(TL.frame%30===0)tilesTrim()}
+  if(TL.frame%30===0||TL.node.size>960)tilesTrim()} // hızlandırılmış zamanda yer altta hızla akar, karolar her karede yenilenir
 // Ayrıntılı görüntü ekrandayken kaynağı yazılır (lisans koşulu)
 function tileCredit(on){if(!on&&!TL.cr)return;if(!TL.cr){TL.cr=document.createElement('a');TL.cr.className='gl-src';TL.cr.target='_blank';TL.cr.rel='noopener';G.wrap.appendChild(TL.cr)}if(on&&TL.cr.on!==on){const E=on>1;TL.cr.href=E?'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9':'https://s2maps.eu';TL.cr.textContent=E?'Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community':'Sentinel-2 cloudless © EOX';TL.cr.title=E?'World Imagery':'Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)'}TL.cr.on=on;TL.cr.hidden=!on}
 // Ekran kartı belleği silinince: bütün karolar bırakılır, görünenler sonraki karede yeniden istenir
 function tilesReset(){for(const [,o] of TL.load)o.stop?.();TL.ready.forEach(([,b])=>b.close?.());TL.ready=[];TL.want=[];TL.vis=[];
   for(const n of TL.node.values()){for(const k of ['d','n'])n[k]?.t?.dispose();if(n.mesh){TL.grp.remove(n.mesh);n.mesh.geometry.dispose();n.mesh.material.dispose()}}TL.node.clear()}
 // En uzun süredir kullanılmayan karolar bellekten atılır
-function tilesTrim(){const has=n=>(n.d?.st===2)+(n.n?.st===2);let c=0;const L=[];for(const n of TL.node.values()){c+=has(n);if(n.used<TL.frame-60)L.push(n)}
-  L.sort((a,b)=>a.used-b.used);for(const n of L){if(c<=TL.max&&TL.node.size<900)break;if(n.d?.st===1||n.n?.st===1)continue;c-=has(n);for(const k of ['d','n'])n[k]?.t?.dispose();if(n.mesh){TL.grp.remove(n.mesh);n.mesh.geometry.dispose();n.mesh.material.dispose()}TL.node.delete(tileKey(n.z,n.x,n.y))}}
+function tilesTrim(all){const has=n=>(n.d?.st===2)+(n.n?.st===2);let c=0;const L=[];for(const n of TL.node.values()){c+=has(n);if(all||n.used<TL.frame-60)L.push(n)}
+  const busy=n=>n.d?.st===1||n.n?.st===1,drop=n=>{for(const k of ['d','n'])n[k]?.t?.dispose();if(n.mesh){TL.grp.remove(n.mesh);n.mesh.geometry.dispose();n.mesh.material.dispose()}TL.node.delete(tileKey(n.z,n.x,n.y))};
+  L.sort((a,b)=>a.used-b.used);for(const n of L){if(c<=TL.max&&TL.node.size<900)break;if(busy(n))continue;c-=has(n);drop(n)}
+  // hızlı uçuşta son 60 karede yüzlerce karo oluşabilir: dokusuz ve o an görünmeyenler de atılır, düğüm sayısı sınırda kalır
+  if(TL.node.size>=900)for(const n of TL.node.values()){if(TL.node.size<900)break;if(n.used<TL.frame-2&&!has(n)&&!busy(n))drop(n)}}

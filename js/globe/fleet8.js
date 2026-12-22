@@ -28,7 +28,7 @@ function slk1(g,b,v15){const W=1.3,H=.2,D=2.8,bt=v15?'foilS':'white';bodyBox(g,W
    Kaynak: Starlink, "Direct to Cell first text update" (2024): "2.7 m × 2.3 m advanced phased arrays". Kütle yayımlanmadı; V2 Mini ile aynı alındı. */
 function sdtc(g){const W=2.7,H=.3,D=4.1;bodyBox(g,W,H,D,['alu','alu','foilS','dark','foilS','foilS'],0,0,0,.05);
   {const f=face(g,'ny',W,H,D);{const mk=['alu','alu','alu','arr','alu','alu'];tagBrk(part(g,uvScale(box(2.7,.06,2.3),2,2),mk,0,-.19,-.9),{t:'panel',w:2.7,h:.06,d:2.3,mk});bolts(f,2.6,2.2,15,13,.012,0,-.9,.08);for(let i=1;i<4;i++)part(f,box(.03,2.2,.02),'alu',(i-2)*.66,-.9,.105)}
-    mark(f,.4,-.9,.1,'Direct to Cell faz dizisi','Direct to Cell phased array','Uzaydaki baz istasyonu: sıradan cep telefonlarına LTE ile doğrudan bağlanır.','A cell tower in space: connects straight to ordinary phones over LTE.');
+    mark(f,.4,-.9,.1,'Direct to Cell faz dizili anten','Direct to Cell phased array','Uzaydaki baz istasyonu: sıradan cep telefonlarına LTE ile doğrudan bağlanır.','A cell tower in space: connects straight to ordinary phones over LTE.');
     for(const x of [-.62,.62]){const mk=['alu','alu','alu','arr','alu','alu'];tagBrk(part(g,box(1.12,.05,1),mk,x,-.185,.72),{t:'panel',w:1.12,h:.05,d:1,mk});bolts(f,1.05,.92,9,8,.012,x,.72,.065)}mark(f,.62,.72,.07,'Ku dizileri (omurga bağlantısı)','Ku-band arrays (backhaul)','Telefon trafiğini Starlink ağına taşır.','Carry phone traffic into the Starlink network.');
     for(const s of [-1,1])dishTo(f,s*.8,1.68,.2,.28,{n:8,s:40})}
   {const f=face(g,'py',W,H,D);for(let i=0;i<3;i++)for(let j=0;j<4;j++)quilt(f,(i-1)*.86,(j-1.5)*.98,.82,.94,(i+j)%2?'foilK':'foilS',.03,70+i*4+j);eqBox(f,-.8,1.5,.5,.34,.12);gnss(f,0,1.6,.22);ttc(f,.35,1.6,.22)}
@@ -79,7 +79,7 @@ function gpsNav(g,b,v){const R=v==='r',W=R?1.52:2.3,H=R?1.92:2.5,D=R?1.91:2.6;na
     mark(f,u[0],u[1],1.1,'UHF uydular arası anten','UHF crosslink antenna','Uydular birbirinin konumunu ve saatini denetler; yer bağlantısı kesilse de doğruluk günlerce sürer.','Satellites check each other’s position and clock, so accuracy lasts for days without the ground.');
     horn(f,-W*.42,D*.42,.18);sunSen(f,-W*.42,-D*.42,.08);if(!R){retro(f,W*.42,-D*.42,.1,9);mark(f,W*.42,-D*.42,.06,'Lazer yansıtıcı','Laser retroreflector','Yörüngenin santimetre düzeyinde ölçülmesini sağlar.','Lets the orbit be measured to centimetres.')}}
   {const f=face(g,'pz',W,H,D),k=W/1.9;for(const [x,l] of [[-.55,1],[0,2],[.55,3]])eqBox(f,x*k,H*.12,.4*k,.46,.18,R?'dark':'white',{lab:l});decal(f,R?'GPS IIR':'GPS III',W*.4,.2,0,H*.36,.1);
-    mark(f,0,H*.12,.25,'Rubidyum ve sezyum saatler','Rubidium and caesium clocks','Görelilik yüzünden günde 38 mikrosaniye ileri gider; bu fark fırlatmadan önce saate işlenir.','Relativity makes them gain 38 microseconds a day, which is corrected before launch.')}
+    mark(f,0,H*.12,.25,'Rubidyum ve sezyum saatleri','Rubidium and caesium clocks','Görelilik yüzünden günde 38 mikrosaniye ileri gider; bu fark fırlatmadan önce saate işlenir.','Relativity makes them gain 38 microseconds a day, which is corrected before launch.')}
   if(!R)mark(g,0,-H/2-.3,D*.3,'Yeni nesil sinyaller','New-generation signals','L1C sivil sinyali Galileo ile ortaktır. Lockheed Martin’e göre doğruluk önceki bloğun üç katı, karıştırmaya dayanım sekiz katına kadardır.','The civil L1C signal is shared with Galileo. Lockheed Martin quotes three times the accuracy of the previous block and up to eight times the resistance to jamming.');
   for(const s of [-1,1])R?longWing(g,s,W/2,.1,0,2,2.33,1.9,1):longWing(g,s,W/2,.1,0,4,2.05,2.4,1.3);innards(g,W,H,D,R?1.5:2.2)}
 
@@ -133,7 +133,7 @@ function cz4(g){const r=1.45,T=1.9;domedShell(g,r,T,'white',0,.3);skirtRivets(g,
   // altta açık motor eteği; iki YF-40 yan yana, aralarında basınç küreleri ve yönelim iticileri
   {tagBrk(part(g,cyl(r,r,.45,72,true),'alu',0,0,-T/2-.2,HP,0,0),{t:'cyl',r,len:.45,mk:'alu'});part(g,cyl(r*.97,r*.97,.45,72,true),'blk',0,0,-T/2-.2,HP,0,0);skirtRivets(g,r,-T/2-.42);
     for(const s of [-1,1]){liqEngine(g,s*.55,0,-T/2-.5,.315,.95,.17);for(const t of [-1,1])rod(g,[s*.55,t*.12,-T/2-.5],[s*1.1,t*.6,-T/2-.3],.025,'ti',8)}
-    mark(g,.55,.3,-T/2-1.2,'Yeniden ateşlenebilen YF-40 motorları','Restartable YF-40 engines','İki motor birlikte yönlenerek kademeyi döndürür; CZ-4C’de yörüngede yeniden ateşlenebilir. Bu ailenin birkaç üçüncü kademesi yıllar sonra yörüngede parçalandı.','The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.');
+    mark(g,.55,.3,-T/2-1.2,'Tekrar ateşlenen YF-40 motorları','Restartable YF-40 engines','İki motor birlikte yönlenerek kademeyi döndürür; CZ-4C’de yörüngede yeniden ateşlenebilir. Bu ailenin birkaç üçüncü kademesi yıllar sonra yörüngede parçalandı.','The two engines gimbal together to steer the stage, and on the CZ-4C they can be restarted in orbit. Several third stages of this family broke up in orbit years after launch.');
     around(4,(c,s,a,i)=>{part(g,ball(.2,24),i%2?'tank':'copper',c*.95,s*.95,-T/2-.35);part(g,tor(.202,.008,24,5),'ti',c*.95,s*.95,-T/2-.35)},PI/4);rbSpheres(g,.67,.67,-T/2-.35);
     around(4,(c,s)=>nozzlePod(g,c*r*1.04,s*r*1.04,-T/2-.3,.05,0,0,Math.atan2(s,c)+HP),0);thrMark(g,r*1.1,0,-T/2-.3)}
   const q=inner(g);part(q,ball(1.3,40),'tank',0,0,.45).scale.z=.55;part(q,ball(1.3,40),'copper',0,0,-.45).scale.z=.55;inTank(q,0,1.2,.45)}
@@ -248,7 +248,7 @@ function soz(g){bodyBox(g,.5,.45,.9,['olive','olive','olive','olive','dark','oli
   {const f=face(g,'nz',.5,.45,.9);for(const s of [-1,1])nozzlePod(f,s*.13,0,.08,.05,-HP,0,0);around(4,(c,s)=>part(f,cyl(.012,.012,.08,8),'ti',c*.2,s*.17,.04,HP,0,0),PI/4)}
   {const f=face(g,'px',.5,.45,.9);for(const z of [-.25,.25])part(f,cbox(.12,.1,.08,.01),'ti',z,0,.04);around(3,(c,s)=>nozzlePod(f,c*.25,-.15,.04,.02,0,0,0),0)}
   for(const y of [-.15,.15])tube(g,[[-.12,y+.2,.15],[0,y*.5,.3],[.12,y*.4,.4]],.012,'copper',10);
-  mark(g,.25,.1,0,'Yakıt oturtma itici kutusu (SOZ)','Ullage motor unit (SOZ)','Blok DM’nin ana motoru çalışmadan önce yakıtı tank dibine oturtur, sonra atılır. İçinde kalan yakıt yüzünden 50’den fazlası yıllar sonra patladı.','Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.')}
+  mark(g,.25,.1,0,'Yakıt oturtma birimi (SOZ)','Ullage motor unit (SOZ)','Blok DM’nin ana motoru çalışmadan önce yakıtı tank dibine oturtur, sonra atılır. İçinde kalan yakıt yüzünden 50’den fazlası yıllar sonra patladı.','Settles the propellant before the Block DM main engine starts, then is dropped. Leftover propellant made more than 50 of them explode years later.')}
 
 /* Jilin-1 Gaofen 03 (03A / 03D / 3F): 42 kg, yaklaşık 1 m çözünürlüklü itme süpürme kamerası. Kaynak: Gunter's Space Page "Jilin-1 Gaofen 03A" (42 kg, 17 km şerit).
    Gövde ve kanat ölçüleri yayımlanmadı; gövde ~0,5 × 0,5 × 0,8 m ve iki katlanır kanat temsilidir. Öteki Jilin-1 tipleri (Kuanfu, Gaofen 02, video) eski modelde kalır. */
@@ -261,7 +261,7 @@ function jl1(g,b){const W=.5,H=.5,D=.8;bodyBox(g,W,H,D,['foilK','foilK','foilK',
 const FLEET8D={
   briz:['Breeze-M / Breeze-KM kademesi','Breeze-M / Breeze-KM stage',2.5,1700,g=>briz(g)],
   blkl:['Blok L (Molniya dördüncü kademesi)','Blok L (Molniya fourth stage)',2.4,1000,g=>blkl(g)],
-  soz:['Blok DM yakıt oturtma itici kutusu (SOZ)','Block DM ullage motor unit (SOZ)',.6,56,g=>soz(g)],
+  soz:['Blok DM yakıt oturtma birimi (SOZ)','Block DM ullage motor unit (SOZ)',.6,56,g=>soz(g)],
   jl1:['Jilin-1 Gaofen 03','Jilin-1 Gaofen 03',.55,42,(g,b)=>jl1(g,b)]
 };
 fleetAdd(FLEET8D);for(const k of ['briz','blkl','soz'])RB_KINDS.add(k);kitFor('opt','jl1');
@@ -298,7 +298,7 @@ function gok1(g){const B=1;bodyBox(g,B,B,B,['rad','rad','foilK','foilK','foilG',
   {const f=face(g,'px',.96,1,1.55,0,-.3,0),y=grp(f,.45,.3,0,0,0,0);part(y,cyl(.06,.07,.12,20),'alu',0,0,.06,HP,0,0);const u=grp(y,0,0,.14,.5,0,0);part(u,cbox(.1,.06,.08,.01),'dark',0,0,0);const h=grp(u,0,0,.05);part(h,cyl(.07,.035,.12,20,true),'gold',0,0,.06,HP,0,0);
    mark(h,0,0,.12,'İki eksenli X bant anteni','Two-axis X-band antenna','Yer istasyonunu izleyerek görüntüleri indirir.','Tracks the ground station to send images down.')}
   {const W=grp(g,0,1.22,0);W.userData.wing=true;for(const s of [-1,1]){for(let i=0;i<3;i++)solarPanel(W,.6,s*(.08+.2+i*.4),0,0,.38,1.55,.02);for(const k of [-.5,.5])rod(g,[s*.45,1.2,k],[s*.9,1.2,k],.012,'cfrp',6)}
-   mark(W,.9,.05,.4,'Güneş panelleri (üçer panelli iki kanat)','Solar arrays (two wings of three panels)','Dünya’ya bakmayan yüze sabitlenmiştir; dönmez.','Fixed to the face away from Earth; they do not turn.')}
+   mark(W,.9,.05,.4,'Güneş panelleri (2 × 3 panel)','Solar arrays (two wings of three panels)','Dünya’ya bakmayan yüze sabitlenmiştir; dönmez.','Fixed to the face away from Earth; they do not turn.')}
   for(const s of [-1,1])starTracker(g,.8,s*.3,.95,-.53,-1.1,s*.4);stMark(g,.3,.95,-.6);innards(g,B,B,B,1,{y:.7})}
 fleetAdd({gok1:['GÖKTÜRK-1','GÖKTÜRK-1',1.3,1060,g=>gok1(g)],prog:['Progress MS kargo aracı','Progress MS cargo ship',2.2,7100,(g,b,sd,nm,o)=>FLEET.soyuz[4](g,b,sd,nm,o,true)]});
 kitFor('opt','gok1');
@@ -307,7 +307,7 @@ FLEET_N.unshift([/^GOKTURK[- ]?1/,'gok1'],[/^PROGRESS/,'prog']);
 Object.assign(KIND_M,{gok1:1000,prog:7100});
 
 /* Cargo Dragon: Crew Dragon gövdesi; SuperDraco kaçış motoru, pencere, koltuk ve yaşam desteği yok (Wikipedia "SpaceX Dragon 2"). */
-fleetAdd({drgc:['Kargo Dragon','Cargo Dragon',4,12500,(g,b,sd,nm,o)=>FLEET.drgn[4](g,b,sd,nm,o,true)]});
+fleetAdd({drgc:['Cargo Dragon','Cargo Dragon',4,12500,(g,b,sd,nm,o)=>FLEET.drgn[4](g,b,sd,nm,o,true)]});
 FLEET_N.unshift([/CARGO DRAGON|^DRAGON (CRS|C2\d\d)|^CRS-\d+/,'drgc']);
 Object.assign(KIND_M,{drgc:12500}); // hesap eski ortak Dragon (drgn) kütlesiyle kalır
 

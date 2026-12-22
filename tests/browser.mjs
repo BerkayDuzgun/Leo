@@ -193,8 +193,28 @@ const tests = {
     for (const [k, t0] of Object.entries({ css: 106272, snt1: 65218, chan: 65328, tzho: 53012, ices: 70210, envi: 55886 })) assert.ok(o[k][3] <= t0, `${k} ${o[k][3]} üçgen > önceki ${t0}`);
     rng('aqua', 0, 16.2, 17.2); assert.ok(o.aqua[3] <= o.eos[3], 'Aqua ortak modelden ağır değil'); // eoPortal: açılmış 16,70 m
     assert.ok(o.drgc[3] <= o.drgn[3]); assert.deepEqual(p.errs, []); },
+  'küre: harita karoları yakın inceleme ve uzaklaşma turlarında sınırı aşmaz, bellek sınırlı kalır': async b => {
+    const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    await p.waitForFunction('!!TLE&&!tleSt.busy&&glPopV===tleV', { timeout: 60000 }); // yük altında katalog küreye geç geçer
+    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      // karo sunucuları testte kapalı: her karo küçük bir görüntüyle hemen gelir (dokular da sayılsın)
+      TL.esri = false; TL.ld = { load: (u, ok) => { createImageBitmap(new ImageData(8, 8)).then(ok) } };
+      toggleFull(true); const out = [], mem = () => { const m = G.renderer.info.memory; let t = 0; for (const n of TL.node.values()) for (const k of ['d', 'n']) if (n[k]?.t) t++; return [TL.node.size, t, m.geometries, m.textures] };
+      const I = ['ISS', 'HST', 'TIANGONG', 'NOAA', 'STARLINK', 'IRIDIUM', 'SENTINEL', 'LANDSAT'].map(s => POP.objs.findIndex(o => o.n.startsWith(s))).filter(i => i >= 0); if (I.length < 4) return { I };
+      for (let c = 0; c < 14; c++) { select(c % 2 ? { kind: 'pop', i: I[c % I.length] } : { kind: 'mine', i: 0 }); inspStart(); await w(900); CLK.t += 9e5; G.camera.position.multiplyScalar(1.0004); await w(500); inspEnd(false); select(null); homeView(); await w(1600); out.push(mem()) }
+      // hızlandırılmış zamanda uydu takip edilirken yer altta hızla akar: düğüm sayısı yine sınırda kalır
+      select({ kind: 'mine', i: 0 }); followSel(); CLK.warp = 1000; CLK.play = true; const run = []; for (let i = 0; i < 12; i++) { await w(1000); run.push(TL.node.size) } CLK.warp = 1;
+      return { out, run, max: TL.max }; });
+    assert.ok(!r.I, 'catalogue objects ' + JSON.stringify(r.I));
+    const [n, t, g, x] = r.out.at(-1), peak = Math.max(...r.out.map(o => o[0]));
+    assert.ok(peak <= 900, 'tile nodes ' + r.out.map(o => o[0]).join(',')); assert.ok(Math.max(...r.run) <= 1000, 'tile nodes while following ' + r.run.join(',')); assert.ok(t <= r.max, 'tile textures ' + t);
+    // geometri ve doku sayısı tur sayısıyla büyümez: son turlar ilk turların sınırı içinde
+    const g4 = Math.max(...r.out.slice(3, 7).map(o => o[2])); assert.ok(g <= g4 + 120, 'geometries ' + r.out.map(o => o[2]).join(',')); assert.ok(x <= r.max + 40, 'textures ' + x);
+    assert.deepEqual(p.errs, []); await p.close(); },
   'küre: yakın model incelemeye yeniden kurulmadan geçer, bellek sızmaz, gölgelendiriciler önceden derlenir': async b => {
     const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 }); await p.waitForFunction('GL.ready', { timeout: 60000 });
+    // yük altında veri ve dokular geç gelir: katalog küreye geçmeden yakın modeller kurulursa yeni liste onları atar; geç gelen doku ve nokta katmanı bellek sayımını değiştirir
+    await p.waitForFunction('!!TLE&&!tleSt.busy&&glPopV===tleV', { timeout: 60000 }); await p.waitForNetworkIdle({ idleTime: 500, timeout: 60000 });
     const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // gölgelendiriciler boşta derlenir: ilk yaklaşmada model malzemeleri için yeni program pek kalmaz
       if (!MDL) mdlInit(); mdlWarm(); await MDL.warmP; await frame(); toggleFull(true); const p0 = G.renderer.info.programs.length;
@@ -209,12 +229,12 @@ const tests = {
       const i = POP.objs.findIndex(q => /^ISS \(ZARYA/.test(q.n)); select({ kind: 'pop', i }); inspStart(); inspSwap('cube'); const cm = G.insp.m; inspEnd(true); o.forcedKept = NR.list.some(e => e.m === cm) || NR.pool.includes(cm);
       window.buildModel = ob;
       // sızıntı: modeller atılınca geometri ve doku sayısı başlangıca döner (harita karoları ayrı, sınırlı bir önbellektir)
-      const mem = async () => { inspEnd(false); nearClear(); while (NR.pool.length) disposeTree(NR.pool.pop()); await frame(); let t = 0, x = 0; for (const n of TL.node.values()) { if (n.mesh) t++; for (const k of ['d', 'n']) if (n[k]?.t) x++ } const m = G.renderer.info.memory; return [m.geometries - t, m.textures - x] };
+      const mem = async () => { inspEnd(false); select(null); G.follow = G.fly = null; G.controls.target.set(0, 0, 0); const sd = G.earthMat.uniforms.sun.value.clone().normalize(); for (const d of [12, 18, 30, 50]) { G.camera.position.copy(sd).multiplyScalar(-d); if (!nearScan().length) break } nearClear(); while (NR.pool.length) disposeTree(NR.pool.pop()); await frame(); o.near = (o.near || 0) + NR.list.length; /* kamera Güneş’in karşısında, yakınında nesne olmayan bir yerde: yakın model kalmaz, Güneş görüntüsü her ölçümde çizilir (ilk çizimde bir kez yüklenen ortak kaynaklar sayımı bozmaz) */ let t = 0, x = 0; for (const n of TL.node.values()) { if (n.mesh) t++; for (const k of ['d', 'n']) if (n[k]?.t) x++ } const m = G.renderer.info.memory; return [m.geometries - t, m.textures - x] };
       const K = ['iss', 'css', 'tk4a', 'tele', 'eo', 'cube', 'sput', 'jwst'], cycle = async () => { select({ kind: 'mine', i: 0 }); inspStart(); for (const k of K) { inspSwap(k); if (k === 'tele') { inspRay(true); sideSet('iss') } await frame() } sideSet(''); inspSwap(''); inspEnd(true); await frame() };
       await cycle(); const m0 = await mem(); for (let n = 0; n < 4; n++) await cycle(); o.mem = [m0, await mem()];
       return o; });
     assert.ok(r.newPrograms <= 4, 'new programs ' + r.newPrograms); assert.equal(r.same, true); assert.equal(r.builtOnEnter, 0); assert.equal(r.back, true); assert.deepEqual(r.clean, [0, 0, false]); assert.equal(r.builtOnLeave, 0);
-    assert.equal(r.forcedKept, false); assert.deepEqual(r.mem[1], r.mem[0]);
+    assert.equal(r.forcedKept, false); assert.equal(r.near, 0); assert.deepEqual(r.mem[1], r.mem[0]);
     const c = await p.evaluate(() => { const a = cbox(1, .5, .3, .05), b = cbox(1, .5, .3, .05), z = cbox0(1, .5, .3, .05); a.translate(1, 0, 0); return [a !== b, b.attributes.position.array.join() === z.attributes.position.array.join(), JSON.stringify(b.groups) === JSON.stringify(z.groups)] });
     assert.deepEqual(c, [true, true, true]); assert.deepEqual(p.errs, []); await p.close(); },
   'küre: uç tasarımlarda sizin uydunuzun modeli bozulmaz (NaN yok, ölçüler makul, kamera sığdırır)': async b => {

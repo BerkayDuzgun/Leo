@@ -49,6 +49,8 @@
 - Progress cargo ships have their own model (cargo and refuelling modules, no windows); the Block DM nozzle has its published size; Kuiper shows one laser-link label.
 - On phones, a dimension whose whole line runs under the card or bottom bar shows its number just above the bar.
 - Browser tests run at a fixed simulation time tied to the bundled data (override with LEO_T), so their result no longer depends on the day they run.
+- Map tiles stay within their memory cap: tiles are also trimmed while hidden and during fast time, so repeated close-ups no longer leave thousands of hidden tile meshes (on a phone up to about 235 MB of textures before, 60 tiles now).
+- Translations: about 450 model part labels and names in German, French, Spanish, Portuguese and Finnish now use established spaceflight terms (for example Momentenkreisel, gyrodynes, matriz en fase, eclusa de ar), and every part label fits the phone label box; Turkish labels use the same terms as the rest of the site.
 
 ## 4.0.0 (December 2026)
 
