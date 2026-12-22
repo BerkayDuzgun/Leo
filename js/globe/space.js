@@ -54,32 +54,65 @@ const skyLines=(list,k,r,f)=>{const p=[];for(const l of list){let x=0,y=0,a=null
 
 /* ---- bulutlar: gerçek uydu görüntüsünden ayıklanır. Parlak ve renksiz pikseller buluttur; kar ve çöl, bulutsuz haritayla karşılaştırılıp elenir. ---- */
 const CLOUD_FRAG=`${DEPTH_F}
-uniform sampler2D cT,dayT;uniform vec3 sunL,camL;uniform float op,near;uniform vec2 res;varying vec2 vUv;varying vec3 vP;
+uniform sampler2D cT,dayT,vT;uniform vec3 sunL,camL;uniform float op,near;uniform vec2 res;varying vec2 vUv;varying vec3 vP;
 ${SPC_NOISE}
 ${SUN_T}
+vec2 GX,GY; // uv türevleri dalın dışında bulunur: dikişteki ikinci örnek dalın içindedir, orada örtük türev tanımsızdır
 float mn(vec3 c){return min(c.r,min(c.g,c.b));}
 vec3 soft(vec2 u){vec2 p=u*res-.5,f=fract(p);p-=f;vec2 f2=f*f,f3=f2*f,a=(1.-f)*(1.-f)*(1.-f)/6.,b=(4.-6.*f2+3.*f3)/6.,c=(1.+3.*f+3.*f2-3.*f3)/6.,d=f3/6.,g=a+b,h=c+d,q=(p-.5+b/g)/res,r=(p+1.5+d/h)/res;
-return (texture2D(cT,q).rgb*g.x+texture2D(cT,vec2(r.x,q.y)).rgb*h.x)*g.y+(texture2D(cT,vec2(q.x,r.y)).rgb*g.x+texture2D(cT,r).rgb*h.x)*h.y;} // kübik örnekleme: yakında kare kare görünmesin
-float dens(vec2 u){vec3 c=near>0.?soft(u):texture2D(cT,u).rgb;float m=mn(c);return smoothstep(.13,.78,m-.62*mn(texture2D(dayT,u).rgb));}
+return (textureGrad(cT,q,GX,GY).rgb*g.x+textureGrad(cT,vec2(r.x,q.y),GX,GY).rgb*h.x)*g.y+(textureGrad(cT,vec2(q.x,r.y),GX,GY).rgb*g.x+textureGrad(cT,r,GX,GY).rgb*h.x)*h.y;} // kübik örnekleme: yakında kare kare görünmesin
+float vl(vec2 u){vec2 q=textureGrad(vT,u,GX,GY).rg;if(q.g>.99)return q.r;return q.r*smoothstep(.5,.95,q.g+(vn(u*vec2(36.,18.))-.5)*.35+(vn(u*vec2(150.,75.))-.5)*.2);} // vT: soluk örtü ve veri maskesi (cloudVeil)
+float dens(vec2 u,out float m){vec3 c=near>0.?soft(u):textureGrad(cT,u,GX,GY).rgb;m=mn(c);return smoothstep(.13,.78,m-.62*mn(textureGrad(dayT,u,GX,GY).rgb))*vl(u);}
+/* Günlük görüntü 180. meridyende başlar ve biter: iki yanı 24 saat arayla çekilmiştir, bulutlar birbirini tutmaz. Eskiden şerit boyunca bulut
+   siliniyordu; kutba yakın bakınca bu, düz kenarlı bulutsuz bir kama gibi görünüyordu. Şimdi doğu yanı ~5° boyunca batı yanının aynadaki
+   görüntüsünden kendi görüntüsüne geçer: dikiş sürekli kalır, boşluk açılmaz. */
+float dw(vec2 u,out float m){float x=fract(u.x),t=x>.02?1.:smoothstep(0.,.014,x+.004*(vn(u*vec2(1.,70.))-.5)),m2,a=dens(vec2(x,u.y),m);
+if(t<1.){float b=dens(vec2(1.-x,u.y),m2);a=mix(b,a,t);m=mix(m2,m,t);}return a;}
 void main(){
 #include <logdepthbuf_fragment>
 vec3 n=normalize(vP),s=normalize(sunL),v=normalize(camL-vP);float d=dot(n,s),cl=max(sqrt(1.-n.y*n.y),.08);
 vec3 e=normalize(vec3(n.z,0.,-n.x)),no=cross(n,e);float h=.0035/max(d,.25);vec2 off=vec2(dot(s,e)*h/(cl*6.2832),dot(s,no)*h/3.1416);
-float a=dens(vUv),b=dens(vUv+off),sm=smoothstep(.006,.034,min(vUv.x,1.-vUv.x)+.012*(vn(vUv*vec2(1.,70.))-.5));a*=sm;b*=sm; // günün başladığı meridyende görüntü eksik: yumuşak geçiş
+GX=dFdx(vUv);GY=dFdy(vUv);float ma,mb,a=dw(vUv,ma),b=dw(vUv+off,mb);
 if(near>0.){vec2 w=vUv*vec2(2.,1.)*380.;float f=fbm(w+2.2*fbm(w*.6))*.6+fbm(w*7.)*.4-.48;a=clamp(a+f*near*2.8*a*(1.2-a),0.,1.);}
 float dc=d+.03,k=smoothstep(-.12,.06,d); // bulut tepesi yerden yüksektir: Güneş'i biraz daha uzun görür
 vec3 c=(1.05*pow(max(dc,0.),.75)*sunT(dc)+vec3(.55,.7,1.)*.08*smoothstep(-.2,.3,d))*(1.-.38*clamp(b-a*.35,0.,1.));c=mix(vec3(.012,.016,.028),c,k); // yerle aynı ışık (tiles.js → EARTH_LIT)
+// Kalın bulut örtüsünde yoğunluk doyar ve tek renk düz bir yama görünür; görüntünün kendi parlaklığı örtünün dokusunu, Güneş yönündeki komşuyla farkı
+// kabarıklığın gölgesini verir (alçak Güneş'te belirginleşir)
+c*=mix(.74,1.,smoothstep(.42,.92,ma))*(1.-clamp((mb-ma)*1.8,-.08,.3)*k);
 float A=a*mix(.45,.94,k),sh=b*.42*k*(1.-A),o=A+sh;
 gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(.02,.22,dot(n,v)));
 #include <colorspace_fragment>
 }`;
+/* Günlük görüntünün iki kusuru maskelenir (cloudVeil, görüntü başına bir kez, 512 × 256'ya küçültülmüş kopyada; birkaç parçada, her biri 4 kat yavaş işlemcide ~150 ms'yi geçmez):
+   r: bulut olmayan soluk örtüler: denizde uydunun kendi güneş parıltısı (geçiş boyunca düz kenarlı şeritler), kara üstünde pus, iki geçişin
+      birleştiği yerde parlaklık sıçraması. Bunlar orta parlaklıkta ve dokusuzdur; gerçek bulut ya dokuludur (kümülüs, cephe kenarı) ya da çok
+      parlaktır (kalın örtü). Her pikselin çevresindeki ~230 km'de parlaklığın ortalaması ve sapması bulunur; düz ve orta parlak yerler silinir,
+      maske kenar çizgisi kalmasın diye genişletilip yumuşatılır.
+   g: verinin olduğu yer. Kışın kutup gecesinde ve geçişlerin arasında görüntü siyahtır; bulutlar orada kesilir ve basamaklı düz bir kenar
+      bırakır. Bulutlar kenara ~1000 km kala, gölgelendiricide düzensiz biçimde söner.
+   Maske hazır olana dek (ve hesap olmazsa) maskesiz doku (SPC.vt1) kullanılır. */
+function cloudVeil(b,tex){
+  const W=512,H=256,N=W*H;
+  const idle=()=>new Promise(r=>setTimeout(r)); // ara verilir: sayfa takılmasın
+  createImageBitmap(b,{resizeWidth:W,resizeHeight:H,resizeQuality:'medium'}).then(async s=>{
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(s,0,0);s.close?.();const p=g.getImageData(0,0,W,H).data;
+    const m=new Float32Array(N),m2=new Float32Array(N),h=new Float32Array(N);for(let i=0;i<N;i++){const r=p[4*i],gg=p[4*i+1],bb=p[4*i+2],v=Math.min(r,gg,bb)/255;m[i]=v;m2[i]=v*v;h[i]=Math.max(r,gg,bb)>12?1:0}
+    const box=(a,r)=>{const t=new Float32Array(N),o=new Float32Array(N),k=1/(2*r+1);for(let y=0;y<H;y++){const R=y*W;let v=0;for(let j=-r;j<=r;j++)v+=a[R+(j+W)%W];for(let x=0;x<W;x++){t[R+x]=v*k;v+=a[R+(x+r+1)%W]-a[R+(x-r+W)%W]}}
+      for(let x=0;x<W;x++){let v=0;for(let j=-r;j<=r;j++)v+=t[Math.max(0,j)*W+x];for(let y=0;y<H;y++){o[y*W+x]=v*k;v+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]}}return o}; // kayan toplamla kutu ortalaması; boylam sarılır
+    const ero=(a,r)=>{const t=new Float32Array(N),o=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=1;for(let j=-r;j<=r;j++)v=Math.min(v,a[y*W+(x+j+W)%W]);t[y*W+x]=v}
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=1;for(let j=-r;j<=r;j++)v=Math.min(v,t[Math.min(H-1,Math.max(0,y+j))*W+x]);o[y*W+x]=v}return o}; // en küçük değer
+    await idle();const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},A=box(m,1),Q=box(m2,1),k=new Float32Array(N);
+    for(let i=0;i<N;i++){const sd=Math.sqrt(Math.max(Q[i]-A[i]*A[i],0));k[i]=1-(1-ss(.025,.06,sd))*(1-ss(.62,.78,A[i]))*ss(.12,.2,A[i])}
+    await idle();const f=box(ero(k,2),1);await idle();const d=box(box(h,6),6),u=new Uint8Array(N*2);for(let i=0;i<N;i++){u[2*i]=f[i]*255;u[2*i+1]=d[i]*255}
+    const U=SPC.cloud.material.uniforms;if(U.cT.value!==tex)return; // bu arada başka görüntü geldi
+    const t=new THREE.DataTexture(u,W,H,THREE.RGFormat);t.wrapS=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;if(U.vT.value!==SPC.vt1)U.vT.value.dispose();U.vT.value=t}).catch(()=>{})}
 function cloudLoad(back=1){ // son tam gün; görüntü işlenmemişse bir önceki
   const day=new Date(Date.now()-(6+24*back)*36e5).toISOString().slice(0,10),w=Math.min(innerWidth,innerHeight)<700?2048:4096;SPC.day='…';
   const l=new THREE.ImageBitmapLoader();l.setOptions({imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});l.setCrossOrigin('anonymous');
   l.load(`https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&SRS=EPSG:4326&BBOX=-180,-90,180,90&FORMAT=image/jpeg&STYLES=&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&TIME=${day}&WIDTH=${w}&HEIGHT=${w/2}`,
     b=>{const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,64,32);const p=g.getImageData(0,0,64,32).data;let dark=0;for(let i=0;i<p.length;i+=4)dark+=p[i]+p[i+1]+p[i+2]<24;
       if(dark>64*32*.3){b.close?.();return back<3?cloudLoad(back+1):cloudFail()} // gün henüz tamamlanmamış
-      const t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.wrapS=THREE.RepeatWrapping;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;SPC.cloud.material.uniforms.cT.value=t;SPC.cloud.material.uniforms.res.value.set(w,w/2);SPC.day=day;SPC.t0=performance.now();if(!$('#glLayers').hidden)layersUI()},
+      const t=new THREE.Texture(b);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.wrapS=THREE.RepeatWrapping;t.anisotropy=Math.min(8,G.renderer.capabilities.getMaxAnisotropy());t.onUpdate=()=>{b.close?.();t.onUpdate=null};t.needsUpdate=true;const U=SPC.cloud.material.uniforms;if(U.vT.value!==SPC.vt1)U.vT.value.dispose();U.vT.value=SPC.vt1;cloudVeil(b,t);U.cT.value=t;SPC.cloud.material.uniforms.res.value.set(w,w/2);SPC.day=day;SPC.t0=performance.now();if(!$('#glLayers').hidden)layersUI()},
     undefined,()=>back<3?cloudLoad(back+1):cloudFail())}
 const cloudFail=()=>{SPC.day='';if(!$('#glLayers').hidden)layersUI()};
 const cloudNote=()=>/^\d/.test(SPC.day)?` <small>NASA, ${new Date(SPC.day+'T12:00Z').toLocaleDateString(dLoc(),{day:'numeric',month:'short',timeZone:'UTC'})}</small>`:'';
@@ -124,13 +157,14 @@ float d=max(dot(normalize(vN),sun),0.);gl_FragColor=vec4(mix(vec3(.4),texture2D(
   const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');tl.load(MOON_TEX,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const u=SPC.moon.material.uniforms;u.t.value=t;u.has.value=1},undefined,()=>{});
   tl.load(TEX+'earth-topology.png',t=>{t.wrapS=THREE.RepeatWrapping;const u=G.earthMat.uniforms;u.topoT.value=t;u.relief.value=1},undefined,()=>{});
   // Dünya katmanları
-  SPC.cloud=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0018,192,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{cT:{value:null},dayT:G.earthMat.uniforms.dayT,sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},op:{value:0},near:{value:0},res:{value:new THREE.Vector2(4096,2048)}},
+  SPC.vt1=new THREE.DataTexture(new Uint8Array([255,255]),1,1,THREE.RGFormat);SPC.vt1.needsUpdate=true;
+  SPC.cloud=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.0018,192,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{cT:{value:null},vT:{value:SPC.vt1},dayT:G.earthMat.uniforms.dayT,sunL:{value:new THREE.Vector3(1,0,0)},camL:{value:new THREE.Vector3(1,0,0)},op:{value:0},near:{value:0},res:{value:new THREE.Vector2(4096,2048)}},
     vertexShader:`#include <common>
 ${DEPTH_V}
 varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 #include <logdepthbuf_vertex>
 }`,fragmentShader:CLOUD_FRAG}));SPC.cloud.renderOrder=-2;SPC.cloud.visible=false;
-  SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),new THREE.LineBasicMaterial({color:0xffe9b8,transparent:true,opacity:.4,depthWrite:false}));
+  SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),edgeMat(0xffe9b8,.4));
   G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{cloudLoad();kpLoad()},{timeout:5000});setInterval(kpLoad,3*36e5)}
 
 function spaceRestore(){SPC.milky.material.uniforms.t.value=milkyTex();const c=SPC.cloud.material.uniforms.cT;if(c.value){c.value.dispose();c.value=null;cloudLoad()}} // bkz. globe.js → glRestored

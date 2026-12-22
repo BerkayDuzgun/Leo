@@ -227,7 +227,7 @@ const tests = {
       const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; };
       m.traverse(x => { if (x.isMesh && !own(x)) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.map(q => q.en)]]; })), ks);
     const rng = (k, i, a, z) => assert.ok(o[k][i] >= a && o[k][i] <= z, `${k} ${'xyz'[i]} ${o[k][i]}`);
-    rng('snt1', 0, 20, 22); rng('snt1', 2, 12, 12.6); // ESA: 21 m açıklık; eoPortal: 12,3 m SAR
+    rng('snt1', 2, 20, 22); rng('snt1', 0, 2.2, 2.8); rng('snt1', 1, 3.8, 4.3); // ESA: 21 m uzun (kanatlar ve 12,3 m SAR uçuş yönünde), 2,5 m geniş, 4 m yüksek
     rng('chan', 0, 19, 20); rng('tzho', 0, 14.5, 15.5); rng('ices', 0, 9.6, 10.4); // Chandra 19,5 m; Tianzhou 14,9 m; ICESat-2 ~10 m
     rng('css', 2, 54, 57); rng('envi', 2, 24, 27); rng('drgn', 0, 3.9, 4.1); rng('drgn', 2, 7.9, 8.3); // Tiangong ~55,6 m; Envisat 26 m; Dragon Ø4 m, 8,1 m
     assert.ok(o.css[4].includes('Tianhe solar wings') && o.css[4].includes('Flexible solar wings'), 'Tiangong: altı kanat');
@@ -368,8 +368,8 @@ const tests = {
       inspEnd(true); Object.assign(S, s0); renderForms(); update(); return { bad, seen: Object.keys(seen).sort(), cu, sm, catOk, gw, fr: [x0, x1, y0, y1] }; });
     assert.deepEqual(o.bad, []); assert.deepEqual(o.seen, ['com', 'cube', 'eo', 'flat', 'mod', 'sar', 'srv']); assert.deepEqual(o.cu, { u: 3, X: .1, Y: .1, Z: .3405 }); assert.match(o.sm, /^3U CubeSat \(10 × 10 × 34 cm\) · /); assert.deepEqual(o.catOk, [3, false]); assert.equal(o.gw, 1, 'düşük kazançlı düz uydu denendi');
     assert.ok(o.fr[0] > -1 && o.fr[1] < 1 && o.fr[2] > -1 && o.fr[3] < 1 && o.fr[1] - o.fr[0] > .5, 'kamera modeli ekrana sığdırır: ' + o.fr); assert.deepEqual(p.errs, []); },
-  'küre: Dünya ışığı: gece yüzü karanlık, gün batımı kuşağı dar, kenardaki hava mavi': async b => {
-    const p = await page(b, { globe: true }); await p.waitForFunction(() => { const u = G.earthMat.uniforms; return u.hasNight.value === 1 && u.dayT.value.image?.width > 1000 }, { timeout: 90000 });
+  'küre: Dünya ışığı: gece yüzü karanlık, gün batımı kuşağı dar, kenardaki hava mavi, denizde güneş parıltısı, gece çizgiler sönük': async b => {
+    const p = await page(b, { globe: true }); await p.waitForFunction(() => { const u = G.earthMat.uniforms; return u.hasNight.value === 1 && u.dayT.value.image?.width > 1000 && u.waterT.value.image?.width > 2 }, { timeout: 90000 });
     const o = await p.evaluate(() => { Object.assign(LAY, { a: false, h: false, p: false, d: false, mine: false, st: false, coast: false, cloud: false, aur: false }); applyLayers(); select(null); G.follow = G.fly = null; CLK.play = false;
       const g = G.renderer.getContext(), V = THREE.Vector3, s = G.earthMat.uniforms.sun.value.clone().normalize(), x = new V().crossVectors(new V(0, 1, 0), s).normalize(), z = new V().crossVectors(s, x), R = RE * KM, D = 24;
       // kamera Dünya'ya bakar, kare çizilir ve hemen okunur; ekranda bir dünya noktasının çevresindeki 5×5 pikselin sRGB parlaklığı
@@ -381,12 +381,25 @@ const tests = {
       const noon = lum(at(day, s.clone().multiplyScalar(R))), night = shot(s.clone().multiplyScalar(-D)), dark = band(night, -.6, 25), U = G.earthMat.uniforms.sun.value;
       // aynı yer, Güneş farklı yükseklikte: ekranın ortasındaki 61×61 pikselin ortalama parlaklığı (yerin rengi her ölçümde aynıdır)
       const b = d => { U.copy(x).multiplyScalar(d).addScaledVector(s, Math.sqrt(1 - d * d)); const f = shot(x.clone().multiplyScalar(D)); let a = 0; for (let j = -30; j <= 30; j++) for (let i = -30; i <= 30; i++) { const k = ((Math.round(f.H / 2) + j) * f.W + Math.round(f.W / 2) + i) * 4; a += lum([f.px[k] / 255, f.px[k + 1] / 255, f.px[k + 2] / 255]) } return a / 3721 };
-      const t = [b(.5), b(.15), b(.03), b(-.05), b(-.15)]; U.copy(s); return { noon, dark, rim, t } });
+      const t = [b(.5), b(.15), b(.03), b(-.05), b(-.15)];
+      // güneş parıltısı: Güneş tepedeyken, onun yönünden bakınca yansıma noktası diskin ortasıdır. Açık deniz (Pasifik 150° B, ekvator), 25° doğusu ve orman (Amazon)
+      G.earth.updateMatrixWorld(); const ll = (lo, la) => { const a = (lo + 180) * D2R, q = (90 - la) * D2R; return new V(-Math.cos(a) * Math.sin(q), Math.cos(q), Math.sin(a) * Math.sin(q)).transformDirection(G.earth.matrixWorld) };
+      const spec = (lo, la) => { const n = ll(lo, la); U.copy(n); const f = shot(n.clone().multiplyScalar(D)); return [at(f, n.clone().multiplyScalar(R)), at(f, ll(lo + 25, la).multiplyScalar(R))] };
+      const [sea, seaOff] = spec(-150, 0), [land] = spec(-62, -4), q = ll(-150, 0); U.copy(q).negate(); const seaNight = at(shot(q.clone().multiplyScalar(D)), q.clone().multiplyScalar(R)); U.copy(s);
+      // kıyı ve sınır çizgileri: açıp kapatınca değişen piksellerin ortalama farkı, gündüz ve gece yüzünde
+      const lines = on => { LAY.coast = LAY.bord = on; applyLayers(); SPC.bord.visible = on }, diff = c => { lines(false); const a = shot(c).px; lines(true); const f = shot(c).px; let d = 0, n = 0; for (let i = 0; i < a.length; i += 4) { const e = Math.abs(f[i] - a[i]) + Math.abs(f[i + 1] - a[i + 1]) + Math.abs(f[i + 2] - a[i + 2]); if (e > 3) { d += e; n++ } } return [d / n / 765, n] };
+      const lDay = diff(s.clone().multiplyScalar(D)), lNight = diff(s.clone().multiplyScalar(-D)); lines(false); const off = G.coast.visible || SPC.bord.visible; G.coast.material.opacity = .13; const op = G.coast.material.uniforms.op.value; G.coast.material.opacity = .22;
+      return { noon, dark, rim, t, sea, seaOff, land, seaNight, lDay, lNight, off, op } });
     const [hi, mid, low, civil, naut] = o.t, f = v => v.toFixed(3);
     assert.ok(o.noon > .25, 'gündüz yeterince aydınlık değil: ' + f(o.noon)); assert.ok(o.dark < .06, 'gece yüzü fazla parlak: ' + f(o.dark));
     assert.ok(hi > mid && mid > low && low > civil && civil >= naut, 'gündüzden geceye parlaklık düzenli azalmalı: ' + o.t.map(f));
     assert.ok(low < hi * .25, 'Güneş ufkun 2° üstündeyken yer hâlâ gün ortası kadar aydınlık (geniş, gri sınır): ' + o.t.map(f)); assert.ok(naut < .05, 'denizci alacakaranlığında yer kararmalı: ' + f(naut));
-    assert.ok(o.rim[2] > o.rim[0] * 1.2 && o.rim[2] > .1, 'kenardaki hava mavi ve görünür olmalı: ' + o.rim.map(f)); assert.deepEqual(p.errs, []); await p.close(); },
+    assert.ok(o.rim[2] > o.rim[0] * 1.2 && o.rim[2] > .1, 'kenardaki hava mavi ve görünür olmalı: ' + o.rim.map(f));
+    const L = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], g = { sea: o.sea.map(f), off: o.seaOff.map(f), land: o.land.map(f), night: o.seaNight.map(f) };
+    assert.ok(L(o.sea) > .5 && L(o.sea) > 1.6 * L(o.land) && L(o.sea) > 3 * L(o.seaOff), 'denizde Güneş’in yansıdığı nokta parlak, karada ve yansımanın dışında değil: ' + JSON.stringify(g));
+    assert.ok(o.sea[0] >= o.sea[2] && o.seaOff[2] > o.seaOff[0], 'parıltı sıcak beyaz, açık deniz mavi: ' + JSON.stringify(g)); assert.ok(L(o.seaNight) < .03, 'gece denizde parıltı yok: ' + JSON.stringify(g));
+    assert.ok(o.lDay[1] > 500 && o.lNight[1] > 500, 'çizgiler gündüz ve gece görünür: ' + o.lDay + ' / ' + o.lNight); assert.ok(o.lNight[0] < .6 * o.lDay[0], 'gece yüzünde çizgiler gündüzden sönük olmalı: ' + o.lDay.map(f) + ' / ' + o.lNight.map(f));
+    assert.equal(o.off, false, 'katman düğmesi çizgileri kapatır'); assert.equal(o.op, .13, 'saydamlık ayarı çizgi malzemesine geçer'); assert.deepEqual(p.errs, []); await p.close(); },
   'WebGL yokken her küre düğmesi nedenini söyler': async b => {
     const p = await b.newPage(); await p.evaluateOnNewDocument(() => { localStorage.setItem('leo-seen', '1'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.setRequestInterception(true); p.on('request', r => /^(data|blob):/.test(r.url()) || r.url().startsWith(BASE) || /(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(new URL(r.url()).hostname) ? r.continue() : r.abort());
     await p.goto(BASE); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&GL.nogl', { timeout: 60000 }); /* GL.failed yetmez: yük altında kütüphaneler 15 sn’de gelmezse de konur ve düğmeler başka bir neden söyler */ assert.deepEqual(await p.evaluate(async () => { showTab('risk'); const o = []; for (const id of ['btnRec', 'btnConj', 'btnHist', 'btnEye']) { document.querySelector('#toast').textContent = ''; document.getElementById(id).click(); for (let i = 0; i < 100 && !/could not start/.test(document.querySelector('#toast').textContent); i++) await new Promise(r => setTimeout(r, 50)); if (!/could not start/.test(document.querySelector('#toast').textContent)) o.push(id + ': ' + document.querySelector('#toast').textContent); } return o; }), []); },

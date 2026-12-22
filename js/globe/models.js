@@ -315,7 +315,7 @@ function buildModel(kind,mass,seed,name,o={}){
   const len=bb.getSize(new THREE.Vector3()).length();g.scale.setScalar(MK);g.userData={kind,len,b:cu?Math.max(cu.X,cu.Y,cu.Z):b,marks,wings,bb,pts:new Float32Array(P),sail,D:o.D||null,cu};return g}
 // Kanatları Güneş'e çevirir (hücreler yerel +Y; dönüş ekseni X). Takla atan nesnelerde çağrılmaz.
 let _sq,_sv;
-function modelSun(m){if(!m.userData.wings?.length)return;_sq=_sq||new THREE.Quaternion();_sv=_sv||new THREE.Vector3();_sv.copy(G.earthMat.uniforms.sun.value).applyQuaternion(_sq.copy(m.quaternion).invert());const a=Math.atan2(_sv.z,_sv.y);for(const w of m.userData.wings)w.rotation.x=a}
+function modelSun(m){if(!m.userData.wings?.length)return;_sq=_sq||new THREE.Quaternion();_sv=_sv||new THREE.Vector3();_sv.copy(G.earthMat.uniforms.sun.value).applyQuaternion(_sq.copy(m.quaternion).invert());const a=Math.atan2(_sv.z,_sv.y),y=Math.atan2(_sv.x,_sv.y);for(const w of m.userData.wings)w.rotation.x=w.userData.yaw?y:a} // yaw: kanat, Y çevresinde 90° döndürülmüş bir grubun içinde (uçuş yönünde uzanır)
 // Gölge: Güneş ışığının gölge kamerası yakın plandaki modeli sarar. Matris kamera uzayına göre kurulur (bkz. materials.js).
 function mdlShadow(p,rad,on=true){const L=G.sunLight,s=L.shadow;G.renderer.shadowMap.needsUpdate=on;s.intensity=on?1:0;if(!on)return;
   const d=rad*MK;L.target.position.copy(p);L.position.copy(G.earthMat.uniforms.sun.value).multiplyScalar(2.2*d).add(p);const c=s.camera;if(c.right!==d){c.left=c.bottom=-d;c.right=c.top=d;c.near=d*.2;c.far=d*4.4;c.updateProjectionMatrix()}

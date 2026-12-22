@@ -90,7 +90,7 @@ function deepShow(i){
   else{DP.body=null;q.add(dpGlow(0xfff0d0,95,1),dpGlow(0xffffff,26,1))}
   const m=buildModel(s.k,KIND_M[s.k]||800,5,'',{});m.scale.setScalar(1);m.position.copy(m.userData.bb.getCenter(new THREE.Vector3())).negate();
   const w=new THREE.Group();w.add(m);if(s.k==='park')w.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),b);else w.rotation.set(.12,s.k==='juno'?.5:-.7,0);g.add(w); // Parker'ın kalkanı hep Güneş'e bakar
-  for(const p of m.userData.wings||[]){const z=sv.clone().applyQuaternion(w.quaternion.clone().invert());p.rotation.x=Math.atan2(z.z,z.y)}
+  for(const p of m.userData.wings||[]){const z=sv.clone().applyQuaternion(w.quaternion.clone().invert());p.rotation.x=p.userData.yaw?Math.atan2(z.x,z.y):Math.atan2(z.z,z.y)}
   DP.key.position.copy(sv).multiplyScalar(50);DP.fill.position.copy(b).multiplyScalar(-50);mdlEnv(new THREE.Vector3(0,1,0));DP.scene.add(g);
   const bk=b.clone().negate(),e=Math.min(1,(G.wrap.clientWidth/Math.max(1,G.wrap.clientHeight))/1.3);Object.assign(DP,{on:true,st:s,g,m,w,q,b,t:0,len:m.userData.len,d:m.userData.len*1.02/e,bk});
   DP.lab=document.createElement('div');DP.lab.className='gl-labels dp';DP.lab.innerHTML=`<span class="lb">${esc(s.n[0].toLocaleUpperCase(S.lang)+s.n.slice(1))}</span>`;G.wrap.appendChild(DP.lab);

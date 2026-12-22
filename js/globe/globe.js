@@ -170,8 +170,23 @@ function coastLines(){
   LAND.forEach(poly=>poly.forEach(q=>{let prev=null;for(let i=0;i<=q.length;i+=2){const k=i%q.length,la=q[k+1]/10*D2R,lo=q[k]/10*D2R,x=r*Math.cos(la)*Math.cos(lo),y=r*Math.cos(la)*Math.sin(lo),z=r*Math.sin(la);
     if(prev)p.push(prev[0],prev[1],prev[2],x*KM,z*KM,-y*KM);prev=[x*KM,z*KM,-y*KM]}}));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
-  return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.22,depthWrite:false}));
+  return new THREE.LineSegments(g,edgeMat(0xffffff,.22));
 }
+/* Kıyı ve ülke sınırı çizgileri: gündüz okunur; gece yüzünde yer karanlık olduğundan aynı parlaklıkta göze batarlar, o yüzden alacakaranlıkla
+   üçte bire söner. Saydamlık eski çizgi malzemesindeki gibi .opacity ile ayarlanır. */
+function edgeMat(c,o){
+  const u={c:{value:new THREE.Color(c)},op:{value:o},sun:G.earthMat.uniforms.sun},m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:u,
+    vertexShader:`#include <common>
+#include <logdepthbuf_pars_vertex>
+uniform vec3 sun;varying float vL;void main(){vL=mix(.3,1.,smoothstep(-.12,.06,dot(normalize(mat3(modelMatrix)*position),sun)));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,fragmentShader:`#include <logdepthbuf_pars_fragment>
+uniform vec3 c;uniform float op;varying float vL;void main(){
+#include <logdepthbuf_fragment>
+gl_FragColor=vec4(c,op*vL);
+#include <colorspace_fragment>
+}`});
+  Object.defineProperty(m,'opacity',{get:()=>u.op.value,set:v=>{u.op.value=v},configurable:true});return m}
 
 /* ---------------- popülasyon: SGP4 worker ---------------- */
 // Kütüphanenin sonundaki export{a as b} listesi nesneye çevrilir; betik worker'ın içine gömülebilir

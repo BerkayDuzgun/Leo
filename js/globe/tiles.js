@@ -23,13 +23,19 @@ const TL={node:new Map(),ready:[],want:[],busy:[0,0],frame:0,err:[0,0],pause:[0,
    uzun yol aldıkça kızarır (sunT: Rayleigh sönümü), mavi gök ışığı ayrıca eklenir. Bulutlar (space.js) aynı işlevi kullanır. */
 const SUN_T=`vec3 sunT(float d){return exp(-vec3(.04,.085,.19)*(1./(max(d,0.)+.055)-1.));}`; // d: Güneş'in yüksekliğinin sinüsü; tepedeyken 1, ufukta koyu kızıl
 const EARTH_LIT=`${SUN_T}
+float h3(vec3 p){p=fract(p*.3183099+.1)*17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s,float x){
 float d=dot(n,s),k=smoothstep(-.1,.08,d),nv=clamp(dot(n,v),0.,1.),lw=smoothstep(.04,-.2,d); // −0,10 sivil, −0,21 denizci, −0,31 astronomik alacakaranlığın sonu
 night=vec3(1.,.76,.44)*(1.-exp(-2.2*max(night.r-night.b*.5-.004,0.)))*lw*mix(1.,min(.3,.02+.4*dot(day,vec3(.3,.59,.11))),x)+day*mix(vec3(.016,.024,.046),vec3(.5,.58,.72),x); // yalnız şehir ışıkları, alacakaranlık koyulaştıkça yanar; kara ay ışığında belli belirsiz
 vec3 T=sunT(d),lit=day*max(1.2*pow(max(d,0.),.75)*T+vec3(.55,.7,1.)*.07*smoothstep(-.2,.3,d),vec3(.72*x)); // Güneş + gök ışığı
-vec3 col=mix(mix(day*mix(.07,.66,x),night,hasN),lit,k),r=reflect(-s,n);float rv=max(dot(r,v),0.);
+vec3 col=mix(mix(day*mix(.07,.66,x),night,hasN),lit,k),hv=normalize(s+v);
 col+=day*vec3(.3,.38,.6)*.06*smoothstep(-.21,0.,d)*(1.-k); // alacakaranlıkta gök yeri mavimsi aydınlatır; denizci alacakaranlığıyla söner
-col+=T*(pow(rv,140.)*.45+pow(rv,18.)*.07)*w*k; // denizde güneş parıltısı; alçak Güneş'te kızıl
+/* Denizde güneş parıltısı (Cox–Munk): dalga yüzeylerinin eğimi rüzgârla dağılır; Güneş'i göze yansıtan eğimin olasılığı × Fresnel yansıması.
+   Tepede yuvarlak ve parlak, alçak Güneş'te ufka doğru uzar ve kızarır (sunT). Yalnız açık suda: deniz buzu ve kar (parlak zemin) yansıtmaz. Bulutlar üstten örter. */
+float hn=max(dot(n,hv),.05),t2=(1.-hn*hn)/(hn*hn),F=min(.02+.98*pow(1.-clamp(dot(hv,v),0.,1.),5.),.05),g=0.; // F: alçak açıda yansıma artar; ekran doymasın diye sınırlı
+if(t2<.5){float r=mix(.6,1.5,n3(n*vec3(23.,31.,27.)));g=F*(exp(-t2*70./r)*8.+exp(-t2*260./r)*90.)/(r*hn*hn*hn*hn);} // r: rüzgârın yer yer değişen pürüzü; durgun yerler keskin ve parlak
+col+=T*sunT(nv)*vec3(1.,.93,.8)*(1.-exp(-g))*w*(1.-smoothstep(.12,.3,dot(day,vec3(.3,.59,.11))))*smoothstep(0.,.04,d); // sunT(nv): yansıyan ışık da havadan geçer
 float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
 return col;}`;
 const EARTH_VERT=`#include <common>

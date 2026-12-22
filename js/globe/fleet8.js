@@ -38,13 +38,15 @@ function sdtc(g){const W=2.7,H=.3,D=4.1;bodyBox(g,W,H,D,['alu','alu','foilS','da
 
 /* TÜRKSAT 5A: Airbus Eurostar E3000 EOR, tamamen elektrikli itki, 42 Ku bant aktarıcı; fırlatma kütlesi yaklaşık 3,5 t. 5B'nin Ka beslemeleri yerine Ku yayın çanakları.
    Kaynak: Airbus, "Türksat 5A" basın bülteni (2021); Türksat uydu sayfası. Gövde ve kanatlar fleet3.js'teki eorb modeliyle ortak. */
-/* Sentinel-2 ile Landsat 8/9 aynı modeli paylaşır (fleet.js eo1); Sentinel-2'de ısıl algılayıcı yoktur. Kütleler: Sentinel-2 1140 kg (ESA, Sentinel-2 görev sayfası),
+/* Sentinel-2 ile Landsat 8/9 aynı modeli paylaşır (fleet.js eo1); Sentinel-2'de ısıl algılayıcı yoktur.
+   Sentinel-2 gövdesi 3,4 × 1,8 × 2,35 m (ESA "Sentinel-2 facts and figures"), tek kanat, üç panel, toplam 7,1 m² (eoPortal "Copernicus Sentinel-2").
+   Landsat 8/9 gövdesi aygıtlar hariç yaklaşık 3 m yüksek, 2,4 × 2,4 m (NASA, "Landsat 8 spacecraft design"); tek kanat ~9 m. Kütleler: Sentinel-2 1140 kg (ESA, Sentinel-2 görev sayfası),
    Landsat 8 2623 kg, Landsat 9 2711 kg (NASA Landsat 8 ve 9 sayfaları); eski ortak değer 2000 kg idi. */
 const FLEET8={
   slk1:['Starlink V1.0','Starlink V1.0',1.3,260,(g,b)=>slk1(g,b,false)],
   slk15:['Starlink V1.5','Starlink V1.5',1.3,303,(g,b)=>slk1(g,b,true)],
   sen2:['Sentinel-2','Sentinel-2',1.8,1140,(g,b,sd,nm,o)=>FLEET.eo1[4](g,b,sd,nm,o,'s2')],
-  lnd8:['Landsat 8 / 9','Landsat 8 / 9',1.8,2700,(g,b,sd,nm,o)=>FLEET.eo1[4](g,b,sd,nm,o)],
+  lnd8:['Landsat 8 / 9','Landsat 8 / 9',1.8,2700,(g,b,sd,nm,o)=>FLEET.eo1[4](g,b,sd,nm,o,'l8')],
   tk5a:['TÜRKSAT 5A','TÜRKSAT 5A',2.4,3500,(g,b,sd,nm,o)=>FLEET3.eorb[4](g,b,sd,nm,o,true)],
   sdtc:['Starlink Direct to Cell','Starlink Direct to Cell',2.7,800,g=>sdtc(g)]
 };
