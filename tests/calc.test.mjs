@@ -18,7 +18,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const files = ['js/core/util.js', 'js/data/domain.js', 'js/core/spaceweather.js', 'js/core/state.js', 'js/core/calc.js', 'js/core/storm.js', 'js/core/biz.js', 'js/data/clouds.js', 'js/core/plus.js', 'js/core/share.js', 'js/ui/labels.js', 'js/tle/tle.js', 'js/globe/globe.js', 'js/globe/breakup.js', 'js/globe/kessler.js', 'js/globe/conj.js', 'js/globe/analysis.js', 'js/globe/history.js', 'js/globe/socrates.js', 'js/globe/avoid.js', 'js/ui/passes.js', 'js/ui/sky.js', 'js/ui/decay.js', 'js/ui/quake.js', 'js/ui/goal.js', 'js/ui/forms.js', 'js/ui/outputs.js', 'js/ui/charts.js', 'js/ui/biz.js', 'js/ui/risks.js', 'js/report/report.js', 'js/report/riskrep.js', 'js/report/xlsx.js', 'js/export.js', 'js/ui/budgets.js', 'js/ui/extra.js', 'js/ui/scan.js', 'js/ui/undo.js', 'js/ui/welcome.js', 'js/ui/compare.js', 'js/ui/find.js'];
-const exportsList = 'secAdc,rateCap,susLeft,susLeftLi,chFund,GOAL,goalV,SENSN,sensV,swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
+const exportsList = 'colSize,pubSize,secAdc,rateCap,susLeft,susLeftLi,chFund,GOAL,goalV,SENSN,sensV,swFetch,swV:()=>swV,cashCsv,shareSim,phaseCalc,sailCalc,secShare,secPhase,secSail,dragLife,SBM_AM0,passSig,quakeSig,eclM,chPower,launchIn,setLAST:o=>LAST=o,capexParts,mktBlocks,fundBlocks,exitSplit,scaleCount,goalSig,scnSig,scFix,gateWhy,capOn,capLine,secDose,secFail,secSun,secUp,secData,secCas,secCo2,secRules,waitSim,scanRun,goalTo,wtScore,camNotes,inputRows,reportText,UNDO,histTrack,histGo,Tx,L,I18N,LANGS,fmt,pcW,setS:o=>S=o,GL,mineSats,orbitCalc,decayYears,solarFactor,cash,compute,defaults,parseTLE,parseOMMcsv,parseAny,tleExp,tleSet,tleDens,crossAng,pcOf,conjPair,coe,kep,sizeOf,CJ,mkObj,sbmCloud,alive,sbmN,cleanProject,cleanStation,shareEncode,shareDecode,goalSolve,goalOk,lvList,obsFrame,passList,circPV,stSync,ST,S,mktSeed,mktSync,mktCalc,fundCalc,fundFill,lookArc,imgCalc,ksRun,ksChain,ksAt,ksCascade,cascadeRisk,KSC,REVK,conjStats,riskReg,extras,engCalc,planCalc,mergeScenarios,fundFlows,passSim,avShift,avBest,avCalc,decayDays,decayList,scaleH,bessR,skyList,moonEci,skyAt,STARS,histUnpack,histCount,socParse,sunEci,gmstAt,stmRatio,stormCalc,stormLife,quakeRun,cashXlsx,crc32,lifeRange,regItems:typeof regItems==="undefined"?null:regItems,wtRank,wtFirst,chDecay,secFin,fmtLife,engSecs,secUnc,setAlt,WEIGHTS,sunCalc,doseAt,doseCalc,camCalc,cloudAt,cloudCalc,casCalc,popDen,co2Of,co2List,dispRules,mktAcq,ommXml,oemKvn,icsOf,availAt,finFor,TYPES,cntFin,clone,cmpDiff,scName,findRank,findNorm,langTip,rngTxt';
 vm.runInContext(files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '')).join('\n;\n') +
   `\n;S=defaults();globalThis.__x={${exportsList}};`, ctx);
 const X = ctx.__x;
@@ -656,8 +656,8 @@ test('model: uyarılar yalnız akla aykırı tasarımda, görev iç donanımı v
 const FL = (() => {
   const c = { console, Math, Object, Set, Map, Array, RegExp, MODEL_BUILD: {}, KIND_B: {}, KIND_M: vm.runInNewContext('(' + /const KIND_M=(\{[^}]*\})/.exec(fs.readFileSync(path.join(ROOT, 'js/globe/conj.js'), 'utf8'))[1] + ')'), L: (a, b) => b, kitFor() {}, moreDetail() {} }; vm.createContext(c);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, ''), mo = rd('js/globe/models.js'), ok = mo.slice(mo.indexOf('function otherKind'));
-  vm.runInContext(html.match(/js\/globe\/fleet\d*\.js/g).map(rd).join('\n;\n') + '\n;' + ok.slice(0, ok.indexOf('\nconst KIND_N')) + '\n;' + /const massOf=.*/.exec(rd('js/globe/conj.js'))[0].replace(/^const massOf=/, 'const CLS_M={a:500,p:1500,d:2},massOf=') +
-    '\n;globalThis.__f={fleetKind,otherKind,massOf,KIND_M,KIND_B,RB_KINDS,FLEET,FLEET_G};', c); return c.__f;
+  vm.runInContext(html.match(/js\/globe\/fleet\d*\.js/g).map(rd).join('\n;\n') + '\n;' + ok.slice(0, ok.indexOf('\nconst KIND_N')) + '\n;' + /const massOf=.*/.exec(rd('js/globe/conj.js'))[0].replace(/^const massOf=/, 'const CLS_M={a:500,p:1500,d:2},pubOn=()=>!!globalThis.PUBM,massOf=') +
+    '\n;globalThis.__f={fleetKind,otherKind,massOf,KIND_M,KIND_B,RB_KINDS,FLEET,FLEET_G,PUB_M,setPub:v=>globalThis.PUBM=v};', c); return c.__f;
 })();
 test('model: kalabalık kademe grupları, Rodnik ve Jilin-1 kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = (n, cls = 'p') => FL.otherKind({ n, cls, id: '1' }), m = (n, cls = 'p') => FL.massOf({ n, cls, id: '1' });
@@ -697,6 +697,17 @@ test('model: StriX, CentiSpace ve Unseenlabs BRO kendi modellerine düşer, hesa
   for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }
   assert.deepEqual([m('STRIX-1'), m('CENTISPACE-1 S5'), m('BRO-5')], [100, 130, 30]);
   assert.deepEqual(Object.keys(old).map(n => FL.FLEET[n][3]), [100, 160, 10], 'yayımlanmış kütleler');
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
+test('model: Yaogan-30, QPS-SAR, Capella Acadia ve Pelican kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = (n) => FL.otherKind({ n, cls: 'a', id: '1' }), m = (n) => FL.massOf({ n, cls: 'a', id: '1' });
+  const want = { 'YAOGAN-30 01': 'y30', 'YAOGAN-30 10C': 'y30', 'YAOGAN-31 01A': 'yao', 'YAOGAN-3': 'yao', 'YAOGAN OBJECT G': 'yao', 'QPS-SAR-5 (TSUKUYOMI-I)': 'qpss', 'QPS-SAR-20 (WADATSUMI-II)': 'qpss',
+    'CAPELLA-11 (ACADIA-1)': 'capl', 'CAPELLA-8-WHITNEY': 'capl', 'UMBRA-07': 'umb', 'PELICAN-1': 'pelc', 'PELICAN-12': 'pelc', 'SKYSAT-C12': 'skys' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  const old = { y30: 'yao', qpss: 'umb', capl: 'umb', pelc: 'skys' };
+  for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }
+  assert.deepEqual([m('YAOGAN-30 05A'), m('QPS-SAR-9 (SUSANOO-I)'), m('CAPELLA-14 (ACADIA-4)'), m('PELICAN-3')], [1200, 120, 120, 110]);
+  assert.deepEqual(Object.keys(old).map(n => FL.FLEET[n][3]), [500, 100, 180, 200], 'yayımlanmış ya da izleyici kütleleri');
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
 });
 test('model: kademe ölçüleri yayımlanmış çaplarla aynı (GCAT stages tablosu)', () => {
@@ -777,4 +788,41 @@ test('kütle bütçesi: “Pay (%10)” etiketi hesapta kullanılan payla aynı,
   const src = fs.readFileSync(path.join(ROOT, 'js/ui/budgets.js'), 'utf8'), m = /mar:L\('Pay \(%(\d+)\)','Margin \((\d+)%\)'\)/.exec(src); assert.ok(m, 'etiket bulunamadı'); assert.equal(m[1], m[2]);
   for (const t of Object.keys(X.TYPES)) { const st = X.defaults(); st.m.type = t; Object.assign(st.m, X.clone(X.TYPES[t].p)); const R = X.compute(st), E = X.engCalc(st, R);
     near(E.mass.mar / E.mass.dry, m[1] / 100, 1e-12, t); assert.equal(E.mass.it.find(x => x[0] === 'mar')[1], E.mass.mar, t); }
+});
+// Yayımlanmış kütle ve boyutlar seçeneği (S.env.pubm): kapalıyken her sayı ve bağlantı cf64fab ile aynı, açıkken düzeltilmiş değerler
+const PUBM_LINK = '1q1bKVbKqVspLzE1VslJySjwyPycxr-TIRiUdpcScEiUrM0MjHaXcxOJiJSuTWh2l1LwykPLiciUrpdz8vJIMpVodpTIlK6NaAA'; // cf64fab ile üretildi
+const pubmProj = () => { const p = X.defaults(); p.m.name = 'Bağlantı'; p.m.alt = 612; p.m.mass = 4; p.env.sw = 'month'; return p; };
+test('yayımlanmış kütle ve boyutlar: kapalıyken sonuçlar ve bağlantı eskisiyle aynı', async () => {
+  assert.equal(X.defaults().env.pubm, false);
+  assert.equal(await X.shareEncode(pubmProj()), PUBM_LINK, 'kapalıyken bağlantı bayt bayt aynı');
+  const q = await X.shareDecode(PUBM_LINK); assert.equal(q.env.pubm, false, 'eski bağlantı kapalı açılır');
+  const old = pubmProj(); delete old.env.pubm; assert.equal(X.cleanProject(old).env.pubm, false, 'alanı olmayan kayıt kapalı açılır');
+  const a = pubmProj(), b = pubmProj(); delete b.env.pubm; const Ra = X.compute(a), Rb = X.compute(b);
+  assert.equal(JSON.stringify(Ra), JSON.stringify(Rb), 'compute aynı');
+  const c = X.conjStats(Ra); assert.equal(c.Rhb, 0.000674614115716502); assert.equal(c.pLife, 0.000723790639149402); assert.equal(c.Rhb, (X.sizeOf(4) / 2 + .5) / 1000);
+  for (const m of [0.01, 1.33, 4, 10, 32, 50, 99, 100, 500, 420000]) assert.equal(X.colSize(m), X.sizeOf(m), m + ' kg');
+  X.CJ.mode = 'hit'; X.CJ.dO = 90; X.CJ.m2 = 500; const P = X.conjPair({ inc: 53, mass: 4, F: 140, h: 470 }, { n: 'X', id: '1', alt: 470, inc: 53, raan: 0, cls: 'a' }); X.CJ.m2 = null;
+  assert.equal(P.Rhb, (X.sizeOf(4) + X.sizeOf(500)) / 2000);
+  FL.setPub(false); assert.deepEqual([FL.massOf({ n: 'STARLINK-3001', cls: 'a', id: '1' }), FL.massOf({ n: 'TURKSAT 5A', cls: 'a', id: '1' }), FL.massOf({ n: 'Hubble', cls: 'a', id: '' }), FL.massOf({ n: 'SL-16 R/B', cls: 'd', id: '' })], [500, 4500, 100, 2]);
+});
+test('yayımlanmış kütle ve boyutlar: açıkken kütleler, örnek sınıfları ve küp uydu kesiti düzelir', async () => {
+  const k = (n, cls = 'a', id = '1') => FL.massOf({ n, cls, id });
+  FL.setPub(true);
+  try {
+    assert.deepEqual([k('STARLINK-1007'), k('STARLINK-3001'), k('STARLINK-30001'), k('TURKSAT 5A'), k('SENTINEL-2B'), k('PSLV R/B', 'p')], [260, 303, 800, 3500, 1140, 920]);
+    assert.deepEqual([k('Hubble', 'a', ''), k('İMECE', 'a', ''), k('Göktürk-1', 'a', ''), k('SL-16 R/B', 'd', ''), k('CZ-4 R/B', 'd', ''), k('Fengyun-1C', 'd', '')], [11000, 700, 1060, 9000, 1000, 2], 'örnek nesneler');
+    assert.equal(k('FENGYUN 1C DEB', 'd'), 2, 'takip listesindeki enkaz 2 kg kalır');
+    for (const n in FL.PUB_M) assert.ok(FL.FLEET[n], n + ' bilinen bir tip');
+  } finally { FL.setPub(false); }
+  near(X.pubSize(1.33), Math.sqrt(2 * (.01 + .01135 + .01135) / Math.PI), 1e-12, '1U'); near(X.pubSize(1.33), 0.144, 0.001); near(X.pubSize(4), 0.2235, 0.001, '3U');
+  assert.ok(X.sizeOf(1.33) / X.pubSize(1.33) > 1.6, 'eski 1U boyu büyüktü'); assert.equal(X.pubSize(500), X.sizeOf(500)); assert.equal(X.pubSize(0.01), X.sizeOf(0.01));
+  near(X.pubSize(32.0001), X.pubSize(32), 1e-4, '32 kg sıçramasız'); near(X.pubSize(99.999), X.sizeOf(100), 1e-4, '100 kg sıçramasız');
+  const G = vm.runInContext('S', ctx), s0 = G.env.pubm, st = pubmProj(); G.env.pubm = true; st.env.pubm = true; // önceki testler S'yi değiştirmiş olabilir: bağlamdaki güncel S
+  try {
+    const R = X.compute(st), c = X.conjStats(R); near(c.Rhb, (X.pubSize(4) / 2 + .5) / 1000, 1e-15); assert.ok(c.pLife < 0.000723790639149402, '3U daha küçük kesit');
+    X.CJ.mode = 'hit'; X.CJ.dO = 90; X.CJ.m2 = 303; const P = X.conjPair({ inc: 53, mass: 4, F: 140, h: 470 }, { n: 'X', id: '1', alt: 470, inc: 53, raan: 0, cls: 'a' });
+    near(P.Rhb, (X.pubSize(4) + X.sizeOf(303)) / 2000, 1e-15);
+    const q = await X.shareDecode(await X.shareEncode(st)); assert.equal(q.env.pubm, true, 'açık seçenek bağlantıda kalır');
+    assert.equal(JSON.stringify(X.compute(st).risk), JSON.stringify(X.compute(pubmProj()).risk), 'puanlar değişmez (seçenek yalnız çarpışma hesabını etkiler)');
+  } finally { G.env.pubm = s0; X.CJ.m2 = null; }
 });

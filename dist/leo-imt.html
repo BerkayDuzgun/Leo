@@ -929,7 +929,7 @@ function defaults(){
     sus:{mitigation:true,deorbit:true,cola:true,passivation:false,trackable:true,brightness:false,solar:30,water:90,carbon:false,reusable:true,prop:'elec'},
     fin:{launch:t.f[0],dev:t.f[1],ground:t.f[2],opex:t.f[3],ins:t.f[4],primary:t.f[5],secondary:t.f[6],gov:t.f[7],data:t.f[8],partner:t.f[9],growth:12,ramp:60,discount:10,horizon:7,target:20,replace:true,succ:95,grant:0,cgrow:0,pgrow:0,tax:0,loan:0,rate:8,term:5,altc:false,altRef:550,altRev:0,cntc:false,cntRef:12,learn:10,cntRev:70,pre:1,vopex:0,corr:0,lclass:'ride',ppk:6500,cur:'USD',fx:{...FX0},fxDate:''},
     eng:{planes:3,elev:10,power:150,txp:5,txg:6,gt:25,rate:50,point:'std',slew:60,coat:'white',isl:false,pay:0,ltan:'',geirp:45,sgt:-25,urate:64,drate:0,duty:10,store:0,shield:2,tid:0,ant:1,drop:0,st:{ankara:true,svalbard:true,kiruna:false,fairbanks:false,punta:false,hbk:false,singapore:false,awarua:false,troll:false},cst:[]},
-    env:{sw:'auto',f107:140},
+    env:{sw:'auto',f107:140,pubm:false}, // pubm: çarpışma hesabında yayımlanmış kütle ve boyutlar (conj.js); kapalıyken bağlantıya yazılmaz
     plan:{launch:'2029-06',dev:24,notes:'',canvas:{seg:'',val:'',ch:'',rel:'',rev:'',res:'',act:'',par:'',cost:''}},
     reg:{ost:true,liability:true,registration:false,itu:true,license:false,insurance:false,undebris:true,lts:false,export:false,rs:false,crew:false,band:'X',spectrum:false,iso24113:true,iso27852:false,iadc:false,ecss:false,nasa:false,tr:false,btk:false,btkes:false,us:false,fcc:false,faa:false,fr:false,los:false},
     mkt:{on:false,cash:false,...Object.fromEntries(['primary','secondary','gov','data','partner'].map(k=>[k,{n:0,win:10,price:0}])),churn:10,cac:100},
@@ -4503,7 +4503,7 @@ function ksCascade(){
 const ksAt=(a,h)=>{const x=clamp((h-KS.h0)/KS.dh-.5,0,KS.n-1.001),i=Math.floor(x),t=x-i;return a[i]*(1-t)+a[i+1]*t};
 // compute() içinden çağrılır: zincirleme riskinin 0–100 puanı ve dayandığı sayılar
 function cascadeRisk(h,mass,count,life,s){
-  const C=ksCascade(),R=ksAt(C.R,h),Ar=Math.PI*(sizeOf(mass)/2000)**2,k=KS.v*YR*Ar*count*life,p1=1-Math.exp(-(ksAt(C.L,h)+ksAt(C.D,h))*k),p10=1-Math.exp(-ksAt(C.D,h)*k);
+  const C=ksCascade(),R=ksAt(C.R,h),Ar=Math.PI*(colSize(mass)/2000)**2,k=KS.v*YR*Ar*count*life,p1=1-Math.exp(-(ksAt(C.L,h)+ksAt(C.D,h))*k),p10=1-Math.exp(-ksAt(C.D,h)*k);
   const raw=8+42*Math.min(1,R)+15*clamp(R-1,0,1)+30*clamp((Math.log10(Math.max(p1,1e-9))+4)/4,0,1);
   return {R,p1,p10,s:raw*(s.deorbit?.92:1.06)*(s.passivation?.94:1.03)*(s.trackable?.97:1)}}
 
@@ -4550,7 +4550,7 @@ function ksExtra(P,C){
   return {D,L}}
 /* Örnek çarpışmanın zinciri: aynı koşullarda çarpışmalı ve çarpışmasız iki beklenen değer koşusunun farkı */
 function ksChain(R,P,C,o={}){
-  const Y=o.years||100,base={years:Y,launch:true,pmd:.9,...o,runs:0},a=ksRun(base),b=ksRun({...base,extra:ksExtra(P,C)}),i=ksI(R.h),V=ksVol()[i],Ar=Math.PI*(sizeOf(R.mass)/2000)**2,k=KS.v*YR*Ar*R.count/V;
+  const Y=o.years||100,base={years:Y,launch:true,pmd:.9,...o,runs:0},a=ksRun(base),b=ksRun({...base,extra:ksExtra(P,C)}),i=ksI(R.h),V=ksVol()[i],Ar=Math.PI*(colSize(R.mass)/2000)**2,k=KS.v*YR*Ar*R.count/V;
   const own=Array.from({length:Y+1},(_,y)=>[1-Math.exp(-k*(a.heat[y][i]+a.heatL[y][i])),1-Math.exp(-k*(b.heat[y][i]+b.heatL[y][i]))]); // yıllık filo isabet olasılığı (≥1 cm)
   const d10=(y,j)=>b.heat[y][j]-a.heat[y][j],d1=(y,j)=>d10(y,j)+b.heatL[y][j]-a.heatL[y][j],mid=(f,y,j)=>Math.max(0,(f(y,j)+f(y+1,j))/2); // çarpışmanın eklediği parça sayısı, yıl ortalaması
   let hx=0,hx10=0;for(let y=0;y<Math.min(Y,R.life);y++){hx+=k*mid(d1,y,i);hx10+=k*mid(d10,y,i)}
@@ -4576,8 +4576,16 @@ const CJ={sel:null,mode:'hit',dO:90,m2:null,seed:1};
 const YR=365.25*86400,SIG=.1,PC_TH=1e-4,CLS_M={a:500,p:1500,d:2};
 // Kütlesi bilinen büyük nesneler (kg, yaklaşık); gerisi sınıf ortalaması
 const KIND_M={iss:420000,css:100000,tele:11000,caps:9000};
-const massOf=ob=>KIND_M[ob.cls!=='d'&&!ob.kind?otherKind(ob):'']??CLS_M[ob.cls]??500;
+// Risk adımındaki "Yayımlanmış kütle ve boyutları kullan" (S.env.pubm, varsayılan kapalı). Kapalıyken hesap eskisiyle birebir aynıdır.
+const pubOn=()=>typeof S==='object'&&!!S?.env?.pubm;
+const massOf=(ob,pub=pubOn())=>pub&&typeof pubMass==='function'?pubMass(ob):KIND_M[ob.cls!=='d'&&!ob.kind?otherKind(ob):'']??CLS_M[ob.cls]??500; // pubMass: fleet8.js
 const sizeOf=m=>Math.max(.1,.22*Math.cbrt(Math.max(.01,m))); // m → karakteristik boyut (m)
+/* Açıkken kesit: 32 kg'a dek küp uydu sayılır, U boyu models.js CUBE_U'dan (CubeSat tasarım standardı). Eşdeğer çap √(yüzey/π): dışbükey bir cismin
+   rastgele yönelimde ortalama izdüşüm alanı yüzeyinin dörtte biridir (Cauchy), bu da π·L²/4'e eşitlenir. 1U (1,33 kg) 0,14 m, 3U 0,22 m olur (eski formül 0,24 ve 0,35 m).
+   Küçük kütlede eski değer daha küçükse o kalır; 32–100 kg arasında logaritmik geçiş (sıçrama olmasın), 100 kg üstü eski formül. */
+const cubeL=m=>{const r=CUBE_U.find(r=>m<=r[0])||CUBE_U[CUBE_U.length-1],[x,y,z]=r[2];return Math.sqrt(2*(x*y+y*z+x*z)/Math.PI)};
+const pubSize=m=>{const o=sizeOf(m);if(!(m<100))return o;if(m<=32)return Math.min(o,cubeL(m));const t=Math.log(m/32)/Math.log(100/32);return Math.exp(Math.log(cubeL(32))*(1-t)+Math.log(sizeOf(100))*t)};
+const colSize=(m,pub=pubOn())=>pub?pubSize(m):sizeOf(m); // çarpışma ve risk hesaplarındaki gövde boyu
 const vCirc=h=>Math.sqrt(MU/(RE+h));
 const crossAng=(i1,i2,dO)=>Math.acos(clamp(Math.cos(i1*D2R)*Math.cos(i2*D2R)+Math.sin(i1*D2R)*Math.sin(i2*D2R)*Math.cos(dO*D2R),-1,1)); // düzlemler arası açı = kesişmede hız vektörleri arası açı
 const pcOf=(d,R)=>Math.min(1,R*R/(2*SIG*SIG)*Math.exp(-d*d/(2*SIG*SIG)));
@@ -4594,7 +4602,7 @@ function conjStats(R){
   else{N=ksAt(P.A,h)+rest;CAT.forEach(c=>{if(Math.abs(c[1]-h)<=150)sample.push(c[2])});src='model'}
   if(!sample.length)sample=[R.inc,98,53];
   const v=vCirc(h);let s=0,k=0;sample.forEach(i2=>{for(let j=0;j<12;j++){s+=2*v*Math.sin(crossAng(R.inc,i2,(j+.5)*15)/2);k++}});const vr=s/k;
-  const rho=N/V,F=rho*vr,Rhb=(sizeOf(R.mass)/2+.5)/1000; // F: km⁻²s⁻¹, Rhb: km
+  const rho=N/V,F=rho*vr,Rhb=(colSize(R.mass)/2+.5)/1000; // F: km⁻²s⁻¹, Rhb: km
   const c1=F*Math.PI*YR,c02=F*Math.PI*.04*YR,lam=F*Math.PI*Rhb*Rhb*YR,pmax=Rhb*Rhb/(2*SIG*SIG);
   const dStar=pmax>PC_TH?SIG*Math.sqrt(2*Math.log(pmax/PC_TH)):0,man=F*Math.PI*dStar*dStar*YR;
   return {N,rho,vr,F,Rhb,c1,c02,lam,man,dStar,pmax,src,pLife:1-Math.exp(-lam*R.life*R.count),pLo:1-Math.exp(-lam*R.life*R.count/PUNC),pHi:1-Math.exp(-lam*R.life*R.count*PUNC),pYearFleet:1-Math.exp(-lam*R.count)};
@@ -4604,7 +4612,7 @@ function conjObjs(R){ // seçilebilir karşı nesneler
 function conjPair(R,ob){
   const m1=R.mass,m2=CJ.m2??massOf(ob),h=ob.alt,v=vCirc(h),a=crossAng(R.inc,ob.inc,CJ.dO),vr=Math.max(.01,2*v*Math.sin(a/2));
   const ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(vr*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*vr*vr;
-  const N10=sbmN(Me,.1),N1=sbmN(Me,.01),ke=.5*ms*(vr*1e3)**2/1e6,Rhb=(sizeOf(m1)+sizeOf(m2))/2/1000;
+  const N10=sbmN(Me,.1),N1=sbmN(Me,.01),ke=.5*ms*(vr*1e3)**2/1e6,Rhb=(colSize(m1)+colSize(m2))/2/1000;
   const rnd=mulberry(CJ.seed*7919+(parseInt(ob.id)||ob.n.length)*31+Math.round(CJ.dO));rnd();
   const miss=CJ.mode==='hit'?0:Math.sqrt(rnd())*1.0; // yakın geçişte ıska mesafesi 1 km'lik tarama diskinde düzgün dağılır
   return {ob,dO:CJ.dO,m1,m2,h,v,a,vr,emr,cat,Me,N10,N1,ke,Rhb,miss,pc:pcOf(miss,Rhb),dh:h-R.h,life:decayYears(h)/solarFactor(R.F,h)};
@@ -4625,12 +4633,13 @@ function outConj(R){
     ${kpi(L('Kaçınma manevrası (Pc>10⁻⁴)','Avoidance manoeuvres (Pc>10⁻⁴)'),st.pmax<=PC_TH?'0':st.man<.01?sci(st.man):fmt(st.man,st.man<10?2:0),L('/yıl','/yr'))}${kpi(L(`Ömür boyu çarpışma (${fmt(R.count,0)} uydu)`,Tx`Lifetime collision (${fmt(R.count,0)} sats)`),sci(st.pLife),'')}</div>
    ${st.pmax<=PC_TH?`<p class="muted small">${L(`Kaçınma manevrası neden 0: bu gövde boyutu ve σ = ${SIG*1000} m belirsizlikle tek bir geçişte ulaşılabilecek en yüksek olasılık Pc = R²/2σ² ≈ ${sci(st.pmax)}; bu, 10⁻⁴ manevra eşiğinin altında kalır. Daha büyük gövde, daha kötü yörünge bilgisi (σ büyük) ya da düşük eşik manevra gerektirebilir.`,Tx`Why zero avoidance manoeuvres: with this body size and σ = ${SIG*1000} m, the highest probability one pass can reach is Pc = R²/2σ² ≈ ${sci(st.pmax)}, below the 10⁻⁴ manoeuvre threshold. A larger body, poorer orbit knowledge (larger σ) or a lower threshold may require manoeuvres.`)}</p>`:''}
    <p class="muted small">${L(`Varsayımlar: sert gövde yarıçapı ${fmt(st.Rhb*1000,1)} m, konum belirsizliği σ = ${SIG*1000} m, ${R.life} yıl. Manevrasız uçuşta çarpışma olasılığı bu değerdir; COLA ile manevra yapılan yakın geçişler çarpışmaya dönüşmez.`,Tx`Assumptions: hard-body radius ${fmt(st.Rhb*1000,1)} m, position uncertainty σ = ${SIG*1000} m, ${R.life} years. This is the probability without manoeuvres; close approaches handled by COLA do not become collisions.`)}</p>
+   ${fChk('env.pubm',L('Yayımlanmış kütle ve boyutları kullan','Use published masses and sizes'),L('Kapalıyken hesap eskisi gibidir. Açınca çarpışma ve risk hesabı, kaynağı olan uydu ve roket kademesi tiplerinde yayımlanmış kütleyi kullanır; örnek listedeki nesneler gerçek sınıflarını alır (roket gövdeleri artık 2 kg enkaz sayılmaz) ve küçük uyduların kesiti küp uydu (U) ölçülerinden hesaplanır.','While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.'))}
    ${ob?`<h3 style="margin-top:16px">${L('Tek karşılaşma senaryosu','Single encounter scenario')}</h3>
    <div class="grid" style="margin-top:8px">
     <div class="fld"><label for="cjObj">${L('Karşı nesne','Other object')}</label><div class="inp"><select id="cjObj" data-cj="obj">${list.map((o,i)=>`<option value="${i}" ${same(o,ob)?'selected':''}>${esc(o.n)}${o.id?` (${esc(o.id)})`:''} · ${fmt(o.alt,0)} km · ${fmt(o.inc,1)}°</option>`).join('')}</select></div><small>${L('Listede yörüngenize ±50 km yaklaşan nesneler var. 3B kürede bir nesneye tıklayıp da seçebilirsiniz.','Objects that come within ±50 km of your orbit. You can also pick one by clicking it on the 3D globe.')}</small></div>
     <div class="fld"><label>${L('Senaryo','Scenario')}</label><div class="seg">${[['hit',L('Doğrudan çarpışma','Direct hit')],['miss',L('İstatistiksel yakın geçiş','Statistical close approach')]].map(([k,n])=>`<label><input type="radio" name="cjmode" data-cj="mode" value="${k}" ${CJ.mode===k?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
     <div class="fld"><label for="cjDO">${L('Düğüm farkı ΔΩ (karşılaşma açısı)','Node difference ΔΩ (encounter angle)')}</label><div class="rng"><input type="range" id="cjDO" data-cj="dO" min="0" max="180" step="1" value="${CJ.dO}"><output id="cjDOo">${CJ.dO}°</output></div><small>${L('Düzlemleriniz arasındaki açıyı belirler; 0° neredeyse aynı yönde, 180° karşı karşıya.','Sets the angle between the planes; 0° is nearly co-moving, 180° is head-on.')}</small></div>
-    <div class="fld"><label for="cjM2">${L('Karşı nesnenin kütlesi','Mass of the other object')}</label><div class="inp"><input type="number" id="cjM2" data-cj="m2" min="0.01" step="1" value="${P.m2}"><span class="unit">kg</span></div><small>${L(`Varsayılan: ${cn[ob.cls]} için ${CLS_M[ob.cls]} kg.`,Tx`Default: ${CLS_M[ob.cls]} kg for a ${cn[ob.cls]}.`)}</small></div>
+    <div class="fld"><label for="cjM2">${L('Karşı nesnenin kütlesi','Mass of the other object')}</label><div class="inp"><input type="number" id="cjM2" data-cj="m2" min="0.01" step="1" value="${P.m2}"><span class="unit">kg</span></div><small>${pubOn()?L(`Varsayılan: ${fmt(massOf(ob),0)} kg (varsa yayımlanmış kütle).`,Tx`Default: ${fmt(massOf(ob),0)} kg (the published mass where there is one).`):L(`Varsayılan: ${cn[ob.cls]} için ${CLS_M[ob.cls]} kg.`,Tx`Default: ${CLS_M[ob.cls]} kg for a ${cn[ob.cls]}.`)}</small></div>
    </div>
    <div class="kpis" style="margin-top:12px">${kpi(L('Karşılaşma açısı','Encounter angle'),fmt(P.a/D2R,0),'°')}${kpi(L('Bağıl hız','Relative speed'),fmt(P.vr,2),'km/s')}${kpi(L('Çarpma enerjisi','Impact energy'),fmt(P.ke,P.ke<10?2:0),'MJ')}${kpi('EMR',fmt(P.emr,0),'J/g')}
     ${CJ.mode==='miss'?kpi(L('Örneklenen ıska','Sampled miss'),fmt(P.miss*1000,0),'m')+kpi('Pc',sci(P.pc),P.pc>=PC_TH?L('manevra!','manoeuvre!'):''):kpi(L('İzlenebilir parça ≥10 cm','Trackable fragments ≥10 cm'),fmt(P.N10,0),'')+kpi(L('Öldürücü parça ≥1 cm','Lethal fragments ≥1 cm'),fmt(P.N1,0),'')}</div>
@@ -4756,7 +4765,7 @@ function pairGeom(P,u0){
 const CLOUD={k:'',c:null};
 function cloudOf(P){ // aynı senaryo için bir kez hesaplanır (~0,2 sn)
   const F=P.ev?evF(P.ev):LAST.Ft||LAST.F,kA=P.ev?P.ev.a.k:ourKind(LAST),kB=otherKind(P.ob),k=[P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(4),P.dO,P.ob.raan,P.ev?P.ev.t:LAST.F+(LAST.Ft?S.plan.launch:''),CJ.seed,kA,kB].join('|');if(CLOUD.k===k)return CLOUD.c;
-  const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:RB_KINDS.has(kA),rbB:RB_KINDS.has(kB),La:sizeOf(P.m1),Lb:sizeOf(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
+  const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:RB_KINDS.has(kA),rbB:RB_KINDS.has(kB),La:colSize(P.m1),Lb:colSize(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
 function explode(){
   const s=GL.sim,C=s.cloud,n=C.n,geo=new THREE.BufferGeometry(),col=new Float32Array(n*3);
   for(let i=0;i<n;i++)col.set(C.par[i]?[.66,.84,1]:[1,.62,.34],3*i); // turuncu: sizin uydunuzdan, açık mavi: karşı nesneden
@@ -4939,7 +4948,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','jl1','nusa','glob','sar','tsxr','icey','icex','strx','umb','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5950,6 +5959,82 @@ fleetAdd({strx:['StriX radar mikro uydusu','StriX radar microsatellite',.8,100,g
 FLEET_N.unshift([/^STRIX/,'strx'],[/^CENTISPACE/,'cnsp'],[/^BRO-/,'bro6']);
 // Hesap eski kütlelerle kalır: strx icey ile, cnsp gees ile, bro6 hawk ile. Yayımlanmış kütleler FLEET girdilerinde.
 Object.assign(KIND_M,{strx:KIND_M.icey,cnsp:KIND_M.gees,bro6:KIND_M.hawk});
+
+/* ---- Sıradaki ortak-model grupları: Yaogan-30, QPS-SAR, Capella Acadia, Pelican (hesaptaki kütle değişmez) ----
+   Yaogan-30 (CX-5, üçlü fırlatılır): resmî ölçü yok. Space.skyrocket.de "Yaogan 30-01": ÇBA Küçük Uydu Merkezi, iki açılır güneş paneli; görevi açıklanmadı
+     (sinyal istihbaratı olduğu düşünülüyor). KeepTrack profilleri (ör. 48860): 0,5 m kutu gövde, açık hâli 1 m, 500 kg (izleyici değeri, doğrulanmadı).
+   QPS-SAR: iQPS ürün sayfası ve eoPortal "QPS-SAR": 3,6 m X bant çanak anten, toplu hâli 0,8 m çap × 0,15 m; gövdeye yapışık güneş hücreleri; elektrikli itici;
+     yaklaşık 100 kg. Gövde ölçüsü yayımlanmadı: toplu çanağın oturduğu 0,7 m kare taban çizilir.
+   Capella Acadia: Capella Space ("Acadia first light") ve eoPortal "Capella X-SAR": 3,5 m örgü yansıtıcı, Acadia 197 kg altında; arXiv 2406.08342:
+     güneş panelleri, radar beslemesini taşıyan 3 m katlanır kol ve 3,5 m örgü yansıtıcı. KeepTrack: gövde boyu 0,5 m, kalkış kütlesi 180 kg.
+   Pelican (Planet): Space.skyrocket.de "Pelican": gövde ~0,56 × 0,56 × 0,40 m, iki güneş paneli (~600 W), Hall iticiler, ~200 kg;
+     KeepTrack "Pelican" gövdesi: açıklık 3,0 m. Planet destek sayfası: 300 × 120 × 80 cm (açık hâli; teleskopla 1,2 m yükseklik). */
+function y30(g){const W=.5,H=.5,D=.5;bodyBox(g,W,H,D,['foilG','foilG','foilK','dark','foilK','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);for(const i of [-1,1])for(const j of [-1,1])patchAnt(f,i*.11,j*.11,.13);
+    mark(f,.11,.11,.022,'Sinyal alıcı antenler','Signal-receiving antennas','Görevi resmî olarak açıklanmadı; gemilerin radyo yayınlarını dinlediği düşünülüyor. Üçü birlikte uçar.','Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,89);gnss(f,.15,.15,.1);ttc(f,-.15,-.15,.08)}
+  for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilK',.012,d==='pz'?91:93);
+  for(const s of [-1,1]){const Q=grp(g,0,.05,0);Q.userData.wing=true;const x=s*(W/2+.005+.1225);part(Q,box(.245,.01,.45),'cfrp',x,0,0);part(Q,box(.235,.004,.43),'cell',x,.007,0);part(Q,cyl(.007,.007,.4,8),'ti',s*(W/2+.006),0,0,HP,0,0);
+    if(s>0)mark(Q,x,.009,.1,'İki sabit güneş paneli','Two fixed solar panels','Ayrıldıktan sonra bir kez açılır; açık hâli yaklaşık 1 metredir.','Unfold once after separation; open, they span about 1 metre.')}
+  {const q=starTracker(g,.4,.12,H/2,-.15,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.45)}
+function qpss(g){const W=.7,H=.5,D=.7;bodyBox(g,W,H,D,['cell','cell','cell','dark','cell','foilK'],0,0,0,.03);
+  {const f=face(g,'py',W,H,D);cellPlate(f,0,-.04,.6,.54,.012);gnss(f,.26,.29,.08);
+    mark(f,-.1,-.1,.013,'Gövdeye yapışık güneş hücreleri','Body-mounted solar cells','Açılan güneş kanadı yok; gövdenin dış yüzleri güneş hücreleriyle kaplıdır.','No solar wings unfold: the outer faces of the body are covered in solar cells.')}
+  for(const d of ['px','nx','pz'])cellPlate(face(g,d,W,H,D),0,0,.6,.4,.01);
+  {const f=face(g,'nz',W,H,D);quilts(f,1,1,'foilK',.012,95);hall(f,0,0,.02,.05);mark(f,0,0,.04,'Elektrikli itici','Electric thruster','Yörüngeyi korur, görev sonunda uyduyu indirir.','Keeps the orbit and lowers the satellite at end of life.')}
+  {const d=grp(g,0,-H/2-.2,0,PI,0,0);umbrella(d,1.8,.45,18,1.55);
+    mark(d,1,.12,0,'Açılır çanak anten (3,6 m)','Deployable dish antenna (3.6 m)','Fırlatmada 0,8 metrelik bir tepsiye katlanır, yörüngede yaylarla 3,6 metreye açılır; ağırlığı yaklaşık 10 kg.','Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.');
+    mark(d,0,1.55,0,'Radar beslemesi','Radar feed','X bant darbe yollar, yankısını dinler; bulut ve gece engel olmaz.','Sends X-band pulses and listens for the echo; cloud and night are no obstacle.')}
+  {const q=starTracker(g,.5,.2,H/2,-.2,-.4,.4);stMark(q,.05,.145,0)}innards(g,W,H,D,.6,{prop:'elec'})}
+function capl(g){const W=.5,H=.45,D=.55;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,97);patchAnt(f,.14,.18,.09);gnss(f,-.14,.18,.09)}
+  for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilG',.012,d==='pz'?99:101);
+  {const d=grp(g,0,-H/2-.19,0,PI,0,0);umbrella(d,1.75,.32,18,2.9);
+    mark(d,1,.08,0,'Örgü yansıtıcı (3,5 m)','Mesh reflector (3.5 m)','İnce tel örgüden; fırlatmada katlanır, yörüngede 3,5 metreye açılır.','Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.');
+    mark(d,0,1.6,0,'Beslemeyi taşıyan 3 m kol','3 m boom carrying the feed','Katlanır kol radar beslemesini çanağın odağına taşır; radar bulutun ve gecenin ardını görür.','The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.')}
+  for(const s of [-1,1])longWing(g,s,W/2,.05,0,1,.75,.55,.6);
+  {const q=starTracker(g,.4,.12,H/2,-.18,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.45)}
+function pelc(g){const W=.56,H=.4,D=.56;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilS','foilS'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);const T=scope(f,0,0,.22,.8,'foilK');scopeMark(T,.22,.8,'Yaklaşık 30 cm ayrıntıyla görüntü alır; çekim isteğinden dakikalar sonra görüntü iner.','Takes images with about 30 cm detail; pictures come down minutes after they are requested.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,1,'foilK',.015,103);gnss(f,.18,.18,.09);ttc(f,-.18,.18,.08)}
+  {const f=face(g,'nz',W,H,D);quilts(f,1,1,'foilS',.012,105);hall(f,0,0,.02,.05);mark(f,0,0,.04,'Hall etkili itici','Hall-effect thruster','Alçak yörüngede sürtünmeyi dengeler ve görev sonunda uyduyu indirir.','Makes up for drag in its low orbit and lowers the satellite at end of life.')}
+  quilts(face(g,'pz',W,H,D),1,1,'foilS',.012,107);
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,2,.48,.8,.6);
+  {const q=starTracker(g,.4,.14,H/2,-.16,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.5,{prop:'elec'})}
+fleetAdd({y30:['Yaogan-30 (üçlü uydu)','Yaogan-30 (triplet satellite)',.5,500,g=>y30(g)],qpss:['QPS-SAR radar uydusu','QPS-SAR radar satellite',.7,100,g=>qpss(g)],
+  capl:['Capella Acadia radar uydusu','Capella Acadia radar satellite',.6,180,g=>capl(g)],pelc:['Pelican yüksek çözünürlüklü gözlem uydusu','Pelican high-resolution imaging satellite',.6,200,g=>pelc(g)]});
+FLEET_N.unshift([/^YAOGAN-30 \d/,'y30'],[/^QPS-SAR-\d/,'qpss'],[/^CAPELLA-\d/,'capl'],[/^PELICAN-\d/,'pelc']);
+// Hesap eski kütlelerle kalır: y30 yao ile, qpss ve capl umb ile, pelc skys ile. Yayımlanmış ya da izleyici kütleleri FLEET girdilerinde.
+Object.assign(KIND_M,{y30:KIND_M.yao,qpss:KIND_M.umb,capl:KIND_M.umb,pelc:KIND_M.skys});
+/* ---- Yayımlanmış kütleler: yalnız Risk adımındaki "Yayımlanmış kütle ve boyutları kullan" açıkken (S.env.pubm, conj.js massOf) ----
+   Kapalıyken hesap yukarıdaki eski KIND_M değerleriyle kalır. Yalnız kaynağı olan tipler; tahmin olanlar (sdtc, gwdg, rodn) ve genel tipler (eo, com, cube…) eski değerde.
+   Ayrıntılı kaynaklar yukarıdaki model açıklamalarında; burada kısaca: */
+const PUB_M={
+  slk1:260,   // Starlink V1.0: eoPortal "Starlink"
+  slk15:303,  // Starlink V1.5: J. McDowell, planet4589.org/sci/starsim
+  tk5a:3500,  // TÜRKSAT 5A fırlatma kütlesi: Airbus "Türksat 5A" basın bülteni (2021)
+  sen2:1140,  // Sentinel-2: ESA Sentinel-2 görev sayfası
+  lnd8:2670,  // Landsat 8 / 9: NASA (L8 2623, L9 2711 kg; ortalama)
+  gpsr:2032,  // GPS IIR / IIR-M fırlatma: Gunter's Space Page "GPS-2R"
+  gps3:4000,  // GPS III fırlatma 3681–4400 kg: Wikipedia "GPS Block III", Gunter's "GPS-3" (aralığın ortası)
+  glok:935,   // GLONASS-K1: Wikipedia "GLONASS-K"; russianspaceweb.com "Uragan-K"
+  glk2:1645,  // GLONASS-K2: Gunter's Space Page "Uragan-K2"
+  gok1:1060,  // GÖKTÜRK-1: eoPortal "Göktürk-1"
+  aqua:2934,  // Aqua fırlatma: NASA Aqua görev sayfası
+  icex:85,    // ICEYE ilk nesil: eoPortal "ICEYE-X1"
+  jl1:42,     // Jilin-1 Gaofen 03: Gunter's Space Page "Jilin-1 Gaofen 03A"
+  cnsp:160,   // CentiSpace-1: KeepTrack profilleri
+  bro6:10,    // Unseenlabs BRO (6U): Space.skyrocket.de "BRO 1…11"
+  qpss:100,capl:180,pelc:200, // QPS-SAR, Capella Acadia, Pelican: kaynaklar yukarıdaki model açıklamalarında (Yaogan-30 doğrulanmadı, eski kütlede)
+  // Roket kademeleri, kuru kütle (GCAT stages, J. McDowell)
+  cz4:1000,ps4:920,peg:126,scout:30,ius1:1115,ius2:1005,briz:1700,blkl:1000,rok2:2000,
+  soz:56      // Blok DM SOZ: Spaceflight101 "Russian rocket motor explodes in orbit"
+};
+/* Çevrimdışı örnek listesi (domain.js CAT) katalog adlarıyla yazılmadığı için tip tanınmıyordu: "Hubble" Hubble Network mikro uydusu (100 kg),
+   İMECE ve Göktürk rastgele 'micro' / 'eo' sayılıyordu. Örnek nesne katalog yazımına çevrilir; "R/B" adlı örnekler (CAT'te 'd') roket gövdesi sayılır. */
+const PUB_N={'Hubble':'HST','İMECE':'IMECE','Göktürk-1':'GOKTURK 1','Göktürk-2':'GOKTURK 2','Iridium NEXT':'IRIDIUM 106','NOAA-20':'NOAA 20'};
+function pubMass(ob){let o=ob;if(!ob.id&&!ob.kind){const n=PUB_N[ob.n]||ob.n||'';o={...ob,n,cls:ob.cls==='d'&&/R\/B/.test(n)?'p':ob.cls}}
+  const k=o.cls!=='d'&&!o.kind?otherKind(o):'';return PUB_M[k]??KIND_M[k]??CLS_M[o.cls]??500}
 </script>
 <script>
 'use strict';
@@ -6147,7 +6232,7 @@ function evGeom(ev){
   let best=null;for(const A of evPlanes(ev.a.i,u))for(const B of evPlanes(ev.b.i,u)){const w=Math.hypot(...add(crs(A.n,u),crs(B.n,u),-1))*v,e=Math.abs(w-ev.vr);if(!best||e<best.e)best={e,n2:A.n,n1:B.n,vr:w,O:B.O}}
   return {u,r,v,n1:best.n1,n2:best.n2,vr:best.vr,O:best.O,ang:2*Math.asin(best.vr/2/v)}}
 function evPair(ev){const g=evGeom(ev),m1=ev.a.m,m2=ev.b.m,vr=g.vr,ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(vr*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*vr*vr;
-  return {ev,g,ob:{n:evN(ev.b.n),id:'',alt:ev.h,inc:ev.b.i||0,raan:0,cls:ev.b.cls,kind:ev.b.k},m1,m2,h:ev.h,v:g.v,a:g.ang,vr,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(vr*1e3)**2/1e6,Rhb:(sizeOf(m1)+sizeOf(m2))/2000,miss:0,pc:1,dh:0,life:decayYears(ev.h)/solarFactor(ev.obs.F,ev.h)}}
+  return {ev,g,ob:{n:evN(ev.b.n),id:'',alt:ev.h,inc:ev.b.i||0,raan:0,cls:ev.b.cls,kind:ev.b.k},m1,m2,h:ev.h,v:g.v,a:g.ang,vr,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(vr*1e3)**2/1e6,Rhb:(colSize(m1)+colSize(m2))/2000,miss:0,pc:1,dh:0,life:decayYears(ev.h)/solarFactor(ev.obs.F,ev.h)}}
 
 function outEvents(){
   const el=$('#evBox');if(!el)return;const d=t=>new Date(t).toLocaleDateString(dLoc(),{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
@@ -6212,7 +6297,7 @@ function chShells(P,C,W,th=TH_LIGHT,H=220){ // irtifa dilimlerinde bugünkü nes
 // Özet: kalan oranlar, en çok etkilenen dilim, sizin yörüngenizdeki ek risk
 function anStats(P,C){
   const [h0,dh,n]=SHH,now=cloudShells(C,.02,h0,dh,n),pop=P.ev?null:popShells(h0,dh,n),R=LAST,i=clamp(Math.floor((R.h-h0)/dh),0,n-1);let pk=0;now.forEach((v,k)=>{if(v>now[pk])pk=k});
-  const dens1=now[i]*(P.N1/P.N10)/shellVol(h0+(i+.5)*dh,dh),Ar=Math.PI*(sizeOf(R.mass)/2000)**2,X=P.ev?null:kesChain(R),hit=X?X.H.hit1:1-Math.exp(-dens1*10*YR*Ar*R.count); // 1 cm üstü parça, bir yıl, filonun tamamı (küçük parçaların hızlı düşüşü dahil)
+  const dens1=now[i]*(P.N1/P.N10)/shellVol(h0+(i+.5)*dh,dh),Ar=Math.PI*(colSize(R.mass)/2000)**2,X=P.ev?null:kesChain(R),hit=X?X.H.hit1:1-Math.exp(-dens1*10*YR*Ar*R.count); // 1 cm üstü parça, bir yıl, filonun tamamı (küçük parçaların hızlı düşüşü dahil)
   const q=a=>{const s=[...a].sort((x,y)=>x-y);return p=>s[Math.floor(p*(s.length-1))]},dv=q(C.dv),am=q(C.am);let mass=0,hi=0;for(let k=0;k<C.n;k++){mass+=C.ms[k]*C.w;if(C.apo[k]>P.h+200)hi++}
   return {y1:alive(C,1),y5:alive(C,5),y25:alive(C,25),peak:[h0+pk*dh,h0+(pk+1)*dh,now[pk],pop?pop[pk]:null],own:now[i],hit,dv50:dv(.5)*1000,dv95:dv(.95)*1000,am50:am(.5),mass,hi:hi/C.n}}
 
@@ -6500,7 +6585,7 @@ function socPair(row,hit){
   const r=Math.hypot(...A.r),h=r-RE,v=Math.sqrt(MU/r),u=unit(A.r),n2=unit(crs(A.r,A.v)),n1=unit(crs(B.r,B.v)),w=Math.hypot(...add(B.v,A.v,-1)),a=Math.acos(clamp(dot(unit(A.v),unit(B.v)),-1,1));
   const m1=massOf(oa),m2=massOf(ob),ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(w*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*w*w,nm=`${oa.n} – ${ob.n}`;
   return {row,ev:{now:true,t:row.t,tr:nm,en:nm,a:{n:oa.n,k:otherKind(oa),m:m1},b:{n:ob.n},obs:{F:LAST.F}},g:{u,r,v,n1,n2},ob:{n:ob.n,id:ob.id,alt:h,inc:ob.inc,raan:ob.raan,cls:ob.cls,kind:otherKind(ob)},dO:0,m1,m2,h,v,a,vr:w,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(w*1e3)**2/1e6,
-    Rhb:(sizeOf(m1)+sizeOf(m2))/2000,miss:hit?0:Math.max(.001,row.km),pc:hit?1:row.p,dh:0,life:decayYears(clamp(h,160,2000))/solarFactor(LAST.F,h),own:Math.hypot(...add(A.r,B.r,-1))}}
+    Rhb:(colSize(m1)+colSize(m2))/2000,miss:hit?0:Math.max(.001,row.km),pc:hit?1:row.p,dh:0,life:decayYears(clamp(h,160,2000))/solarFactor(LAST.F,h),own:Math.hypot(...add(A.r,B.r,-1))}}
 function socRun(i){const r=SOC.rows?.[i];if(!r)return;whenGlobe(()=>{const P=socPair(r);if(!P)return toast(L('Bu iki nesneden birinin yörünge verisi yüklü değil.','Orbit data for one of these objects is not loaded.'));simStart(P)})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.soc!=null)socRun(+b.dataset.soc);else if(b.id==='btnSocAll'){SOC.all=!SOC.all;outSoc()}});
 document.addEventListener('change',e=>{if(e.target.name==='soctr'){SOC.tr=e.target.value==='1';outSoc()}});
@@ -12809,7 +12894,30 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Sendet zusätzliche Navigationssignale, mit denen GPS- und BeiDou-Empfänger ihre Position schneller und genauer bestimmen.",
 "Radio-signal sensing antennas":"Antennen zur Funksignalerfassung",
 "Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Hört die Funksignale von Schiffen ab und ortet sie, auch „dunkle“ Schiffe mit abgeschaltetem Transponder.",
-"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Der 3D-Globus lädt wegen einer langsamen Verbindung noch; sobald er da ist, ersetzt er diese Ansicht."};
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Der 3D-Globus lädt wegen einer langsamen Verbindung noch; sobald er da ist, ersetzt er diese Ansicht.",
+"Yaogan-30 (triplet satellite)":"Yaogan-30 (Dreiergruppen-Satellit)",
+"QPS-SAR radar satellite":"QPS-SAR-Radarsatellit",
+"Capella Acadia radar satellite":"Capella-Acadia-Radarsatellit",
+"Pelican high-resolution imaging satellite":"Pelican (hochauflösender Erdbeobachtungssatellit)",
+"Signal-receiving antennas":"Antennen für den Signalempfang",
+"Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.":"Die Aufgabe wurde nie offiziell genannt; vermutlich hört er die Funkaussendungen von Schiffen ab. Drei fliegen zusammen.",
+"Two fixed solar panels":"Zwei feste Solarpaneele",
+"Unfold once after separation; open, they span about 1 metre.":"Entfalten sich einmal nach der Abtrennung; offen spannen sie etwa 1 Meter.",
+"Body-mounted solar cells":"Am Körper angebrachte Solarzellen",
+"No solar wings unfold: the outer faces of the body are covered in solar cells.":"Keine Solarflügel werden entfaltet: Die Außenflächen des Körpers sind mit Solarzellen bedeckt.",
+"Keeps the orbit and lowers the satellite at end of life.":"Hält die Bahn und senkt den Satelliten am Missionsende ab.",
+"Deployable dish antenna (3.6 m)":"Entfaltbare Parabolantenne (3,6 m)",
+"Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.":"Faltet sich für den Start in eine 0,8-Meter-Schale und springt im Orbit auf 3,6 Meter auf; sie wiegt etwa 10 kg.",
+"Mesh reflector (3.5 m)":"Gitterreflektor (3,5 m)",
+"Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.":"Aus feinem Drahtgeflecht; für den Start gefaltet und im Orbit auf 3,5 Meter geöffnet.",
+"3 m boom carrying the feed":"3-m-Ausleger mit der Speisung",
+"The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.":"Der Klappausleger hält die Radarspeisung im Brennpunkt der Schüssel; das Radar sieht durch Wolken und bei Nacht.",
+"Takes images with about 30 cm detail; pictures come down minutes after they are requested.":"Nimmt Bilder mit etwa 30 cm Detailgenauigkeit auf; die Bilder kommen Minuten nach der Anfrage herunter.",
+"Hall-effect thruster":"Hall-Triebwerk",
+"Makes up for drag in its low orbit and lowers the satellite at end of life.":"Gleicht den Luftwiderstand in der niedrigen Bahn aus und senkt den Satelliten am Missionsende ab.",
+"Use published masses and sizes":"Veröffentlichte Massen und Größen verwenden",
+"While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.":"Ausgeschaltet ändert sich nichts. Eingeschaltet verwenden die Kollisions- und Risikowerte die veröffentlichte Masse für Satelliten- und Raketenstufentypen mit Quelle, die Beispielobjekte erhalten ihre echte Klasse (Raketenkörper zählen nicht mehr als 2-kg-Trümmer) und kleine Satelliten werden nach ihren CubeSat-Maßen (U) bemessen.",
+"Default: {0} kg (the published mass where there is one).":"Standard: {0} kg (die veröffentlichte Masse, sofern vorhanden)."};
 </script>
 <script>
 'use strict';
@@ -16956,7 +17064,30 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Emite señales de navegación adicionales que ayudan a los receptores GPS y BeiDou a fijar su posición más rápido y con más precisión.",
 "Radio-signal sensing antennas":"Antenas de detección de radio",
 "Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escucha las señales de radio que emiten los barcos para localizarlos, incluso los barcos «oscuros» con el transpondedor apagado.",
-"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"El globo 3D aún se está cargando por una conexión lenta; sustituirá esta vista en cuanto llegue."};
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"El globo 3D aún se está cargando por una conexión lenta; sustituirá esta vista en cuanto llegue.",
+"Yaogan-30 (triplet satellite)":"Yaogan-30 (satélite en trío)",
+"QPS-SAR radar satellite":"Satélite radar QPS-SAR",
+"Capella Acadia radar satellite":"Satélite radar Capella Acadia",
+"Pelican high-resolution imaging satellite":"Pelican (satélite de observación de alta resolución)",
+"Signal-receiving antennas":"Antenas receptoras de señales",
+"Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.":"Su función nunca se ha declarado oficialmente; se cree que escucha las emisiones de radio de los barcos. Vuelan tres juntos.",
+"Two fixed solar panels":"Dos paneles solares fijos",
+"Unfold once after separation; open, they span about 1 metre.":"Se despliegan una vez tras la separación; abiertos, abarcan aproximadamente 1 metro.",
+"Body-mounted solar cells":"Células solares sobre el cuerpo",
+"No solar wings unfold: the outer faces of the body are covered in solar cells.":"No se despliega ningún ala solar: las caras exteriores del cuerpo están cubiertas de células solares.",
+"Keeps the orbit and lowers the satellite at end of life.":"Mantiene la órbita y hace descender el satélite al final de su vida.",
+"Deployable dish antenna (3.6 m)":"Antena parabólica desplegable (3,6 m)",
+"Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.":"Se pliega en una bandeja de 0,8 metros para el lanzamiento y se abre con muelles hasta 3,6 metros en órbita; pesa unos 10 kg.",
+"Mesh reflector (3.5 m)":"Reflector de malla (3,5 m)",
+"Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.":"De fina malla de alambre; plegado para el lanzamiento y abierto a 3,5 metros en órbita.",
+"3 m boom carrying the feed":"Brazo de 3 m que lleva el alimentador",
+"The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.":"El brazo plegable sostiene el alimentador del radar en el foco de la antena; el radar ve a través de las nubes y de noche.",
+"Takes images with about 30 cm detail; pictures come down minutes after they are requested.":"Toma imágenes con unos 30 cm de detalle; llegan minutos después de solicitarlas.",
+"Hall-effect thruster":"Propulsor de efecto Hall",
+"Makes up for drag in its low orbit and lowers the satellite at end of life.":"Compensa el rozamiento en su órbita baja y hace descender el satélite al final de su vida.",
+"Use published masses and sizes":"Usar masas y tamaños publicados",
+"While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.":"Desactivada, nada cambia. Activada, las cifras de colisión y riesgo usan la masa publicada de los tipos de satélite y de etapa de cohete que tienen fuente, los objetos de ejemplo reciben su clase real (los cuerpos de cohete ya no cuentan como desechos de 2 kg) y los satélites pequeños se dimensionan según su formato CubeSat (U).",
+"Default: {0} kg (the published mass where there is one).":"Por defecto: {0} kg (la masa publicada cuando existe)."};
 </script>
 <script>
 'use strict';
@@ -21121,7 +21252,30 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Lähettää lisänavigointisignaaleja, joiden avulla GPS- ja BeiDou-vastaanottimet määrittävät sijaintinsa nopeammin ja tarkemmin.",
 "Radio-signal sensing antennas":"Radiosignaalien havaintoantennit",
 "Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Kuuntelee laivojen lähettämiä radiosignaaleja ja paikantaa ne, myös ”pimeät” laivat, joiden transponderi on pois päältä.",
-"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"3D-maapallo latautuu vielä hitaan yhteyden takia; se korvaa tämän näkymän heti kun se saapuu."};
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"3D-maapallo latautuu vielä hitaan yhteyden takia; se korvaa tämän näkymän heti kun se saapuu.",
+"Yaogan-30 (triplet satellite)":"Yaogan-30 (kolmikkosatelliitti)",
+"QPS-SAR radar satellite":"QPS-SAR-tutkasatelliitti",
+"Capella Acadia radar satellite":"Capella Acadia -tutkasatelliitti",
+"Pelican high-resolution imaging satellite":"Pelican (tarkka kuvaussatelliitti)",
+"Signal-receiving antennas":"Signaalien vastaanottoantennit",
+"Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.":"Tehtävää ei ole virallisesti kerrottu; sen arvellaan kuuntelevan laivojen radiolähetyksiä. Kolme lentää yhdessä.",
+"Two fixed solar panels":"Kaksi kiinteää aurinkopaneelia",
+"Unfold once after separation; open, they span about 1 metre.":"Avautuvat kerran irtoamisen jälkeen; auki ne ulottuvat noin metrin.",
+"Body-mounted solar cells":"Runkoon kiinnitetyt aurinkokennot",
+"No solar wings unfold: the outer faces of the body are covered in solar cells.":"Aurinkosiipiä ei avata: rungon ulkopinnat on peitetty aurinkokennoilla.",
+"Keeps the orbit and lowers the satellite at end of life.":"Pitää radan ja laskee satelliitin alas tehtävän lopussa.",
+"Deployable dish antenna (3.6 m)":"Avautuva lautasantenni (3,6 m)",
+"Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.":"Laukaisussa se on taiteltuna 0,8 metrin tarjottimeen ja avautuu jousien voimalla 3,6 metriin kiertoradalla; se painaa noin 10 kg.",
+"Mesh reflector (3.5 m)":"Verkkoheijastin (3,5 m)",
+"Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.":"Ohutta metallilankaverkkoa; laukaisussa taiteltuna, kiertoradalla avattuna 3,5 metriin.",
+"3 m boom carrying the feed":"Syöttöä kantava 3 m:n puomi",
+"The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.":"Taittuva puomi pitää tutkan syötön lautasen polttopisteessä; tutka näkee pilvien läpi ja yöllä.",
+"Takes images with about 30 cm detail; pictures come down minutes after they are requested.":"Ottaa kuvia noin 30 cm:n tarkkuudella; kuvat tulevat alas minuutteja pyynnön jälkeen.",
+"Hall-effect thruster":"Hall-moottori",
+"Makes up for drag in its low orbit and lowers the satellite at end of life.":"Kompensoi ilmanvastusta matalalla radalla ja laskee satelliitin alas tehtävän lopussa.",
+"Use published masses and sizes":"Käytä julkaistuja massoja ja kokoja",
+"While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.":"Pois päältä mikään ei muutu. Päällä törmäys- ja riskiluvut käyttävät julkaistua massaa niille satelliitti- ja rakettivaihetyypeille, joille on lähde, esimerkkikohteet saavat oikean luokkansa (rakettien rungot eivät enää ole 2 kg:n romua) ja pienten satelliittien koko lasketaan CubeSat-mitoista (U).",
+"Default: {0} kg (the published mass where there is one).":"Oletus: {0} kg (julkaistu massa, jos sellainen on)."};
 </script>
 <script>
 'use strict';
@@ -25218,7 +25372,30 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Diffuse des signaux de navigation supplémentaires qui aident les récepteurs GPS et BeiDou à se positionner plus vite et plus précisément.",
 "Radio-signal sensing antennas":"Antennes de détection radio",
 "Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Écoute les signaux radio émis par les navires pour les localiser, y compris les navires « sombres » au transpondeur éteint.",
-"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Le globe 3D est encore en cours de chargement à cause d’une connexion lente ; il remplacera cette vue dès son arrivée."};
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"Le globe 3D est encore en cours de chargement à cause d’une connexion lente ; il remplacera cette vue dès son arrivée.",
+"Yaogan-30 (triplet satellite)":"Yaogan-30 (satellite en triplet)",
+"QPS-SAR radar satellite":"Satellite radar QPS-SAR",
+"Capella Acadia radar satellite":"Satellite radar Capella Acadia",
+"Pelican high-resolution imaging satellite":"Pelican (satellite d’imagerie à haute résolution)",
+"Signal-receiving antennas":"Antennes de réception de signaux",
+"Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.":"Sa mission n’a jamais été annoncée officiellement ; on pense qu’il écoute les émissions radio des navires. Trois volent ensemble.",
+"Two fixed solar panels":"Deux panneaux solaires fixes",
+"Unfold once after separation; open, they span about 1 metre.":"Se déploient une fois après la séparation ; ouverts, ils couvrent environ 1 mètre.",
+"Body-mounted solar cells":"Cellules solaires sur le corps",
+"No solar wings unfold: the outer faces of the body are covered in solar cells.":"Aucune aile solaire ne se déploie : les faces extérieures du corps sont couvertes de cellules solaires.",
+"Keeps the orbit and lowers the satellite at end of life.":"Maintient l’orbite et fait descendre le satellite en fin de vie.",
+"Deployable dish antenna (3.6 m)":"Antenne parabolique déployable (3,6 m)",
+"Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.":"Se replie dans un plateau de 0,8 mètre pour le lancement et s’ouvre par ressorts à 3,6 mètres en orbite ; elle pèse environ 10 kg.",
+"Mesh reflector (3.5 m)":"Réflecteur en maille (3,5 m)",
+"Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.":"En fine maille métallique ; replié pour le lancement et ouvert à 3,5 mètres en orbite.",
+"3 m boom carrying the feed":"Mât de 3 m portant la source",
+"The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.":"Le mât pliant tient la source radar au foyer de la parabole ; le radar voit à travers les nuages et de nuit.",
+"Takes images with about 30 cm detail; pictures come down minutes after they are requested.":"Prend des images avec environ 30 cm de détail ; elles arrivent quelques minutes après la demande.",
+"Hall-effect thruster":"Propulseur à effet Hall",
+"Makes up for drag in its low orbit and lowers the satellite at end of life.":"Compense la traînée sur son orbite basse et fait descendre le satellite en fin de vie.",
+"Use published masses and sizes":"Utiliser les masses et tailles publiées",
+"While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.":"Désactivée, rien ne change. Activée, les chiffres de collision et de risque utilisent la masse publiée des types de satellites et d’étages de fusée qui ont une source, les objets d’exemple reçoivent leur vraie classe (les corps de fusée ne comptent plus comme des débris de 2 kg) et les petits satellites sont dimensionnés selon leur format CubeSat (U).",
+"Default: {0} kg (the published mass where there is one).":"Par défaut : {0} kg (la masse publiée lorsqu’elle existe)."};
 </script>
 <script>
 'use strict';
@@ -29358,7 +29535,30 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Broadcasts extra navigation signals that help GPS and BeiDou receivers fix their position faster and more precisely.":"Transmite sinais de navegação extras que ajudam receptores GPS e BeiDou a fixar a posição mais rápido e com mais precisão.",
 "Radio-signal sensing antennas":"Antenas de detecção de rádio",
 "Listens to the radio signals ships give off to find where they are, including “dark” ships with their transponders off.":"Escuta os sinais de rádio que os navios emitem para localizá-los, inclusive navios “escuros” com o transponder desligado.",
-"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"O globo 3D ainda está carregando por causa de uma conexão lenta; ele substituirá esta visualização assim que chegar."};
+"The 3D globe is still loading on a slow connection; it will replace this view when it arrives.":"O globo 3D ainda está carregando por causa de uma conexão lenta; ele substituirá esta visualização assim que chegar.",
+"Yaogan-30 (triplet satellite)":"Yaogan-30 (satélite em trio)",
+"QPS-SAR radar satellite":"Satélite radar QPS-SAR",
+"Capella Acadia radar satellite":"Satélite radar Capella Acadia",
+"Pelican high-resolution imaging satellite":"Pelican (satélite de observação de alta resolução)",
+"Signal-receiving antennas":"Antenas recetoras de sinais",
+"Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.":"A sua função nunca foi declarada oficialmente; pensa-se que escuta as emissões de rádio dos navios. Voam três juntos.",
+"Two fixed solar panels":"Dois painéis solares fixos",
+"Unfold once after separation; open, they span about 1 metre.":"Abrem-se uma vez após a separação; abertos, cobrem cerca de 1 metro.",
+"Body-mounted solar cells":"Células solares no corpo",
+"No solar wings unfold: the outer faces of the body are covered in solar cells.":"Nenhuma asa solar se abre: as faces exteriores do corpo estão cobertas de células solares.",
+"Keeps the orbit and lowers the satellite at end of life.":"Mantém a órbita e faz descer o satélite no fim da vida.",
+"Deployable dish antenna (3.6 m)":"Antena parabólica desdobrável (3,6 m)",
+"Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.":"Dobra-se num tabuleiro de 0,8 metros para o lançamento e abre-se com molas até 3,6 metros em órbita; pesa cerca de 10 kg.",
+"Mesh reflector (3.5 m)":"Refletor de malha (3,5 m)",
+"Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.":"De malha fina de arame; dobrado para o lançamento e aberto a 3,5 metros em órbita.",
+"3 m boom carrying the feed":"Braço de 3 m que leva o alimentador",
+"The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.":"O braço dobrável segura o alimentador do radar no foco da antena; o radar vê através das nuvens e de noite.",
+"Takes images with about 30 cm detail; pictures come down minutes after they are requested.":"Tira imagens com cerca de 30 cm de detalhe; chegam minutos depois do pedido.",
+"Hall-effect thruster":"Propulsor de efeito Hall",
+"Makes up for drag in its low orbit and lowers the satellite at end of life.":"Compensa o arrasto na sua órbita baixa e faz descer o satélite no fim da vida.",
+"Use published masses and sizes":"Usar massas e tamanhos publicados",
+"While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.":"Desligada, nada muda. Ligada, os números de colisão e risco usam a massa publicada dos tipos de satélite e de estágio de foguete que têm fonte, os objetos de exemplo recebem sua classe real (corpos de foguete deixam de contar como detritos de 2 kg) e satélites pequenos são dimensionados pelo formato CubeSat (U).",
+"Default: {0} kg (the published mass where there is one).":"Padrão: {0} kg (a massa publicada, quando existe)."};
 </script>
 <script>
 'use strict';
@@ -29486,7 +29686,7 @@ document.addEventListener('input',onInput);
 // Klavye: "İçeriğe geç" bağlantısı, adresteki adımı (#finance) bozmadan içeriğe odaklanır
 $('.skip').addEventListener('click',e=>{e.preventDefault();$('#main').focus()});
 // Küre modelleri (fleet2–7) sayfa çizildikten sonra gelir; kütle ve boyları hesaba girsin diye bir kez yenilenir
-document.addEventListener('DOMContentLoaded',()=>{if(LAST&&TLE)scheduleUpdate()});
+document.addEventListener('DOMContentLoaded',()=>{if(LAST&&(TLE||S.env.pubm))scheduleUpdate()});
 // Sekmelerde ok tuşlarıyla gezinme (WAI-ARIA tabs deseni)
 $('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(S.tab),d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:TABS.length-1-i}[e.key];if(d==null)return;e.preventDefault();const t=TABS[(i+d+TABS.length)%TABS.length];showTab(t);$(`.tab[data-tab="${t}"]`).focus()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k==='m.type'||k==='m.count'||e.target.tagName==='SELECT')onInput(e)});

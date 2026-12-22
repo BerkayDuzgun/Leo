@@ -50,6 +50,14 @@ async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre, sl
 }
 const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
 const tests = {
+  'risk: yayımlanmış kütle ve boyutlar seçeneği kapalı gelir, açınca küp uydu kesiti küçülür, kapatınca her metin eskisine döner': async b => {
+    const p = await page(b, { lang: 'en' }), txt = () => p.evaluate(async () => { await new Promise(r => setTimeout(r, 100)); return document.querySelector('#conjBox').innerText.replace('3D view loading…', ''); }); // küre bu arada yüklenebilir
+    await p.waitForFunction('!!TLE&&!tleSt.busy', { timeout: 90000 }); // takip verisi ortada gelirse liste değişir: önce yerleşsin
+    await p.evaluate(() => { S.m.mass = 4; S.m.alt = 600; update(); showTab('risk'); }); const off = await txt();
+    assert.equal(await p.evaluate(() => document.querySelector('#f-env-pubm').checked), false); assert.match(off, /Use published masses and sizes/); assert.match(off, /Default: [\d,]+ kg for a /);
+    const rhb = s => +/hard-body radius ([\d.]+) m/.exec(s)[1]; await p.click('#f-env-pubm'); const on = await txt();
+    assert.equal(await p.evaluate(() => S.env.pubm), true); assert.ok(rhb(on) < rhb(off), rhb(on) + ' < ' + rhb(off)); assert.match(on, /the published mass where there is one/); assert.doesNotMatch(on, BAD);
+    await p.click('#f-env-pubm'); assert.equal(await txt(), off, 'kapatınca aynı metin'); assert.deepEqual(p.errs, []); await p.close(); },
   'bütün adımlar açılır, taşma ve bozuk metin yok (bilgisayar ve telefon)': async b => {
     for (const w of [1280, 390]) { const p = await page(b, { w });
       for (const t of await p.evaluate(() => TABS)) { const o = await p.evaluate(async t => { showTab(t); await new Promise(r => setTimeout(r, 150)); const d = document.documentElement; return [d.scrollWidth - d.clientWidth, document.querySelector('#p-' + t).innerText]; }, t); assert.ok(o[0] <= 1, `${w} ${t}: ${o[0]} px taşma`); assert.ok(o[1].length > 200, t); assert.doesNotMatch(o[1], BAD, t); }
@@ -158,13 +166,13 @@ const tests = {
   'küre: kalabalık kademelerin modelleri yayımlanmış ölçülere uyar, yerine geçtikleri modelden ağır değil': async b => {
     const p = await page(b, { globe: true });
     // [çap alt–üst, boy alt–üst] (m): GCAT stages tablosu; çıkıntılar (itici, adaptör) için pay bırakıldı
-    const want = { cz4: [2.9, 3.3, 3.5, 4.6], ps4: [2.0, 2.2, 2.4, 2.8], peg: [0.97, 1.05, 1.3, 1.7], scout: [0.46, 0.52, 1.5, 1.8], ius1: [2.3, 2.5, 3.3, 3.7], ius2: [2.9, 3.05, 2.0, 2.4], briz: [2.5, 2.65, 2.4, 3.0], blkl: [2.4, 2.55, 3.0, 3.6], rok2: [2.5, 2.95, 3.8, 5.2] }, old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', jl1: 'micro', gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk', strx: 'icey', cnsp: 'gees', bro6: 'hawk' };
+    const want = { cz4: [2.9, 3.3, 3.5, 4.6], ps4: [2.0, 2.2, 2.4, 2.8], peg: [0.97, 1.05, 1.3, 1.7], scout: [0.46, 0.52, 1.5, 1.8], ius1: [2.3, 2.5, 3.3, 3.7], ius2: [2.9, 3.05, 2.0, 2.4], briz: [2.5, 2.65, 2.4, 3.0], blkl: [2.4, 2.55, 3.0, 3.6], rok2: [2.5, 2.95, 3.8, 5.2] }, old = { cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', jl1: 'micro', gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk', strx: 'icey', cnsp: 'gees', bro6: 'hawk', y30: 'yao', qpss: 'umb', capl: 'umb', pelc: 'skys' };
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       m.traverse(x => { if (x.isMesh) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.length]]; })), [...new Set([...Object.keys(want), ...Object.keys(old), ...Object.values(old)])]);
     for (const [k, [d0, d1, l0, l1]] of Object.entries(want)) { const [x, y, z, t, n] = o[k]; assert.ok(x >= d0 && x <= d1 && y >= d0 && y <= d1, `${k} çap ${x} ${y}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 2, k + ' etiket'); }
     for (const [k, o0] of Object.entries(old)) assert.ok(o[k][3] <= o[o0][3], `${k} ${o[k][3]} üçgen, yerine geçtiği ${o0} ${o[o0][3]}`); // eski ortak modelden ağır değil
-    // uydular: [açıklık alt–üst, boy alt–üst] (m): Guowang ~10 × 3 m (izleyici kaynakları), ICEYE anteni 3,25 m, GeeSAT ~2 × 1 m, Kinéis 1,2 m zarf, 0,45 m gövde; StriX açık 5,0 × 0,8 m, CentiSpace ~2 × 1 m, BRO 6U 0,226 × 0,366 m (UHF çubuklarıyla 0,34 m)
-    for (const [k, [s0, s1, l0, l1]] of Object.entries({ gwdg: [9.6, 10.6, 2.95, 3.3], icex: [3.2, 3.45, 0.65, 0.9], gee1: [1.85, 2.1, 0.95, 1.2], kins: [1.1, 1.25, 0.42, 0.65], strx: [4.85, 5.1, 0.68, 0.85], cnsp: [1.85, 2.1, 0.95, 1.2], bro6: [0.22, 0.36, 0.36, 0.42] })) { const [x, , z, , n] = o[k]; assert.ok(x >= s0 && x <= s1, `${k} açıklık ${x}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 3, k + ' etiket'); }
+    // uydular: [açıklık alt–üst, boy alt–üst] (m): Guowang ~10 × 3 m (izleyici kaynakları), ICEYE anteni 3,25 m, GeeSAT ~2 × 1 m, Kinéis 1,2 m zarf, 0,45 m gövde; StriX açık 5,0 × 0,8 m, CentiSpace ~2 × 1 m, BRO 6U 0,226 × 0,366 m (UHF çubuklarıyla 0,34 m); Yaogan-30 0,5 m gövde, açık 1 m; QPS-SAR 3,6 m çanak; Capella 3,5 m yansıtıcı; Pelican 3,0 m açıklık, 0,8 m kanat eni (Planet 300 × 120 × 80 cm)
+    for (const [k, [s0, s1, l0, l1]] of Object.entries({ gwdg: [9.6, 10.6, 2.95, 3.3], icex: [3.2, 3.45, 0.65, 0.9], gee1: [1.85, 2.1, 0.95, 1.2], kins: [1.1, 1.25, 0.42, 0.65], strx: [4.85, 5.1, 0.68, 0.85], cnsp: [1.85, 2.1, 0.95, 1.2], bro6: [0.22, 0.36, 0.36, 0.42], y30: [0.98, 1.06, 0.48, 0.6], qpss: [3.55, 3.7, 3.55, 3.7], capl: [3.45, 3.6, 3.45, 3.6], pelc: [2.9, 3.1, 0.75, 0.9] })) { const [x, , z, , n] = o[k]; assert.ok(x >= s0 && x <= s1, `${k} açıklık ${x}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 3, k + ' etiket'); }
     assert.deepEqual(p.errs, []); },
   'küre: yakından inceleme durumu nesneler arasında sızmaz; yan yana yazıları, ölçüler ve yelken etiketi doğru (bilgisayar ve telefon)': async b => {
     const p = await page(b, { globe: true, lang: 'en' });

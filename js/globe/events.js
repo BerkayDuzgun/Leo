@@ -39,7 +39,7 @@ function evGeom(ev){
   let best=null;for(const A of evPlanes(ev.a.i,u))for(const B of evPlanes(ev.b.i,u)){const w=Math.hypot(...add(crs(A.n,u),crs(B.n,u),-1))*v,e=Math.abs(w-ev.vr);if(!best||e<best.e)best={e,n2:A.n,n1:B.n,vr:w,O:B.O}}
   return {u,r,v,n1:best.n1,n2:best.n2,vr:best.vr,O:best.O,ang:2*Math.asin(best.vr/2/v)}}
 function evPair(ev){const g=evGeom(ev),m1=ev.a.m,m2=ev.b.m,vr=g.vr,ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(vr*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*vr*vr;
-  return {ev,g,ob:{n:evN(ev.b.n),id:'',alt:ev.h,inc:ev.b.i||0,raan:0,cls:ev.b.cls,kind:ev.b.k},m1,m2,h:ev.h,v:g.v,a:g.ang,vr,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(vr*1e3)**2/1e6,Rhb:(sizeOf(m1)+sizeOf(m2))/2000,miss:0,pc:1,dh:0,life:decayYears(ev.h)/solarFactor(ev.obs.F,ev.h)}}
+  return {ev,g,ob:{n:evN(ev.b.n),id:'',alt:ev.h,inc:ev.b.i||0,raan:0,cls:ev.b.cls,kind:ev.b.k},m1,m2,h:ev.h,v:g.v,a:g.ang,vr,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(vr*1e3)**2/1e6,Rhb:(colSize(m1)+colSize(m2))/2000,miss:0,pc:1,dh:0,life:decayYears(ev.h)/solarFactor(ev.obs.F,ev.h)}}
 
 function outEvents(){
   const el=$('#evBox');if(!el)return;const d=t=>new Date(t).toLocaleDateString(dLoc(),{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});

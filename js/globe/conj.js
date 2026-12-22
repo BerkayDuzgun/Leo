@@ -14,8 +14,16 @@ const CJ={sel:null,mode:'hit',dO:90,m2:null,seed:1};
 const YR=365.25*86400,SIG=.1,PC_TH=1e-4,CLS_M={a:500,p:1500,d:2};
 // Kütlesi bilinen büyük nesneler (kg, yaklaşık); gerisi sınıf ortalaması
 const KIND_M={iss:420000,css:100000,tele:11000,caps:9000};
-const massOf=ob=>KIND_M[ob.cls!=='d'&&!ob.kind?otherKind(ob):'']??CLS_M[ob.cls]??500;
+// Risk adımındaki "Yayımlanmış kütle ve boyutları kullan" (S.env.pubm, varsayılan kapalı). Kapalıyken hesap eskisiyle birebir aynıdır.
+const pubOn=()=>typeof S==='object'&&!!S?.env?.pubm;
+const massOf=(ob,pub=pubOn())=>pub&&typeof pubMass==='function'?pubMass(ob):KIND_M[ob.cls!=='d'&&!ob.kind?otherKind(ob):'']??CLS_M[ob.cls]??500; // pubMass: fleet8.js
 const sizeOf=m=>Math.max(.1,.22*Math.cbrt(Math.max(.01,m))); // m → karakteristik boyut (m)
+/* Açıkken kesit: 32 kg'a dek küp uydu sayılır, U boyu models.js CUBE_U'dan (CubeSat tasarım standardı). Eşdeğer çap √(yüzey/π): dışbükey bir cismin
+   rastgele yönelimde ortalama izdüşüm alanı yüzeyinin dörtte biridir (Cauchy), bu da π·L²/4'e eşitlenir. 1U (1,33 kg) 0,14 m, 3U 0,22 m olur (eski formül 0,24 ve 0,35 m).
+   Küçük kütlede eski değer daha küçükse o kalır; 32–100 kg arasında logaritmik geçiş (sıçrama olmasın), 100 kg üstü eski formül. */
+const cubeL=m=>{const r=CUBE_U.find(r=>m<=r[0])||CUBE_U[CUBE_U.length-1],[x,y,z]=r[2];return Math.sqrt(2*(x*y+y*z+x*z)/Math.PI)};
+const pubSize=m=>{const o=sizeOf(m);if(!(m<100))return o;if(m<=32)return Math.min(o,cubeL(m));const t=Math.log(m/32)/Math.log(100/32);return Math.exp(Math.log(cubeL(32))*(1-t)+Math.log(sizeOf(100))*t)};
+const colSize=(m,pub=pubOn())=>pub?pubSize(m):sizeOf(m); // çarpışma ve risk hesaplarındaki gövde boyu
 const vCirc=h=>Math.sqrt(MU/(RE+h));
 const crossAng=(i1,i2,dO)=>Math.acos(clamp(Math.cos(i1*D2R)*Math.cos(i2*D2R)+Math.sin(i1*D2R)*Math.sin(i2*D2R)*Math.cos(dO*D2R),-1,1)); // düzlemler arası açı = kesişmede hız vektörleri arası açı
 const pcOf=(d,R)=>Math.min(1,R*R/(2*SIG*SIG)*Math.exp(-d*d/(2*SIG*SIG)));
@@ -32,7 +40,7 @@ function conjStats(R){
   else{N=ksAt(P.A,h)+rest;CAT.forEach(c=>{if(Math.abs(c[1]-h)<=150)sample.push(c[2])});src='model'}
   if(!sample.length)sample=[R.inc,98,53];
   const v=vCirc(h);let s=0,k=0;sample.forEach(i2=>{for(let j=0;j<12;j++){s+=2*v*Math.sin(crossAng(R.inc,i2,(j+.5)*15)/2);k++}});const vr=s/k;
-  const rho=N/V,F=rho*vr,Rhb=(sizeOf(R.mass)/2+.5)/1000; // F: km⁻²s⁻¹, Rhb: km
+  const rho=N/V,F=rho*vr,Rhb=(colSize(R.mass)/2+.5)/1000; // F: km⁻²s⁻¹, Rhb: km
   const c1=F*Math.PI*YR,c02=F*Math.PI*.04*YR,lam=F*Math.PI*Rhb*Rhb*YR,pmax=Rhb*Rhb/(2*SIG*SIG);
   const dStar=pmax>PC_TH?SIG*Math.sqrt(2*Math.log(pmax/PC_TH)):0,man=F*Math.PI*dStar*dStar*YR;
   return {N,rho,vr,F,Rhb,c1,c02,lam,man,dStar,pmax,src,pLife:1-Math.exp(-lam*R.life*R.count),pLo:1-Math.exp(-lam*R.life*R.count/PUNC),pHi:1-Math.exp(-lam*R.life*R.count*PUNC),pYearFleet:1-Math.exp(-lam*R.count)};
@@ -42,7 +50,7 @@ function conjObjs(R){ // seçilebilir karşı nesneler
 function conjPair(R,ob){
   const m1=R.mass,m2=CJ.m2??massOf(ob),h=ob.alt,v=vCirc(h),a=crossAng(R.inc,ob.inc,CJ.dO),vr=Math.max(.01,2*v*Math.sin(a/2));
   const ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(vr*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*vr*vr;
-  const N10=sbmN(Me,.1),N1=sbmN(Me,.01),ke=.5*ms*(vr*1e3)**2/1e6,Rhb=(sizeOf(m1)+sizeOf(m2))/2/1000;
+  const N10=sbmN(Me,.1),N1=sbmN(Me,.01),ke=.5*ms*(vr*1e3)**2/1e6,Rhb=(colSize(m1)+colSize(m2))/2/1000;
   const rnd=mulberry(CJ.seed*7919+(parseInt(ob.id)||ob.n.length)*31+Math.round(CJ.dO));rnd();
   const miss=CJ.mode==='hit'?0:Math.sqrt(rnd())*1.0; // yakın geçişte ıska mesafesi 1 km'lik tarama diskinde düzgün dağılır
   return {ob,dO:CJ.dO,m1,m2,h,v,a,vr,emr,cat,Me,N10,N1,ke,Rhb,miss,pc:pcOf(miss,Rhb),dh:h-R.h,life:decayYears(h)/solarFactor(R.F,h)};
@@ -63,12 +71,13 @@ function outConj(R){
     ${kpi(L('Kaçınma manevrası (Pc>10⁻⁴)','Avoidance manoeuvres (Pc>10⁻⁴)'),st.pmax<=PC_TH?'0':st.man<.01?sci(st.man):fmt(st.man,st.man<10?2:0),L('/yıl','/yr'))}${kpi(L(`Ömür boyu çarpışma (${fmt(R.count,0)} uydu)`,Tx`Lifetime collision (${fmt(R.count,0)} sats)`),sci(st.pLife),'')}</div>
    ${st.pmax<=PC_TH?`<p class="muted small">${L(`Kaçınma manevrası neden 0: bu gövde boyutu ve σ = ${SIG*1000} m belirsizlikle tek bir geçişte ulaşılabilecek en yüksek olasılık Pc = R²/2σ² ≈ ${sci(st.pmax)}; bu, 10⁻⁴ manevra eşiğinin altında kalır. Daha büyük gövde, daha kötü yörünge bilgisi (σ büyük) ya da düşük eşik manevra gerektirebilir.`,Tx`Why zero avoidance manoeuvres: with this body size and σ = ${SIG*1000} m, the highest probability one pass can reach is Pc = R²/2σ² ≈ ${sci(st.pmax)}, below the 10⁻⁴ manoeuvre threshold. A larger body, poorer orbit knowledge (larger σ) or a lower threshold may require manoeuvres.`)}</p>`:''}
    <p class="muted small">${L(`Varsayımlar: sert gövde yarıçapı ${fmt(st.Rhb*1000,1)} m, konum belirsizliği σ = ${SIG*1000} m, ${R.life} yıl. Manevrasız uçuşta çarpışma olasılığı bu değerdir; COLA ile manevra yapılan yakın geçişler çarpışmaya dönüşmez.`,Tx`Assumptions: hard-body radius ${fmt(st.Rhb*1000,1)} m, position uncertainty σ = ${SIG*1000} m, ${R.life} years. This is the probability without manoeuvres; close approaches handled by COLA do not become collisions.`)}</p>
+   ${fChk('env.pubm',L('Yayımlanmış kütle ve boyutları kullan','Use published masses and sizes'),L('Kapalıyken hesap eskisi gibidir. Açınca çarpışma ve risk hesabı, kaynağı olan uydu ve roket kademesi tiplerinde yayımlanmış kütleyi kullanır; örnek listedeki nesneler gerçek sınıflarını alır (roket gövdeleri artık 2 kg enkaz sayılmaz) ve küçük uyduların kesiti küp uydu (U) ölçülerinden hesaplanır.','While off, nothing changes. When on, the collision and risk figures use the published mass for satellite and rocket-stage types that have a source, the sample objects get their real classes (rocket bodies are no longer counted as 2 kg debris) and small satellites are sized from their CubeSat (U) dimensions.'))}
    ${ob?`<h3 style="margin-top:16px">${L('Tek karşılaşma senaryosu','Single encounter scenario')}</h3>
    <div class="grid" style="margin-top:8px">
     <div class="fld"><label for="cjObj">${L('Karşı nesne','Other object')}</label><div class="inp"><select id="cjObj" data-cj="obj">${list.map((o,i)=>`<option value="${i}" ${same(o,ob)?'selected':''}>${esc(o.n)}${o.id?` (${esc(o.id)})`:''} · ${fmt(o.alt,0)} km · ${fmt(o.inc,1)}°</option>`).join('')}</select></div><small>${L('Listede yörüngenize ±50 km yaklaşan nesneler var. 3B kürede bir nesneye tıklayıp da seçebilirsiniz.','Objects that come within ±50 km of your orbit. You can also pick one by clicking it on the 3D globe.')}</small></div>
     <div class="fld"><label>${L('Senaryo','Scenario')}</label><div class="seg">${[['hit',L('Doğrudan çarpışma','Direct hit')],['miss',L('İstatistiksel yakın geçiş','Statistical close approach')]].map(([k,n])=>`<label><input type="radio" name="cjmode" data-cj="mode" value="${k}" ${CJ.mode===k?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
     <div class="fld"><label for="cjDO">${L('Düğüm farkı ΔΩ (karşılaşma açısı)','Node difference ΔΩ (encounter angle)')}</label><div class="rng"><input type="range" id="cjDO" data-cj="dO" min="0" max="180" step="1" value="${CJ.dO}"><output id="cjDOo">${CJ.dO}°</output></div><small>${L('Düzlemleriniz arasındaki açıyı belirler; 0° neredeyse aynı yönde, 180° karşı karşıya.','Sets the angle between the planes; 0° is nearly co-moving, 180° is head-on.')}</small></div>
-    <div class="fld"><label for="cjM2">${L('Karşı nesnenin kütlesi','Mass of the other object')}</label><div class="inp"><input type="number" id="cjM2" data-cj="m2" min="0.01" step="1" value="${P.m2}"><span class="unit">kg</span></div><small>${L(`Varsayılan: ${cn[ob.cls]} için ${CLS_M[ob.cls]} kg.`,Tx`Default: ${CLS_M[ob.cls]} kg for a ${cn[ob.cls]}.`)}</small></div>
+    <div class="fld"><label for="cjM2">${L('Karşı nesnenin kütlesi','Mass of the other object')}</label><div class="inp"><input type="number" id="cjM2" data-cj="m2" min="0.01" step="1" value="${P.m2}"><span class="unit">kg</span></div><small>${pubOn()?L(`Varsayılan: ${fmt(massOf(ob),0)} kg (varsa yayımlanmış kütle).`,Tx`Default: ${fmt(massOf(ob),0)} kg (the published mass where there is one).`):L(`Varsayılan: ${cn[ob.cls]} için ${CLS_M[ob.cls]} kg.`,Tx`Default: ${CLS_M[ob.cls]} kg for a ${cn[ob.cls]}.`)}</small></div>
    </div>
    <div class="kpis" style="margin-top:12px">${kpi(L('Karşılaşma açısı','Encounter angle'),fmt(P.a/D2R,0),'°')}${kpi(L('Bağıl hız','Relative speed'),fmt(P.vr,2),'km/s')}${kpi(L('Çarpma enerjisi','Impact energy'),fmt(P.ke,P.ke<10?2:0),'MJ')}${kpi('EMR',fmt(P.emr,0),'J/g')}
     ${CJ.mode==='miss'?kpi(L('Örneklenen ıska','Sampled miss'),fmt(P.miss*1000,0),'m')+kpi('Pc',sci(P.pc),P.pc>=PC_TH?L('manevra!','manoeuvre!'):''):kpi(L('İzlenebilir parça ≥10 cm','Trackable fragments ≥10 cm'),fmt(P.N10,0),'')+kpi(L('Öldürücü parça ≥1 cm','Lethal fragments ≥1 cm'),fmt(P.N1,0),'')}</div>
@@ -194,7 +203,7 @@ function pairGeom(P,u0){
 const CLOUD={k:'',c:null};
 function cloudOf(P){ // aynı senaryo için bir kez hesaplanır (~0,2 sn)
   const F=P.ev?evF(P.ev):LAST.Ft||LAST.F,kA=P.ev?P.ev.a.k:ourKind(LAST),kB=otherKind(P.ob),k=[P.ob.n,P.m1,P.m2,P.h,P.vr.toFixed(4),P.dO,P.ob.raan,P.ev?P.ev.t:LAST.F+(LAST.Ft?S.plan.launch:''),CJ.seed,kA,kB].join('|');if(CLOUD.k===k)return CLOUD.c;
-  const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:RB_KINDS.has(kA),rbB:RB_KINDS.has(kB),La:sizeOf(P.m1),Lb:sizeOf(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
+  const g=pairGeom(P);CLOUD.c=sbmCloud(P,{p0:scl(g.u,g.r),vA:g.vA,vB:g.vB,rbA:RB_KINDS.has(kA),rbB:RB_KINDS.has(kB),La:colSize(P.m1),Lb:colSize(P.m2),F,seed:4242+CJ.seed});CLOUD.k=k;return CLOUD.c}
 function explode(){
   const s=GL.sim,C=s.cloud,n=C.n,geo=new THREE.BufferGeometry(),col=new Float32Array(n*3);
   for(let i=0;i<n;i++)col.set(C.par[i]?[.66,.84,1]:[1,.62,.34],3*i); // turuncu: sizin uydunuzdan, açık mavi: karşı nesneden

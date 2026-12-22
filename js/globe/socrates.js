@@ -36,7 +36,7 @@ function socPair(row,hit){
   const r=Math.hypot(...A.r),h=r-RE,v=Math.sqrt(MU/r),u=unit(A.r),n2=unit(crs(A.r,A.v)),n1=unit(crs(B.r,B.v)),w=Math.hypot(...add(B.v,A.v,-1)),a=Math.acos(clamp(dot(unit(A.v),unit(B.v)),-1,1));
   const m1=massOf(oa),m2=massOf(ob),ms=Math.min(m1,m2),mb=Math.max(m1,m2),emr=.5*ms*(w*1e3)**2/mb/1000,cat=emr>=40,Me=cat?m1+m2:ms*w*w,nm=`${oa.n} – ${ob.n}`;
   return {row,ev:{now:true,t:row.t,tr:nm,en:nm,a:{n:oa.n,k:otherKind(oa),m:m1},b:{n:ob.n},obs:{F:LAST.F}},g:{u,r,v,n1,n2},ob:{n:ob.n,id:ob.id,alt:h,inc:ob.inc,raan:ob.raan,cls:ob.cls,kind:otherKind(ob)},dO:0,m1,m2,h,v,a,vr:w,emr,cat,Me,N10:sbmN(Me,.1),N1:sbmN(Me,.01),ke:.5*ms*(w*1e3)**2/1e6,
-    Rhb:(sizeOf(m1)+sizeOf(m2))/2000,miss:hit?0:Math.max(.001,row.km),pc:hit?1:row.p,dh:0,life:decayYears(clamp(h,160,2000))/solarFactor(LAST.F,h),own:Math.hypot(...add(A.r,B.r,-1))}}
+    Rhb:(colSize(m1)+colSize(m2))/2000,miss:hit?0:Math.max(.001,row.km),pc:hit?1:row.p,dh:0,life:decayYears(clamp(h,160,2000))/solarFactor(LAST.F,h),own:Math.hypot(...add(A.r,B.r,-1))}}
 function socRun(i){const r=SOC.rows?.[i];if(!r)return;whenGlobe(()=>{const P=socPair(r);if(!P)return toast(L('Bu iki nesneden birinin yörünge verisi yüklü değil.','Orbit data for one of these objects is not loaded.'));simStart(P)})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.soc!=null)socRun(+b.dataset.soc);else if(b.id==='btnSocAll'){SOC.all=!SOC.all;outSoc()}});
 document.addEventListener('change',e=>{if(e.target.name==='soctr'){SOC.tr=e.target.value==='1';outSoc()}});

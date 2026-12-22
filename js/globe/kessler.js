@@ -58,7 +58,7 @@ function ksCascade(){
 const ksAt=(a,h)=>{const x=clamp((h-KS.h0)/KS.dh-.5,0,KS.n-1.001),i=Math.floor(x),t=x-i;return a[i]*(1-t)+a[i+1]*t};
 // compute() içinden çağrılır: zincirleme riskinin 0–100 puanı ve dayandığı sayılar
 function cascadeRisk(h,mass,count,life,s){
-  const C=ksCascade(),R=ksAt(C.R,h),Ar=Math.PI*(sizeOf(mass)/2000)**2,k=KS.v*YR*Ar*count*life,p1=1-Math.exp(-(ksAt(C.L,h)+ksAt(C.D,h))*k),p10=1-Math.exp(-ksAt(C.D,h)*k);
+  const C=ksCascade(),R=ksAt(C.R,h),Ar=Math.PI*(colSize(mass)/2000)**2,k=KS.v*YR*Ar*count*life,p1=1-Math.exp(-(ksAt(C.L,h)+ksAt(C.D,h))*k),p10=1-Math.exp(-ksAt(C.D,h)*k);
   const raw=8+42*Math.min(1,R)+15*clamp(R-1,0,1)+30*clamp((Math.log10(Math.max(p1,1e-9))+4)/4,0,1);
   return {R,p1,p10,s:raw*(s.deorbit?.92:1.06)*(s.passivation?.94:1.03)*(s.trackable?.97:1)}}
 
@@ -105,7 +105,7 @@ function ksExtra(P,C){
   return {D,L}}
 /* Örnek çarpışmanın zinciri: aynı koşullarda çarpışmalı ve çarpışmasız iki beklenen değer koşusunun farkı */
 function ksChain(R,P,C,o={}){
-  const Y=o.years||100,base={years:Y,launch:true,pmd:.9,...o,runs:0},a=ksRun(base),b=ksRun({...base,extra:ksExtra(P,C)}),i=ksI(R.h),V=ksVol()[i],Ar=Math.PI*(sizeOf(R.mass)/2000)**2,k=KS.v*YR*Ar*R.count/V;
+  const Y=o.years||100,base={years:Y,launch:true,pmd:.9,...o,runs:0},a=ksRun(base),b=ksRun({...base,extra:ksExtra(P,C)}),i=ksI(R.h),V=ksVol()[i],Ar=Math.PI*(colSize(R.mass)/2000)**2,k=KS.v*YR*Ar*R.count/V;
   const own=Array.from({length:Y+1},(_,y)=>[1-Math.exp(-k*(a.heat[y][i]+a.heatL[y][i])),1-Math.exp(-k*(b.heat[y][i]+b.heatL[y][i]))]); // yıllık filo isabet olasılığı (≥1 cm)
   const d10=(y,j)=>b.heat[y][j]-a.heat[y][j],d1=(y,j)=>d10(y,j)+b.heatL[y][j]-a.heatL[y][j],mid=(f,y,j)=>Math.max(0,(f(y,j)+f(y+1,j))/2); // çarpışmanın eklediği parça sayısı, yıl ortalaması
   let hx=0,hx10=0;for(let y=0;y<Math.min(Y,R.life);y++){hx+=k*mid(d1,y,i);hx10+=k*mid(d10,y,i)}

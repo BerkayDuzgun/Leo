@@ -388,3 +388,79 @@ fleetAdd({strx:['StriX radar mikro uydusu','StriX radar microsatellite',.8,100,g
 FLEET_N.unshift([/^STRIX/,'strx'],[/^CENTISPACE/,'cnsp'],[/^BRO-/,'bro6']);
 // Hesap eski kütlelerle kalır: strx icey ile, cnsp gees ile, bro6 hawk ile. Yayımlanmış kütleler FLEET girdilerinde.
 Object.assign(KIND_M,{strx:KIND_M.icey,cnsp:KIND_M.gees,bro6:KIND_M.hawk});
+
+/* ---- Sıradaki ortak-model grupları: Yaogan-30, QPS-SAR, Capella Acadia, Pelican (hesaptaki kütle değişmez) ----
+   Yaogan-30 (CX-5, üçlü fırlatılır): resmî ölçü yok. Space.skyrocket.de "Yaogan 30-01": ÇBA Küçük Uydu Merkezi, iki açılır güneş paneli; görevi açıklanmadı
+     (sinyal istihbaratı olduğu düşünülüyor). KeepTrack profilleri (ör. 48860): 0,5 m kutu gövde, açık hâli 1 m, 500 kg (izleyici değeri, doğrulanmadı).
+   QPS-SAR: iQPS ürün sayfası ve eoPortal "QPS-SAR": 3,6 m X bant çanak anten, toplu hâli 0,8 m çap × 0,15 m; gövdeye yapışık güneş hücreleri; elektrikli itici;
+     yaklaşık 100 kg. Gövde ölçüsü yayımlanmadı: toplu çanağın oturduğu 0,7 m kare taban çizilir.
+   Capella Acadia: Capella Space ("Acadia first light") ve eoPortal "Capella X-SAR": 3,5 m örgü yansıtıcı, Acadia 197 kg altında; arXiv 2406.08342:
+     güneş panelleri, radar beslemesini taşıyan 3 m katlanır kol ve 3,5 m örgü yansıtıcı. KeepTrack: gövde boyu 0,5 m, kalkış kütlesi 180 kg.
+   Pelican (Planet): Space.skyrocket.de "Pelican": gövde ~0,56 × 0,56 × 0,40 m, iki güneş paneli (~600 W), Hall iticiler, ~200 kg;
+     KeepTrack "Pelican" gövdesi: açıklık 3,0 m. Planet destek sayfası: 300 × 120 × 80 cm (açık hâli; teleskopla 1,2 m yükseklik). */
+function y30(g){const W=.5,H=.5,D=.5;bodyBox(g,W,H,D,['foilG','foilG','foilK','dark','foilK','foilK'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);for(const i of [-1,1])for(const j of [-1,1])patchAnt(f,i*.11,j*.11,.13);
+    mark(f,.11,.11,.022,'Sinyal alıcı antenler','Signal-receiving antennas','Görevi resmî olarak açıklanmadı; gemilerin radyo yayınlarını dinlediği düşünülüyor. Üçü birlikte uçar.','Its role has not been officially stated; it is thought to listen for the radio emissions of ships. Three fly together.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,89);gnss(f,.15,.15,.1);ttc(f,-.15,-.15,.08)}
+  for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilK',.012,d==='pz'?91:93);
+  for(const s of [-1,1]){const Q=grp(g,0,.05,0);Q.userData.wing=true;const x=s*(W/2+.005+.1225);part(Q,box(.245,.01,.45),'cfrp',x,0,0);part(Q,box(.235,.004,.43),'cell',x,.007,0);part(Q,cyl(.007,.007,.4,8),'ti',s*(W/2+.006),0,0,HP,0,0);
+    if(s>0)mark(Q,x,.009,.1,'İki sabit güneş paneli','Two fixed solar panels','Ayrıldıktan sonra bir kez açılır; açık hâli yaklaşık 1 metredir.','Unfold once after separation; open, they span about 1 metre.')}
+  {const q=starTracker(g,.4,.12,H/2,-.15,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.45)}
+function qpss(g){const W=.7,H=.5,D=.7;bodyBox(g,W,H,D,['cell','cell','cell','dark','cell','foilK'],0,0,0,.03);
+  {const f=face(g,'py',W,H,D);cellPlate(f,0,-.04,.6,.54,.012);gnss(f,.26,.29,.08);
+    mark(f,-.1,-.1,.013,'Gövdeye yapışık güneş hücreleri','Body-mounted solar cells','Açılan güneş kanadı yok; gövdenin dış yüzleri güneş hücreleriyle kaplıdır.','No solar wings unfold: the outer faces of the body are covered in solar cells.')}
+  for(const d of ['px','nx','pz'])cellPlate(face(g,d,W,H,D),0,0,.6,.4,.01);
+  {const f=face(g,'nz',W,H,D);quilts(f,1,1,'foilK',.012,95);hall(f,0,0,.02,.05);mark(f,0,0,.04,'Elektrikli itici','Electric thruster','Yörüngeyi korur, görev sonunda uyduyu indirir.','Keeps the orbit and lowers the satellite at end of life.')}
+  {const d=grp(g,0,-H/2-.2,0,PI,0,0);umbrella(d,1.8,.45,18,1.55);
+    mark(d,1,.12,0,'Açılır çanak anten (3,6 m)','Deployable dish antenna (3.6 m)','Fırlatmada 0,8 metrelik bir tepsiye katlanır, yörüngede yaylarla 3,6 metreye açılır; ağırlığı yaklaşık 10 kg.','Folds into a 0.8-metre tray for launch and springs open to 3.6 metres in orbit; it weighs about 10 kg.');
+    mark(d,0,1.55,0,'Radar beslemesi','Radar feed','X bant darbe yollar, yankısını dinler; bulut ve gece engel olmaz.','Sends X-band pulses and listens for the echo; cloud and night are no obstacle.')}
+  {const q=starTracker(g,.5,.2,H/2,-.2,-.4,.4);stMark(q,.05,.145,0)}innards(g,W,H,D,.6,{prop:'elec'})}
+function capl(g){const W=.5,H=.45,D=.55;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,97);patchAnt(f,.14,.18,.09);gnss(f,-.14,.18,.09)}
+  for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilG',.012,d==='pz'?99:101);
+  {const d=grp(g,0,-H/2-.19,0,PI,0,0);umbrella(d,1.75,.32,18,2.9);
+    mark(d,1,.08,0,'Örgü yansıtıcı (3,5 m)','Mesh reflector (3.5 m)','İnce tel örgüden; fırlatmada katlanır, yörüngede 3,5 metreye açılır.','Made of fine wire mesh; folded for launch and opened to 3.5 metres in orbit.');
+    mark(d,0,1.6,0,'Beslemeyi taşıyan 3 m kol','3 m boom carrying the feed','Katlanır kol radar beslemesini çanağın odağına taşır; radar bulutun ve gecenin ardını görür.','The folding boom holds the radar feed at the dish’s focus; the radar sees through cloud and at night.')}
+  for(const s of [-1,1])longWing(g,s,W/2,.05,0,1,.75,.55,.6);
+  {const q=starTracker(g,.4,.12,H/2,-.18,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.45)}
+function pelc(g){const W=.56,H=.4,D=.56;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilS','foilS'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);const T=scope(f,0,0,.22,.8,'foilK');scopeMark(T,.22,.8,'Yaklaşık 30 cm ayrıntıyla görüntü alır; çekim isteğinden dakikalar sonra görüntü iner.','Takes images with about 30 cm detail; pictures come down minutes after they are requested.')}
+  {const f=face(g,'py',W,H,D);quilts(f,1,1,'foilK',.015,103);gnss(f,.18,.18,.09);ttc(f,-.18,.18,.08)}
+  {const f=face(g,'nz',W,H,D);quilts(f,1,1,'foilS',.012,105);hall(f,0,0,.02,.05);mark(f,0,0,.04,'Hall etkili itici','Hall-effect thruster','Alçak yörüngede sürtünmeyi dengeler ve görev sonunda uyduyu indirir.','Makes up for drag in its low orbit and lowers the satellite at end of life.')}
+  quilts(face(g,'pz',W,H,D),1,1,'foilS',.012,107);
+  for(const s of [-1,1])longWing(g,s,W/2,0,0,2,.48,.8,.6);
+  {const q=starTracker(g,.4,.14,H/2,-.16,-.4,.4);stMark(q,.04,.116,0)}innards(g,W,H,D,.5,{prop:'elec'})}
+fleetAdd({y30:['Yaogan-30 (üçlü uydu)','Yaogan-30 (triplet satellite)',.5,500,g=>y30(g)],qpss:['QPS-SAR radar uydusu','QPS-SAR radar satellite',.7,100,g=>qpss(g)],
+  capl:['Capella Acadia radar uydusu','Capella Acadia radar satellite',.6,180,g=>capl(g)],pelc:['Pelican yüksek çözünürlüklü gözlem uydusu','Pelican high-resolution imaging satellite',.6,200,g=>pelc(g)]});
+FLEET_N.unshift([/^YAOGAN-30 \d/,'y30'],[/^QPS-SAR-\d/,'qpss'],[/^CAPELLA-\d/,'capl'],[/^PELICAN-\d/,'pelc']);
+// Hesap eski kütlelerle kalır: y30 yao ile, qpss ve capl umb ile, pelc skys ile. Yayımlanmış ya da izleyici kütleleri FLEET girdilerinde.
+Object.assign(KIND_M,{y30:KIND_M.yao,qpss:KIND_M.umb,capl:KIND_M.umb,pelc:KIND_M.skys});
+/* ---- Yayımlanmış kütleler: yalnız Risk adımındaki "Yayımlanmış kütle ve boyutları kullan" açıkken (S.env.pubm, conj.js massOf) ----
+   Kapalıyken hesap yukarıdaki eski KIND_M değerleriyle kalır. Yalnız kaynağı olan tipler; tahmin olanlar (sdtc, gwdg, rodn) ve genel tipler (eo, com, cube…) eski değerde.
+   Ayrıntılı kaynaklar yukarıdaki model açıklamalarında; burada kısaca: */
+const PUB_M={
+  slk1:260,   // Starlink V1.0: eoPortal "Starlink"
+  slk15:303,  // Starlink V1.5: J. McDowell, planet4589.org/sci/starsim
+  tk5a:3500,  // TÜRKSAT 5A fırlatma kütlesi: Airbus "Türksat 5A" basın bülteni (2021)
+  sen2:1140,  // Sentinel-2: ESA Sentinel-2 görev sayfası
+  lnd8:2670,  // Landsat 8 / 9: NASA (L8 2623, L9 2711 kg; ortalama)
+  gpsr:2032,  // GPS IIR / IIR-M fırlatma: Gunter's Space Page "GPS-2R"
+  gps3:4000,  // GPS III fırlatma 3681–4400 kg: Wikipedia "GPS Block III", Gunter's "GPS-3" (aralığın ortası)
+  glok:935,   // GLONASS-K1: Wikipedia "GLONASS-K"; russianspaceweb.com "Uragan-K"
+  glk2:1645,  // GLONASS-K2: Gunter's Space Page "Uragan-K2"
+  gok1:1060,  // GÖKTÜRK-1: eoPortal "Göktürk-1"
+  aqua:2934,  // Aqua fırlatma: NASA Aqua görev sayfası
+  icex:85,    // ICEYE ilk nesil: eoPortal "ICEYE-X1"
+  jl1:42,     // Jilin-1 Gaofen 03: Gunter's Space Page "Jilin-1 Gaofen 03A"
+  cnsp:160,   // CentiSpace-1: KeepTrack profilleri
+  bro6:10,    // Unseenlabs BRO (6U): Space.skyrocket.de "BRO 1…11"
+  qpss:100,capl:180,pelc:200, // QPS-SAR, Capella Acadia, Pelican: kaynaklar yukarıdaki model açıklamalarında (Yaogan-30 doğrulanmadı, eski kütlede)
+  // Roket kademeleri, kuru kütle (GCAT stages, J. McDowell)
+  cz4:1000,ps4:920,peg:126,scout:30,ius1:1115,ius2:1005,briz:1700,blkl:1000,rok2:2000,
+  soz:56      // Blok DM SOZ: Spaceflight101 "Russian rocket motor explodes in orbit"
+};
+/* Çevrimdışı örnek listesi (domain.js CAT) katalog adlarıyla yazılmadığı için tip tanınmıyordu: "Hubble" Hubble Network mikro uydusu (100 kg),
+   İMECE ve Göktürk rastgele 'micro' / 'eo' sayılıyordu. Örnek nesne katalog yazımına çevrilir; "R/B" adlı örnekler (CAT'te 'd') roket gövdesi sayılır. */
+const PUB_N={'Hubble':'HST','İMECE':'IMECE','Göktürk-1':'GOKTURK 1','Göktürk-2':'GOKTURK 2','Iridium NEXT':'IRIDIUM 106','NOAA-20':'NOAA 20'};
+function pubMass(ob){let o=ob;if(!ob.id&&!ob.kind){const n=PUB_N[ob.n]||ob.n||'';o={...ob,n,cls:ob.cls==='d'&&/R\/B/.test(n)?'p':ob.cls}}
+  const k=o.cls!=='d'&&!o.kind?otherKind(o):'';return PUB_M[k]??KIND_M[k]??CLS_M[o.cls]??500}

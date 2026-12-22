@@ -4,6 +4,7 @@
 
 ### Added
 
+- Risk step: a new **Use published masses and sizes** option, off by default. When on, the collision and risk figures use published masses for satellite and rocket-stage types that have a source (for example Starlink V1.5 303 kg instead of 500 kg, TÜRKSAT 5A 3,500 kg instead of 4,500 kg), the offline sample objects get their real classes (Hubble is no longer a 100 kg microsatellite, rocket bodies are no longer 2 kg debris) and satellites up to 32 kg are sized from their CubeSat (U) dimensions, which cuts a 1U CubeSat's own cross-section to about a third. While it is off every number, saved project and shared link stays exactly as before.
 - The site can also be published on Cloudflare Workers (`wrangler.jsonc`), with the same security headers as on Vercel. `SITE_URL` sets the address the page and sitemap point at.
 - Without propulsion, the de-orbit card adds the lifetime left at the end of the mission, counting the descent during the mission, or warns that the satellite re-enters before the mission ends. The existing figure and the score are unchanged.
 - GPS satellites are shown by block (IIR/IIR-M, IIF, GPS III) and GLONASS-K/K2 have their own model.
@@ -20,6 +21,7 @@
 - CubeSats up to 32 kg are drawn at their standard size (1U to 16U, for example 3U at 10 × 10 × 34 cm) with rails, hinged panels and a payload that follows the mission (camera, patch antennas, radar panels or a dish); the close-up caption gives the U size. A star tracker is drawn only with standard or fine pointing, thrusters only when propulsion is chosen. The calculation still uses its own bus size.
 - Own models for four groups that shared a generic one: Guowang (China SatNet, 258 objects), ICEYE radar microsatellites with the 3.25 m X-band antenna, GeeSAT and Kinéis. Masses unchanged.
 - Own models for StriX radar satellites (4.9 m seven-panel antenna), CentiSpace navigation-augmentation satellites and Unseenlabs BRO ship-tracking CubeSats. Masses unchanged.
+- Own models for Yaogan-30 triplet satellites (31 objects), QPS-SAR radar satellites with the 3.6 m dish, Capella Acadia radar satellites with the 3.5 m mesh reflector on its 3 m feed boom, and Planet Pelican imaging satellites (3 m span). Masses unchanged.
 
 ### Faster
 

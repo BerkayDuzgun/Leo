@@ -123,7 +123,7 @@ document.addEventListener('input',onInput);
 // Klavye: "İçeriğe geç" bağlantısı, adresteki adımı (#finance) bozmadan içeriğe odaklanır
 $('.skip').addEventListener('click',e=>{e.preventDefault();$('#main').focus()});
 // Küre modelleri (fleet2–7) sayfa çizildikten sonra gelir; kütle ve boyları hesaba girsin diye bir kez yenilenir
-document.addEventListener('DOMContentLoaded',()=>{if(LAST&&TLE)scheduleUpdate()});
+document.addEventListener('DOMContentLoaded',()=>{if(LAST&&(TLE||S.env.pubm))scheduleUpdate()});
 // Sekmelerde ok tuşlarıyla gezinme (WAI-ARIA tabs deseni)
 $('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(S.tab),d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:TABS.length-1-i}[e.key];if(d==null)return;e.preventDefault();const t=TABS[(i+d+TABS.length)%TABS.length];showTab(t);$(`.tab[data-tab="${t}"]`).focus()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k==='m.type'||k==='m.count'||e.target.tagName==='SELECT')onInput(e)});
