@@ -4243,4 +4243,13 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Third stage with a KRE-007 engine":"Kolmas vaihe KRE-007-moottorilla",
 "The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"Viimeinen vaihe, jota käyttää Korean itse kehittämä moottori; se jää kiertoradalle päästettyään satelliitit.",
 "Jettisoned propulsion module":"Irrotettu työntömoduuli",
-"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Altair-2-kiinteäainemoottori työnsi pienen OV1-satelliitin lopulliselle radalleen; tyhjä moduuli irrotettiin sen jälkeen."};
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Altair-2-kiinteäainemoottori työnsi pienen OV1-satelliitin lopulliselle radalleen; tyhjä moduuli irrotettiin sen jälkeen.",
+"Lockheed A2100 geostationary bus":"Lockheed A2100 -geostationaarinen satelliittirunko",
+"Spacebus 4000 geostationary bus":"Spacebus 4000 -geostationaarinen satelliittirunko",
+"Boeing 702MP / 702SP geostationary bus":"Boeing 702MP / 702SP -geostationaarinen satelliittirunko",
+"Bus with a cylinder core":"Sylinteriytiminen runko",
+"A central cylinder holds the propellant tank; the payload is mounted on the panels around this core.":"Keskellä oleva sylinteri kantaa polttoainesäiliön; hyötykuorma kiinnitetään ytimen ympärillä oleviin paneeleihin.",
+"Stretchable body":"Pidennettävä runko",
+"The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.":"Spacebus 4000:n pohja on aina noin 2,2 × 2,0 m; suuremmalle hyötykuormalle runkoa pidennetään 3,7 metristä jopa 5,5 metriin.",
+"Wings over 40 m":"Yli 40 metrin siivet",
+"About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"702MP:ssä noin 44 m kärjestä kärkeen, 702SP:ssä 40 m."};

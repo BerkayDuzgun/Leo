@@ -690,3 +690,38 @@ FLEET_N.unshift([/^(ABS-2|AMAZONAS [35]|ANIK G1|ASIASAT [5-9]|AZERSPACE 2|BSAT-4
 STAGE_N.unshift([/^KSLV-II R\/B$/,'nuri'],[/^OV1-\d+ R\/B$/,'ov1p']);
 // Hesap eski kütlelerle kalır: SSL 1300 ve E3000 genel sabit yörünge uydusu (geo) ile; Nuri ve OV1 genel roket gövdesi (rb) ile (KIND_M.rb yok: CLS_M.p, 1500 kg).
 Object.assign(KIND_M,{ssl13:KIND_M.geo,e3k:KIND_M.geo,nuri:KIND_M.rb,ov1p:KIND_M.rb});
+/* ---- Yedinci tur: Lockheed A2100, Spacebus 4000, Boeing 702MP / 702SP sabit yörünge gövdeleri ----
+   Hesaptaki kütleler genel sabit yörünge uydusunda (geo) kalır. Uydu adları yalnız gövdesi getirilen bir listede yazan uydular için eşlenir;
+   sürümler (A2100A, Spacebus B2/B3/C3/C4, 702SP) adla seçilir. Çanak çapları ve panel genişlikleri temsilidir, gövde ve açıklık kaynaktandır. */
+// Ortak çizim: gövde, iki yana açılan çanak, açıklığı (uçtan uca, m) tutturacak biçimde panel boyu hesaplanan iki kanat
+function geoKit(g,b,o){const {W,H,D}=o,wb=2.2;geoBus(g,W,H,D,o.mk,b,{ny:o.ny,lae:o.lae});o.deck(face(g,'ny',W,H,D));let Q;
+  for(const s of [-1,1]){const d=sideRef(g,s,o.R,D/2,o.ry,.28);if(s>0)refMark(d,o.R);const pw=(o.span/2-W/2-.35*wb-(o.n-1)*.03*wb)/o.n,q=longWing(g,s,W/2,o.wy||.2,0,o.n,pw,o.ph,wb);if(s>0)Q=[q,W/2+.35*wb+o.n*pw*.6]}
+  innards(g,W,H,D,Math.min(2.4,W+.4));return Q}
+
+/* Lockheed Martin A2100: gövde tabanı ~3,7 × 1,8 m dikdörtgen, ortada yakıt tankını taşıyan silindir; boy ~6 m, açıklık ~26 m.
+   Küçük A2100A: 3,8 m boy, 1,9 m çap, 14,7 m açıklık.
+   Kaynak: Lockheed Martin "LM2100" veri sayfası (NASA RSDO Rapid IV; "Bus dimensions ~12x6 ft / ~3.7x1.8 m rectangle", "central cylinder design");
+   KeepTrack "A2100" (en yaygın 6 m boy, 26 m açıklık), "A2100AX" (6 m, 26 m), "A2100A" (3,8 m, 1,9 m, 14,7 m). Uydu listesi: Wikipedia "A2100" ve bu KeepTrack sayfaları. */
+function a21(g,b,nm){const s=/^(VINASAT-2|BSAT-3[BC])/.test(nm||''),[W,D,H]=s?[1.9,1.9,3.8]:[1.8,3.7,6.0];
+  geoKit(g,b,{W,H,D,mk:'foilG',ny:'foilK',R:s?.9:1.2,ry:s?-.4:-1.2,span:s?14.7:26,n:s?2:3,ph:2.2,deck:f=>{quilts(f,2,2,'foilK',.04,51);for(const k of [-1,1])horn(f,k*.4,D*.3,.28);dishTo(f,0,-D*.18,.25,Math.min(.55,D*.2),{n:10,s:44})}});
+  mark(g,W/2,H*.15,0,'Silindir çekirdekli gövde','Bus with a cylinder core','Ortadaki silindir yakıt tankını taşır; yük bu çekirdeğin çevresindeki panellere bağlanır.','A central cylinder holds the propellant tank; the payload is mounted on the panels around this core.')}
+
+/* Thales Alenia Space Spacebus 4000: taban ~2,2 × 2,0 m; boy sürüme göre B3 3,7 m, C3 5,1 m, C4 5,5 m (B2 için KeepTrack 5 m).
+   Açıklık B2 ve B3 30 m, C3 38 m, C4 37 m. Kaynak: Wikipedia "Spacebus" (taban ve sürüm boyları; Spacebus 4000 uyduları);
+   KeepTrack "Spacebus 4000B2 / B3 / C3 / C4" (açıklık, B2 boyu ve uydu listeleri). */
+function sb4k(g,b,nm){nm=nm||'';const v=/^EUTELSAT (7B|21B|16A|174A)/.test(nm)?[5.1,38,5]:/^(HELLAS-SAT 3|SGDC|EUTELSAT (8 WEST B|36B))/.test(nm)?[5.5,37,5]:/^RASCOM/.test(nm)?[3.7,30,4]:[5.0,30,4],W=2.0,D=2.2,H=v[0];
+  geoKit(g,b,{W,H,D,mk:'foilK',ny:'foilG',R:1.1,ry:-H*.22,span:v[1],n:v[2],ph:2.3,deck:f=>{quilts(f,2,2,'foilG',.04,53);for(let i=0;i<3;i++)horn(f,(i-1)*.45,.6,.28);dishTo(f,0,-.4,.3,.5,{n:10,s:44})}});
+  mark(face(g,'pz',W,H,D),0,H*.3,.03,'Uzatılabilen gövde','Stretchable body','Spacebus 4000’in tabanı hep yaklaşık 2,2 × 2,0 m’dir; daha çok yük için gövde 3,7 m’den 5,5 m’ye kadar uzatılır.','The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.')}
+
+/* Boeing 702MP: 7 m boy, 3,3 m çap, 44 m açıklık. 702SP: 4,6 m boy, 2,1 m çap, 40 m açıklık.
+   Kaynak: KeepTrack "BSS-702MP" ve "BSS-702SP" (en yaygın değerler ve uydu listeleri); Wikipedia "Boeing 702" (sürüm tablosu). */
+function b7mp(g,b,nm){const s=/^EUTELSAT 11[57] WEST B/.test(nm||''),[W,H,D]=s?[2.1,4.6,2.1]:[3.3,7,3.3];
+  const Q=geoKit(g,b,{W,H,D,mk:'foilS',ny:'foilG',lae:s?0:1,R:s?1.1:1.4,ry:-H*.2,span:s?40:44,n:5,ph:2.4,deck:f=>{quilts(f,2,2,'foilG',.04,55);for(const k of [-1,1])dishTo(f,k*D*.22,D*.15,.3,Math.min(.6,D*.18),{n:10,s:44});for(let i=0;i<3;i++)horn(f,(i-1)*.35,-D*.25,.26)}});
+  mark(Q[0],Q[1],.05,0,'Kırk metreyi aşan kanatlar','Wings over 40 m','702MP’de uçtan uca yaklaşık 44 m, 702SP’de 40 m.','About 44 m tip to tip on the 702MP and 40 m on the 702SP.')}
+
+fleetAdd({a21:['Lockheed A2100 sabit yörünge gövdesi','Lockheed A2100 geostationary bus',2.4,3500,(g,b,sd,nm)=>a21(g,b,nm)],sb4k:['Spacebus 4000 sabit yörünge gövdesi','Spacebus 4000 geostationary bus',2.4,3500,(g,b,sd,nm)=>sb4k(g,b,nm)],
+  b7mp:['Boeing 702MP / 702SP sabit yörünge gövdesi','Boeing 702MP / 702SP geostationary bus',2.4,3500,(g,b,sd,nm)=>b7mp(g,b,nm)]});kitFor('com','a21','sb4k','b7mp');
+FLEET_N.unshift([/^(ASTRA 4A|ECHOSTAR 10|NIMIQ 2|JCSAT-(3A|5A|12|13|17)|ARABSAT-6A|VINASAT-[12]|HELLAS-SAT 4|BSAT-3[BC])( .*)?$/,'a21'],
+  [/^(KOREASAT (5A|6A|7)|MERAH PUTIH 2|NILESAT (201|301)|BANGABANDHUSAT-1|TELKOM 3S|ATHENA-FIDUS|THOR 6|RASCOM-QAF 1R|EUTELSAT (7B|21B|16A|174A|8 WEST B|36B)|HELLAS-SAT 3|SGDC)( \(.*\))?$/,'sb4k'],
+  [/^(HORIZONS-3E|AMOS-17|JCSAT-18|NUSANTARA LIMA|EUTELSAT 11[57] WEST B)( \(.*\))?$/,'b7mp']);
+Object.assign(KIND_M,{a21:KIND_M.geo,sb4k:KIND_M.geo,b7mp:KIND_M.geo}); // hesap genel sabit yörünge uydusunun kütlesiyle kalır. Adsız (menüden seçilen) Spacebus en kalabalık B2 sürümüyle çizilir.

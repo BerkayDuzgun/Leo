@@ -4175,4 +4175,13 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Third stage with a KRE-007 engine":"Troisième étage à moteur KRE-007",
 "The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"Le dernier étage, propulsé par un moteur développé par la Corée elle-même ; il reste en orbite après avoir largué les satellites.",
 "Jettisoned propulsion module":"Module de propulsion largué",
-"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Un moteur à poudre Altair-2 a poussé le petit satellite OV1 sur son orbite finale ; le module vide a ensuite été largué."};
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Un moteur à poudre Altair-2 a poussé le petit satellite OV1 sur son orbite finale ; le module vide a ensuite été largué.",
+"Lockheed A2100 geostationary bus":"Plateforme géostationnaire Lockheed A2100",
+"Spacebus 4000 geostationary bus":"Plateforme géostationnaire Spacebus 4000",
+"Boeing 702MP / 702SP geostationary bus":"Plateforme géostationnaire Boeing 702MP / 702SP",
+"Bus with a cylinder core":"Plateforme à cylindre central",
+"A central cylinder holds the propellant tank; the payload is mounted on the panels around this core.":"Un cylindre central porte le réservoir d’ergols ; la charge utile est fixée sur les panneaux autour de ce noyau.",
+"Stretchable body":"Corps extensible",
+"The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.":"La base du Spacebus 4000 reste d’environ 2,2 × 2,0 m ; pour plus de charge utile, le corps est allongé de 3,7 m jusqu’à 5,5 m.",
+"Wings over 40 m":"Ailes de plus de 40 m",
+"About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Environ 44 m d’une extrémité à l’autre sur le 702MP et 40 m sur le 702SP."};
