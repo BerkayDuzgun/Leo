@@ -50,7 +50,10 @@ Loaded from the internet when the site runs
   ........................... SIL Open Font License 1.1
 - Moon texture from the Three.js r170 examples.
 - NASA Global Imagery Browse Services (GIBS): Blue Marble, Black Marble and
-  the daily VIIRS NOAA-20 image used for clouds.
+  the daily VIIRS NOAA-20 image used for clouds. The sea ice in
+  data/sea-ice-*.png is a 2019-2023 monthly mean built from the GIBS layer
+  AMSRU2_Sea_Ice_Concentration_25km (AMSR-E/AMSR2 Unified L3 Daily 25 km sea
+  ice concentration, NASA NSIDC DAAC; AMSR2 data from JAXA GCOM-W1).
   We acknowledge the use of imagery provided by services from NASA's Global
   Imagery Browse Services (GIBS), part of NASA's Earth Science Data and
   Information System (ESDIS).

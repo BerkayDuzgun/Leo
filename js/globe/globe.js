@@ -64,7 +64,7 @@ function globeInit(){
   scene.background=cTex(512,512,(g,w,h)=>{const q=g.createRadialGradient(w*.6,h*.4,0,w*.6,h*.4,w*.75);q.addColorStop(0,'#0c1630');q.addColorStop(1,'#03050b');g.fillStyle=q;g.fillRect(0,0,w,h)}); // opak zemin: toplamalı karışımlar doğru görünsün
   const controls=new OrbitControls(camera,canvas);
   Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:RE*KM*1.012,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
-  G={renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
+  G={ice:[],renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
 
   // Işık (3B modeller için)
   G.sunLight=new THREE.DirectionalLight(0xffffff,2.9);{const s=G.sunLight.shadow,z=Math.min(innerWidth,innerHeight)<700?1024:2048;G.sunLight.castShadow=true;s.mapSize.set(z,z);s.bias=-.0012;s.radius=1.6;s.intensity=0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false} // gölgeyi yalnız uydu modelleri kullanır (bkz. mdlShadow)
@@ -73,18 +73,20 @@ function globeInit(){
   // Dünya: gündüz/gece karışımı, su yansıması, atmosfer kenarı
   G.earth=new THREE.Group();scene.add(G.earth);
   const fb=landTexture();
-  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0}},
+  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0},iceA:{value:ICE0()},iceB:{value:ICE0()},iceCA:{value:new THREE.Vector3()},iceCB:{value:new THREE.Vector3()},iceF:{value:0}},
     vertexShader:EARTH_VERT,
     fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform sampler2D dayT,nightT,waterT,topoT;uniform vec3 sun;uniform float hasNight,relief;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
 ${EARTH_LIT}
+${SEA_ICE}
 void main(){
 #include <logdepthbuf_fragment>
 vec3 n=normalize(vN),v=normalize(cameraPosition-vW),s=normalize(sun),e=normalize(vec3(n.z,0.,-n.x)+1e-5),q=cross(n,e);vec2 p=vec2(1./2048.,1./1024.);
 vec2 g=vec2(texture2D(topoT,vUv+vec2(p.x,0.)).r-texture2D(topoT,vUv-vec2(p.x,0.)).r,texture2D(topoT,vUv+vec2(0.,p.y)).r-texture2D(topoT,vUv-vec2(0.,p.y)).r); // dağların gölgeli yüzü
 float rl=dot(normalize(n-(e*g.x+q*g.y)*2.6*relief),s)-dot(n,s);
 vec3 day=texture2D(dayT,vUv).rgb*(1.+clamp(rl*1.3,-.5,.6));
-gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,texture2D(waterT,vUv).r,n,v,s,0.),1.);
+float w=texture2D(waterT,vUv).r;day=iceOn(day,seaIce(vUv),w);
+gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,w,n,v,s,0.),1.);
 #include <colorspace_fragment>
 }`});
   G.earthMesh=new THREE.Mesh(new THREE.SphereGeometry(RE*KM,160,80),G.earthMat);G.earth.add(G.earthMesh);
@@ -95,6 +97,7 @@ gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,texture2D(
   loadT('earth-blue-marble.jpg',t=>G.earthMat.uniforms.dayT.value=t);
   loadT('earth-night.jpg',t=>{G.earthMat.uniforms.nightT.value=t;G.earthMat.uniforms.hasNight.value=1});
   tl.load(TEX+'earth-water.png',t=>G.earthMat.uniforms.waterT.value=t,undefined,()=>{});
+  for(let k=0;k<4;k++)new THREE.TextureLoader().load('data/sea-ice-'+k+'.png',t=>{t.anisotropy=4;G.ice[k]=t;iceFrame(CLK.t,true)},undefined,()=>{}); // deniz buzu (bkz. SEA_ICE); gelmezse buz yok
   G.atmo=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.018,96,48),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
     uniforms:{sun:{value:new THREE.Vector3(1,0,0)}},
     vertexShader:`#include <common>
@@ -158,6 +161,11 @@ gl_FragColor=vec4(A,1.);}`}));
 /* Ekran kartı sıfırlanınca (uyku, sürücü yenilenmesi, bellek darlığı) Three.js geometrileri ve resimli dokuları kendisi geri yükler.
    Kopyası sayfada kalmayanlar kaybolur: belleği hemen bırakılan karo ve bulut görüntüleri ile karta çizilmiş dokular. Bunlar yeniden hazırlanır. */
 function glRestored(){tilesReset();spaceRestore();mdlRestore()}
+// Deniz buzu: saat tarihindeki iki komşu ayın dokusu ve kanalı; ay ortaları arasında doğrusal geçiş. Dosya gelmemişse 1×1 boş doku (kalıcı, yer tutucu değil)
+function ICE0(){const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;t.userData.fixed=true;return t}
+function iceFrame(t,force){const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth(),dm=new Date(Date.UTC(y,m+1,0)).getUTCDate(),x=m+(d.getUTCDate()-1+d.getUTCHours()/24)/dm-.5,a=Math.floor(x),f=x-a,u=G.earthMat.uniforms;
+  if(!force&&a===G.iceM&&Math.abs(f-u.iceF.value)<1e-4)return;G.iceM=a;const set=(T,C,k)=>{k=(k+12)%12;const tx=G.ice[k/3|0];T.value=tx||G.ice0||(G.ice0=ICE0());C.value.set(0,0,0);if(tx)C.value.setComponent(k%3,1)};
+  set(u.iceA,u.iceCA,a);set(u.iceB,u.iceCB,a+1);u.iceF.value=f}
 function blankTex(){const c=document.createElement('canvas');c.width=c.height=2;c.getContext('2d').fillRect(0,0,2,2);return new THREE.CanvasTexture(c)}
 function landTexture(){ // çevrimdışı yedek: kıyı verisinden boyanmış doku
   const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -354,7 +362,7 @@ function loop(now){
   if(G.quake)quakeFrame(dtr);
   // Dünya dönüşü ve Güneş
   G.earth.rotation.y=gmstAt(CLK.t);const s=sunEci(CLK.t),sv=toS(s[0],s[1],s[2]).normalize();
-  G.earthMat.uniforms.sun.value.copy(sv);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
+  G.earthMat.uniforms.sun.value.copy(sv);iceFrame(CLK.t);G.atmo.material.uniforms.sun.value.copy(sv);G.sunLight.position.copy(sv).multiplyScalar(100);G.sunLight.target.position.set(0,0,0);G.sunLight.target.updateMatrixWorld();G.earthLight.position.copy(G.controls.target).multiplyScalar(-1);G.earthLight.intensity=.75*clamp(.35+G.controls.target.clone().normalize().dot(sv),0,1);
   G.camLight.position.copy(G.camera.position).sub(G.controls.target);G.camLight.intensity=GL.sim||G.kess?0:1.1; // gölgedeki yüzü de seçilsin
   spaceFrame(now,sv);popFrame();hlFrame();mineFrame();linksFrame(now);
   if(G.kess)kessFrame(dtr);else if(GL.sim)simFrame(dtr);else if(G.insp)inspFrame(dtr);

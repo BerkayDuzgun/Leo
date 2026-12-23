@@ -42,15 +42,26 @@ if(t2<.5){float r=mix(.6,1.5,n3(n*vec3(23.,31.,27.)));g=F*(exp(-t2*70./r)*8.+exp
 col+=T*sunT(nv)*vec3(1.,.93,.8)*(1.-exp(-g))*w*(1.-smoothstep(.12,.3,dot(day,vec3(.3,.59,.11))))*smoothstep(0.,.04,d); // sunT(nv): yansıyan ışık da havadan geçer
 float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
 return col;}`;
+/* Deniz buzu: NASA'nın uydu ölçümü (AMSR2, GIBS) 2019–2023 aylık ortalaması, data/sea-ice-*.png (üç ay bir dosyada, kanal başına bir ay, 0,25°).
+   Saat tarihine göre iki komşu ay karıştırılır (ay ortaları arasında doğrusal): buz kenarı sıçramaz. Blue Marble'da deniz buzu yoktu, kutup denizleri yıl boyu açık görünüyordu.
+   Buz beyaz-gri, buzul karından sönüktür; yer yer çatlak ve parçalı (iki ölçekte gürültü, yalnız ekranda seçilebildiğinde). Yalnız denizde (su maskesi); buzun üstünde güneş parıltısı yok.
+   Tek parça doku ve karolar aynı işlevi ve aynı dünya koordinatını kullanır: yakına inince ek yeri olmaz. Gece yüzünde kar gibi sönük kalır (earthLit). */
+const SEA_ICE=`uniform sampler2D iceA,iceB;uniform vec3 iceCA,iceCB;uniform float iceF;varying vec3 vO;
+float seaIce(vec2 g){return mix(dot(texture2D(iceA,g).rgb,iceCA),dot(texture2D(iceB,g).rgb,iceCB),iceF);}
+vec3 iceOn(vec3 day,float c,inout float w){if(c<.02||w<.01)return day;vec3 p=vO*6371.;float l=length(fwidth(p)),q1=clamp(1.5-l*.3,0.,1.),q2=clamp(1.5-l*1.2,0.,1.),q0=clamp(1.5-l*.02,0.,1.); // l: piksel başına km
+float t=.5+(n3(p*.15)-.5)*.6*q1+(n3(p*.6)-.5)*.4*q2,e=.5+(n3(p*.02)-.5)*q0,a=smoothstep(.15,.7,c+(e-.5)*.3+(t-.5)*.2)*w;
+float k=smoothstep(.96,.995,1.-abs(n3(p*vec3(.3,.12,.3)+7.)*2.-1.))*q2*.6*(1.-.6*smoothstep(.85,1.,c)); // k: buz arasındaki açık su yarıkları
+w*=1.-a*(1.-k);return mix(day,mix(vec3(.47,.51,.56)*(.72+.45*smoothstep(.2,.8,t))*mix(.8,1.,smoothstep(.5,1.,c)),day,k),a);}`;
 const EARTH_VERT=`#include <common>
 #include <logdepthbuf_pars_vertex>
-varying vec2 vUv;varying vec3 vN;varying vec3 vW;varying float vC;
-void main(){vUv=uv;vC=sqrt(max(1.-normal.y*normal.y,0.));vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+varying vec2 vUv;varying vec3 vN;varying vec3 vW;varying float vC;varying vec3 vO;
+void main(){vUv=uv;vO=normal;vC=sqrt(max(1.-normal.y*normal.y,0.));vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 #include <logdepthbuf_vertex>
 }`;
 const TILE_FRAG=`#include <logdepthbuf_pars_fragment>
 uniform sampler2D tA,tB,tN,waterT,tR;uniform vec4 xA,xB,xN,xG,xR;uniform float mixK,hasNight,fA,fB,nx;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;varying float vC;
 ${EARTH_LIT}
+${SEA_ICE}
 /* f: 1 Sentinel-2, 2 Esri, 0 ve −1 NASA (−1: ayrıntılı karo bekleniyor). Uzaktan görünen her şey Blue Marble'dır (tek parça doku ve GIBS); Sentinel-2 ona uydurulur.
    Aynı yerin iki görüntüsü 12 bölgede (çöl, orman, dağ, tarla, kıyı) karşılaştırılıp kanal başına eğri bulundu: Sentinel-2 parlak yerde Blue Marble'ın 1,5–2,4 katıdır,
    koyu ormanda fazla mavi taşır (mavi kanal karanlıkta daha dik söner). Beyaz beyaz kalsın diye üç kanal beyazda aynı yere varır; tuz gölü morarmaz. Çöl yine ~1,45 kat parlaktır:
@@ -74,7 +85,8 @@ void main(){
 #include <logdepthbuf_fragment>
 cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gRef=tx(tR,xR.xy+vUv*xR.zw).rgb;wRef=smoothstep(.35,.85,w);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
 vec3 day=mix(fine(tx(tA,xA.xy+vUv*xA.zw).rgb,fA),fine(tx(tB,xB.xy+vUv*xB.zw).rgb,fB),mixK);
-gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,w,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
+float wI=w;day=iceOn(day,seaIce(g),wI);
+gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
 
@@ -92,7 +104,7 @@ function tileMesh(n){if(n.mesh)return n.mesh;const w=n.E-n.W,h=n.N-n.S,a=Math.ma
   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;I.push(k,k+a+1,k+1,k+1,k+a+1,k+a+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
   const e=G.earthMat.uniforms,v=()=>({value:new THREE.Vector4(0,0,1,1)}),gx=tileGlobal(n);
-  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
+  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,iceA:e.iceA,iceB:e.iceB,iceCA:e.iceCA,iceCB:e.iceCB,iceF:e.iceF,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
   n.mesh=new THREE.Mesh(g,m);n.mesh.frustumCulled=false;n.mesh.matrixAutoUpdate=false;n.mesh.matrix.makeTranslation(n.c.x*RE*KM,n.c.y*RE*KM,n.c.z*RE*KM);n.mesh.matrixWorldNeedsUpdate=true; // köşeler karo merkezine göredir: metre ölçeğinde titreme olmasın
   TL.grp.add(n.mesh);return n.mesh}
 // Karo uv'sinin tek parça dokudaki ve üst karodaki yeri: [x, y, genişlik, yükseklik]
