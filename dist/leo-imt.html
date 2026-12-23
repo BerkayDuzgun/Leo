@@ -5041,7 +5041,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5837,11 +5837,12 @@ function peg(g){const r=.485,L=.5;domedShell(g,r,L,'cfrp',0,.45);rbCase(g,r,0,0)
 
 /* Scout dördüncü kademesi (Altair X-248 / X-258 / Altair III): Ø 0,46–0,50 m, boy 1,5–1,8 m, kuru 24–33 kg; cam elyaf katı motor.
    Kaynak: GCAT stages "X-248" (1,8 m × 0,46 m, kuru 24 kg) ve "Altair 2" (1,5 m × 0,46 m, kuru 33 kg). Ön bağlantı halkası temsilidir. */
-function scout(g){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
+function scout(g,ov){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
   {const z=-L/2-r*.5;part(g,cyl(r*.3,r*.36,.1,28),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.22,r*.62,.3,40),'nozzle',0,0,z,HP,0,0)}
   {const z=L/2+r*.5;part(g,cyl(r*.55,r*.95,.16,40,true),'alu',0,0,z-.02,HP,0,0);part(g,tor(r*.55,.008,40,6),'ti',0,0,z+.06);around(12,(c,s)=>part(g,cyl(.006,.006,.02,6),'ti',c*r*.55,s*r*.55,z+.07,HP,0,0));rbAdapter(grp(g,0,0,z+.06),r*.55,0)}
   around(4,(c,s,a)=>part(g,box(.025,.012,L*.8),'alu',c*r*1.01,s*r*1.01,0,0,0,a+HP),PI/4);
-  mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
+  if(ov)mark(g,r,0,0,'Atılan itki modülü','Jettisoned propulsion module','Altair-2 katı motoru küçük OV1 uydusunu son yörüngesine itti; boşalan modül uydudan atıldı.','An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.');
+  else mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
 
 /* IUS (Inertial Upper Stage) kademeleri. Birinci kademe SRM-1 (Orbus 21): Ø 2,3 m, boy 3,5 m, kuru 1115 kg. İkinci kademe SRM-2 (Orbus 6E) ve
    donanım taşıyıcı bölüm: Ø 2,9 m, boy 2,1 m, kuru 1005 kg. Kaynak: GCAT stages "IUS SRM-1" ve "IUS SRM-2". Kutu ve tank düzeni temsilidir. */
@@ -6317,6 +6318,46 @@ fleetAdd({cntt:['Titan IV Centaur kademesi (Centaur T)','Titan IV Centaur stage 
 
 // Hesap eski kütlelerle kalır: qiob küp uydu (cube), jlsp mikro uydu (micro), cntt titn ile. Yayımlanmış kuru kütle (GCAT): Centaur T 2775 kg.
 Object.assign(KIND_M,{qiob:KIND_M.cube,jlsp:KIND_M.micro,cntt:KIND_M.titn});Object.assign(PUB_M,{cntt:2775,jlsp:230}); // Jilin-1 video: Wikipedia "Jilin-1" (225–235 kg)
+/* ---- Altıncı tur: en sık sabit yörünge gövdeleri (SSL 1300, Eurostar E3000), Nuri üçüncü kademesi, OV1 itki modülü ----
+   Hesaptaki kütleler eski tiplerde kalır (aşağıdaki Object.assign); yalnız görünüm değişir. Uydu adları yalnız gövdesi kaynakta yazan uydular için eşlenir. */
+
+/* SSL 1300 (bugün Maxar 1300): alttaki ortak gövde 2,3 × 2,0 × 3,0 m, üstündeki yük modülü 2,4 × 2,2 × 3,1 m; kuzey ve güney haberleşme panelleri radyatördür.
+   Toplam boy ~5,6 m, kanat açıklığı ~31 m. Kaynak: Maxar "1300-Class Spacecraft Bus" veri sayfası (NASA RSDO Rapid IV kataloğu: 2,3 × 2,0 × 3,0 m gövde,
+   2,4 × 2,2 × 3,1 m yük modülü, kuzey/güney haberleşme panelleri); KeepTrack "SSL-1300" (kataloğun en yaygın değerleri: 5,6 m boy, 2,8 m çap, 31 m açıklık).
+   Uydu listesi: Wikipedia "SSL 1300" ("1300 Series" ve "1300 expanded series" tabloları). Çanak çapları (~2,4 m) ve panel sayısı temsilidir. */
+function ssl13(g,b){const W=2.2,H=5.6,D=2.4;geoBus(g,W,H,D,'foilK',b,{ny:'foilG'});
+  {const f=face(g,'ny',W,H,D);quilts(f,2,2,'foilG',.04,31);const t=grp(f,0,.35,0);part(t,cyl(.22,.3,.6,28),'cfrp',0,0,.3,HP,0,0);const d=dishTo(t,0,0,.75,.55,{n:12,s:48});for(const s of [-1,1]){horn(f,s*.7,-.5,.34);horn(f,s*.3,-.72,.26)}
+    mark(d,.3,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}
+  mark(face(g,'px',W,H,D),0,H*.3,.05,'Kuzey haberleşme paneli','North communications panel','1300 gövdesinde yükselteçler doğrudan bu panele bağlanır; panel aynı zamanda radyatördür.','On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.');
+  for(const s of [-1,1]){const d=sideRef(g,s,1.2,D/2,-1.3,.3);if(s>0)refMark(d,1.2);longWing(g,s,W/2,.4,0,4,3.3,2.3,2.2)}innards(g,W,H,D,2.2)}
+
+/* Eurostar E3000 (Airbus): gövde ~4,5 m boy, ~2,4 m genişlik; kanat açıklığı 45 m'ye kadar (tipik 39 m). Kanat paneli 3,915 × 2,28 m (ikinci kuşak, uzun sürüm).
+   Kaynak: Wikipedia "Eurostar (satellite bus)" (kanat "up to 45 m"; Eurostar-3000 uydu listesi); KeepTrack "Eurostar 3000" (en yaygın: 4,5 m boy, 2,4 m çap, 39 m açıklık);
+   ESA Connectivity "E3000 Second Generation Solar Array" (panel 3,050 × 2,28 m kısa, 3,915 × 2,28 m uzun). Kanat başına 4 uzun panel: açıklık ~36,5 m. Çanak çapları temsilidir. */
+function e3k(g,b){const W=2.4,H=4.5,D=2.4;geoBus(g,W,H,D,'foilG',b,{ny:'foilK'});
+  {const f=face(g,'ny',W,H,D);quilts(f,2,2,'foilK',.04,41);for(const s of [-1,1]){const d=dishTo(f,s*.55,.45,.55,.48,{n:10,s:44});if(s>0)mark(d,.25,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}for(let i=0;i<4;i++)horn(f,(i-1.5)*.42,-.6,.3)}
+  for(const s of [-1,1]){const d=sideRef(g,s,1.3,D/2,-.6,.28);if(s>0)refMark(d,1.3);const Q=longWing(g,s,W/2,.2,0,4,3.915,2.28,3.2);
+    if(s>0)mark(Q,W/2+1.12+2.5*3.915,.05,0,'Uzun güneş kanatları','Long solar wings','Her kanatta dört uzun panel; uçtan uca yaklaşık 36 m. En güçlü E3000’ler 45 m’ye kadar açılır.','Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.')}innards(g,W,H,D,2.4)}
+
+/* Nuri (KSLV-II) üçüncü kademesi: Ø 2,6 m, boy 3,5 m; tek KRE-007 motoru. Uyduları bıraktıktan sonra yörüngede kalan gövde budur (katalogda KSLV-II R/B).
+   Kaynak: Wikipedia "Nuri (rocket)" (üçüncü kademe: 3,5 m boy, 2,6 m çap, 1 × KRE-007). Eskiden genel roket gövdesiyle (Ø 1,3 m) çiziliyordu. */
+function rbNuri(g){const r=1.3,z0=-.4,z1=.9;bodyCyl(g,r,z1-z0,'white',0,0,(z0+z1)/2,HP,0,0,72);for(let k=0;k<3;k++)part(g,tor(r*1.004,.02,72,6),'alu',0,0,z0+.25+k*(z1-z0-.5)/2);skirtRivets(g,r,z1-.04,64);
+  rbSkirt(g,r,z1+.3,.3,'alu');rbDeck(g,r,z1+.3,.7,6);part(g,cyl(r,r*.85,.35,72,true),'foilK',0,0,z0-.175,HP,0,0);part(g,cyl(r*.98,r*.83,.35,72,true),'blk',0,0,z0-.175,HP,0,0);part(g,ball(r*.85,48,HP),'foilS',0,0,z0-.3,-HP,0,0).scale.y=.3;
+  around(4,(c,s,a,i)=>part(g,ball(.2,24),i%2?'tank':'copper',c*.8,s*.8,z0-.9),PI/4);mark(g,.8*.71,.8*.71,z0-.9,'Basınç küreleri','Pressure spheres','Tankları basınçlı tutar; dayanıklı oldukları için yere ulaşabilen parçalardandır.','Keep the tanks pressurised; tough enough that some reach the ground.');
+  {const z=z0-.45;liqEngine(g,0,0,z,.55,.95,.22);mark(g,.55,0,z-.2-.95,'Motor lülesi','Engine nozzle','Boşlukta verim için geniştir; ince eteği ısıyı uzaya yayar.','Wide for efficiency in vacuum; its thin skirt radiates heat away.')}
+  mark(g,r*.71,-r*.71,(z0+z1)/2,'KRE-007 motorlu üçüncü kademe','Third stage with a KRE-007 engine','Kore’nin kendi geliştirdiği motorla çalışan son kademe; uyduları bıraktıktan sonra yörüngede kalır.','The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.')}
+
+/* OV1 itki modülü: küçük OV1 uydusunu son yörüngesine Altair-2 katı motoru itti, boşalan modül atıldı (katalogda OV1-4 R/B, OV1-13 R/B …).
+   Kaynak: Wikipedia "Orbiting Vehicle" ("A jettisonable propulsion module with an Altair-2 solid-propellant motor provided the thrust for final orbital insertion").
+   Altair-2 (X-258) Scout'un dördüncü kademesiyle aynı motordur: scout() çizimi kullanılır (GCAT "Altair 2": 1,5 m × 0,46 m). */
+fleetAdd({ssl13:['SSL 1300 sabit yörünge gövdesi','SSL 1300 geostationary bus',2.4,3500,(g,b)=>ssl13(g,b)],e3k:['Eurostar E3000 sabit yörünge gövdesi','Eurostar E3000 geostationary bus',2.4,3500,(g,b)=>e3k(g,b)],
+  nuri:['Nuri (KSLV-II) üçüncü kademesi','Nuri (KSLV-II) third stage',2.6,1500,g=>rbNuri(g)],ov1p:['OV1 itki modülü (Altair-2)','OV1 propulsion module (Altair-2)',.48,30,g=>scout(g,1)]});
+kitFor('com','ssl13','e3k');for(const k of ['nuri','ov1p'])RB_KINDS.add(k);
+FLEET_N.unshift([/^(ABS-2|AMAZONAS [35]|ANIK G1|ASIASAT [5-9]|AZERSPACE 2|BSAT-4[AB]|BULGARIASAT-1|ECHOSTAR (11|15|16|18|21|23|25)|ES'HAIL 1|EUTELSAT 65 WEST A|HISPASAT 30W-6|ICO G1|JCSAT-(110A|16|2B)|NIMIQ [56]|OPTUS (10|C1)|QUETZSAT 1|SES-[45]|SPAINSAT|STAR ONE (C4|D[12])|TELKOM 4|TELSTAR (11N|18V|19V)|TERRESTAR-1|THOR 7)( \(.*\))?$/,'ssl13'],
+  [/^(AMAZONAS 2|ARABSAT-5[AC]|BADR-7|ASTRA (2[EFG]|3B|5B)|AT&T T-16|EUTELSAT (3B|9B|70B|KA-SAT 9A)|SES-(6|10|11)|MEASAT[- ]3[BD]|TELSTAR 12V|TIBA-1|YAHSAT 1[AB])( \(.*\))?$/,'e3k']);
+STAGE_N.unshift([/^KSLV-II R\/B$/,'nuri'],[/^OV1-\d+ R\/B$/,'ov1p']);
+// Hesap eski kütlelerle kalır: SSL 1300 ve E3000 genel sabit yörünge uydusu (geo) ile; Nuri ve OV1 genel roket gövdesi (rb) ile (KIND_M.rb yok: CLS_M.p, 1500 kg).
+Object.assign(KIND_M,{ssl13:KIND_M.geo,e3k:KIND_M.geo,nuri:KIND_M.rb,ov1p:KIND_M.rb});
 </script>
 <script>
 'use strict';
@@ -13245,7 +13286,21 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Widened hydrogen tank":"Verbreiterter Wasserstofftank",
 "Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Für die Titan IV auf 4,3 m verbreitert; der Sauerstofftank darunter behielt die 3 m Breite der Centaur.",
 "Two RL10 engines":"Zwei RL10-Triebwerke",
-"Burn hydrogen and oxygen and can restart in space.":"Verbrennen Wasserstoff und Sauerstoff und lassen sich im All wieder zünden."};
+"Burn hydrogen and oxygen and can restart in space.":"Verbrennen Wasserstoff und Sauerstoff und lassen sich im All wieder zünden.",
+"SSL 1300 geostationary bus":"Geostationärer Satellitenbus SSL 1300",
+"Eurostar E3000 geostationary bus":"Geostationärer Satellitenbus Eurostar E3000",
+"Nuri (KSLV-II) third stage":"Dritte Stufe der Nuri (KSLV-II)",
+"OV1 propulsion module (Altair-2)":"Antriebsmodul von OV1 (Altair-2)",
+"Earth-deck reflector":"Reflektor auf dem Erddeck",
+"The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"Die Schüssel auf der erdzugewandten Seite liefert einen eigenen Strahl für eine Region, die die seitlichen Reflektoren nicht abdecken.",
+"North communications panel":"Nördliches Kommunikationspaneel",
+"On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.":"Beim 1300-Bus sitzen die Verstärker direkt auf diesem Paneel, das zugleich als Radiator dient.",
+"Long solar wings":"Lange Solarflügel",
+"Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.":"Vier lange Paneele je Flügel, etwa 36 m von Spitze zu Spitze. Die leistungsstärksten E3000 spannen bis zu 45 m.",
+"Third stage with a KRE-007 engine":"Dritte Stufe mit KRE-007-Triebwerk",
+"The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"Die letzte Stufe, angetrieben von einem in Korea selbst entwickelten Triebwerk; sie bleibt nach dem Absetzen der Satelliten im Orbit.",
+"Jettisoned propulsion module":"Abgeworfenes Antriebsmodul",
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Ein Altair-2-Feststoffmotor brachte den kleinen OV1-Satelliten in seine endgültige Bahn; danach wurde das leere Modul abgeworfen."};
 </script>
 <script>
 'use strict';
@@ -17461,7 +17516,21 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Widened hydrogen tank":"Tanque de hidrógeno ensanchado",
 "Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Ensanchado a 4,3 m para el Titan IV; el tanque de oxígeno de abajo mantuvo los 3 m del Centaur.",
 "Two RL10 engines":"Dos motores RL10",
-"Burn hydrogen and oxygen and can restart in space.":"Queman hidrógeno y oxígeno y pueden reencenderse en el espacio."};
+"Burn hydrogen and oxygen and can restart in space.":"Queman hidrógeno y oxígeno y pueden reencenderse en el espacio.",
+"SSL 1300 geostationary bus":"Plataforma geoestacionaria SSL 1300",
+"Eurostar E3000 geostationary bus":"Plataforma geoestacionaria Eurostar E3000",
+"Nuri (KSLV-II) third stage":"Tercera etapa del Nuri (KSLV-II)",
+"OV1 propulsion module (Altair-2)":"Módulo de propulsión de OV1 (Altair-2)",
+"Earth-deck reflector":"Reflector en la cara a la Tierra",
+"The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"La antena de la cara que mira a la Tierra da un haz propio a una región que los reflectores laterales no cubren.",
+"North communications panel":"Panel de comunicaciones norte",
+"On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.":"En la plataforma 1300 los amplificadores van montados directamente en este panel, que también hace de radiador.",
+"Long solar wings":"Alas solares largas",
+"Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.":"Cuatro paneles largos en cada ala, unos 36 m de punta a punta. Los E3000 más potentes alcanzan 45 m de envergadura.",
+"Third stage with a KRE-007 engine":"Tercera etapa con motor KRE-007",
+"The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"La última etapa, impulsada por un motor desarrollado por la propia Corea; queda en órbita tras soltar los satélites.",
+"Jettisoned propulsion module":"Módulo de propulsión desechado",
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Un motor sólido Altair-2 llevó al pequeño satélite OV1 a su órbita final; después se desechó el módulo vacío."};
 </script>
 <script>
 'use strict';
@@ -21695,7 +21764,21 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Widened hydrogen tank":"Levennetty vetytankki",
 "Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Levennettiin Titan IV:tä varten 4,3 metriin; alla oleva happitankki säilytti Centaurin 3 metrin leveyden.",
 "Two RL10 engines":"Kaksi RL10-moottoria",
-"Burn hydrogen and oxygen and can restart in space.":"Polttavat vetyä ja happea ja voidaan sytyttää uudelleen avaruudessa."};
+"Burn hydrogen and oxygen and can restart in space.":"Polttavat vetyä ja happea ja voidaan sytyttää uudelleen avaruudessa.",
+"SSL 1300 geostationary bus":"SSL 1300 -geostationaarinen satelliittirunko",
+"Eurostar E3000 geostationary bus":"Eurostar E3000 -geostationaarinen satelliittirunko",
+"Nuri (KSLV-II) third stage":"Nurin (KSLV-II) kolmas vaihe",
+"OV1 propulsion module (Altair-2)":"OV1:n työntömoduuli (Altair-2)",
+"Earth-deck reflector":"Maakannen heijastin",
+"The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"Maata kohti olevan kannen lautasantenni antaa oman keilan alueelle, jota sivuheijastimet eivät kata.",
+"North communications panel":"Pohjoinen viestintäpaneeli",
+"On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.":"1300-rungossa vahvistimet on kiinnitetty suoraan tähän paneeliin, joka toimii myös lämpösäteilijänä.",
+"Long solar wings":"Pitkät aurinkosiivet",
+"Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.":"Kussakin siivessä neljä pitkää paneelia, kärjestä kärkeen noin 36 m. Tehokkaimmat E3000:t ovat jopa 45 m leveitä.",
+"Third stage with a KRE-007 engine":"Kolmas vaihe KRE-007-moottorilla",
+"The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"Viimeinen vaihe, jota käyttää Korean itse kehittämä moottori; se jää kiertoradalle päästettyään satelliitit.",
+"Jettisoned propulsion module":"Irrotettu työntömoduuli",
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Altair-2-kiinteäainemoottori työnsi pienen OV1-satelliitin lopulliselle radalleen; tyhjä moduuli irrotettiin sen jälkeen."};
 </script>
 <script>
 'use strict';
@@ -25861,7 +25944,21 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Widened hydrogen tank":"Réservoir d’hydrogène élargi",
 "Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Élargi à 4,3 m pour Titan IV ; le réservoir d’oxygène en dessous a gardé les 3 m de Centaur.",
 "Two RL10 engines":"Deux moteurs RL10",
-"Burn hydrogen and oxygen and can restart in space.":"Brûlent de l’hydrogène et de l’oxygène et peuvent se rallumer dans l’espace."};
+"Burn hydrogen and oxygen and can restart in space.":"Brûlent de l’hydrogène et de l’oxygène et peuvent se rallumer dans l’espace.",
+"SSL 1300 geostationary bus":"Plateforme géostationnaire SSL 1300",
+"Eurostar E3000 geostationary bus":"Plateforme géostationnaire Eurostar E3000",
+"Nuri (KSLV-II) third stage":"Troisième étage de Nuri (KSLV-II)",
+"OV1 propulsion module (Altair-2)":"Module de propulsion OV1 (Altair-2)",
+"Earth-deck reflector":"Réflecteur sur la face Terre",
+"The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"L’antenne de la face tournée vers la Terre fournit un faisceau distinct à une région que les réflecteurs latéraux ne couvrent pas.",
+"North communications panel":"Panneau de communication nord",
+"On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.":"Sur la plateforme 1300, les amplificateurs sont fixés directement sur ce panneau, qui sert aussi de radiateur.",
+"Long solar wings":"Longues ailes solaires",
+"Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.":"Quatre longs panneaux par aile, environ 36 m d’une extrémité à l’autre. Les E3000 les plus puissants atteignent 45 m d’envergure.",
+"Third stage with a KRE-007 engine":"Troisième étage à moteur KRE-007",
+"The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"Le dernier étage, propulsé par un moteur développé par la Corée elle-même ; il reste en orbite après avoir largué les satellites.",
+"Jettisoned propulsion module":"Module de propulsion largué",
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Un moteur à poudre Altair-2 a poussé le petit satellite OV1 sur son orbite finale ; le module vide a ensuite été largué."};
 </script>
 <script>
 'use strict';
@@ -30070,7 +30167,21 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Widened hydrogen tank":"Tanque de hidrogênio alargado",
 "Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Alargado para 4,3 m no Titan IV; o tanque de oxigênio abaixo manteve os 3 m do Centaur.",
 "Two RL10 engines":"Dois motores RL10",
-"Burn hydrogen and oxygen and can restart in space.":"Queimam hidrogênio e oxigênio e podem ser religados no espaço."};
+"Burn hydrogen and oxygen and can restart in space.":"Queimam hidrogênio e oxigênio e podem ser religados no espaço.",
+"SSL 1300 geostationary bus":"Plataforma geoestacionária SSL 1300",
+"Eurostar E3000 geostationary bus":"Plataforma geoestacionária Eurostar E3000",
+"Nuri (KSLV-II) third stage":"Terceiro estágio do Nuri (KSLV-II)",
+"OV1 propulsion module (Altair-2)":"Módulo de propulsão do OV1 (Altair-2)",
+"Earth-deck reflector":"Refletor na face voltada para a Terra",
+"The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"A antena da face voltada para a Terra dá um feixe próprio a uma região que os refletores laterais não cobrem.",
+"North communications panel":"Painel de comunicações norte",
+"On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.":"Na plataforma 1300 os amplificadores ficam montados direto neste painel, que também funciona como radiador.",
+"Long solar wings":"Asas solares longas",
+"Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.":"Quatro painéis longos em cada asa, cerca de 36 m de ponta a ponta. Os E3000 mais potentes chegam a 45 m de envergadura.",
+"Third stage with a KRE-007 engine":"Terceiro estágio com motor KRE-007",
+"The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.":"O último estágio, movido por um motor que a Coreia desenvolveu sozinha; fica em órbita depois de soltar os satélites.",
+"Jettisoned propulsion module":"Módulo de propulsão descartado",
+"An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.":"Um motor sólido Altair-2 empurrou o pequeno satélite OV1 para a órbita final; depois o módulo vazio foi descartado."};
 </script>
 <script>
 'use strict';

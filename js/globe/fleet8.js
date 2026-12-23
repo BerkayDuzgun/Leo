@@ -169,11 +169,12 @@ function peg(g){const r=.485,L=.5;domedShell(g,r,L,'cfrp',0,.45);rbCase(g,r,0,0)
 
 /* Scout dördüncü kademesi (Altair X-248 / X-258 / Altair III): Ø 0,46–0,50 m, boy 1,5–1,8 m, kuru 24–33 kg; cam elyaf katı motor.
    Kaynak: GCAT stages "X-248" (1,8 m × 0,46 m, kuru 24 kg) ve "Altair 2" (1,5 m × 0,46 m, kuru 33 kg). Ön bağlantı halkası temsilidir. */
-function scout(g){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
+function scout(g,ov){const r=.24,L=1.05;domedShell(g,r,L,'fabric',0,.5);for(let k=1;k<5;k++)part(g,tor(r*1.004,r*.012,48,4),'white',0,0,-L/2+k*L/5);
   {const z=-L/2-r*.5;part(g,cyl(r*.3,r*.36,.1,28),'ti',0,0,z+.02,HP,0,0);part(g,bell(r*.22,r*.62,.3,40),'nozzle',0,0,z,HP,0,0)}
   {const z=L/2+r*.5;part(g,cyl(r*.55,r*.95,.16,40,true),'alu',0,0,z-.02,HP,0,0);part(g,tor(r*.55,.008,40,6),'ti',0,0,z+.06);around(12,(c,s)=>part(g,cyl(.006,.006,.02,6),'ti',c*r*.55,s*r*.55,z+.07,HP,0,0));rbAdapter(grp(g,0,0,z+.06),r*.55,0)}
   around(4,(c,s,a)=>part(g,box(.025,.012,L*.8),'alu',c*r*1.01,s*r*1.01,0,0,0,a+HP),PI/4);
-  mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
+  if(ov)mark(g,r,0,0,'Atılan itki modülü','Jettisoned propulsion module','Altair-2 katı motoru küçük OV1 uydusunu son yörüngesine itti; boşalan modül uydudan atıldı.','An Altair-2 solid motor pushed the small OV1 satellite into its final orbit; the spent module was then jettisoned.');
+  else mark(g,r,0,0,'Dönerek dengelenen cam elyaf motor','Spin-stabilised glass-fibre motor','Dördüncü kademenin kendi güdümü yoktu: ayrılmadan önce döndürülür, tüfek mermisi gibi dümdüz giderdi.','The fourth stage had no guidance of its own: it was spun up before separation and flew straight like a rifle bullet.')}
 
 /* IUS (Inertial Upper Stage) kademeleri. Birinci kademe SRM-1 (Orbus 21): Ø 2,3 m, boy 3,5 m, kuru 1115 kg. İkinci kademe SRM-2 (Orbus 6E) ve
    donanım taşıyıcı bölüm: Ø 2,9 m, boy 2,1 m, kuru 1005 kg. Kaynak: GCAT stages "IUS SRM-1" ve "IUS SRM-2". Kutu ve tank düzeni temsilidir. */
@@ -649,3 +650,43 @@ fleetAdd({cntt:['Titan IV Centaur kademesi (Centaur T)','Titan IV Centaur stage 
 
 // Hesap eski kütlelerle kalır: qiob küp uydu (cube), jlsp mikro uydu (micro), cntt titn ile. Yayımlanmış kuru kütle (GCAT): Centaur T 2775 kg.
 Object.assign(KIND_M,{qiob:KIND_M.cube,jlsp:KIND_M.micro,cntt:KIND_M.titn});Object.assign(PUB_M,{cntt:2775,jlsp:230}); // Jilin-1 video: Wikipedia "Jilin-1" (225–235 kg)
+/* ---- Altıncı tur: en sık sabit yörünge gövdeleri (SSL 1300, Eurostar E3000), Nuri üçüncü kademesi, OV1 itki modülü ----
+   Hesaptaki kütleler eski tiplerde kalır (aşağıdaki Object.assign); yalnız görünüm değişir. Uydu adları yalnız gövdesi kaynakta yazan uydular için eşlenir. */
+
+/* SSL 1300 (bugün Maxar 1300): alttaki ortak gövde 2,3 × 2,0 × 3,0 m, üstündeki yük modülü 2,4 × 2,2 × 3,1 m; kuzey ve güney haberleşme panelleri radyatördür.
+   Toplam boy ~5,6 m, kanat açıklığı ~31 m. Kaynak: Maxar "1300-Class Spacecraft Bus" veri sayfası (NASA RSDO Rapid IV kataloğu: 2,3 × 2,0 × 3,0 m gövde,
+   2,4 × 2,2 × 3,1 m yük modülü, kuzey/güney haberleşme panelleri); KeepTrack "SSL-1300" (kataloğun en yaygın değerleri: 5,6 m boy, 2,8 m çap, 31 m açıklık).
+   Uydu listesi: Wikipedia "SSL 1300" ("1300 Series" ve "1300 expanded series" tabloları). Çanak çapları (~2,4 m) ve panel sayısı temsilidir. */
+function ssl13(g,b){const W=2.2,H=5.6,D=2.4;geoBus(g,W,H,D,'foilK',b,{ny:'foilG'});
+  {const f=face(g,'ny',W,H,D);quilts(f,2,2,'foilG',.04,31);const t=grp(f,0,.35,0);part(t,cyl(.22,.3,.6,28),'cfrp',0,0,.3,HP,0,0);const d=dishTo(t,0,0,.75,.55,{n:12,s:48});for(const s of [-1,1]){horn(f,s*.7,-.5,.34);horn(f,s*.3,-.72,.26)}
+    mark(d,.3,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}
+  mark(face(g,'px',W,H,D),0,H*.3,.05,'Kuzey haberleşme paneli','North communications panel','1300 gövdesinde yükselteçler doğrudan bu panele bağlanır; panel aynı zamanda radyatördür.','On the 1300 bus the amplifiers sit directly on this panel, which doubles as the radiator.');
+  for(const s of [-1,1]){const d=sideRef(g,s,1.2,D/2,-1.3,.3);if(s>0)refMark(d,1.2);longWing(g,s,W/2,.4,0,4,3.3,2.3,2.2)}innards(g,W,H,D,2.2)}
+
+/* Eurostar E3000 (Airbus): gövde ~4,5 m boy, ~2,4 m genişlik; kanat açıklığı 45 m'ye kadar (tipik 39 m). Kanat paneli 3,915 × 2,28 m (ikinci kuşak, uzun sürüm).
+   Kaynak: Wikipedia "Eurostar (satellite bus)" (kanat "up to 45 m"; Eurostar-3000 uydu listesi); KeepTrack "Eurostar 3000" (en yaygın: 4,5 m boy, 2,4 m çap, 39 m açıklık);
+   ESA Connectivity "E3000 Second Generation Solar Array" (panel 3,050 × 2,28 m kısa, 3,915 × 2,28 m uzun). Kanat başına 4 uzun panel: açıklık ~36,5 m. Çanak çapları temsilidir. */
+function e3k(g,b){const W=2.4,H=4.5,D=2.4;geoBus(g,W,H,D,'foilG',b,{ny:'foilK'});
+  {const f=face(g,'ny',W,H,D);quilts(f,2,2,'foilK',.04,41);for(const s of [-1,1]){const d=dishTo(f,s*.55,.45,.55,.48,{n:10,s:44});if(s>0)mark(d,.25,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}for(let i=0;i<4;i++)horn(f,(i-1.5)*.42,-.6,.3)}
+  for(const s of [-1,1]){const d=sideRef(g,s,1.3,D/2,-.6,.28);if(s>0)refMark(d,1.3);const Q=longWing(g,s,W/2,.2,0,4,3.915,2.28,3.2);
+    if(s>0)mark(Q,W/2+1.12+2.5*3.915,.05,0,'Uzun güneş kanatları','Long solar wings','Her kanatta dört uzun panel; uçtan uca yaklaşık 36 m. En güçlü E3000’ler 45 m’ye kadar açılır.','Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.')}innards(g,W,H,D,2.4)}
+
+/* Nuri (KSLV-II) üçüncü kademesi: Ø 2,6 m, boy 3,5 m; tek KRE-007 motoru. Uyduları bıraktıktan sonra yörüngede kalan gövde budur (katalogda KSLV-II R/B).
+   Kaynak: Wikipedia "Nuri (rocket)" (üçüncü kademe: 3,5 m boy, 2,6 m çap, 1 × KRE-007). Eskiden genel roket gövdesiyle (Ø 1,3 m) çiziliyordu. */
+function rbNuri(g){const r=1.3,z0=-.4,z1=.9;bodyCyl(g,r,z1-z0,'white',0,0,(z0+z1)/2,HP,0,0,72);for(let k=0;k<3;k++)part(g,tor(r*1.004,.02,72,6),'alu',0,0,z0+.25+k*(z1-z0-.5)/2);skirtRivets(g,r,z1-.04,64);
+  rbSkirt(g,r,z1+.3,.3,'alu');rbDeck(g,r,z1+.3,.7,6);part(g,cyl(r,r*.85,.35,72,true),'foilK',0,0,z0-.175,HP,0,0);part(g,cyl(r*.98,r*.83,.35,72,true),'blk',0,0,z0-.175,HP,0,0);part(g,ball(r*.85,48,HP),'foilS',0,0,z0-.3,-HP,0,0).scale.y=.3;
+  around(4,(c,s,a,i)=>part(g,ball(.2,24),i%2?'tank':'copper',c*.8,s*.8,z0-.9),PI/4);mark(g,.8*.71,.8*.71,z0-.9,'Basınç küreleri','Pressure spheres','Tankları basınçlı tutar; dayanıklı oldukları için yere ulaşabilen parçalardandır.','Keep the tanks pressurised; tough enough that some reach the ground.');
+  {const z=z0-.45;liqEngine(g,0,0,z,.55,.95,.22);mark(g,.55,0,z-.2-.95,'Motor lülesi','Engine nozzle','Boşlukta verim için geniştir; ince eteği ısıyı uzaya yayar.','Wide for efficiency in vacuum; its thin skirt radiates heat away.')}
+  mark(g,r*.71,-r*.71,(z0+z1)/2,'KRE-007 motorlu üçüncü kademe','Third stage with a KRE-007 engine','Kore’nin kendi geliştirdiği motorla çalışan son kademe; uyduları bıraktıktan sonra yörüngede kalır.','The last stage, powered by an engine Korea developed itself; it stays in orbit after releasing the satellites.')}
+
+/* OV1 itki modülü: küçük OV1 uydusunu son yörüngesine Altair-2 katı motoru itti, boşalan modül atıldı (katalogda OV1-4 R/B, OV1-13 R/B …).
+   Kaynak: Wikipedia "Orbiting Vehicle" ("A jettisonable propulsion module with an Altair-2 solid-propellant motor provided the thrust for final orbital insertion").
+   Altair-2 (X-258) Scout'un dördüncü kademesiyle aynı motordur: scout() çizimi kullanılır (GCAT "Altair 2": 1,5 m × 0,46 m). */
+fleetAdd({ssl13:['SSL 1300 sabit yörünge gövdesi','SSL 1300 geostationary bus',2.4,3500,(g,b)=>ssl13(g,b)],e3k:['Eurostar E3000 sabit yörünge gövdesi','Eurostar E3000 geostationary bus',2.4,3500,(g,b)=>e3k(g,b)],
+  nuri:['Nuri (KSLV-II) üçüncü kademesi','Nuri (KSLV-II) third stage',2.6,1500,g=>rbNuri(g)],ov1p:['OV1 itki modülü (Altair-2)','OV1 propulsion module (Altair-2)',.48,30,g=>scout(g,1)]});
+kitFor('com','ssl13','e3k');for(const k of ['nuri','ov1p'])RB_KINDS.add(k);
+FLEET_N.unshift([/^(ABS-2|AMAZONAS [35]|ANIK G1|ASIASAT [5-9]|AZERSPACE 2|BSAT-4[AB]|BULGARIASAT-1|ECHOSTAR (11|15|16|18|21|23|25)|ES'HAIL 1|EUTELSAT 65 WEST A|HISPASAT 30W-6|ICO G1|JCSAT-(110A|16|2B)|NIMIQ [56]|OPTUS (10|C1)|QUETZSAT 1|SES-[45]|SPAINSAT|STAR ONE (C4|D[12])|TELKOM 4|TELSTAR (11N|18V|19V)|TERRESTAR-1|THOR 7)( \(.*\))?$/,'ssl13'],
+  [/^(AMAZONAS 2|ARABSAT-5[AC]|BADR-7|ASTRA (2[EFG]|3B|5B)|AT&T T-16|EUTELSAT (3B|9B|70B|KA-SAT 9A)|SES-(6|10|11)|MEASAT[- ]3[BD]|TELSTAR 12V|TIBA-1|YAHSAT 1[AB])( \(.*\))?$/,'e3k']);
+STAGE_N.unshift([/^KSLV-II R\/B$/,'nuri'],[/^OV1-\d+ R\/B$/,'ov1p']);
+// Hesap eski kütlelerle kalır: SSL 1300 ve E3000 genel sabit yörünge uydusu (geo) ile; Nuri ve OV1 genel roket gövdesi (rb) ile (KIND_M.rb yok: CLS_M.p, 1500 kg).
+Object.assign(KIND_M,{ssl13:KIND_M.geo,e3k:KIND_M.geo,nuri:KIND_M.rb,ov1p:KIND_M.rb});
