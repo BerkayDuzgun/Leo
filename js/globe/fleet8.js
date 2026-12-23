@@ -610,3 +610,42 @@ for(const k of ['trtg','cz6a','cz8a','cz12'])RB_KINDS.add(k);
 STAGE_N.unshift([/^TITAN 3\w* TRANSTAGE R\/B/,'trtg'],[/^CZ-6A R\/B/,'cz6a'],[/^CZ-8A? R\/B/,'cz8a'],[/^CZ-12 R\/B/,'cz12']);
 // Hesap eski kütlelerle kalır: Transtage titn ile 2900, CZ kademeleri cz5 ile 5800 kg. Yayımlanmış kuru kütle (GCAT): Transtage 2000, CZ-6A 6000 kg.
 Object.assign(KIND_M,{trtg:KIND_M.titn,cz6a:KIND_M.cz5,cz8a:KIND_M.cz5,cz12:KIND_M.cz5});Object.assign(PUB_M,{trtg:2000,cz6a:6000});
+/* ---- Beşinci tur: Qianfan fırlatma nesneleri, Jilin-1 video uyduları, Titan IV Centaur ----
+   Hesaptaki kütleler eski tiplerde kalır (aşağıdaki Object.assign); yalnız görünüm değişir. */
+
+/* "QIANFAN 16 OBJECT A" gibi adlar: Qianfan fırlatmasından çıkan, kataloğa henüz adıyla girmemiş nesneler. Bir fırlatmada 18 uydu var ve
+   QIANFAN 17 OBJECT A–T tam 18 nesne (I ve O harfleri kullanılmaz); taşıyıcı CZ-6A kademesi ayrıca "CZ-6A R/B" adıyla kayıtlı. Bunlar uydudur,
+   enkaz değil: Qianfan modeliyle çizilir. Kaynak: Gunter's Space Page "Qianfan" (her fırlatmada 18 uydu). Eskiden /OBJECT [A-Z]{1,3}$/ kuralıyla küp uydu çiziliyordu. */
+fleetAdd({qiob:['Qianfan (adı henüz verilmemiş fırlatma nesnesi)','Qianfan (launch object not yet named)',2,300,(g,...a)=>MODEL_BUILD.qian(g,...a)]});kitFor('leo','qiob');
+FLEET_N.unshift([/^QIANFAN \d+ OBJECT [A-Z]{1,3}$/,'qiob']);
+
+/* Jilin-1 video uyduları Shipin 03–08 (katalogda JILIN-1 03 … 08): 1230 × 642 × 2104 mm, 165–235 kg, sabit güneş paneli, 0,92–1 m renkli video.
+   Kaynak: Wikipedia "Jilin-1" (1230 × 642 × 2104 mm, 225–235 kg; çözünürlük tablosu); Gunter's Space Page "Jilin-1 Shipin-03" (165 kg, "fixed solar array").
+   Uzun eksen Dünya'ya bakan teleskop yönünde alındı; panel yerleşimi temsilidir. JILIN-1 09 / 10 (Guangpu, 2019) video uydusu değildir, eski modelde kalır. */
+function jlsp(g){const W=1.23,H=2.104,D=.642;bodyBox(g,W,H,D,['foilK','foilK','dark','foilG','foilK','foilK'],0,0,0,.025);
+  {const f=face(g,'pz',W,H,D);cellPlate(f,0,.05,W*.92,H*.9);mark(f,.3,.5,.03,'Gövdeye sabit güneş panelleri','Body-mounted solar panels','Gövdeye sabittir; açılan kanat yoktur.','Fixed to the body; there are no deployable wings.')}
+  {const f=face(g,'nz',W,H,D);quilts(f,2,3,'foilK',.02,71);radiator(f,0,.4,.9,.8,3,2,.012)}
+  {const f=face(g,'ny',W,H,D);part(f,cyl(.3,.3,.06,44,true),'blk',-.2,0,.03,HP,0,0);part(f,tor(.3,.015,44,6),'alu',-.2,0,.06);part(f,disc(.27,36),'lens',-.2,0,.02);patchAnt(f,.4,.15,.1);gnss(f,.42,-.15,.09);
+    mark(f,-.2,.2,.06,'Video teleskobu','Video telescope','Bir şehir büyüklüğündeki alanın yaklaşık 1 m çözünürlükle renkli videosunu çeker.','Records colour video of a city-sized area with about 1 m resolution.')}
+  {const f=face(g,'py',W,H,D);quilts(f,2,1,'foilG',.015,73);ttc(f,-.35,0,.08);sunSen(f,.35,0,.05)}starTracker(g,.3,0,H/2,.15,0,0);
+  const q=inner(g);battery(grp(q,0,.6,0),.5,3,2);boards(grp(q,0,-.2,0),.5,4);part(q,cyl(.25,.25,1.1,32,true),'ghost',-.2,-.4,0)}
+fleetAdd({jlsp:['Jilin-1 video uydusu (Shipin 03–08)','Jilin-1 video satellite (Shipin 03–08)',1.25,230,g=>jlsp(g)]});kitFor('opt','jlsp');
+FLEET_N.unshift([/^JILIN-1 0[3-8]$/,'jlsp']);
+
+/* Titan IV'ün Centaur kademesi (Centaur T; katalogda TITAN 4 / 401 / 4B CENTAUR R/B): 9,0 m × 4,3 m, kuru ~2,8 t; iki RL10A-3-3A.
+   Hidrojen tankı 4,3 m'ye genişletildi, alttaki oksijen tankı Centaur'un 3,0 m çapında kaldı.
+   Kaynak: GCAT stages "Centaur T" (9,0 m × 4,30 m, kuru 2775 kg, 2 × RL10A-3-3A); Wikipedia "Centaur (rocket stage)" (4,3 m hidrojen tankı, 3,0 m oksijen tankı).
+   Eskiden 10,6 m'lik "Titan ikinci kademesi" ile çiziliyordu. */
+function cntt(g){const R=2.15,r=1.5,z0=-.1,z1=3.4;bodyCyl(g,R,z1-z0,'foilS',0,0,(z0+z1)/2,HP,0,0,80);for(let k=0;k<5;k++)part(g,tor(R*1.004,.02,80,6),'alu',0,0,z0+.3+k*(z1-z0-.6)/4);skirtRivets(g,R,z1-.04,72);
+  around(8,(c,s,a,i)=>part(wallAt(g,c*R,s*R,a,(z0+z1)/2),cbox(1,2.6,.03,.01),i%2?'foilS':'foilG',0,0,.015),PI/8);
+  mark(g,-R*.71,R*.71,(z0+z1)/2,'Genişletilmiş hidrojen tankı','Widened hydrogen tank','Titan IV için 4,3 m’ye genişletildi; alttaki oksijen tankı Centaur’un 3 m çapında kaldı.','Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.');
+  rbSkirt(g,R,z1+.5,.5,'white');rbDeck(g,R,z1+.5,.9,8);
+  part(g,cyl(R,r,.8,72,true),'foilK',0,0,z0-.4,HP,0,0);part(g,cyl(R*.98,r*.98,.8,72,true),'blk',0,0,z0-.4,HP,0,0);
+  domedShell(g,r,2,'foilS',z0-1.8,.35,'foilG');mark(g,r*.71,-r*.71,z0-1.8,'Yakıt ve oksitleyici tankları','Propellant tanks','Görev sonunda boşaltılmazsa yıllar sonra patlayabilir; bu yüzden pasifleştirme gerekir.','Can explode years later if not emptied at end of mission, which is why passivation matters.');
+  around(4,(c,s,a,i)=>part(g,ball(.26,24),i%2?'tank':'copper',c*1.75,s*1.75,z0-.6),PI/4);rbSpheres(g,1.24,1.24,z0-.6);around(4,(c,s,a)=>nozzlePod(g,c*R*.99,s*R*.99,z0+.15,.05,0,0,a+HP),PI/4);
+  {const z=z0-2.8-r*.35;for(const x of [-.75,.75])liqEngine(g,x,0,z,.5,1.5,.2);mark(g,.75,.48,z-1.5,'İki RL10 motoru','Two RL10 engines','Hidrojen ve oksijen yakar; uzayda yeniden ateşlenebilir.','Burn hydrogen and oxygen and can restart in space.')}
+  const q=inner(g);part(q,cyl(R*.92,R*.92,(z1-z0)*.9,48,true),'ghost',0,0,(z0+z1)/2,HP,0,0)}
+fleetAdd({cntt:['Titan IV Centaur kademesi (Centaur T)','Titan IV Centaur stage (Centaur T)',4.3,2775,g=>cntt(g)]});RB_KINDS.add('cntt');STAGE_N.unshift([/^TITAN 4\w* CENTAUR R\/B/,'cntt']);
+
+// Hesap eski kütlelerle kalır: qiob küp uydu (cube), jlsp mikro uydu (micro), cntt titn ile. Yayımlanmış kuru kütle (GCAT): Centaur T 2775 kg.
+Object.assign(KIND_M,{qiob:KIND_M.cube,jlsp:KIND_M.micro,cntt:KIND_M.titn});Object.assign(PUB_M,{cntt:2775,jlsp:230}); // Jilin-1 video: Wikipedia "Jilin-1" (225–235 kg)

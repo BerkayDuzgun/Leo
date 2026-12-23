@@ -4192,4 +4192,15 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "CZ-8 / CZ-8A second stage":"Zweite Stufe der CZ-8 / CZ-8A",
 "CZ-12 second stage":"Zweite Stufe der CZ-12",
 "Two YF-115 engines":"Zwei Triebwerke YF-115",
-"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Zwei Triebwerke für Kerosin und flüssigen Sauerstoff, doppelter Schub der einmotorigen CZ-6A-Stufe."};
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Zwei Triebwerke für Kerosin und flüssigen Sauerstoff, doppelter Schub der einmotorigen CZ-6A-Stufe.",
+"Qianfan (launch object not yet named)":"Qianfan (Startobjekt noch ohne Namen)",
+"Jilin-1 video satellite (Shipin 03–08)":"Jilin-1-Videosatellit (Shipin 03–08)",
+"Body-mounted solar panels":"Am Körper befestigte Solarpaneele",
+"Fixed to the body; there are no deployable wings.":"Fest am Körper; es gibt keine ausklappbaren Flügel.",
+"Video telescope":"Videoteleskop",
+"Records colour video of a city-sized area with about 1 m resolution.":"Nimmt Farbvideos eines stadtgroßen Gebiets mit etwa 1 m Auflösung auf.",
+"Titan IV Centaur stage (Centaur T)":"Centaur-Stufe der Titan IV (Centaur T)",
+"Widened hydrogen tank":"Verbreiterter Wasserstofftank",
+"Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Für die Titan IV auf 4,3 m verbreitert; der Sauerstofftank darunter behielt die 3 m Breite der Centaur.",
+"Two RL10 engines":"Zwei RL10-Triebwerke",
+"Burn hydrogen and oxygen and can restart in space.":"Verbrennen Wasserstoff und Sauerstoff und lassen sich im All wieder zünden."};

@@ -4218,4 +4218,15 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "CZ-8 / CZ-8A second stage":"CZ-8:n / CZ-8A:n toinen vaihe",
 "CZ-12 second stage":"CZ-12:n toinen vaihe",
 "Two YF-115 engines":"Kaksi YF-115-moottoria",
-"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Kaksi kerosiinia ja nestehappea polttavaa moottoria, kaksinkertainen työntövoima yksimoottoriseen CZ-6A-vaiheeseen verrattuna."};
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Kaksi kerosiinia ja nestehappea polttavaa moottoria, kaksinkertainen työntövoima yksimoottoriseen CZ-6A-vaiheeseen verrattuna.",
+"Qianfan (launch object not yet named)":"Qianfan (laukaisukappale, vielä nimeämätön)",
+"Jilin-1 video satellite (Shipin 03–08)":"Jilin-1-videosatelliitti (Shipin 03–08)",
+"Body-mounted solar panels":"Runkoon kiinnitetyt aurinkopaneelit",
+"Fixed to the body; there are no deployable wings.":"Kiinni rungossa; avautuvia siipiä ei ole.",
+"Video telescope":"Videoteleskooppi",
+"Records colour video of a city-sized area with about 1 m resolution.":"Kuvaa värivideota kaupungin kokoisesta alueesta noin 1 m:n erotuskyvyllä.",
+"Titan IV Centaur stage (Centaur T)":"Titan IV:n Centaur-vaihe (Centaur T)",
+"Widened hydrogen tank":"Levennetty vetytankki",
+"Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Levennettiin Titan IV:tä varten 4,3 metriin; alla oleva happitankki säilytti Centaurin 3 metrin leveyden.",
+"Two RL10 engines":"Kaksi RL10-moottoria",
+"Burn hydrogen and oxygen and can restart in space.":"Polttavat vetyä ja happea ja voidaan sytyttää uudelleen avaruudessa."};

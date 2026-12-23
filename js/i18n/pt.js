@@ -4193,4 +4193,15 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "CZ-8 / CZ-8A second stage":"Segundo estágio do CZ-8 / CZ-8A",
 "CZ-12 second stage":"Segundo estágio do CZ-12",
 "Two YF-115 engines":"Dois motores YF-115",
-"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Dois motores de querosene e oxigênio líquido, o dobro do empuxo do estágio de um só motor do CZ-6A."};
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Dois motores de querosene e oxigênio líquido, o dobro do empuxo do estágio de um só motor do CZ-6A.",
+"Qianfan (launch object not yet named)":"Qianfan (objeto de lançamento ainda sem nome)",
+"Jilin-1 video satellite (Shipin 03–08)":"Satélite de vídeo Jilin-1 (Shipin 03–08)",
+"Body-mounted solar panels":"Painéis solares fixos no corpo",
+"Fixed to the body; there are no deployable wings.":"Fixos no corpo; não há asas desdobráveis.",
+"Video telescope":"Telescópio de vídeo",
+"Records colour video of a city-sized area with about 1 m resolution.":"Grava vídeo colorido de uma área do tamanho de uma cidade com cerca de 1 m de resolução.",
+"Titan IV Centaur stage (Centaur T)":"Estágio Centaur do Titan IV (Centaur T)",
+"Widened hydrogen tank":"Tanque de hidrogênio alargado",
+"Widened to 4.3 m for Titan IV; the oxygen tank below kept Centaur’s 3 m width.":"Alargado para 4,3 m no Titan IV; o tanque de oxigênio abaixo manteve os 3 m do Centaur.",
+"Two RL10 engines":"Dois motores RL10",
+"Burn hydrogen and oxygen and can restart in space.":"Queimam hidrogênio e oxigênio e podem ser religados no espaço."};
