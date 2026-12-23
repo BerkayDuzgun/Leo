@@ -73,7 +73,7 @@ function globeInit(){
   // Dünya: gündüz/gece karışımı, su yansıması, atmosfer kenarı
   G.earth=new THREE.Group();scene.add(G.earth);
   const fb=landTexture();
-  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0},iceA:{value:ICE0()},iceB:{value:ICE0()},iceCA:{value:new THREE.Vector3()},iceCB:{value:new THREE.Vector3()},iceF:{value:0}},
+  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0},iceA:{value:ICE0()},iceB:{value:ICE0()},iceCA:{value:new THREE.Vector3()},iceCB:{value:new THREE.Vector3()},iceF:{value:0},dGain:{value:GAIN1()}},
     vertexShader:EARTH_VERT,
     fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform sampler2D dayT,nightT,waterT,topoT;uniform vec3 sun;uniform float hasNight,relief;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
@@ -97,6 +97,7 @@ gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,w,n,v,s,0.
   loadT('earth-blue-marble.jpg',t=>G.earthMat.uniforms.dayT.value=t);
   loadT('earth-night.jpg',t=>{G.earthMat.uniforms.nightT.value=t;G.earthMat.uniforms.hasNight.value=1});
   tl.load(TEX+'earth-water.png',t=>G.earthMat.uniforms.waterT.value=t,undefined,()=>{});
+  new THREE.TextureLoader().load('data/desert-gain.png',t=>{G.earthMat.uniforms.dGain.value=t},undefined,()=>{}); // yakın görünümde çölün rengi (bkz. tiles.js fine)
   for(let k=0;k<4;k++)new THREE.TextureLoader().load('data/sea-ice-'+k+'.png',t=>{t.anisotropy=4;G.ice[k]=t;iceFrame(CLK.t,true)},undefined,()=>{}); // deniz buzu (bkz. SEA_ICE); gelmezse buz yok
   G.atmo=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.018,96,48),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
     uniforms:{sun:{value:new THREE.Vector3(1,0,0)}},
@@ -162,6 +163,8 @@ gl_FragColor=vec4(A,1.);}`}));
    Kopyası sayfada kalmayanlar kaybolur: belleği hemen bırakılan karo ve bulut görüntüleri ile karta çizilmiş dokular. Bunlar yeniden hazırlanır. */
 function glRestored(){tilesReset();spaceRestore();mdlRestore()}
 // Deniz buzu: saat tarihindeki iki komşu ayın dokusu ve kanalı; ay ortaları arasında doğrusal geçiş. Dosya gelmemişse 1×1 boş doku (kalıcı, yer tutucu değil)
+// Çöl kazancı (bkz. tiles.js fine): dosya gelmemişse 1×1 nötr doku (kazanç 1)
+function GAIN1(){const t=new THREE.DataTexture(new Uint8Array([153,153,153,255]),1,1);t.needsUpdate=true;t.userData.fixed=true;return t}
 function ICE0(){const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;t.userData.fixed=true;return t}
 function iceFrame(t,force){const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth(),dm=new Date(Date.UTC(y,m+1,0)).getUTCDate(),x=m+(d.getUTCDate()-1+d.getUTCHours()/24)/dm-.5,a=Math.floor(x),f=x-a,u=G.earthMat.uniforms;
   if(!force&&a===G.iceM&&Math.abs(f-u.iceF.value)<1e-4)return;G.iceM=a;const set=(T,C,k)=>{k=(k+12)%12;const tx=G.ice[k/3|0];T.value=tx||G.ice0||(G.ice0=ICE0());C.value.set(0,0,0);if(tx)C.value.setComponent(k%3,1)};
