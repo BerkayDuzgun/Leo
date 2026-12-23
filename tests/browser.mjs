@@ -23,6 +23,8 @@ const srv = http.createServer((q, r) => {
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = process.env.LEO_BASE || `http://127.0.0.1:${srv.address().port}/`; // LEO_BASE: başka sunucuda dene (ör. wrangler dev ile Cloudflare)
 const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Sayfa açılışı bekleme süreleri yavaş işlemci benzetiminde (LEO_CPU) orantılı uzar: 2 kat yavaşta ve paralel sınamalarla 30 sn'lik açılış sınırı aşılıyordu
+const TSLOW = Math.max(1, (+process.env.LEO_CPU || 1) / 2);
 // Saat sabitlenir: uyduların konumu, Güneş yönü ve sizin uydunuzun duruşu (dolayısıyla yakın görünümdeki yazıların yeri) duvar saatine bağlıdır.
 // Varsayılan: veri anlık görüntüsünden 6 saat sonra. LEO_T ile değiştirilir: ISO tarih ('2027-01-03T17:20Z') ya da veriye göre kayma ('+30h', '-2h', '+3d').
 const DATA_T = JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'manifest.json'), 'utf8')).t;
@@ -35,7 +37,8 @@ const pinClock = T => { const D = Date, N = D.now.bind(D), off = T - N(); functi
 const GLOBE_READY = 'GL.ready&&!!TLE&&!tleSt.busy&&glPopV===tleV&&POP.ok';
 // sabit süre yerine: inceleme kamerasının uçuşu bitip iki kare daha çizilene dek bekler (ölçü yazıları ve yan yana yazıları karede yerleşir)
 const SETTLE = () => { window.__settle = async (max = 30000) => { const t = performance.now(), f = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); do await f(); while (G.insp?.fly && performance.now() - t < max); await f(); }; };
-async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre, slow } = {}) {
+// ready: küre sayfasında beklenecek koşul (varsayılan GLOBE_READY: katalog ve konum worker'ı da hazır). Yalnız model kuran sınamalar GL.ready ile yetinir
+async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre, slow, ready = GLOBE_READY } = {}) {
   const p = await b.newPage(), errs = [], reqs = []; await p.setViewport({ width: w, height: h, isMobile: w < 600, hasTouch: w < 600 });
   await p.evaluateOnNewDocument(l => { try { localStorage.setItem('leo-seen', '1'); if (l) localStorage.setItem('leo-lang', l); } catch {} }, lang);
   if (process.env.LEO_CPU) await p.emulateCPUThrottling(+process.env.LEO_CPU); // yavaş makine (CI) benzetimi: LEO_CPU=4
@@ -44,8 +47,8 @@ async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre, sl
   p.on('request', r => { const u = new URL(r.url()); reqs.push(r.url()); if (slow && slow[0].test(r.url())) return void setTimeout(() => r.continue().catch(() => {}), slow[1]); if (/^(data|blob):$/.test(u.protocol) || u.origin + '/' === BASE || globe && /(^|\.)(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname)) r.continue(); else r.abort(); });
   p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   p.on('console', m => { if (/Content Security Policy/.test(m.text())) errs.push(m.text()); });
-  await p.goto(BASE + q, { waitUntil: 'load' }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: 30000 });
-  if (globe && !slow) await p.waitForFunction(GLOBE_READY, { timeout: 90000 }); // slow: sınama küreyi kendisi bekler
+  await p.goto(BASE + q, { waitUntil: 'load', timeout: TSLOW * 60000 }); await p.waitForFunction('typeof LAST!=="undefined"&&!!LAST&&!document.querySelector("#splash")', { timeout: TSLOW * 30000 });
+  if (globe && !slow) await p.waitForFunction(ready, { timeout: TSLOW * 90000 }); // slow: sınama küreyi kendisi bekler
   p.errs = errs; p.reqs = reqs; return p;
 }
 const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
@@ -76,12 +79,15 @@ const tests = {
       return [S.lang, document.documentElement.lang, location.search, TABS.map(t => { showTab(t); return document.querySelector('#p-' + t).textContent; }).join(' ') + reportText(LAST)]; }, l); assert.deepEqual(o.slice(0, 3), [l, l, '']); assert.doesNotMatch(o[3], BAD, l); }
     assert.deepEqual(p.errs, []); },
   'girdi hesabı değiştirir; paylaşım bağlantısı aynı projeyi açar': async b => {
-    const p = await page(b), a = await p.evaluate(() => LAST.fin.base.npv); await p.evaluate(() => showTab('finance')); await p.click('#f-fin-launch', { clickCount: 3 }); await p.keyboard.type('30'); await p.keyboard.press('Tab'); await sleep(200);
+    const p = await page(b), a = await p.evaluate(() => LAST.fin.base.npv); await p.evaluate(() => showTab('finance'));
+    // sayı kutusunda üçlü tıklama eski değeri seçmez ('9' + '30' = 930 oluyordu) ve kart kayarak girerken tıklama yerine bağlıydı: kutu doğrudan seçilir; hesap bitene dek beklenir
+    await p.$eval('#f-fin-launch', e => { e.focus(); e.select() }); await p.keyboard.type('30'); await p.keyboard.press('Tab'); await p.waitForFunction(() => S.fin.launch === 30 && !rafU && document.activeElement?.id !== 'f-fin-launch', { timeout: 10000 });
     const [npv, hash] = await p.evaluate(async () => [LAST.fin.base.npv, await shareEncode(S)]); assert.ok(npv < a - 15); const q = await page(b, { q: '#p=' + hash }); assert.ok(Math.abs(await q.evaluate(() => LAST.fin.base.npv) - npv) < 1e-9); assert.deepEqual([...p.errs, ...q.errs], []); },
   'geri al, yinele ve en iyi tasarımı arama': async b => {
     const p = await page(b), alt = () => p.evaluate(() => S.m.alt), a = await alt(); await p.focus('#f-m-alt'); await p.$eval('#f-m-alt', e => e.select()); await p.keyboard.type('640'); await p.keyboard.press('Tab'); await sleep(200); assert.equal(await alt(), 640);
     await p.click('#btnUndo'); assert.equal(await alt(), a); await p.click('#btnRedo'); assert.equal(await alt(), 640); await p.keyboard.down('Control'); await p.keyboard.press('z'); await p.keyboard.up('Control'); assert.equal(await alt(), a);
-    await p.evaluate(() => showTab('results')); let h; for (let k = 0; k < 5 && !h; k++) { await p.evaluate(() => document.querySelector('#scnRun').click()); await p.waitForFunction(() => SCN.rows && document.querySelector('[data-scn="0"]'), { timeout: 30000 }); h = await p.evaluate(() => { if (SCN.sig !== scnSig()) return null; const q = SCN.rows.front.at(-1); document.querySelector(`[data-scn="${SCN.rows.front.length - 1}"]`).click(); return [q.h, q.n, q.s]; }); } assert.ok(h, 'arama hep eski veriyle bitti');
+    // arama bitince SCN.sig yazılır ve düğme yeniden açılır. Katalog arama biterken gelirse sonuçlar eskir ve silinir (goalSig → tleV): o zaman satırlar hiç görünmez, arama yinelenir
+    await p.evaluate(() => showTab('results')); let h; for (let k = 0; k < 5 && !h; k++) { await p.evaluate(() => { window.__sg = SCN.sig; document.querySelector('#scnRun').click() }); await p.waitForFunction(() => SCN.sig !== window.__sg && !document.querySelector('#scnRun')?.disabled, { timeout: 60000 }); h = await p.evaluate(() => { if (!SCN.rows || SCN.sig !== scnSig()) return null; const q = SCN.rows.front.at(-1); document.querySelector(`[data-scn="${SCN.rows.front.length - 1}"]`).click(); return [q.h, q.n, q.s]; }); } assert.ok(h, 'arama hep eski veriyle bitti');
     const o = await p.evaluate(() => [S.m.alt, S.m.count, LAST.overall]); assert.deepEqual(o.slice(0, 2), h.slice(0, 2)); assert.ok(Math.abs(o[2] - h[2]) < .5, `${o[2]} ${h[2]}`); await p.click('#btnUndo'); assert.equal(await alt(), a); assert.deepEqual(p.errs, []); },
   'skor sınırı ekranda nedeniyle yazılır; olmayan adres 404 sayfasını gösterir': async b => {
     const p = await page(b), o = await p.evaluate(() => { S.eng.rate = 1e5; renderForms(); update(); showTab('results'); return [LAST.overall, document.querySelector('#p-results .gate')?.innerText]; }); assert.equal(o[0], 49); assert.match(o[1], /link does not close/); assert.deepEqual(p.errs, []);
@@ -228,7 +234,7 @@ const tests = {
       return out; });
     assert.deepEqual(t, []); assert.deepEqual(q.errs, []); await q.close(); },
   'küre: Türk uydularının modelleri yayımlanmış ölçülere uyar; Progress ve Block DM düzeltmeleri': async b => {
-    const p = await page(b, { globe: true });
+    const p = await page(b, { globe: true, ready: 'GL.ready' }); // yalnız model kurulur: katalog ve worker beklenmez (yük altında 90 sn'yi aşıyordu)
     const ks = ['tk4a', 'tk6a', 'gok1', 'ple', 'gok2', 'rasa', 'dm', 'kuip', 'prog', 'soyuz'];
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; }; // içi gösterilmezken çizilen üçgenler
