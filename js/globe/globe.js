@@ -163,7 +163,7 @@ function landTexture(){ // çevrimdışı yedek: kıyı verisinden boyanmış do
   const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const sea=g.createLinearGradient(0,0,0,H);sea.addColorStop(0,'#0d2c52');sea.addColorStop(.5,'#1b4f86');sea.addColorStop(1,'#0d2c52');g.fillStyle=sea;g.fillRect(0,0,W,H);
   g.fillStyle='#4c7a4a';landPath(g,lo=>(lo+180)/360*W,la=>(90-la)/180*H);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.userData.fallback=true;return t; // fallback: Blue Marble henüz gelmedi (sınamalar bunu bekler)
 }
 function coastLines(){
   const p=[],r=RE*1.0006;
