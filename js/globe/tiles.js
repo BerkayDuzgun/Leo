@@ -30,7 +30,8 @@ float d=dot(n,s),k=smoothstep(-.1,.08,d),nv=clamp(dot(n,v),0.,1.),lw=smoothstep(
 /* Şehir ışıkları: uzay istasyonu fotoğraflarında çoğu sodyum lambasının turuncu-sarısıdır; parlak merkezler (yoğun ışık, yeni LED'ler) beyaza kayar.
    Eskiden hepsi aynı soluk krem rengindeydi. Yakına inince (x) yer ay ışığı tonunda belli belirsiz açılır; eskiden gündüzün yarısına varıyor,
    400 km'den bakınca gece yüzü bulutlu bir gündüz gibi görünüyordu. Şimdi en fazla gündüzün ~%8'i: ışıklar öne çıkar, yer yine seçilir. */
-float L=1.-exp(-2.2*max(night.r-night.b*.5-.004,0.));night=mix(vec3(1.,.5,.15),vec3(1.,.82,.6),smoothstep(.35,.95,L))*L*lw*mix(1.,.55,x)+day*mix(vec3(.016,.024,.046),vec3(.06,.075,.11),x); // alacakaranlık koyulaştıkça yanar
+float L=1.-exp(-2.2*max(night.r-night.b*.5-.004,0.));night=mix(vec3(1.,.5,.15),vec3(1.,.82,.6),smoothstep(.35,.95,L))*L*lw*mix(1.,.55,x)+day/(1.+3.*day)*mix(vec3(.016,.024,.046),vec3(.06,.075,.11),x); // alacakaranlık koyulaştıkça yanar. Gece tabanı parlak zemini sıkıştırır (day/(1+3·day)): kar ve buz
+// (Grönland, Antarktika) gece yüzünde açık gri-beyaz parlıyordu; koyu kara ve deniz aynı kalır, kar ~3,5 kat sönükleşir
 vec3 T=sunT(d),lit=day*max(1.2*pow(max(d,0.),.75)*T+vec3(.55,.7,1.)*.07*smoothstep(-.2,.3,d),vec3(.1*x)); // Güneş + gök ışığı
 vec3 col=mix(mix(day*mix(.07,.12,x),night,hasN),lit,k),hv=normalize(s+v);
 col+=day*vec3(.3,.38,.6)*.06*smoothstep(-.21,0.,d)*(1.-k); // alacakaranlıkta gök yeri mavimsi aydınlatır; denizci alacakaranlığıyla söner
@@ -43,12 +44,12 @@ float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smooth
 return col;}`;
 const EARTH_VERT=`#include <common>
 #include <logdepthbuf_pars_vertex>
-varying vec2 vUv;varying vec3 vN;varying vec3 vW;
-void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+varying vec2 vUv;varying vec3 vN;varying vec3 vW;varying float vC;
+void main(){vUv=uv;vC=sqrt(max(1.-normal.y*normal.y,0.));vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 #include <logdepthbuf_vertex>
 }`;
 const TILE_FRAG=`#include <logdepthbuf_pars_fragment>
-uniform sampler2D tA,tB,tN,waterT,tR;uniform vec4 xA,xB,xN,xG,xR;uniform float mixK,hasNight,fA,fB,nx;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
+uniform sampler2D tA,tB,tN,waterT,tR;uniform vec4 xA,xB,xN,xG,xR;uniform float mixK,hasNight,fA,fB,nx;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vW;varying float vC;
 ${EARTH_LIT}
 /* f: 1 Sentinel-2, 2 Esri, 0 ve −1 NASA (−1: ayrıntılı karo bekleniyor). Uzaktan görünen her şey Blue Marble'dır (tek parça doku ve GIBS); Sentinel-2 ona uydurulur.
    Aynı yerin iki görüntüsü 12 bölgede (çöl, orman, dağ, tarla, kıyı) karşılaştırılıp kanal başına eğri bulundu: Sentinel-2 parlak yerde Blue Marble'ın 1,5–2,4 katıdır,
@@ -57,7 +58,11 @@ ${EARTH_LIT}
    Deniz Sentinel-2'de koyu gri, Blue Marble'da batimetrili mavidir. Su pikseli (kıyı maskesi, koyu ve mavimsi) Blue Marble'ın sığ deniz tonuna boyanır, dalgası ve bulanıklığı kalır;
    NASA karosu (500 m) temiz deniz olan yerde açıkta onun rengine geçilir. Kıyıdaki karışık (kara + deniz) NASA pikselleri kullanılmaz: eskiden 80 km'den kıyı boyunca bulanık bir kuşak görünüyordu.
    30–90 km'den yakında NASA denizi kullanılmaz, orada bulanıktır. */
-vec3 gRef;float wRef,dRef;
+vec3 gRef;float wRef,dRef;vec2 cS;
+/* Kutuplara yaklaştıkça bir boylam derecesi yerde daralır (cos enlem); karo dokusu ise boylamca eşit aralıklıdır. Ekrandaki bir piksel çok sayıda doku sütununa
+   denk gelince GPU kaba mip seviyesine iner ve enlem yönünde de bulanıklaştırır: kutup noktasında koyu bir leke ve ışınsal çizgiler çıkıyordu.
+   Boylam yönündeki türev cos(enlem) ile küçültülür: doku yerdeki gerçek ölçeğiyle örneklenir. */
+vec4 tx(sampler2D t,vec2 u){return textureGrad(t,u,dFdx(u)*cS,dFdy(u)*cS);}
 vec3 fine(vec3 c,float f){if(f<.5)return c;if(f>1.5)return pow(c,vec3(.9))*1.3;
 const vec3 h=vec3(0.,.1,2.7);vec3 land=.6*(1.+h)*pow(c,vec3(.91,.97,1.59))/(1.+h*c);float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4)),q=c.b/(c.g+.002); // k: NASA burada temiz deniz gösteriyor
 return mix(land,mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef),wRef*smoothstep(.07,.035,dot(c,vec3(.3,.59,.11)))*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
@@ -67,8 +72,8 @@ vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z
 return mix(c,(textureLod(t,q,0.).rgb*g.x+textureLod(t,vec2(r.x,q.y),0.).rgb*h.x)*g.y+(textureLod(t,vec2(q.x,r.y),0.).rgb*g.x+textureLod(t,r,0.).rgb*h.x)*h.y,m);}
 void main(){
 #include <logdepthbuf_fragment>
-vec2 g=xG.xy+vUv*xG.zw;float w=texture2D(waterT,g).r;gRef=texture2D(tR,xR.xy+vUv*xR.zw).rgb;wRef=smoothstep(.35,.85,w);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
-vec3 day=mix(fine(texture2D(tA,xA.xy+vUv*xA.zw).rgb,fA),fine(texture2D(tB,xB.xy+vUv*xB.zw).rgb,fB),mixK);
+cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gRef=tx(tR,xR.xy+vUv*xR.zw).rgb;wRef=smoothstep(.35,.85,w);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
+vec3 day=mix(fine(tx(tA,xA.xy+vUv*xA.zw).rgb,fA),fine(tx(tB,xB.xy+vUv*xB.zw).rgb,fB),mixK);
 gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,w,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
