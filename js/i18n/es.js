@@ -4234,4 +4234,7 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Stretchable body":"Cuerpo alargable",
 "The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.":"La base del Spacebus 4000 se mantiene en unos 2,2 × 2,0 m; para llevar más carga útil el cuerpo se alarga de 3,7 m hasta 5,5 m.",
 "Wings over 40 m":"Alas de más de 40 m",
-"About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Unos 44 m de punta a punta en el 702MP y 40 m en el 702SP."};
+"About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Unos 44 m de punta a punta en el 702MP y 40 m en el 702SP.",
+"Green-propellant thruster":"Propulsor de propelente verde",
+"Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Quema un monopropelente a base de HAN, menos tóxico que la hidracina; el propelente es un 50 % más denso, así que en el mismo tanque cabe más.",
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera iones de xenón o criptón; recupera con poco propelente la altitud perdida por el arrastre."};

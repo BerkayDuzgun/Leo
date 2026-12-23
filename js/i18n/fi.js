@@ -4252,4 +4252,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Stretchable body":"Pidennettävä runko",
 "The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.":"Spacebus 4000:n pohja on aina noin 2,2 × 2,0 m; suuremmalle hyötykuormalle runkoa pidennetään 3,7 metristä jopa 5,5 metriin.",
 "Wings over 40 m":"Yli 40 metrin siivet",
-"About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"702MP:ssä noin 44 m kärjestä kärkeen, 702SP:ssä 40 m."};
+"About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"702MP:ssä noin 44 m kärjestä kärkeen, 702SP:ssä 40 m.",
+"Green-propellant thruster":"Vihreän ajoaineen rakettimoottori",
+"Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Polttaa hydratsiinin sijaan vähemmän myrkyllistä HAN-pohjaista yksiosaista ajoainetta; ajoaine on noin 50 % tiheämpää, joten samaan säiliöön mahtuu enemmän.",
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Kiihdyttää ksenon- tai kryptonioneja; palauttaa vähällä ajoaineella ilmanvastuksen viemän korkeuden."};
