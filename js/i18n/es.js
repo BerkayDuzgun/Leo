@@ -4190,4 +4190,14 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Oxygen tank":"Tanque de oxígeno",
 "The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"El tanque de oxígeno líquido y la estructura inferior proceden de la tercera etapa H10 del Ariane 4.",
 "HM7B engine":"Motor HM7B",
-"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Quema hidrógeno y oxígeno; la familia de motores procede de las terceras etapas de los Ariane 1–4."};
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Quema hidrógeno y oxígeno; la familia de motores procede de las terceras etapas de los Ariane 1–4.",
+"Titan III Transtage":"Transtage del Titan III",
+"Twin AJ10-138 engines":"Dos motores AJ10-138",
+"Pressure-fed and restartable many times; carried military satellites all the way to geostationary orbit. One Transtage exploded in 1965 and left more than 470 pieces.":"Alimentados por presión y reencendibles muchas veces; llevaron satélites militares hasta la órbita geoestacionaria. Un Transtage explotó en 1965 y dejó más de 470 fragmentos.",
+"CZ-6A second stage":"Segunda etapa del CZ-6A",
+"Broke up in orbit":"Se fragmentó en órbita",
+"Several of these stages have broken apart after launch (in 2022 and three times in 2024); the cause has not been explained.":"Varias de estas etapas se han desintegrado tras el lanzamiento (en 2022 y tres veces en 2024); la causa no se ha explicado.",
+"CZ-8 / CZ-8A second stage":"Segunda etapa del CZ-8 / CZ-8A",
+"CZ-12 second stage":"Segunda etapa del CZ-12",
+"Two YF-115 engines":"Dos motores YF-115",
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Dos motores de queroseno y oxígeno líquido, el doble de empuje que la etapa de un solo motor del CZ-6A."};

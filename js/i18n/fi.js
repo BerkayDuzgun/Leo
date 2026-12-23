@@ -4208,4 +4208,14 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Oxygen tank":"Happitankki",
 "The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"Nestehappitankki ja alarakenne otettiin Ariane 4:n kolmannesta H10-vaiheesta.",
 "HM7B engine":"HM7B-moottori",
-"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Polttaa vetyä ja happea; moottoriperhe on peräisin Ariane 1–4:n kolmansista vaiheista."};
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Polttaa vetyä ja happea; moottoriperhe on peräisin Ariane 1–4:n kolmansista vaiheista.",
+"Titan III Transtage":"Titan III:n Transtage",
+"Twin AJ10-138 engines":"Kaksi AJ10-138-moottoria",
+"Pressure-fed and restartable many times; carried military satellites all the way to geostationary orbit. One Transtage exploded in 1965 and left more than 470 pieces.":"Paineella syötettävät ja monta kertaa uudelleen sytytettävät; veivät sotilassatelliitteja geostationaariselle radalle asti. Yksi Transtage räjähti vuonna 1965 ja jätti yli 470 kappaletta.",
+"CZ-6A second stage":"CZ-6A:n toinen vaihe",
+"Broke up in orbit":"Hajosi kiertoradalla",
+"Several of these stages have broken apart after launch (in 2022 and three times in 2024); the cause has not been explained.":"Useita näistä vaiheista on hajonnut laukaisun jälkeen (2022 ja kolmesti 2024); syytä ei ole kerrottu.",
+"CZ-8 / CZ-8A second stage":"CZ-8:n / CZ-8A:n toinen vaihe",
+"CZ-12 second stage":"CZ-12:n toinen vaihe",
+"Two YF-115 engines":"Kaksi YF-115-moottoria",
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Kaksi kerosiinia ja nestehappea polttavaa moottoria, kaksinkertainen työntövoima yksimoottoriseen CZ-6A-vaiheeseen verrattuna."};

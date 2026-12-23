@@ -4182,4 +4182,14 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Oxygen tank":"Sauerstofftank",
 "The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"Der Flüssigsauerstofftank und die untere Struktur stammen von der dritten Stufe H10 der Ariane 4.",
 "HM7B engine":"Triebwerk HM7B",
-"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Verbrennt Wasserstoff und Sauerstoff; die Triebwerksfamilie stammt aus den dritten Stufen der Ariane 1–4."};
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Verbrennt Wasserstoff und Sauerstoff; die Triebwerksfamilie stammt aus den dritten Stufen der Ariane 1–4.",
+"Titan III Transtage":"Titan-III-Transtage",
+"Twin AJ10-138 engines":"Zwei Triebwerke AJ10-138",
+"Pressure-fed and restartable many times; carried military satellites all the way to geostationary orbit. One Transtage exploded in 1965 and left more than 470 pieces.":"Druckgefördert und viele Male wiederzündbar; brachte Militärsatelliten bis in den geostationären Orbit. Eine Transtage explodierte 1965 und hinterließ mehr als 470 Trümmerteile.",
+"CZ-6A second stage":"Zweite Stufe der CZ-6A",
+"Broke up in orbit":"Im Orbit zerbrochen",
+"Several of these stages have broken apart after launch (in 2022 and three times in 2024); the cause has not been explained.":"Mehrere dieser Stufen sind nach dem Start zerbrochen (2022 und dreimal 2024); die Ursache wurde nicht erklärt.",
+"CZ-8 / CZ-8A second stage":"Zweite Stufe der CZ-8 / CZ-8A",
+"CZ-12 second stage":"Zweite Stufe der CZ-12",
+"Two YF-115 engines":"Zwei Triebwerke YF-115",
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Zwei Triebwerke für Kerosin und flüssigen Sauerstoff, doppelter Schub der einmotorigen CZ-6A-Stufe."};

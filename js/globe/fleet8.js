@@ -561,3 +561,52 @@ function rbEsca(g){const r=2.7,z0=.8,z1=2.4;bodyCyl(g,r,z1-z0,'fabric',0,0,(z0+z
     around(4,(c,s,a,i)=>part(g,ball(.32,28),i%2?'tank':'copper',c*1.85,s*1.85,.15),PI/4);rbSpheres(g,1.31,1.31,.15);
     liqEngine(g,0,0,-1.2,.5,.85,.22);mark(g,0,.5,-2.1,'HM7B motoru','HM7B engine','Hidrojen ve oksijen yakar; Ariane 1–4’ün üçüncü kademelerinden gelen motor ailesindendir.','Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.')}
   const q=inner(g);part(q,cyl(r*.92,r*.92,(z1-z0)*.9,48,true),'ghost',0,0,(z0+z1)/2,HP,0,0)}
+/* ---- Dördüncü tur: kendi modeline kavuşan kademeler (hesap eski tiplerin kütlesiyle kalır) ----
+   Titan Transtage eskiden 10,6 m'lik "Titan ikinci kademesi" (titn), CZ-6A / CZ-8 / CZ-8A / CZ-12 üst kademeleri 5 m çaplı "CZ-5B / CZ-6A" (cz5) modeliyle çiziliyordu. */
+
+/* Titan III Transtage (TITAN 3A / 3C / 34D TRANSTAGE R/B): 4,57 m × 3,05 m, kuru ~2 t; iki AJ10-138 motoru, basınçla beslenen Aerozine 50 / N2O4.
+   Kaynak: Wikipedia "Transtage" (4,57 m × 3,05 m, 2 × AJ10-138); GCAT stages "Transtage" (4,6 m × 3,05 m, kuru 2000 kg).
+   Üstte denetim bölümü, altında açık çerçeve içinde yan yana iki yakıt ve iki oksitleyici tankı; tank düzeni temsilidir. */
+function rbTrtg(g){const r=1.525,zt=2.05;
+  // denetim bölümü: kısa silindir, dış duvarda kutular, üst güverte ve yük adaptörü
+  {const h=.8;tagBrk(part(g,cyl(r,r,h,72,true),'whip',0,0,zt-h/2,HP,0,0),{t:'cyl',r,len:h,mk:'whip'});part(g,cyl(r*.98,r*.98,h,72,true),'blk',0,0,zt-h/2,HP,0,0);for(const z of [zt,zt-h])part(g,tor(r*1.003,.022,72,6),'alu',0,0,z);skirtRivets(g,r,zt-.04,64);
+    around(8,(c,s,a,i)=>eqBox(wallAt(g,c*r,s*r,a,zt-.4),0,0,.42,.36,.06,i%2?'white':'dark',{lab:i+1}),PI/8);rbDeck(g,r,zt,.6,6);
+    mark(g,r*.71,r*.71,zt-.4,'Kumanda bölümü','Control section','Kendi bilgisayarıyla uyduyu saatler boyunca taşır.','Carries the satellite for hours under its own computer.')}
+  // açık çerçeve: üst ve alt halka, boylamalar, çaprazlar
+  {const z0=zt-.8,z1=-.95;part(g,tor(r*.97,.04,72,8),'alu',0,0,z1);around(8,(c,s,a)=>{rod(g,[c*r*.97,s*r*.97,z0],[c*r*.97,s*r*.97,z1],.04,'alu',8);const n=a+PI/8;rod(g,[c*r*.97,s*r*.97,z0],[Math.cos(n)*r*.97,Math.sin(n)*r*.97,z1],.025,'ti',6)});
+    // dört tank: ikisi yakıt, ikisi oksitleyici (titanyum, kubbeli silindir)
+    around(4,(c,s,a,i)=>{const x=c*.72,y=s*.72,L=1.4,R=.5;part(g,cyl(R,R,L,40),i%2?'ti':'alu',x,y,(z0+z1)/2,HP,0,0);for(const e of [-1,1]){part(g,ball(R,32,HP),i%2?'ti':'alu',x,y,(z0+z1)/2+e*L/2,e*HP,0,0).scale.y=.5;part(g,tor(R*1.005,.015,40,5),'alu',x,y,(z0+z1)/2+e*L/2)}},PI/4);
+    rbTanks(g,.72*.71+.5,.72*.71,(z0+z1)/2);
+    around(4,(c,s,a,i)=>part(g,ball(.17,20),i%2?'tank':'copper',c*1.25,s*1.25,(z0+z1)/2),0);rbSpheres(g,1.25,0,(z0+z1)/2);
+    around(4,(c,s,a)=>nozzlePod(g,c*r*.98,s*r*.98,z1+.15,.05,0,0,a+HP),PI/4)}
+  // iki AJ10-138: yalpalı odalar, yan yana
+  {part(g,cbox(1.6,.5,.25,.04),'dark',0,0,-1.05);for(const s of [-1,1]){liqEngine(g,s*.55,0,-1.2,.38,1.0,.18);rod(g,[s*.55,.3,-1.15],[s*.9,.6,-.95],.03,'alu',8)}
+    mark(g,.55,.38,-2.35,'İki AJ10-138 motoru','Twin AJ10-138 engines','Basınçla beslenir ve defalarca yeniden ateşlenebilir; askerî uyduları yer eşzamanlı yörüngeye kadar taşıdı. Bir Transtage 1965’te patlayıp 470’ten fazla parça bıraktı.','Pressure-fed and restartable many times; carried military satellites all the way to geostationary orbit. One Transtage exploded in 1965 and left more than 470 pieces.')}
+  const q=inner(g);boards(grp(q,0,0,zt-.4),2.2)}
+
+/* CZ-6A ikinci kademesi: Ø 3,35 m, ~11,5 m, kuru ~6 t; tek YF-115 (gazyağı / sıvı oksijen). 2022'den bu yana birkaçı yörüngede parçalandı.
+   Kaynak: Wikipedia "Long March 6A" (3,35 m, 1 × YF-115; 2022 ve 2024 parçalanmaları); GCAT stages "CZ-6A Stage 2" (11,5? m × 3,35 m, kuru 6000 kg). */
+function rbCz6a(g){const r=1.675,L=9.97;stage(g,r,L,{mk:'white',dome:'white',skirt:'alu',aft:'foilK',er:.3,el:.8,copv:6,pod:.9,tun:1});
+  for(let k=0;k<5;k++)part(g,tor(r*1.005,.022,72,6),'alu',0,0,-L*.3+k*L*.17);decal(wallAt(g,r*.71,r*.71,PI/4,L*.2),'CZ-6A',1.4,.5,0,0,.03);around(4,(c,s,a,i)=>part(wallAt(g,c*r,s*r,a,L*.38),cbox(.9,.6,.04,.01),i%2?'red':'white',0,0,.02),PI/4);
+  mark(g,-r*.71,-r*.71,-L*.05,'Yörüngede parçalandı','Broke up in orbit','Bu kademelerden birkaçı fırlatmadan sonra dağıldı (2022’de ve 2024’te üç kez); nedeni açıklanmadı.','Several of these stages have broken apart after launch (in 2022 and three times in 2024); the cause has not been explained.')}
+
+/* CZ-8 / CZ-8A ikinci kademesi (H-18 türevi): 12,4 m; Ø CZ-8 3,0 m, CZ-8A 3,35 m; iki YF-75 / YF-75H (sıvı hidrojen / oksijen).
+   Kaynak: Wikipedia "Long March 8" (12,375 m; 3 / 3,35 m; 2 × YF-75); GCAT stages "CZ-8 Stage 2", "CZ-8A Stage 2". Düzen CZ-3B üçüncü kademesine (cz3) benzer. */
+function rbCz8(g,nm){const a=/^CZ-8A/.test(nm||''),r=a?1.675:1.5,L=11;stage(g,r,L,{mk:'white',dome:'fabric',skirt:'alu',aft:'foilG',er:.01,el:.01,copv:6,noz:'ti',pod:.9,tun:1});
+  {const e=grp(g,0,0,-L*.46,0,PI,0);for(const s of [-1,1]){part(e,bell(.1,.56,1.35,56),'nozzle',s*.68,0,.2,-HP,0,0);for(let k=1;k<6;k++)part(e,tor((.1+.46*(k/6)**.6)*1.02,.013,44,5),'ti',s*.68,0,.2+1.35*k/6);part(e,cyl(.2,.24,.3,28),'copper',s*.68,0,.1,HP,0,0)}
+    mark(e,.68,.5,1.4,'Çift lüleli motor','Twin-nozzle engine','İkisi birlikte sağa sola oynayarak kademeyi yönlendirir.','Both nozzles swivel together to steer the stage.')}
+  for(let k=0;k<4;k++)part(g,tor(r*1.006,.02,64,6),'alu',0,0,-2.4+k*1.8);decal(wallAt(g,r*.71,r*.71,PI/4,1.4),a?'CZ-8A':'CZ-8',1.4,.5,0,0,.03);
+  mark(g,-r*.71,r*.71,1,'Sıvı hidrojen tankı','Liquid hydrogen tank','−253 °C’de saklanır. 1986’da bir Ariane 1 kademesi patlayınca bütün kademelere yakıt boşaltma zorunlu kılındı.','Kept at −253 °C. After an Ariane 1 stage exploded in 1986, venting leftover propellant became mandatory.')}
+
+/* CZ-12 ikinci kademesi: Ø 3,8 m, ~10 m; iki YF-115 (gazyağı / sıvı oksijen).
+   Kaynak: Wikipedia "Long March 12" (3,8 m, 2 × YF-115); GCAT stages "CZ-12 Stage 2" (10,0? m × 3,80 m). */
+function rbCz12(g){const r=1.9,L=8.02;stage(g,r,L,{mk:'white',dome:'white',skirt:'alu',aft:'foilK',eng:2,er:.25,el:.7,copv:6,pod:.9,tun:1});
+  for(let k=0;k<4;k++)part(g,tor(r*1.005,.022,80,6),'alu',0,0,-L*.28+k*L*.2);decal(wallAt(g,r*.71,r*.71,PI/4,L*.2),'CZ-12',1.4,.5,0,0,.03);
+  mark(g,.8,r*.23,-L*.42-r*.99,'İki YF-115 motoru','Two YF-115 engines','Gazyağı ve sıvı oksijen yakan iki motor; tek motorlu CZ-6A kademesinin iki katı itki verir.','Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.')}
+
+fleetAdd({trtg:['Titan III Transtage','Titan III Transtage',3.05,2000,g=>rbTrtg(g)],cz6a:['CZ-6A ikinci kademesi','CZ-6A second stage',3.35,6000,g=>rbCz6a(g)],
+  cz8a:['CZ-8 / CZ-8A ikinci kademesi','CZ-8 / CZ-8A second stage',3.35,2800,(g,b,sd,nm)=>rbCz8(g,nm)],cz12:['CZ-12 ikinci kademesi','CZ-12 second stage',3.8,5800,g=>rbCz12(g)]});
+for(const k of ['trtg','cz6a','cz8a','cz12'])RB_KINDS.add(k);
+STAGE_N.unshift([/^TITAN 3\w* TRANSTAGE R\/B/,'trtg'],[/^CZ-6A R\/B/,'cz6a'],[/^CZ-8A? R\/B/,'cz8a'],[/^CZ-12 R\/B/,'cz12']);
+// Hesap eski kütlelerle kalır: Transtage titn ile 2900, CZ kademeleri cz5 ile 5800 kg. Yayımlanmış kuru kütle (GCAT): Transtage 2000, CZ-6A 6000 kg.
+Object.assign(KIND_M,{trtg:KIND_M.titn,cz6a:KIND_M.cz5,cz8a:KIND_M.cz5,cz12:KIND_M.cz5});Object.assign(PUB_M,{trtg:2000,cz6a:6000});

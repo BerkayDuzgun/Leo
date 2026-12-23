@@ -4140,4 +4140,14 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Oxygen tank":"Réservoir d’oxygène",
 "The liquid-oxygen tank and lower structure were taken from Ariane 4’s H10 third stage.":"Le réservoir d’oxygène liquide et la structure inférieure viennent du troisième étage H10 d’Ariane 4.",
 "HM7B engine":"Moteur HM7B",
-"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Brûle de l’hydrogène et de l’oxygène ; cette famille de moteurs vient des troisièmes étages d’Ariane 1 à 4."};
+"Burns hydrogen and oxygen; the engine family comes from the third stages of Ariane 1–4.":"Brûle de l’hydrogène et de l’oxygène ; cette famille de moteurs vient des troisièmes étages d’Ariane 1 à 4.",
+"Titan III Transtage":"Transtage de Titan III",
+"Twin AJ10-138 engines":"Deux moteurs AJ10-138",
+"Pressure-fed and restartable many times; carried military satellites all the way to geostationary orbit. One Transtage exploded in 1965 and left more than 470 pieces.":"Alimentés par pression et réallumables de nombreuses fois ; ils ont porté des satellites militaires jusqu’à l’orbite géostationnaire. Un Transtage a explosé en 1965 en laissant plus de 470 débris.",
+"CZ-6A second stage":"Deuxième étage de CZ-6A",
+"Broke up in orbit":"Fragmenté en orbite",
+"Several of these stages have broken apart after launch (in 2022 and three times in 2024); the cause has not been explained.":"Plusieurs de ces étages se sont désintégrés après le lancement (en 2022 et trois fois en 2024) ; la cause n’a pas été expliquée.",
+"CZ-8 / CZ-8A second stage":"Deuxième étage de CZ-8 / CZ-8A",
+"CZ-12 second stage":"Deuxième étage de CZ-12",
+"Two YF-115 engines":"Deux moteurs YF-115",
+"Two engines burning kerosene and liquid oxygen, twice the thrust of the single-engine CZ-6A stage.":"Deux moteurs au kérosène et à l’oxygène liquide, deux fois la poussée de l’étage monomoteur de CZ-6A."};
