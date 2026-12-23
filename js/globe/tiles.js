@@ -27,9 +27,12 @@ float h3(vec3 p){p=fract(p*.3183099+.1)*17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s,float x){
 float d=dot(n,s),k=smoothstep(-.1,.08,d),nv=clamp(dot(n,v),0.,1.),lw=smoothstep(.04,-.2,d); // −0,10 sivil, −0,21 denizci, −0,31 astronomik alacakaranlığın sonu
-night=vec3(1.,.76,.44)*(1.-exp(-2.2*max(night.r-night.b*.5-.004,0.)))*lw*mix(1.,min(.3,.02+.4*dot(day,vec3(.3,.59,.11))),x)+day*mix(vec3(.016,.024,.046),vec3(.5,.58,.72),x); // yalnız şehir ışıkları, alacakaranlık koyulaştıkça yanar; kara ay ışığında belli belirsiz
-vec3 T=sunT(d),lit=day*max(1.2*pow(max(d,0.),.75)*T+vec3(.55,.7,1.)*.07*smoothstep(-.2,.3,d),vec3(.72*x)); // Güneş + gök ışığı
-vec3 col=mix(mix(day*mix(.07,.66,x),night,hasN),lit,k),hv=normalize(s+v);
+/* Şehir ışıkları: uzay istasyonu fotoğraflarında çoğu sodyum lambasının turuncu-sarısıdır; parlak merkezler (yoğun ışık, yeni LED'ler) beyaza kayar.
+   Eskiden hepsi aynı soluk krem rengindeydi. Yakına inince (x) yer ay ışığı tonunda belli belirsiz açılır; eskiden gündüzün yarısına varıyor,
+   400 km'den bakınca gece yüzü bulutlu bir gündüz gibi görünüyordu. Şimdi en fazla gündüzün ~%8'i: ışıklar öne çıkar, yer yine seçilir. */
+float L=1.-exp(-2.2*max(night.r-night.b*.5-.004,0.));night=mix(vec3(1.,.5,.15),vec3(1.,.82,.6),smoothstep(.35,.95,L))*L*lw*mix(1.,.55,x)+day*mix(vec3(.016,.024,.046),vec3(.06,.075,.11),x); // alacakaranlık koyulaştıkça yanar
+vec3 T=sunT(d),lit=day*max(1.2*pow(max(d,0.),.75)*T+vec3(.55,.7,1.)*.07*smoothstep(-.2,.3,d),vec3(.1*x)); // Güneş + gök ışığı
+vec3 col=mix(mix(day*mix(.07,.12,x),night,hasN),lit,k),hv=normalize(s+v);
 col+=day*vec3(.3,.38,.6)*.06*smoothstep(-.21,0.,d)*(1.-k); // alacakaranlıkta gök yeri mavimsi aydınlatır; denizci alacakaranlığıyla söner
 /* Denizde güneş parıltısı (Cox–Munk): dalga yüzeylerinin eğimi rüzgârla dağılır; Güneş'i göze yansıtan eğimin olasılığı × Fresnel yansıması.
    Tepede yuvarlak ve parlak, alçak Güneş'te ufka doğru uzar ve kızarır (sunT). Yalnız açık suda: deniz buzu ve kar (parlak zemin) yansıtmaz. Bulutlar üstten örter. */
