@@ -4255,4 +4255,8 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"702MP:ssä noin 44 m kärjestä kärkeen, 702SP:ssä 40 m.",
 "Green-propellant thruster":"Vihreän ajoaineen rakettimoottori",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Polttaa hydratsiinin sijaan vähemmän myrkyllistä HAN-pohjaista yksiosaista ajoainetta; ajoaine on noin 50 % tiheämpää, joten samaan säiliöön mahtuu enemmän.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Kiihdyttää ksenon- tai kryptonioneja; palauttaa vähällä ajoaineella ilmanvastuksen viemän korkeuden."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Kiihdyttää ksenon- tai kryptonioneja; palauttaa vähällä ajoaineella ilmanvastuksen viemän korkeuden.",
+"BEAM expandable module":"BEAM-täytettävä moduuli",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Kokeilumoduuli, joka laukaistiin kokoon taitettuna ja täytettiin kiertoradalla; nyt sitä käytetään varastona.",
+"Bishop airlock":"Bishop-ilmalukko",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Kaupallinen ilmalukko, jonka kautta asemalta päästetään ulos jätesäkkejä ja pienoissatelliitteja."};

@@ -4230,4 +4230,8 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Cerca de 44 m de ponta a ponta no 702MP e 40 m no 702SP.",
 "Green-propellant thruster":"Propulsor de propelente verde",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Queima um monopropelente à base de HAN, menos tóxico que a hidrazina; o propelente é cerca de 50% mais denso, então o mesmo tanque comporta mais.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera íons de xenônio ou criptônio; recupera com pouco propelente a altitude perdida pelo arrasto."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera íons de xenônio ou criptônio; recupera com pouco propelente a altitude perdida pelo arrasto.",
+"BEAM expandable module":"Módulo expansível BEAM",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Um módulo de teste lançado dobrado e inflado em órbita; hoje é usado como depósito.",
+"Bishop airlock":"Câmara de descompressão Bishop",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Uma câmara de descompressão comercial que solta da estação sacos de lixo e pequenos satélites."};

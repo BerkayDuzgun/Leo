@@ -4187,4 +4187,8 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Environ 44 m d’une extrémité à l’autre sur le 702MP et 40 m sur le 702SP.",
 "Green-propellant thruster":"Propulseur à ergol vert",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Brûle un monergol à base de HAN, moins toxique que l’hydrazine ; l’ergol est environ 50 % plus dense, donc le même réservoir en contient davantage.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Accélère des ions de xénon ou de krypton ; regagne avec peu d’ergol l’altitude perdue à cause de la traînée."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Accélère des ions de xénon ou de krypton ; regagne avec peu d’ergol l’altitude perdue à cause de la traînée.",
+"BEAM expandable module":"Module gonflable BEAM",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Un module d’essai lancé replié et gonflé en orbite ; il sert aujourd’hui de stockage.",
+"Bishop airlock":"Sas Bishop",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Un sas commercial qui largue hors de la station des sacs de déchets et de petits satellites."};

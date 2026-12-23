@@ -3384,6 +3384,10 @@ const MODEL_BUILD={
        Kaynak: NASA, "Reference Guide to the International Space Station" (2015) ve modül sayfaları; Wikipedia modül maddeleri. */
     can(2.15,8.5,0,-4.6,0);can(2.2,7.2,0,-4.6,8);can(2.24,6.9,-5.65,-4.6,8,'x');can(2.2,11.2,7.8,-4.6,8,'x');can(2.2,4.2,7,-.3,8,'y');can(2.28,5.5,0,-4.6,-7.3);can(2.24,6.7,5.65,-4.6,-7.3,'x');can(2.28,6.4,5.65,-4.6,-1.9);can(2,5.5,-5,-4.6,-7.3,'x');can(1.6,4,0,-4.6,13.6,'z','alu');can(1.4,1.7,0,-4.6,-10.9,'z','alu');
     can(2.05,12.6,0,-4.6,-18.1,'z','fabric');can(2.05,13.1,0,-4.6,-31,'z','fabric');can(2.1,13,0,-13.15,-26,'y','fabric');can(1.3,6,0,-9.65,-18.1,'y','fabric');can(1.3,4.2,0,-.45,-26,'y','olive');part(g,ball(1.65,28),'fabric',0,-21.3,-26); // Destiny, Harmony, Columbus, Kibō, ELM-PS, Unity, Tranquility, Leonardo, Quest, PMA-2, PMA-1 · Zarya, Zvezda, Nauka, Rassvet, Poisk, Prichal
+    /* Harmony'nin tepesinde PMA-3 ve IDA-3 (ikinci ticari kenetlenme kapısı); Tranquility'nin arkasında şişirilebilir BEAM (açık hâli 4,01 m boy, 3,23 m çap), iskele ucunda çan biçimli Bishop hava kilidi (2,01 m çap, 1,8 m)
+       Kaynak: Wikipedia "Pressurized mating adapter", "Bigelow Expandable Activity Module", "Bishop Airlock Module"; "Assembly of the International Space Station" (16 basınçlı modül). */
+    can(1.4,2.4,0,-.71,8,'y','alu');{const q=can(1.615,2.88,5.65,-4.6,-11.55,'z','fabric');mark(q,0,1.62,0,'BEAM şişirilebilir modülü','BEAM expandable module','Katlı fırlatılıp yörüngede şişirilen deneme modülü; bugün depo olarak kullanılıyor.','A test module launched folded and inflated in orbit; it is now used for storage.')}
+    {const q=grp(g,10.2,-4.6,-7.3,0,0,-HP);part(q,cyl(1.007,.86,1.8,40),'white');part(q,tor(1.007,.05,40,6),'alu',0,.9,0,HP,0,0);part(q,disc(.95,40),'alu',0,.91,0,-HP,0,0);mark(q,0,.95,0,'Bishop hava kilidi','Bishop airlock','Ticari hava kilidi; çöp torbalarını ve küçük uyduları istasyondan dışarı bırakır.','A commercial airlock that releases trash bags and small satellites from the station.')}
     mark(g,2.2,-4.6,0,'ABD laboratuvarı (Destiny)','US laboratory (Destiny)','İstasyonun ana bilim modülü; 24 deney rafı taşır.','The station’s main science module, with 24 racks.');mark(g,11.5,-4.6,10.2,'Kibō (Japonya)','Kibō (Japan)','En büyük tek modül; küp uydular buradan yörüngeye bırakılır.','The largest single module; CubeSats are released into orbit from here.');mark(g,0,-2.5,-31,'Zvezda','Zvezda','Rus servis modülü; yaşam desteği ve yörünge yükseltme motorları.','Russian service module with life support and reboost engines.');
     {const f=grp(g,5.65,-6.84,-7.3,HP,0,0);part(f,cyl(1.1,1.5,.8,6),'lens',0,0,.4,HP,0,0);part(f,tor(1.1,.07,6,6),'white',0,0,.8);around(6,(c,s)=>rod(f,[c*1.5,s*1.5,0],[c*1.1,s*1.1,.8],.07,'white'));mark(f,0,0,.8,'Cupola','Cupola','Dünya’ya bakan yedi pencereli gözlem kubbesi.','Seven-window observation dome facing Earth.')}
     {const p=grp(g,15.9,-4.6,8);part(p,cbox(5,.5,5.6,.1),'cfrp',0,-1.6,0);for(let i=0;i<4;i++)for(const z of [-1.4,1.4])part(p,cbox(.95,.9,1.5,.08),['foilG','white','foilS'][(i+(z>0))%3],(i-1.5)*1.2,-.9,z)} // Kibō dış platformu (5,6 × 5 × 4 m)
@@ -3402,9 +3406,10 @@ const MODEL_BUILD={
     {const c=grp(g,0,-4.6,15.6);tagBrk(part(c,cyl(1.95,1.1,3.6,48),'white',0,0,1.8,HP,0,0),{t:'cyl',r:1.6,len:3.6,mk:'white'});part(c,cyl(1.85,1.85,3.7,48),'white',0,0,5.5,HP,0,0);for(const s of [-1,1])part(c,box(.1,1.3,3),'dark',s*1.9,0,5.5)}}, // sonda: Harmony'nin önündeki IDA-2'ye kenetli Dragon (burun istasyona, ısı kalkanı ve gövde arkası dışa)
 
   css(g,b){ // Tiangong istasyonu (ölçüler metre): T biçiminde üç modül, esnek büyük paneller
+    // Wentian düğümün sancak (−X), Mengtian iskele (+X) kapısında; Shenzhou ön ve alt kapıya, Tianzhou Tianhe'nin arka kapısına kenetlenir (Wikipedia "Tianhe core module", "Tiangong space station")
     const can=(r,l,x,y,z,ax='z',mk='fabric')=>{const q=grp(g,x,y,z,ax==='y'?HP:0,ax==='x'?HP:0,0);bodyCyl(q,r,l,mk,0,0,0,HP,0,0,48);for(const s of [-1,1]){part(q,cyl(s>0?r*.5:r,s>0?r:r*.5,r*.4,48),'alu',0,0,s*(l/2+r*.2),HP,0,0);part(q,tor(r*1.01,r*.03,48,6),'alu',0,0,s*l/2)}const n=Math.max(1,Math.round(l/1.9));for(let k=0;k<n;k++)around(14,(c,s,a,i)=>{const p=grp(q,c*r,s*r,((k+.5)/n-.5)*l,0,0,a-HP);part(p,cbox(r*.4,.07,l/n*.93,.02),(i+k)%6?'fabric':(i+k)%12?'rad':'foilG',0,.04,0);if((i*2+k)%9===0){const t=grp(p,0,.07,0,-HP,0,0);rail(t,0,-l/n*.35,0,l/n*.35,.025,.18)}});return q};
     part(g,ball(1.5,40),'white');around(4,(c,s)=>part(g,cyl(.8,.9,.8,32),'alu',c*1.5,0,s*1.5,HP,0,-Math.atan2(s,c)+HP));can(2.1,7,0,0,-9.6);can(1.4,5.2,0,0,-4);can(2.1,8.6,9.2,0,0,'x');can(1.5,4.6,3.9,0,0,'x');can(2.1,8.6,-9.2,0,0,'x');can(1.5,4.6,-3.9,0,0,'x');can(1.4,4.6,0,0,4.4,'z','olive');can(1.1,2.2,0,0,8,'z','olive');can(1.4,2,0,0,-14.1);can(1.67,10.6,0,0,-20.8,'z','white'); // Tianhe arka kaynak bölmesi (toplam boy 16,6 m), Tianzhou 10,6 × 3,35 m (Wikipedia 'Tiangong space station', 'Tianzhou')
-    mark(g,0,2.2,-9.6,'Tianhe çekirdek modülü','Tianhe core module','Yaşam alanı ve denetim merkezi; üç kişi sürekli kalır.','Living quarters and control centre; three people stay permanently.');mark(g,9.2,2.2,0,'Wentian laboratuvarı','Wentian laboratory','Yaşam bilimleri deneyleri ve yedek denetim merkezi.','Life-science experiments and backup control centre.');mark(g,-9.2,2.2,0,'Mengtian laboratuvarı','Mengtian laboratory','Mikro yerçekimi fiziği deneyleri ve kargo hava kilidi.','Microgravity physics experiments and a cargo airlock.');mark(g,0,1.5,4.4,'Shenzhou mürettebat aracı','Shenzhou crew craft','Altı ayda bir yeni mürettebat getirir.','Brings a new crew every six months.');
+    mark(g,0,2.2,-9.6,'Tianhe çekirdek modülü','Tianhe core module','Yaşam alanı ve denetim merkezi; üç kişi sürekli kalır.','Living quarters and control centre; three people stay permanently.');mark(g,-9.2,2.2,0,'Wentian laboratuvarı','Wentian laboratory','Yaşam bilimleri deneyleri ve yedek denetim merkezi.','Life-science experiments and backup control centre.');mark(g,9.2,2.2,0,'Mengtian laboratuvarı','Mengtian laboratory','Mikro yerçekimi fiziği deneyleri ve kargo hava kilidi.','Microgravity physics experiments and a cargo airlock.');mark(g,0,1.5,4.4,'Shenzhou mürettebat aracı','Shenzhou crew craft','Altı ayda bir yeni mürettebat getirir.','Brings a new crew every six months.');
     for(const s of [-1,1]){for(let k=0;k<5;k++){part(g,box(.1,2.6,2.6),'ti',s*(14+k*.8),0,0);for(const c of [-1,1])part(g,box(.8,.1,.1),'ti',s*(14.4+k*.8),c*1.3,c*1.3)}const W=grp(g,s*18.4,0,0);W.userData.wing=W.userData.sun=true;part(W,cyl(.7,.7,1.2,28),'dark',0,0,0,0,0,HP);for(const d of [-1,1]){for(const a of [-.2,.2])rod(W,[a,-.1,d],[a,-.1,d*27.5],.05,'cfrp',6);for(let k=0;k<12;k++)part(W,box(.5,.05,.05),'cfrp',0,-.1,d*(1.4+k*2.2));for(const u of [-1,1])for(let k=0;k<2;k++){const mk=['alu','alu','cell','kapton','alu','alu'];tagBrk(part(W,uvScale(box(2,.05,12.8),1,6),mk,u*1.3,0,d*(7.8+k*13.1)),{t:'panel',w:2,h:.05,d:12.8,mk})}part(W,cbox(4.8,.25,.35,.05),'alu',0,0,d*27.6)}if(s>0)mark(W,1.3,.1,14,'Esnek güneş kanatları','Flexible solar wings','27 metreye kadar akordeon gibi açılan ince film paneller.','Thin flexible panels that unfold like an accordion to 27 metres.')}
     // Tianhe'nin kendi iki kanadı yerinde duruyor (2023–2024 yürüyüşlerinde yerinde onarıldı); alanı laboratuvar kanatlarının yaklaşık yarısı.
     // İstasyonda toplam altı kanat (Wikipedia "Tiangong space station", "List of Tiangong space station spacewalks"). Kök yeri ve boy temsili.
@@ -13387,7 +13392,11 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Etwa 44 m von Spitze zu Spitze beim 702MP und 40 m beim 702SP.",
 "Green-propellant thruster":"Triebwerk für grünen Treibstoff",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Verbrennt statt Hydrazin einen weniger giftigen Einstoff-Treibstoff auf HAN-Basis; der Treibstoff ist etwa 50 % dichter, sodass in denselben Tank mehr passt.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Beschleunigt Xenon- oder Kryptonionen; holt mit wenig Treibstoff die durch den Luftwiderstand verlorene Höhe zurück."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Beschleunigt Xenon- oder Kryptonionen; holt mit wenig Treibstoff die durch den Luftwiderstand verlorene Höhe zurück.",
+"BEAM expandable module":"Aufblasbares Modul BEAM",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Ein Testmodul, das gefaltet gestartet und im Orbit aufgeblasen wurde; heute dient es als Lager.",
+"Bishop airlock":"Luftschleuse Bishop",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Eine kommerzielle Luftschleuse, durch die Müllsäcke und Kleinsatelliten aus der Station ausgesetzt werden."};
 </script>
 <script>
 'use strict';
@@ -17629,7 +17638,11 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Unos 44 m de punta a punta en el 702MP y 40 m en el 702SP.",
 "Green-propellant thruster":"Propulsor de propelente verde",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Quema un monopropelente a base de HAN, menos tóxico que la hidracina; el propelente es un 50 % más denso, así que en el mismo tanque cabe más.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera iones de xenón o criptón; recupera con poco propelente la altitud perdida por el arrastre."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera iones de xenón o criptón; recupera con poco propelente la altitud perdida por el arrastre.",
+"BEAM expandable module":"Módulo expandible BEAM",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Un módulo de prueba lanzado plegado e inflado en órbita; hoy se usa como almacén.",
+"Bishop airlock":"Esclusa Bishop",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Una esclusa comercial que suelta fuera de la estación bolsas de basura y pequeños satélites."};
 </script>
 <script>
 'use strict';
@@ -21889,7 +21902,11 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"702MP:ssä noin 44 m kärjestä kärkeen, 702SP:ssä 40 m.",
 "Green-propellant thruster":"Vihreän ajoaineen rakettimoottori",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Polttaa hydratsiinin sijaan vähemmän myrkyllistä HAN-pohjaista yksiosaista ajoainetta; ajoaine on noin 50 % tiheämpää, joten samaan säiliöön mahtuu enemmän.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Kiihdyttää ksenon- tai kryptonioneja; palauttaa vähällä ajoaineella ilmanvastuksen viemän korkeuden."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Kiihdyttää ksenon- tai kryptonioneja; palauttaa vähällä ajoaineella ilmanvastuksen viemän korkeuden.",
+"BEAM expandable module":"BEAM-täytettävä moduuli",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Kokeilumoduuli, joka laukaistiin kokoon taitettuna ja täytettiin kiertoradalla; nyt sitä käytetään varastona.",
+"Bishop airlock":"Bishop-ilmalukko",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Kaupallinen ilmalukko, jonka kautta asemalta päästetään ulos jätesäkkejä ja pienoissatelliitteja."};
 </script>
 <script>
 'use strict';
@@ -26081,7 +26098,11 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Environ 44 m d’une extrémité à l’autre sur le 702MP et 40 m sur le 702SP.",
 "Green-propellant thruster":"Propulseur à ergol vert",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Brûle un monergol à base de HAN, moins toxique que l’hydrazine ; l’ergol est environ 50 % plus dense, donc le même réservoir en contient davantage.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Accélère des ions de xénon ou de krypton ; regagne avec peu d’ergol l’altitude perdue à cause de la traînée."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Accélère des ions de xénon ou de krypton ; regagne avec peu d’ergol l’altitude perdue à cause de la traînée.",
+"BEAM expandable module":"Module gonflable BEAM",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Un module d’essai lancé replié et gonflé en orbite ; il sert aujourd’hui de stockage.",
+"Bishop airlock":"Sas Bishop",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Un sas commercial qui largue hors de la station des sacs de déchets et de petits satellites."};
 </script>
 <script>
 'use strict';
@@ -30316,7 +30337,11 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "About 44 m tip to tip on the 702MP and 40 m on the 702SP.":"Cerca de 44 m de ponta a ponta no 702MP e 40 m no 702SP.",
 "Green-propellant thruster":"Propulsor de propelente verde",
 "Burns a less toxic HAN-based monopropellant instead of hydrazine; the fuel is about 50% denser, so the same tank holds more.":"Queima um monopropelente à base de HAN, menos tóxico que a hidrazina; o propelente é cerca de 50% mais denso, então o mesmo tanque comporta mais.",
-"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera íons de xenônio ou criptônio; recupera com pouco propelente a altitude perdida pelo arrasto."};
+"Accelerates xenon or krypton ions; wins back the altitude lost to drag on little propellant.":"Acelera íons de xenônio ou criptônio; recupera com pouco propelente a altitude perdida pelo arrasto.",
+"BEAM expandable module":"Módulo expansível BEAM",
+"A test module launched folded and inflated in orbit; it is now used for storage.":"Um módulo de teste lançado dobrado e inflado em órbita; hoje é usado como depósito.",
+"Bishop airlock":"Câmara de descompressão Bishop",
+"A commercial airlock that releases trash bags and small satellites from the station.":"Uma câmara de descompressão comercial que solta da estação sacos de lixo e pequenos satélites."};
 </script>
 <script>
 'use strict';

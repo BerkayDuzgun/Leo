@@ -252,7 +252,7 @@ const tests = {
     assert.deepEqual(p.errs, []); },
   'küre: öne çıkan araçların modelleri yayımlanmış ölçülere uyar (Tiangong, Sentinel-1, Chandra, Tianzhou, ICESat-2, Dragon)': async b => {
     const p = await page(b, { globe: true });
-    const ks = ['css', 'snt1', 'chan', 'tzho', 'ices', 'envi', 'drgn', 'drgc', 'aqua', 'eos'];
+    const ks = ['css', 'snt1', 'chan', 'tzho', 'ices', 'envi', 'drgn', 'drgc', 'aqua', 'eos', 'iss'];
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       const own = q => { for (; q; q = q.parent) if (q.userData.inner) return true; return false; };
       m.traverse(x => { if (x.isMesh && !own(x)) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.map(q => q.en)]]; })), ks);
@@ -261,6 +261,7 @@ const tests = {
     rng('chan', 0, 19, 20); rng('tzho', 0, 14.5, 15.5); rng('ices', 0, 9.6, 10.4); // Chandra 19,5 m; Tianzhou 14,9 m; ICESat-2 ~10 m
     rng('css', 2, 54, 57); rng('envi', 2, 24, 27); rng('drgn', 0, 3.9, 4.1); rng('drgn', 2, 7.9, 8.3); // Tiangong ~55,6 m; Envisat 26 m; Dragon Ø4 m, 8,1 m
     assert.ok(o.css[4].includes('Tianhe solar wings') && o.css[4].includes('Flexible solar wings'), 'Tiangong: altı kanat');
+    assert.ok(['BEAM expandable module', 'Bishop airlock', 'iROSA roll-out solar arrays', 'Cupola'].every(e => o.iss[4].includes(e)), 'ISS: 2026 düzeni (BEAM, Bishop, iROSA)'); rng('iss', 0, 108, 111); // ana kafes ~109 m
     assert.ok(!o.drgc[4].includes('SuperDraco escape engines') && !o.drgc[4].includes('Windows') && o.drgn[4].includes('SuperDraco escape engines'), 'Kargo Dragon: SuperDraco ve pencere yok');
     for (const [k, t0] of Object.entries({ css: 106272, snt1: 65218, chan: 65328, tzho: 53012, ices: 70210, envi: 55886 })) assert.ok(o[k][3] <= t0, `${k} ${o[k][3]} üçgen > önceki ${t0}`);
     rng('aqua', 0, 16.2, 17.2); assert.ok(o.aqua[3] <= o.eos[3], 'Aqua ortak modelden ağır değil'); // eoPortal: açılmış 16,70 m
