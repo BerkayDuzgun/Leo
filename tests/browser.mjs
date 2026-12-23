@@ -432,6 +432,8 @@ const tests = {
       // kıyı ve sınır çizgileri: açıp kapatınca değişen piksellerin ortalama farkı, gündüz ve gece yüzünde
       const lines = on => { LAY.coast = LAY.bord = on; applyLayers(); SPC.bord.visible = on }, diff = c => { lines(false); const a = shot(c).px; lines(true); const f = shot(c).px; let d = 0, n = 0; for (let i = 0; i < a.length; i += 4) { const e = Math.abs(f[i] - a[i]) + Math.abs(f[i + 1] - a[i + 1]) + Math.abs(f[i + 2] - a[i + 2]); if (e > 3) { d += e; n++ } } return [d / n / 765, n] };
       const lDay = diff(s.clone().multiplyScalar(D)), lNight = diff(s.clone().multiplyScalar(-D)); lines(false); const off = G.coast.visible || SPC.bord.visible; G.coast.material.opacity = .13; const op = G.coast.material.uniforms.op.value; G.coast.material.opacity = .22;
+      // yamaç gölgesi (tek parça doku, 9000 km üstü): Himalaya'nın güneye bakan yamacı Güneş güneydeyken kuzeydekinden aydınlık
+      const hm = ll(86, 28), hn = ll(86, 28.05).sub(hm).normalize(), slope = k => { U.copy(hm).multiplyScalar(.5).addScaledVector(hn, k * Math.sqrt(.75)); return lum(at(shot(hm.clone().multiplyScalar(R + 12)), hm.clone().multiplyScalar(R))) }, rel = [slope(-1), slope(1)]; U.copy(s);
       // bulutlar (düz beyaz örtü): öğlen parlak, gün batımında sıcak, gecede koyu. Kutup ışığı: halka manyetik kutbun (coğrafi değil) çevresinde, çoğu yeşil, üstte kırmızı; gündüz yüzünde yok
       const CU = SPC.cloud.material.uniforms, ck = [CU.cT.value, CU.vT.value, CU.res.value.clone()], wt = new THREE.DataTexture(new Uint8Array(16).fill(235), 2, 2); wt.colorSpace = THREE.SRGBColorSpace; wt.needsUpdate = true; LAY.cloud = true; CU.cT.value = wt; CU.vT.value = SPC.vt1; CU.res.value.set(2, 2);
       const cn = ll(-150, 0), ce = new V().crossVectors(new V(0, 1, 0), cn).normalize(), cld = d => { U.copy(cn).multiplyScalar(d).addScaledVector(ce, Math.sqrt(1 - d * d)); G.camera.position.copy(cn).multiplyScalar(R * 1.5); spaceFrame(performance.now() + 1e5, U.clone()); return at(shot(cn.clone().multiplyScalar(R * 1.5)), cn.clone().multiplyScalar(R)) };
@@ -440,7 +442,7 @@ const tests = {
       const aur = sv => { U.copy(sv); G.camera.up.crossVectors(mg, new V(1, 0, 0)).normalize(); const fr = on => { LAY.aur = on; G.camera.position.copy(mg).multiplyScalar(R * 3.5); for (let i = 0; i < 60; i++) spaceFrame(performance.now(), sv); return shot(mg.clone().multiplyScalar(R * 3.5)).px }, a = fr(false), f = fr(true); let r = 0, gr = 0, ws = 0, X = 0, Y = 0;
         for (let i = 0; i < a.length; i += 4) { const dr = f[i] - a[i], dg = f[i + 1] - a[i + 1], w = Math.max(dg - dr, 0); ws += w; r += Math.max(dr, 0); gr += Math.max(dg, 0); X += w * (i / 4 % day.W); Y += w * Math.floor(i / 4 / day.W) } const c = [X / ws, Y / ws], m = px2(mg.clone().multiplyScalar(R)), q = px2(gp.clone().multiplyScalar(R)); LAY.aur = false; SPC.aur.visible = false; G.camera.up.set(0, 1, 0); return { r, g: gr, mag: Math.hypot(c[0] - m[0], c[1] - m[1]), geo: Math.hypot(c[0] - q[0], c[1] - q[1]) } };
       const au = [aur(mg.clone().negate()), aur(mg.clone())]; U.copy(s);
-      return { noon, dark, rim, t, sea, seaOff, land, seaNight, lDay, lNight, off, op, mLit, mDark, mFull, mShine, mHorn, mEcl, over, exp, cl, au } });
+      return { noon, dark, rim, t, sea, seaOff, land, seaNight, lDay, lNight, off, op, mLit, mDark, mFull, mShine, mHorn, mEcl, over, exp, cl, au, rel } });
     const [hi, mid, low, civil, naut] = o.t, f = v => v.toFixed(3);
     assert.ok(o.noon > .25, 'gündüz yeterince aydınlık değil: ' + f(o.noon)); assert.ok(o.dark < .06, 'gece yüzü fazla parlak: ' + f(o.dark));
     assert.ok(hi > mid && mid > low && low > civil && civil >= naut, 'gündüzden geceye parlaklık düzenli azalmalı: ' + o.t.map(f));
@@ -455,6 +457,7 @@ const tests = {
     assert.ok(m.full > .25 && m.full < .55, 'dolunay gri olmalı (koyu kara kadar, çöl kadar parlak değil): ' + JSON.stringify(m)); assert.ok(m.shine > .02 && m.shine < .12 && m.shine < m.horn / 3, 'hilalin gece yüzünde sönük Dünya ışığı: ' + JSON.stringify(m));
     assert.ok(L(o.mEcl) < .1 && o.mEcl[0] > o.mEcl[2], 'ay tutulmasında Ay koyu ve kızıl: ' + JSON.stringify(m)); assert.equal(o.over, 0, 'yıldız ya da Samanyolu Dünya’nın önüne düştü');
     assert.ok(o.exp[0] < .5 && o.exp[1] > .9 && o.exp[2] > .9, 'güneşli Dünya ekrandayken yıldızlar kısılmalı, gece yüzünde ve uzaktan değil: ' + o.exp.map(f));
+    assert.ok(o.rel[0] > 1.1 * o.rel[1], 'Güneşe bakan yamaç aydınlık, öteki gölgede olmalı: ' + o.rel.map(f));
     const cf = o.cl.map(c => c.map(f)); assert.ok(L(o.cl[0]) > .6 && o.cl[1][0] > 1.3 * o.cl[1][2] && L(o.cl[2]) < .08, 'bulut öğlen parlak, gün batımında sıcak, gecede koyu olmalı: ' + JSON.stringify(cf));
     const [an, ad] = o.au; assert.ok(an.g > 1e4 && an.g > 1.6 * an.r && an.r > .05 * an.g && ad.g < .02 * an.g, 'kutup ışığı gecede görünür, çoğu yeşil, biraz kırmızı; gündüz yok: ' + JSON.stringify(o.au)); assert.ok(an.mag < .3 * an.geo, 'kutup ışığı halkası manyetik kutbun çevresinde olmalı: ' + JSON.stringify(an));
     assert.equal(o.off, false, 'katman düğmesi çizgileri kapatır'); assert.equal(o.op, .13, 'saydamlık ayarı çizgi malzemesine geçer');

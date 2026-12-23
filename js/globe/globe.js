@@ -83,7 +83,7 @@ void main(){
 #include <logdepthbuf_fragment>
 vec3 n=normalize(vN),v=normalize(cameraPosition-vW),s=normalize(sun),e=normalize(vec3(n.z,0.,-n.x)+1e-5),q=cross(n,e);vec2 p=vec2(1./2048.,1./1024.);
 vec2 g=vec2(texture2D(topoT,vUv+vec2(p.x,0.)).r-texture2D(topoT,vUv-vec2(p.x,0.)).r,texture2D(topoT,vUv+vec2(0.,p.y)).r-texture2D(topoT,vUv-vec2(0.,p.y)).r); // dağların gölgeli yüzü
-float rl=dot(normalize(n-(e*g.x+q*g.y)*2.6*relief),s)-dot(n,s);
+float rl=(dot(normalize(n-(e*g.x+q*g.y)*2.6*relief),s)-dot(n,s))*smoothstep(-.03,.05,dot(n,s)); // Güneş ufkun altındayken yamaç gölgesi yok: eskiden gece yüzünde de gündüzkü oranda (~%5) çiziliyordu
 vec3 day=texture2D(dayT,vUv).rgb*(1.+clamp(rl*1.3,-.5,.6));
 float w=texture2D(waterT,vUv).r;day=iceOn(day,seaIce(vUv),w);
 gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,w,n,v,s,0.),1.);
