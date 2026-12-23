@@ -74,13 +74,19 @@ vec3 n=normalize(vP),s=normalize(sunL),v=normalize(camL-vP);float d=dot(n,s),cl=
 vec3 e=normalize(vec3(n.z,0.,-n.x)),no=cross(n,e);float h=.0035/max(d,.25);vec2 off=vec2(dot(s,e)*h/(cl*6.2832),dot(s,no)*h/3.1416);
 GX=dFdx(vUv);GY=dFdy(vUv);float ma,mb,a=dw(vUv,ma),b=dw(vUv+off,mb);
 if(near>0.){vec2 w=vUv*vec2(2.,1.)*380.;float f=fbm(w+2.2*fbm(w*.6))*.6+fbm(w*7.)*.4-.48;a=clamp(a+f*near*2.8*a*(1.2-a),0.,1.);}
-float dc=d+.03,k=smoothstep(-.12,.06,d); // bulut tepesi yerden yüksektir: Güneş'i biraz daha uzun görür
-vec3 c=(1.05*pow(max(dc,0.),.75)*sunT(dc)+vec3(.55,.7,1.)*.08*smoothstep(-.2,.3,d))*(1.-.38*clamp(b-a*.35,0.,1.));c=mix(vec3(.012,.016,.028),c,k); // yerle aynı ışık (tiles.js → EARTH_LIT)
+/* Bulut tepesi yerden ~10 km yüksektir: Güneş'i yerden ~3° daha uzun görür (dc). Ama ışığı yere gelenle aynı yoldan, havayı yalayarak gelir:
+   rengi Güneş'in gerçek yüksekliğine göre kızarır (sunT(d)). Eskiden renk de dc'den alınıyordu; gün batımında bulutlar yerden beyaz kalıyordu.
+   Gölge yalnız Güneş yönündeki komşu buradan kalınsa düşer (b > a); eskiden düz, kalın örtü de kendi gölgesinde sayılıp %25 sönük çıkıyordu. */
+float dc=d+.045,k=smoothstep(-.12,.06,d),nv=clamp(dot(n,v),0.,1.);
+vec3 c=(1.05*pow(max(dc,0.),.75)*sunT(d)+vec3(.55,.7,1.)*.08*smoothstep(-.2,.3,d))*(1.-.38*clamp(b-a,0.,1.));c=mix(vec3(.012,.016,.028),c,k); // yerle aynı ışık (tiles.js → EARTH_LIT)
 // Kalın bulut örtüsünde yoğunluk doyar ve tek renk düz bir yama görünür; görüntünün kendi parlaklığı örtünün dokusunu, Güneş yönündeki komşuyla farkı
 // kabarıklığın gölgesini verir (alçak Güneş'te belirginleşir)
 c*=mix(.74,1.,smoothstep(.42,.92,ma))*(1.-clamp((mb-ma)*1.8,-.08,.3)*k);
+// Ufka doğru bulutlar da yer gibi hava pusunun ardında kalır (EARTH_LIT ile aynı pus). Eskiden pus yerine silinip kenardan ~%3 içeride
+// kayboluyorlardı; 400 km'den ufka bakınca bulutsuz bir kuşak görünüyordu.
+float hz=pow(1.-nv,4.5);c=mix(c,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8);
 float A=a*mix(.45,.94,k),sh=b*.42*k*(1.-A),o=A+sh;
-gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(.02,.22,dot(n,v)));
+gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(0.,.05,nv));
 #include <colorspace_fragment>
 }`;
 /* Günlük görüntünün iki kusuru maskelenir (cloudVeil, görüntü başına bir kez, 512 × 256'ya küçültülmüş kopyada; birkaç parçada, her biri 4 kat yavaş işlemcide ~150 ms'yi geçmez):
@@ -134,12 +140,18 @@ uniform vec3 sunL,camL;uniform float t,op,sh;varying vec3 vP;
 ${SPC_NOISE}
 void main(){
 #include <logdepthbuf_fragment>
-vec3 n=normalize(vP),m=vec3(.0481,.9868,.1543),x=normalize(cross(m,vec3(1.,0.,0.))),y=cross(m,x);
-float ml=degrees(asin(clamp(abs(dot(n,m)),0.,1.)));if(ml<55.-sh)discard;float a=atan(dot(n,y),dot(n,x)),d=dot(n,normalize(sunL));
-float w=fbm(vec2(a*3.,t*.04))*5.-2.5,c=67.-sh+2.*d+w,q=(ml-c)/(2.2+sh*.12),b=exp(-q*q)*(q>0.?1.:.75);
+/* m: yer manyetik (dipol) kuzey kutbu, 80,6° K 72,7° B (IGRF). Halka manyetik kutbun çevresindedir ama gece yanına kaymıştır: gece yarısı
+   yanında ~67°, öğlen yanında ~76° manyetik enlemde (Feldstein; Kp 3). Bu kayma Güneş'in manyetik kutba göre yönüyle (manyetik yerel saat) bulunur;
+   eskiden coğrafi Güneş yüksekliğiyle bulunuyordu ve halka kışın bütünüyle güneye, yazın kuzeye kayıyordu.
+   Renk: perdelerin alt kısmı (~110 km) oksijenin yeşil ışığıdır (557,7 nm); üstü (~200–300 km) seyrek havada kırmızıdır (630 nm), daha sönük ve yaygındır.
+   İki kabuk çizilir: üsttekinden (hi) yandan bakınca yeşilin üstünde kırmızı bir saçak görünür. Eskiden halkanın kutup yanı mora boyanıyordu. */
+vec3 n=normalize(vP),m=vec3(.0481,.9868,.1543),x=normalize(cross(m,vec3(1.,0.,0.))),y=cross(m,x),s=normalize(sunL);float hi=step(${(RE*KM*1.028).toFixed(3)},length(vP));
+float ml=degrees(asin(clamp(abs(dot(n,m)),0.,1.)));if(ml<55.-sh)discard;float a=atan(dot(n,y),dot(n,x)),d=dot(n,s),cs=dot(n-m*dot(n,m),s-m*dot(s,m))/max(length(n-m*dot(n,m)),1e-3); // cs: öğlen +, gece yarısı −
+float w=fbm(vec2(a*3.,t*.04))*5.-2.5,c=71.5-sh+4.5*cs+w+hi*.8,q=(ml-c)/(2.2+sh*.12+hi*1.6),b=exp(-q*q)*(q>0.?1.:.75);
 float r=.45+.55*fbm(vec2(a*34.,t*.12+ml*.12));b*=r*r*1.7*smoothstep(.06,-.28,d);
-float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(vec3(.12,.9,.48),vec3(.45,.35,.85),smoothstep(.4,1.8,q))*b*lim*max(.17+sh*.012,.07)*op,1.);}`}),g=new THREE.Group(),r=RE*KM*1.0172,T=1.08;
-  for(const t0 of [0,Math.PI-T]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,128,36,0,2*Math.PI,t0,T),mat);m.renderOrder=-1;g.add(m)}g.userData.mat=mat;return g}
+float lim=1./max(.28,abs(dot(n,normalize(camL-vP))));gl_FragColor=vec4(mix(mix(vec3(.1,.9,.45),vec3(.3,1.,.28),smoothstep(.75,1.,r)),vec3(.95,.13,.16)*.2,hi)*b*lim*max(.17+sh*.012,.07)*op,1.);}`}),g=new THREE.Group(),T=1.08;
+  for(const r of [RE*KM*1.0172,RE*KM*1.039])for(const t0 of [0,Math.PI-T]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,128,36,0,2*Math.PI,t0,T),mat);m.renderOrder=-1;g.add(m)} // 110 km yeşil, 250 km kırmızı
+  g.userData.mat=mat;return g}
 
 function spaceInit(){
   SPC.sky=new THREE.Group();SPC.sky.add(SPC.milky=milkyWay());SPC.stars=starField();SPC.stars.renderOrder=-8;G.scene.add(SPC.sky,SPC.stars);
@@ -185,6 +197,6 @@ function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
     see=clamp(1-(o-a)/(h*1.4),0,1)*Math.min(1,a/h)*smooth01((cs+.3)/.9),hid=cs*L<0&&L*L*(1-cs*cs)<R*R,sun=hid?0:clamp(1-(Math.acos(clamp(f.dot(sv),-1,1))-h)/(h*.6),0,1),k=1-Math.max(.75*see,.5*sun);
     SPC.ex=SPC.ex==null?k:SPC.ex+(k-SPC.ex)*.15;SPC.stars.material.uniforms.ex.value=SPC.milky.material.uniforms.ex.value=SPC.ex}
   _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
-  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*clamp(.12+(alt-.15)/1.1,.12,1)*(G.eye?clamp((G.eye.fov-10)/40,0,1):1)} // alçaktan bakınca yeryüzü görünsün
+  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);const lo=clamp(.12+(alt-.15)/1.1,.12,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*(G.eye?Math.max(lo,.9)*clamp((G.eye.fov-10)/40,0,1):lo)} // alçaktan bakınca yeryüzü görünsün; uydunun gözünden geniş açıda bulutlar fotoğraftaki gibi örter, yaklaştırınca açılır
   SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.userData.mat.uniforms,k=STM.show?STM_KP[STM.lv]:kpAt(CLK.t);a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((k==null?0:k*2.35-7.5)-a.sh.value)*.04}
   SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}
