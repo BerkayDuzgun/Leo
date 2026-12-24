@@ -740,6 +740,15 @@ test('model: Inmarsat-5 ve GX5 gövde modellerine düşer, hesap geom kütlesind
   const uses = Object.keys(FL.FLEET).filter(n => /(?<![\p{L}\w])nm(?![\p{L}\w])/u.test(String(FL.FLEET[n][4]).replace(/g,b,(sd|seed),nm\b/g, ''))).sort(); // yalnız ortak çizime aktaran sarmalayıcılar sayılmaz
   assert.deepEqual(uses, [...FL.NAME_KINDS].sort(), 'ada göre çizilen tipler');
 });
+test('model: GNSS örtülme uyduları, PARUS-6U ve GOES dışı sabit yörünge hava uyduları kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = n => FL.otherKind({ n, cls: 'a', id: '1' }), m = n => FL.massOf({ n, cls: 'a', id: '1' });
+  const want = { 'GNOMES-1': 'gnro', 'TIANMU-1 22': 'gnro', 'YUNYAO-1 48': 'gnro', 'HAWK-8A': 'hawk', 'PARUS-6U1': 'c6u', 'COSMOS 2385': 'cylsat',
+    'HIMAWARI-9': 'gwx', 'ELEKTRO-L 4': 'gwx', 'GEO-KOMPSAT-2A': 'gwx', 'METEOSAT-12 (MTG-I1)': 'gwx', 'MTG-S1': 'gwx', 'GOES 18': 'goes', 'METEOSAT-11 (MSG-4)': 'spin' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.equal(FL.KIND_M.gnro, FL.KIND_M.hawk); assert.equal(FL.KIND_M.c6u, FL.KIND_M.cylsat); assert.equal(FL.KIND_M.gwx, FL.KIND_M.goes);
+  assert.deepEqual(['TIANMU-1 03', 'PARUS-6U1', 'HIMAWARI-8'].map(m), [FL.KIND_M.hawk, FL.KIND_M.cylsat, FL.KIND_M.goes], 'eski tipin kütlesi');
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['gnro', 'gwx']) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
 test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son aydaki yatırım turunun yıllık getirisi tanımsız sayılır', () => {
   const R = full(s => { s.eng.power = 1e9; s.eng.txg = 1e9; s.eng.gt = 1e9; s.eng.geirp = 1e9; s.eng.sgt = 1e9; }), E = R.eng;
   for (const [k, v] of [['th.cold', E.th.cold], ['link.maxRate', E.link.maxRate], ['up.max', E.up.max]]) assert.ok(Number.isFinite(v), k + ' ' + v);
@@ -751,7 +760,7 @@ test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son
 test('model: kalabalık uydu tipleri (Guowang, ICEYE, GeeSAT, Kinéis) kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = (n) => FL.otherKind({ n, cls: 'a', id: '1' }), m = (n) => FL.massOf({ n, cls: 'a', id: '1' });
   const want = { 'HULIANWANG DIGUI-01': 'gwdg', 'HULIANWANG DIGUI-17': 'gwdg', 'HULIANWANG JISHU-03': 'qian', 'QIANFAN-12': 'qian', 'ICEYE-X27': 'icex', 'STRIX-1': 'strx', 'PIESAT-1 01': 'icey',
-    'GEESAT-1A 03': 'gee1', 'CENTISPACE-1 S5': 'cnsp', 'KINEIS-1A': 'kins', 'HAWK-8A': 'hawk', 'TIANMU-1 03': 'hawk' };
+    'GEESAT-1A 03': 'gee1', 'CENTISPACE-1 S5': 'cnsp', 'KINEIS-1A': 'kins', 'HAWK-8A': 'hawk', 'TIANMU-1 03': 'gnro' };
   for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
   const old = { gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk' };
   for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }
@@ -762,7 +771,7 @@ test('model: kalabalık uydu tipleri (Guowang, ICEYE, GeeSAT, Kinéis) kendi mod
 test('model: StriX, CentiSpace ve Unseenlabs BRO kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = (n) => FL.otherKind({ n, cls: 'a', id: '1' }), m = (n) => FL.massOf({ n, cls: 'a', id: '1' });
   const want = { 'STRIX-1': 'strx', 'STRIX-6': 'strx', 'PIESAT-1 A': 'icey', 'ICEYE-X27': 'icex', 'CENTISPACE-1 S5': 'cnsp', 'PULSAR-1': 'gees', 'GEESAT-1A 03': 'gee1',
-    'BRO-5': 'bro6', 'BRO-13': 'bro6', 'HAWK-8A': 'hawk', 'TIANMU-1 03': 'hawk', 'KINEIS-1A': 'kins' };
+    'BRO-5': 'bro6', 'BRO-13': 'bro6', 'HAWK-8A': 'hawk', 'TIANMU-1 03': 'gnro', 'KINEIS-1A': 'kins' };
   for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
   const old = { strx: 'icey', cnsp: 'gees', bro6: 'hawk' };
   for (const [n, o] of Object.entries(old)) { assert.equal(FL.KIND_M[n], FL.KIND_M[o], n); assert.ok(FL.FLEET[n], n); }

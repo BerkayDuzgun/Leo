@@ -858,3 +858,24 @@ fleetAdd({b7hg:['Boeing 702HP sabit yörünge gövdesi (Inmarsat-5)','Boeing 702
   sb4g:[FLEET.sb4k[0],FLEET.sb4k[1],2.4,FLEET.geom[3],(g,b,sd,nm)=>sb4k(g,b,nm,1)]});kitFor('com','b7hg','sb4g');
 FLEET_N.unshift([/^INMARSAT 5-F[1-4]$/,'b7hg'],[/^INMARSAT GX5$/,'sb4g']);
 Object.assign(KIND_M,{b7hg:KIND_M.geom,sb4g:KIND_M.geom});for(const k of ['b7hg','sb4g'])NAME_KINDS.add(k); // hesap eski geom kütlesiyle kalır
+/* ---- Onuncu tur: yanlış modele düşen gruplar ----
+   GNOMES (PlanetiQ), TIANMU-1 ve YUNYAO-1 GNSS radyo örtülme (RO) uydularıdır; HawkEye 360'ın "üç uydu aynı sinyali dinler" etiketli modeliyle çiziliyordu.
+   Kaynak: Gunter's Space Page "GNOMES 1-20" (Blue Canyon X-SAT/ESPA mikro uydu, 41 kg), eoPortal "GNOMES" (~30 kg, üç eksenli, yere bakan S/X antenleri),
+   Gunter's "Tianmu-1 01-22" (GNSS RO, açılır güneş panelleri), eoPortal "Yunyao" (Chang Guang yapımı nano uydular, GNSS RO).
+   Boy ve kanat temsilidir (KeepTrack GNOMES-5: ~0,3 m gövde). RO antenleri yörünge yönünde öne ve arkaya, ufka bakar; konum için tepede bir GNSS anteni vardır.
+   PARUS-6U1 (PARUS-T3) Taipei Tech'in 6U küp uydusudur
+   (nanosats.eu, SatNOGS); Rus Parus uydularının 8 m'lik silindir modeline düşüyordu. Himawari, Elektro-L, GEO-KOMPSAT ve MTG GOES modeliyle
+   GOES-R'ye özgü 8 m manyetometre kolu, Güneş teleskopları (SUVI/EXIS) ve yıldırım haritalayıcısıyla (GLM) çiziliyordu (NOAA GOES-R "Spacecraft" sayfası);
+   bu parçalar onlarda çizilmez. Gövde ve görüntüleyici temsilidir. Hesaptaki kütleler eski tiplerde kalır. */
+function gnro(g){const W=.3,H=.3,D=.45;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilK','foilK'],0,0,0,.012);
+  for(const z of [1,-1]){const f=grp(g,0,-.02,z*D/2,-.25,z>0?0:PI,0);part(f,cbox(.26,.2,.02,.004),'white',0,0,.01);for(let i=0;i<4;i++)for(let j=0;j<2;j++)part(f,box(.045,.045,.006),'gold',(i-1.5)*.06,(j-.5)*.08,.023);
+    if(z>0)mark(f,.1,.1,.03,'Örtülme antenleri (önde ve arkada)','Occultation antennas (fore and aft)','Ufka bakar: GNSS sinyali atmosferden geçerken bükülür; bükülmeden sıcaklık, basınç ve nem profili çıkar.','Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.')}
+  {const f=face(g,'py',W,H,D);gnss(f,0,.08,.12);mark(f,0,.08,.03,'GNSS alıcı anteni','GNSS receiver antenna','Uydunun kendi konumunu ve saatini metre ve nanosaniye düzeyinde bulur.','Gives the satellite its own position to metres and time to nanoseconds.');part(f,box(.12,.1,.01),'cell',0,-.12,.005)}
+  {const f=face(g,'ny',W,H,D);patchAnt(f,-.07,.1,.07);patchAnt(f,.07,.1,.07);mark(f,.07,.1,.02,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.')}
+  for(const s of [-1,1]){const Q=grp(g,s*W/2,.12,0);Q.userData.wing=Q.userData.sun=true;solarPanel(Q,.3,s*.17,0,0,.3,.42,.008,'cfrp');if(s>0)panMark(Q,.17,.008,.1)}
+  kits(g,.24,[['rec',0,0,.1],['bat',-.06,0,-.08],['avi',.06,0,-.1]])}
+fleetAdd({gnro:['GNSS radyo örtülme mikro uydusu (GNOMES, Tianmu-1, Yunyao-1)','GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)',.3,30,g=>gnro(g)],
+  gwx:['sabit yörünge hava uydusu (Himawari, Elektro-L, GEO-KOMPSAT, MTG)','geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)',2.4,2900,(g,b,sd,nm,o)=>FLEET.goes[4](g,b,sd,nm,o,true)],
+  c6u:['6U küp uydu (PARUS-6U)','6U CubeSat (PARUS-6U)',.37,800,(g,b,sd,nm,o)=>MODEL_BUILD.cube(g,CUBE_B,sd,'',{...o,cu:cubeU(12)})]});
+FLEET_N.unshift([/^(GNOMES|TIANMU-1|YUNYAO-1)\b/,'gnro'],[/^PARUS-6U/,'c6u'],[/^(HIMAWARI|ELEKTRO-L|GEO-KOMPSAT|METEOSAT-12|MTG-)/,'gwx']);kitFor('wx','gwx');
+Object.assign(KIND_M,{gnro:KIND_M.hawk,c6u:KIND_M.cylsat,gwx:KIND_M.goes}); // hesap eski tiplerin kütlesiyle kalır

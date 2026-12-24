@@ -3131,7 +3131,7 @@ function innards(g,W,H,D,b,o={}){const q=inner(g,o.x||0,o.y||0,o.z||0),m=Math.mi
     tube(q,[[0,0,-D*.06-m*.24],[m*.08,m*.1,-D*.4],[m*.3,m*.28,-D*.46]],m*.012,'alu');tube(q,[[m*.13,m*.1,D*.33],[m*.05,0,D*.2],[0,0,m*.2]],m*.01,'alu');inTank(ty,0,m*.2,0)}
   battery(bx(.34,-.3,.2),m);boards(bx(-.36,.28,.15),m);wheels(bx(.3,.3,-.22),m);
   {const a=bx(-.33,-.3,-.2);part(a,cbox(m*.28,m*.14,m*.3,m*.015),'dark');for(let i=0;i<5;i++)part(a,cyl(m*.02,m*.02,m*.03,10),'gold',(i-2)*m*.05,0,m*.165,HP,0,0);part(a,cbox(m*.2,m*.07,m*.18,m*.01),'gold',0,m*.11,0);mark(a,0,m*.14,0,'Haberleşme alıcı-vericisi','Radio transceiver','Komutları alır, telemetriyi ve görev verisini yere gönderir.','Receives commands and sends telemetry and payload data to the ground.')}
-  for(let i=0;i<(o.lite?4:9);i++){const s=i%2?1:-1,y=(r()-.5)*H*.7;tube(q,[[s*W*.34,y,-D*.4],[s*W*(.4+.05*r()),y*.6,-D*.1],[s*W*.42,-y*.5,D*.2],[s*W*.3,-y,D*.42]],m*(.006+.006*r()),['kapton','dark','copper'][i%3],20)}
+  for(let i=0;i<9;i++){const s=i%2?1:-1,y=(r()-.5)*H*.7;tube(q,[[s*W*.34,y,-D*.4],[s*W*(.4+.05*r()),y*.6,-D*.1],[s*W*.42,-y*.5,D*.2],[s*W*.3,-y,D*.42]],m*(.006+.006*r()),['kapton','dark','copper'][i%3],20)}
   for(const z of [-.2,.25])part(q,cyl(m*.016,m*.016,W*.8,12),'copper',0,H*.43,z*D,0,0,HP);insideKit(q,W,H,D,m,o.kit||(!KIT_OF[INKIND]&&o.prop==='elec'?'ebus':''));return q} // manyetik tork çubukları
 
 function decal(g,text,w,h,x,y,z,ry=0){ // gövdeye işlenmiş ad ve şerit
@@ -4047,14 +4047,12 @@ function nearScan(){
   if(LAY.mine&&G.mineDef)for(let i=0;i<G.mineDef.sats.length&&i<600;i++){const d=dist({kind:'mine',i});if(d<NEAR_R)put({kind:'mine',i},d)}
   for(const c of POPC){if(!POP.pts[c].visible)continue;const idx=POP.cls?.[c]||[],a=POP.geo[c].attributes.position.array;for(let j=0;j<idx.length;j++){const x=a[3*j]-C.x,y=a[3*j+1]-C.y,z=a[3*j+2]-C.z,q=x*x+y*y+z*z;if(q<R2)put({kind:'pop',i:idx[j]},Math.sqrt(q))}}
   for(const b of best)add(b.h,b.d);return cand.slice(0,NEAR_MAX)}
-// Havuzdan aynı tipte bir model alır; çizimi ada göre değişen tiplerde (NAME_KINDS) yalnız aynı adla kurulmuş olanı
-function nearPoolTake(o){const kind=otherKind(o),j=NR.pool.findIndex(m=>m.userData.kind===kind&&(!NAME_KINDS.has(kind)||m.userData.nm===(o.n||'')));return j>=0?NR.pool.splice(j,1)[0]:null}
 function nearFrame(now){
   const spec=G.mineDef?S.m.name+S.m.type+S.sus.prop+S.sus.brightness+MYKIND+LAST?.mass:'';
   if(NR.objs!==POP.objs||NR.def!==G.mineDef||NR.spec!==spec){nearClear();NR.objs=POP.objs;NR.def=G.mineDef;NR.spec=spec}
   if(CLK.warp>60&&CLK.play){nearClear();return} // hızlandırılmış zamanda nesneler ekrandan akıp gider
   if(now-NR.scan>220){NR.scan=now;NR.want=nearScan();const keys=new Set(NR.want.map(w=>hKey(w.h)));NR.list=NR.list.filter(e=>keys.has(hKey(e.h))||(nearDrop(e),false))}
-  if(now-NR.build>110){const w=(NR.want||[]).find(w=>!NR.list.some(e=>hKey(e.h)===hKey(w.h)));if(w){NR.build=now;const o=w.h.kind==='pop'?POP.objs[w.h.i]:null,m=(o&&nearPoolTake(o))||inspModel(w.h);G.scene.add(m);NR.list.push({h:w.h,m,t0:now,a:hKey(w.h).length*.7+w.h.i%7})}}
+  if(now-NR.build>110){const w=(NR.want||[]).find(w=>!NR.list.some(e=>hKey(e.h)===hKey(w.h)));if(w){NR.build=now;const kind=w.h.kind==='pop'?otherKind(POP.objs[w.h.i]):'',j=kind?NR.pool.findIndex(m=>m.userData.kind===kind):-1,m=j>=0?NR.pool.splice(j,1)[0]:inspModel(w.h);G.scene.add(m);NR.list.push({h:w.h,m,t0:now,a:hKey(w.h).length*.7+w.h.i%7})}}
   let main=null;const fk=G.follow&&hKey(G.follow);
   for(const e of NR.list){const m=e.m;m.visible=modelPose(m,e.h);if(!m.visible)continue;const k=1-(1-Math.min(1,(now-e.t0)/450))**3;modelScale(m,k);const kd=m.userData.kind;if(TUMBLE(kd))m.rotateX(e.a+now*.00012);else modelSun(m);if(hKey(e.h)===fk)main=e}
   if(main&&!G.fly)G.controls.minDistance=modelMinDist(main.m);
@@ -4170,10 +4168,9 @@ function touchFrame(dt){const c=G.controls,cam=G.camera.position,free=!G.follow&
 const INSP={lab:true,ray:false,spin:false,shot:false,dim:false};
 
 // Modelin kurulum girdileri; aynı girdiyle kurulmuş model (ik) yeniden kurulmadan kullanılabilir
-// Katalog nesnesinin adı yalnız çizimi ada göre değişen tiplere (NAME_KINDS: sürüm, boy, açıklık) verilir; öteki tiplerde ad gövdeye yazı olarak basılırdı
 function inspArgs(h,force){const I=hInfo(h),R=LAST,mass=I.mine?R.mass:massOf(I.o),kind=force||(I.mine?ourKind(R):otherKind(I.o));
-  return [kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:NAME_KINDS.has(kind)?I.o?.n||'':'',I.mine?ourSpec():{}]}
-function inspModel(h,force){const a=inspArgs(h,force),m=buildModel(...a);m.userData.ik=JSON.stringify(a);m.userData.nm=a[3];return m}
+  return [kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'',I.mine?ourSpec():{}]}
+function inspModel(h,force){const a=inspArgs(h,force),m=buildModel(...a);m.userData.ik=JSON.stringify(a);return m}
 // Yaklaşınca çizilen model ile inceleme modeli aynıdır: biri ötekine devredilir (büyük modeli kurmak telefonda saniyeyi bulur)
 const nearTake=h=>{const k=JSON.stringify(inspArgs(h)),i=NR.list.findIndex(e=>hKey(e.h)===hKey(h)&&e.m.userData.ik===k);if(i<0)return null;const m=NR.list.splice(i,1)[0].m;m.visible=true;return m};
 function inspStart(){
@@ -5118,9 +5115,9 @@ const FLEET={
     {const p=grp(g,0,1.62,0,-HP,0,0);part(p,cbox(.95,.8,.1,.1),'foilK',0,0,.02);part(p,box(.7,.5,.05),'blk',0,0,.08);part(p,box(.55,.35,.03),'lens',0,0,.1);mark(p,0,0,.14,'Görüntüleyici penceresi','Imager window','Her dönüşte Dünya’nın bir satırını tarar; 12–15 dakikada tam görüntü çıkar.','Scans one line of Earth per spin, building a full image in 12–15 minutes.')}
     {const f=grp(g,0,0,1.05);part(f,disc(1.58,64),'foilS',0,0,.01);part(f,cyl(.85,.85,.5,56),'white',0,0,.25,HP,0,0);around(32,(c,s,a)=>part(f,box(.1,.02,.42),'gold',c*.86,s*.86,.26,0,0,a+HP));part(f,cyl(.4,.4,.45,40),'white',0,0,.72,HP,0,0);around(16,(c,s,a)=>part(f,box(.09,.02,.36),'copper',c*.41,s*.41,.72,0,0,a+HP));helix(f,0,0,1.5,.12);mark(f,0,.85,.4,'Elektronik olarak sabitlenen anten','Electronically despun antenna','Demet, gövdenin dönüşüne karşı elektronik olarak döndürülür ve hep Dünya’ya bakar.','The beam is rotated electronically against the spin so it always faces Earth.')}
     {const f=grp(g,0,0,-1.05,0,PI,0);part(f,disc(1.58,64),'foilG',0,0,.01);ring(f,3,.28,36);part(f,bell(.06,.4,.6,48),'nozzle',0,0,.05,-HP,0,0);around(4,(c,s)=>{part(f,ball(.3,32),'tank',c*.95,s*.95,.1);nozzlePod(f,c*1.4,s*1.4,.1,.05,-HP,0,0)},PI/4);mark(f,.67,.67,.39,'Yakıt küreleri','Propellant spheres','Dönüş, yakıtı dışa iter; pompa gerekmez.','Spin pushes the propellant outwards, so no pump is needed.')}const q=inner(g);part(q,cyl(.35,.4,1.5,40,true),'white',0,0,0,HP,0,0);part(q,disc(.33,40),'mirror',0,0,.2,-HP*.5,0,0);boards(grp(q,.9,0,0),1.5);battery(grp(q,-.9,0,0),1.5)}],
-  goes:['sabit yörünge hava uydusu (GOES / Himawari)','geostationary weather satellite (GOES / Himawari)',2.4,2900,(g,b)=>{const W=2.3,H=3.2,D=2.4;bodyBox(g,W,H,D,['rad','rad','foilG','foilK','foilK','foilK']);for(const d of ['px','nx'])sideRad(face(g,d,W,H,D),2);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),2,3,'foilK',.05,d==='pz'?5:25);
-    {const f=face(g,'ny',W,H,D);part(f,cbox(2.2,2.3,.1,.03),'cfrp',0,0,.05);tagBrk(part(f,box(1.1,1.2,1.2),'foilS',-.45,.4,.7),{t:'box',w:1.1,h:1.2,d:1.2,mk:'foilS'});part(f,box(.7,.7,.06),'blk',-.45,.4,1.32);part(f,box(.5,.5,.03),'lens',-.45,.4,1.35);part(f,box(1.12,.04,.8),'foilS',-.45,1.02,1.5,.35,0,0);mark(f,-.45,.4,1.4,'Gelişmiş görüntüleyici','Advanced imager','16 bantta on dakikada bir tüm yarımküreyi, gerekirse 30 saniyede bir fırtınayı çeker.','Images the full hemisphere in 16 bands every ten minutes, or a storm every 30 seconds.');tagBrk(part(f,box(.7,.7,.7),'foilK',.6,.6,.45),{t:'box',w:.7,h:.7,d:.7,mk:'foilK'});part(f,cyl(.22,.25,.3,36,true),'blk',.6,.6,.9,HP,0,0);part(f,ball(.2,28,.9),'lens',.6,.6,.75,HP,0,0);mark(f,.6,.6,1,'Yıldırım haritalayıcısı','Lightning mapper','Saniyede 500 kare ile şimşekleri sayar; hortum uyarısını erkene çeker.','Counts lightning at 500 frames a second, giving earlier tornado warnings.');dishTo(f,.5,-.6,.25,.4,{n:12,s:52});horn(f,-.6,-.7,.4);horn(f,-.2,-.8,.3)}
-    {const f=face(g,'py',W,H,D);quilts(f,2,2,'foilG',.05,6);ring(f,2.4,.3,36);part(f,bell(.06,.34,.6,48),'nozzle',0,0,.1,-HP,0,0);for(const s of [-1,1])starTracker(g,1.6,s*.6,1.75,-.6,-.3,s*.4)}truss(g,[0,1.2,-1.2],[0,2.6,-8],.14,'cfrp',22);part(g,cbox(.3,.3,.4,.04),'white',0,2.63,-8.1);mark(g,0,2.7,-8.1,'Manyetometre kolu (8 m)','Magnetometer boom (8 m)','Güneş fırtınasının Dünya’ya ulaştığı anı yakalar.','Catches the moment a solar storm reaches Earth.');{const W=longWing(g,1,1.15,.4,0,5,1.35,3.4,2.1),p=grp(W,1.9,.35,0);tagBrk(part(p,box(.6,.4,.8),'foilG'),{t:'box',w:.6,h:.4,d:.8,mk:'foilG'});for(const z of [-.2,.1])part(p,cyl(.08,.09,.25,24,true),'blk',0,.3,z);mark(p,0,.45,0,'Güneş teleskopları','Solar telescopes','Kanatla birlikte Güneş’i izler; patlamaları morötesi ve X ışınında görür.','Ride the wing to track the Sun and see flares in UV and X-rays.')}innards(g,W,H,D,2.3)}],
+  goes:['sabit yörünge hava uydusu (GOES / Himawari)','geostationary weather satellite (GOES / Himawari)',2.4,2900,(g,b,sd,nm,o,x)=>{const gs=!x,lm=!x,W=2.3,H=3.2,D=2.4;bodyBox(g,W,H,D,['rad','rad','foilG','foilK','foilK','foilK']);for(const d of ['px','nx'])sideRad(face(g,d,W,H,D),2);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),2,3,'foilK',.05,d==='pz'?5:25);
+    {const f=face(g,'ny',W,H,D);part(f,cbox(2.2,2.3,.1,.03),'cfrp',0,0,.05);tagBrk(part(f,box(1.1,1.2,1.2),'foilS',-.45,.4,.7),{t:'box',w:1.1,h:1.2,d:1.2,mk:'foilS'});part(f,box(.7,.7,.06),'blk',-.45,.4,1.32);part(f,box(.5,.5,.03),'lens',-.45,.4,1.35);part(f,box(1.12,.04,.8),'foilS',-.45,1.02,1.5,.35,0,0);mark(f,-.45,.4,1.4,'Gelişmiş görüntüleyici','Advanced imager','16 bantta on dakikada bir tüm yarımküreyi, gerekirse 30 saniyede bir fırtınayı çeker.','Images the full hemisphere in 16 bands every ten minutes, or a storm every 30 seconds.');if(lm){tagBrk(part(f,box(.7,.7,.7),'foilK',.6,.6,.45),{t:'box',w:.7,h:.7,d:.7,mk:'foilK'});part(f,cyl(.22,.25,.3,36,true),'blk',.6,.6,.9,HP,0,0);part(f,ball(.2,28,.9),'lens',.6,.6,.75,HP,0,0);mark(f,.6,.6,1,'Yıldırım haritalayıcısı','Lightning mapper','Saniyede 500 kare ile şimşekleri sayar; hortum uyarısını erkene çeker.','Counts lightning at 500 frames a second, giving earlier tornado warnings.')}dishTo(f,.5,-.6,.25,.4,{n:12,s:52});horn(f,-.6,-.7,.4);horn(f,-.2,-.8,.3)}
+    {const f=face(g,'py',W,H,D);quilts(f,2,2,'foilG',.05,6);ring(f,2.4,.3,36);part(f,bell(.06,.34,.6,48),'nozzle',0,0,.1,-HP,0,0);for(const s of [-1,1])starTracker(g,1.6,s*.6,1.75,-.6,-.3,s*.4)}if(gs){truss(g,[0,1.2,-1.2],[0,2.6,-8],.14,'cfrp',22);part(g,cbox(.3,.3,.4,.04),'white',0,2.63,-8.1);mark(g,0,2.7,-8.1,'Manyetometre kolu (8 m)','Magnetometer boom (8 m)','Güneş fırtınasının Dünya’ya ulaştığı anı yakalar.','Catches the moment a solar storm reaches Earth.')}{const W=longWing(g,1,1.15,.4,0,5,1.35,3.4,2.1);if(gs){const p=grp(W,1.9,.35,0);tagBrk(part(p,box(.6,.4,.8),'foilG'),{t:'box',w:.6,h:.4,d:.8,mk:'foilG'});for(const z of [-.2,.1])part(p,cyl(.08,.09,.25,24,true),'blk',0,.3,z);mark(p,0,.45,0,'Güneş teleskopları','Solar telescopes','Kanatla birlikte Güneş’i izler; patlamaları morötesi ve X ışınında görür.','Ride the wing to track the Sun and see flares in UV and X-rays.')}}innards(g,W,H,D,2.3)}],
   tdrs:['röle uydusu (TDRS / Tianlian)','relay satellite (TDRS / Tianlian)',2.2,2500,(g,b)=>{const W=2.2,H=1.8,D=2.2;bodyBox(g,W,H,D,['rad','rad','foilG','foilK','foilG','foilG']);for(const d of ['px','nx'])sideRad(face(g,d,W,H,D),1.8);topDeck(face(g,'py',W,H,D),1.9,'foilG',3);for(const k of [1,-1]){const f=face(g,k>0?'pz':'nz',W,H,D);quilts(f,2,2,'foilG',.05,k*4+9);truss(g,[0,-.4,k*1.1],[0,-.9,k*3.6],.14,'cfrp',8);const d=grp(g,0,-.95,k*4.3,PI+k*.12,0,0);umbrella(d,2.35,.6,20,1.9);if(k>0){mark(d,1.4,.25,0,'Örgü çanak (4,9 m)','Mesh reflector (4.9 m)','Molibden tel üstüne altın kaplama; ISS ve Hubble’ın verisini aktarır.','Gold-plated molybdenum mesh; relays data from the ISS and Hubble.');mark(d,0,1.9,0,'S/Ku/Ka bant besleme','S/Ku/Ka-band feed','Alçaktaki uyduyu izlemek için çanağı sürekli çevirir.','The dish turns constantly to follow a satellite far below.')}}
     {const f=face(g,'ny',W,H,D);part(f,cyl(1,1,.1,6),'white',0,0,.05,HP,0,0);for(let i=0;i<5;i++)for(let j=0;j<6;j++)helix(f,(i-2)*.36,(j-2.5)*.32,.3,.07);mark(f,0,0,.35,'Çoklu erişim dizisi','Multiple-access array','Otuz sarmal, aynı anda birçok uyduyu dinler.','Thirty helices listen to many satellites at once.');dishTo(f,.85,.95,.35,.5,{n:12,s:52})}for(const s of [-1,1]){longWing(g,s,1.1,.2,0,3,2.4,2.6,2);starTracker(g,1.6,s*.4,1,-.5,-.4,s*.4)}stMark(g,.4,1.45,-.5);innards(g,W,H,D,2.1)}],
   xray:['X ışını gözlemevi (XMM-Newton)','X-ray observatory (XMM-Newton)',2.2,3800,(g,b)=>{const r=1.05;bodyCyl(g,r,6.6,'foilK',0,0,0,HP,0,0,64);for(let k=0;k<6;k++)around(12,(c,s,a,i)=>{const p=grp(g,c*r,s*r,(k-2.5)*1.08,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);quilt(q,0,0,.52,1.02,(i+k)%5?'foilK':'foilS',.04,k*12+i)});for(let k=0;k<7;k++)part(g,tor(r*1.03,.025,64,6),'alu',0,0,(k-3)*1.08);bodyCyl(g,1.6,1.4,'foilG',0,0,3.7,HP,0,0,64);around(10,(c,s,a,i)=>{const p=grp(g,c*1.6,s*1.6,3.7,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);if(i%2)quilt(q,0,0,.9,1.25,'foilG',.05,i);else eqBox(q,0,0,.6,.5,.15,'white',{lab:i})});
@@ -5137,7 +5134,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','fy2','swot','aqua','sen6','hy2','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','st2','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','eomc','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','gwx','spin','fy2','swot','aqua','sen6','hy2','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','st2','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','gnro','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','eomc','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5240,10 +5237,9 @@ function sideRef(g,s,R,zf,y,tilt=.28,x=0){const p=grp(g,x,y,s*zf);part(p,cyl(R*.
   for(let i=0;i<3;i++){const h=grp(p,(i-1)*R*.24,R*.34,s*R*.02,s>0?.5:PI-.5,0,0);part(h,cyl(R*.09,R*.035,R*.22,24,true),'gold',0,0,R*.16,HP,0,0);part(h,cyl(R*.04,R*.04,R*.14,16),'copper',0,0,0,HP,0,0);part(h,tor(R*.09,R*.008,24,5),'alu',0,0,R*.27)}return d}
 const refMark=(d,R)=>mark(d,R*.5,R*.1,0,'Yana açılan çanak','Side-deployed reflector','Fırlatmada gövdeye katlıdır. Yüzeyi özel biçimlendirilir; demet bir ülkenin sınırlarına uyar.','Folded against the body at launch. Its surface is shaped so the beam follows a country’s borders.');
 // Sabit yörünge gövdesi: radyatörler, yalıtım, apoje motoru, zenit donanımı
-// o.lite: daha az üçgenli radyatör, ısı borusu ve battaniye (yerine geçtiği modelden ağır olmaması gereken ikiz tipler için)
-function geoBus(g,W,H,D,mk,b,o={}){const L=!!o.lite;bodyBox(g,W,H,D,['rad','rad',mk,o.ny||mk,mk,mk]);for(const d of ['px','nx']){const f=face(g,d,W,H,D);radiator(f,0,0,D*.93,H*.93,L?3:6,L?5:9,.02*b);for(const k of [-.3,.3])for(let i=0;i<(L?2:4);i++)part(f,cyl(.012*b,.012*b,D*.9,10),'alu',0,k*H+(i-(L?.5:1.5))*.06*b,.035*b,0,0,HP)}for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),L?1:3,L?2:4,mk,.03*b,d==='pz'?21:22);
-  const f=face(g,'py',W,H,D);quilts(f,L?1:2,L?1:2,mk,.03*b,23);ring(f,b,.3,36);if(o.lae!==0){part(f,cyl(.05*b,.08*b,.12*b,28),'ti',0,0,.08*b,HP,0,0);part(f,bell(.03*b,.16*b,.3*b,44),'nozzle',0,0,.1*b,-HP,0,0);mark(f,0,0,.38*b,'Apoje motoru','Apogee engine','Roketin bıraktığı eliptik yörüngeyi birkaç ateşlemede 35.786 km’lik daireye çevirir.','Turns the elliptical drop-off orbit into a 35,786 km circle over several burns.')}for(const s of [-1,1])for(const t of [-1,1])nozzlePod(f,s*W*.43,t*D*.43,.05*b,.022*b,-HP,0,0,L?1:2);ttc(f,W*.32,0,.1*b)
-  ;for(const s of L?[1]:[-1,1])starTracker(g,b*.7,s*W*.28,H/2+.04*b,D*.3,.5,s*.4);stMark(g,W*.3,H/2+.2*b,D*.36)}
+function geoBus(g,W,H,D,mk,b,o={}){bodyBox(g,W,H,D,['rad','rad',mk,o.ny||mk,mk,mk]);for(const d of ['px','nx']){const f=face(g,d,W,H,D);radiator(f,0,0,D*.93,H*.93,6,9,.02*b);for(const k of [-.3,.3])for(let i=0;i<4;i++)part(f,cyl(.012*b,.012*b,D*.9,10),'alu',0,k*H+(i-1.5)*.06*b,.035*b,0,0,HP)}for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),3,4,mk,.03*b,d==='pz'?21:22);
+  const f=face(g,'py',W,H,D);quilts(f,2,2,mk,.03*b,23);ring(f,b,.3,36);if(o.lae!==0){part(f,cyl(.05*b,.08*b,.12*b,28),'ti',0,0,.08*b,HP,0,0);part(f,bell(.03*b,.16*b,.3*b,44),'nozzle',0,0,.1*b,-HP,0,0);mark(f,0,0,.38*b,'Apoje motoru','Apogee engine','Roketin bıraktığı eliptik yörüngeyi birkaç ateşlemede 35.786 km’lik daireye çevirir.','Turns the elliptical drop-off orbit into a 35,786 km circle over several burns.')}for(const s of [-1,1])for(const t of [-1,1])nozzlePod(f,s*W*.43,t*D*.43,.05*b,.022*b,-HP,0,0,2);ttc(f,W*.32,0,.1*b)
+  ;for(const s of [-1,1])starTracker(g,b*.7,s*W*.28,H/2+.04*b,D*.3,.5,s*.4);stMark(g,W*.3,H/2+.2*b,D*.36)}
 
 const FLEET3={
   /* ---- Türk uyduları ---- */
@@ -5291,7 +5287,7 @@ const FLEET3={
     for(const s of [-1,1]){const Q=longWing(g,s,W/2,.4,0,5,2.9,2.4,2.1);for(const t of [-1,1])solarPanel(Q,1.4,s*(W/2+.74+2.9*2.5+.13),0,t*2.45,2.9,2.4,.04)}/* açıklık ~34 m: KeepTrack "TURKSAT 5A" (47306): gövde 4,5 m, açıklık 34 m */innards(g,W,H,D,2.1,{prop:'elec'})}],
   via3:['dev geniş bant uydusu (ViaSat-3 / Jupiter 3)','giant broadband satellite (ViaSat-3 / Jupiter 3)',3,6400,(g,b)=>{const W=2.6,H=5,D=2.8;geoBus(g,W,H,D,'foilK',b,{ny:'foilG'});{const f=face(g,'ny',W,H,D);part(f,cbox(1.9,1.9,.25,.04),'alu',0,0,.12);for(let i=0;i<9;i++)for(let j=0;j<9;j++)part(f,cyl(.085,.05,.16,12,true),'gold',(i-4)*.2,(j-4)*.2,.32,HP,0,0);mark(f,.4,.4,.42,'Besleme dizisi','Feed array','Binlerce demeti isteğe göre biçimlendirir; kapasiteyi gemi ve uçak trafiğine doğru kaydırır.','Shapes thousands of beams on demand and shifts capacity towards ship and aircraft traffic.')}
     for(const s of [-1,1]){truss(g,[0,-1.6,s*D/2],[0,-1.9,s*5.4],.22,'cfrp',8);const d=grp(g,0,-2.3,s*8,PI+s*.2,0,0);umbrella(d,3.4,.8,26,.45);if(s>0)mark(d,2,.3,0,'Örgü çanak','Mesh reflector','Roketin burnunda şemsiye gibi katlanır; uzayda James Webb’in aynasından geniş açılır.','Folds like an umbrella inside the rocket and opens wider than the James Webb mirror.')}for(const s of [-1,1]){const Q=longWing(g,s,W/2,.5,0,8,2.3,3.6,2.4);mark(Q,s*14,.05,-1,'44 metrelik kanat açıklığı','44-metre wingspan','Boeing 767’ye yakın. 25 kilovattan fazla üretir; yaklaşık yirmi evin ihtiyacı.','Close to a Boeing 767. Generates over 25 kilowatts, roughly what twenty homes need.');for(const t of [-1,1]){const p=grp(g,s*1.32,-1.2+t*1,t*.9);nozzlePod(p,0,0,0,.05,0,0,s*HP)}}innards(g,W,H,D,2.5)}],
-  aehf:['korumalı askerî haberleşme (AEHF / WGS)','protected military comms (AEHF / WGS)',2.6,6100,(g,b)=>{const W=2.4,H=3.4,D=2.6;geoBus(g,W,H,D,'foilK',b,{ny:'dark'});for(const s of [-1,1]){const p=grp(g,s*(W/2+.35),.9,-1.9);radiator(Object.assign(grp(p,0,0,0,0,s*HP,0),{w:1,h:1}),0,0,1.1,2.2,3,6,.03);rod(g,[s*W/2,.9,-1.2],[s*(W/2+.35),.9,-1.5],.04,'ti')}{const f=face(g,'ny',W,H,D);part(f,box(2.3,2.5,.06),'cfrp',0,0,.03);for(const [x,y] of [[-.62,.72],[.62,.72]]){part(f,cyl(.5,.54,.2,6),'alu',x,y,.15,HP,0,0);part(f,cyl(.47,.47,.03,6),'arr',x,y,.265,HP,0,0)}mark(f,.62,.72,.3,'Faz dizili antenler','Phased-array antennas','Demeti mikrosaniyede sıçratır; karıştırıcıdan kaçar.','Hop the beam within microseconds to escape jamming.');for(let i=0;i<6;i++){const x=(i%3-1)*.75,y=-.25-(i/3|0)*.7,p=grp(f,x,y,.05);part(p,cyl(.07,.09,.18,24),'ti',0,0,.09,HP,0,0);for(const s of [-1,1])part(p,cbox(.04,.1,.22,.01),'alu',s*.1,0,.24);const d=grp(p,0,0,.36,HP+(i%2?.25:-.2),0,(i%3-1)*.2);dish(d,.3,.08,{n:10,s:44})}mark(f,.75,-.95,.6,'Altı yönlendirilebilir çanak','Six gimballed dishes','Her biri ayrı bir birliği izler: gemi, uçak ya da sahadaki araç.','Each follows a different unit: a ship, an aircraft or a vehicle in the field.');horn(f,0,.75,.35)}for(const s of [-1,1]){const p=grp(g,0,.2,s*D/2);laser(p,1.8,0,0,s*.25,s>0?0:PI)}for(const s of [-1,1])longWing(g,s,W/2+.8,-.2,0,5,2.1,2.5,2.2);innards(g,W,H,D,2.3)}],
+  aehf:['korumalı askerî haberleşme (AEHF / WGS)','protected military comms (AEHF / WGS)',2.6,6100,(g,b)=>{const W=2.4,H=3.4,D=2.6;geoBus(g,W,H,D,'foilK',b,{ny:'dark'});for(const s of [-1,1]){const p=grp(g,s*(W/2+.35),.9,-1.9);radiator(Object.assign(grp(p,0,0,0,0,s*HP,0),{w:1,h:1}),0,0,1.1,2.2,3,6,.03);rod(g,[s*W/2,.9,-1.2],[s*(W/2+.35),.9,-1.5],.04,'ti')}{const f=face(g,'ny',W,H,D);part(f,box(2.3,2.5,.06),'cfrp',0,0,.03);for(const [x,y] of [[-.62,.72],[.62,.72]]){part(f,cyl(.5,.54,.2,6),'alu',x,y,.15,HP,0,0);part(f,cyl(.47,.47,.03,6),'arr',x,y,.265,HP,0,0)}mark(f,.62,.72,.3,'Faz dizili antenler','Phased-array antennas','Demeti mikrosaniyede sıçratır; karıştırıcıdan kaçar.','Hop the beam within microseconds to escape jamming.');for(let i=0;i<6;i++){const x=(i%3-1)*.75,y=-.25-(i/3|0)*.7,p=grp(f,x,y,.05);part(p,cyl(.07,.09,.18,24),'ti',0,0,.09,HP,0,0);for(const s of [-1,1])part(p,cbox(.04,.1,.22,.01),'alu',s*.1,0,.24);const d=grp(p,0,0,.36,HP+(i%2?.25:-.2),0,(i%3-1)*.2);dish(d,.3,.08,{n:10,s:44})}mark(f,.75,-.95,.6,'Altı yönlendirilebilir çanak','Six gimballed dishes','Her biri ayrı bir birliği izler: gemi, uçak ya da sahadaki araç.','Each follows a different unit: a ship, an aircraft or a vehicle in the field.');horn(f,0,.75,.35)}for(const s of [-1,1]){const p=grp(g,0,.2,s*D/2,0,s>0?0:PI,0);part(p,cyl(.06,.08,.3,16),'ti',0,0,.15,HP,0,0);const d=grp(p,0,0,.3,HP,0,0);part(d,paraboloid(.25,.06,24),'dish');part(d,cyl(.02,.02,.12,8),'ti',0,.08,0);if(s>0)mark(d,.2,.1,.2,'Uydular arası bağ antenleri (AEHF)','Crosslink antennas (AEHF)','AEHF uyduları iletileri yer istasyonuna uğramadan birbirine aktarır; bağ lazerle değil EHF radyo bandında kurulur. WGS ve Skynet uydularında yoktur.','AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.')}for(const s of [-1,1])longWing(g,s,W/2+.8,-.2,0,5,2.1,2.5,2.2);innards(g,W,H,D,2.3)}],
 
   /* ---- yer gözlem ---- */
   skys:['SkySat / Pelican','SkySat / Pelican',.6,110,(g,b)=>{const W=.6,H=.95,D=.6;bodyBox(g,W,H,D,['cell','cell','foilK','dark','foilS','foilS']);for(const d of ['px','nx']){const f=face(g,d,W,H,D);cellPlate(f,0,.05,.54,.8,.01)}quilts(face(g,'pz',W,H,D),2,3,'foilS',.014,4);{const f=face(g,'nz',W,H,D);quilts(f,2,3,'foilS',.014,5);eqBox(f,0,.15,.3,.2,.07);umbil(f,0,-.2,.08)}{const f=face(g,'py',W,H,D);quilts(f,2,2,'foilK',.014,3);ring(f,.6,.3,24);around(4,(c,s)=>nozzlePod(f,c*.1,s*.1,.05,.02,-HP,0,0),PI/4);gnss(f,.22,.22,.07);mark(f,.07,.07,.08,'Yeşil yakıtlı iticiler','Green-propellant thrusters','Yörüngeyi alçaltıp görüntüyü keskinleştirmek için kullanıldı.','Were used to lower the orbit and sharpen the images.')}
@@ -6432,7 +6428,7 @@ function ssl13(g,b){const W=2.2,H=5.6,D=2.4;geoBus(g,W,H,D,'foilK',b,{ny:'foilG'
    Kaynak: Wikipedia "Eurostar (satellite bus)" (kanat "up to 45 m"; Eurostar-3000 uydu listesi); KeepTrack "Eurostar 3000" (en yaygın: 4,5 m boy, 2,4 m çap, 39 m açıklık);
    ESA Connectivity "E3000 Second Generation Solar Array" (panel 3,050 × 2,28 m kısa, 3,915 × 2,28 m uzun). Kanat başına 4 uzun panel: açıklık ~36,5 m. Çanak çapları temsilidir. */
 function e3k(g,b){const W=2.4,H=4.5,D=2.4;geoBus(g,W,H,D,'foilG',b,{ny:'foilK'});
-  {const f=face(g,'ny',W,H,D);quilts(f,2,1,'foilK',.04,41);for(const s of [-1,1]){const d=dishTo(f,s*.55,.45,.55,.48,{n:8,s:32});if(s>0)mark(d,.25,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}for(let i=0;i<4;i++)horn(f,(i-1.5)*.42,-.6,.3)}
+  {const f=face(g,'ny',W,H,D);quilts(f,2,2,'foilK',.04,41);for(const s of [-1,1]){const d=dishTo(f,s*.55,.45,.55,.48,{n:10,s:44});if(s>0)mark(d,.25,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}for(let i=0;i<4;i++)horn(f,(i-1.5)*.42,-.6,.3)}
   for(const s of [-1,1]){const d=sideRef(g,s,1.3,D/2,-.6,.28);if(s>0)refMark(d,1.3);const Q=longWing(g,s,W/2,.2,0,4,3.915,2.28,3.2);
     if(s>0)mark(Q,W/2+1.12+2.5*3.915,.05,0,'Uzun güneş kanatları','Long solar wings','Her kanatta dört uzun panel; uçtan uca yaklaşık 36 m. En güçlü E3000’ler 45 m’ye kadar açılır.','Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.')}innards(g,W,H,D,2.4)}
 
@@ -6459,9 +6455,9 @@ Object.assign(KIND_M,{ssl13:KIND_M.geo,e3k:KIND_M.geo,nuri:KIND_M.rb,ov1p:KIND_M
    Hesaptaki kütleler genel sabit yörünge uydusunda (geo) kalır. Uydu adları yalnız gövdesi getirilen bir listede yazan uydular için eşlenir;
    sürümler (A2100A, Spacebus B2/B3/C3/C4, 702SP) adla seçilir. Çanak çapları ve panel genişlikleri temsilidir, gövde ve açıklık kaynaktandır. */
 // Ortak çizim: gövde, iki yana açılan çanak, açıklığı (uçtan uca, m) tutturacak biçimde panel boyu hesaplanan iki kanat
-function geoKit(g,b,o){const {W,H,D}=o,wb=2.2;geoBus(g,W,H,D,o.mk,b,{ny:o.ny,lae:o.lae,lite:o.lite});o.deck(face(g,'ny',W,H,D));let Q;
+function geoKit(g,b,o){const {W,H,D}=o,wb=2.2;geoBus(g,W,H,D,o.mk,b,{ny:o.ny,lae:o.lae});o.deck(face(g,'ny',W,H,D));let Q;
   for(const s of [-1,1]){const d=sideRef(g,s,o.R,D/2,o.ry,.28);if(s>0)refMark(d,o.R);const pw=(o.span/2-W/2-.35*wb-(o.n-1)*.03*wb)/o.n,q=longWing(g,s,W/2,o.wy||.2,0,o.n,pw,o.ph,wb);if(s>0)Q=[q,W/2+.35*wb+o.n*pw*.6]}
-  innards(g,W,H,D,Math.min(2.4,W+.4),{lite:o.lite});return Q}
+  innards(g,W,H,D,Math.min(2.4,W+.4));return Q}
 
 /* Lockheed Martin A2100: gövde tabanı ~3,7 × 1,8 m dikdörtgen, ortada yakıt tankını taşıyan silindir; boy ~6 m, açıklık ~26 m.
    Küçük A2100A: 3,8 m boy, 1,9 m çap, 14,7 m açıklık.
@@ -6474,18 +6470,15 @@ function a21(g,b,nm){const s=/^(VINASAT-2|BSAT-3[BC])/.test(nm||''),[W,D,H]=s?[1
 /* Thales Alenia Space Spacebus 4000: taban ~2,2 × 2,0 m; boy sürüme göre B3 3,7 m, C3 5,1 m, C4 5,5 m (B2 için KeepTrack 5 m).
    Açıklık B2 ve B3 30 m, C3 38 m, C4 37 m. Kaynak: Wikipedia "Spacebus" (taban ve sürüm boyları; Spacebus 4000 uyduları);
    KeepTrack "Spacebus 4000B2 / B3 / C3 / C4" (açıklık, B2 boyu ve uydu listeleri). Tek C1 Koreasat 5: 4 m boy; gücü B3 ile aynı (8,5 kW) olduğundan açıklık B3'ünki (Wikipedia "Spacebus"; Gunter's Space Page "Koreasat 5"). */
-function sb4k(g,b,nm,lite){nm=nm||'';const v=/^EUTELSAT (7B|21B|16A|174A)/.test(nm)?[5.1,38,5]:/^(HELLAS-SAT 3|SGDC|EUTELSAT (8 WEST B|36B))/.test(nm)?[5.5,37,5]:/^RASCOM/.test(nm)?[3.7,30,4]:/^KOREASAT 5( \(|$)/.test(nm)?[4.0,30,4]:[5.0,30,4],W=2.0,D=2.2,H=v[0];
-  geoKit(g,b,{W,H,D,mk:'foilK',ny:'foilG',R:1.1,ry:-H*.22,span:v[1],n:v[2],ph:2.3,lite,deck:f=>{quilts(f,2,lite?1:2,'foilG',.04,53);for(let i=0;i<3;i++)horn(f,(i-1)*.45,.6,.28);dishTo(f,0,-.4,.3,.5,{n:10,s:44})}});
+function sb4k(g,b,nm){nm=nm||'';const v=/^EUTELSAT (7B|21B|16A|174A)/.test(nm)?[5.1,38,5]:/^(HELLAS-SAT 3|SGDC|EUTELSAT (8 WEST B|36B))/.test(nm)?[5.5,37,5]:/^RASCOM/.test(nm)?[3.7,30,4]:/^KOREASAT 5( \(|$)/.test(nm)?[4.0,30,4]:[5.0,30,4],W=2.0,D=2.2,H=v[0];
+  geoKit(g,b,{W,H,D,mk:'foilK',ny:'foilG',R:1.1,ry:-H*.22,span:v[1],n:v[2],ph:2.3,deck:f=>{quilts(f,2,2,'foilG',.04,53);for(let i=0;i<3;i++)horn(f,(i-1)*.45,.6,.28);dishTo(f,0,-.4,.3,.5,{n:10,s:44})}});
   mark(face(g,'pz',W,H,D),0,H*.3,.03,'Uzatılabilen gövde','Stretchable body','Spacebus 4000’in tabanı hep yaklaşık 2,2 × 2,0 m’dir; daha çok yük için gövde 3,7 m’den 5,5 m’ye kadar uzatılır.','The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.')}
 
 /* Boeing 702MP: 7 m boy, 3,3 m çap, 44 m açıklık. 702SP: 4,6 m boy, 2,1 m çap, 40 m açıklık.
-   Kaynak: KeepTrack "BSS-702MP" ve "BSS-702SP" (en yaygın değerler ve uydu listeleri); Wikipedia "Boeing 702" (sürüm tablosu).
-   Inmarsat-5 F1–F4 (702HP): katlıyken 6,98 m boy, 3,59 × 3,27 m; açılınca 33,8 m; kanat başına beş panel, ~15 kW.
-   Kaynak: Boeing "Inmarsat-5" bilgi notu (702HP, kanat başına beş panel, 15 kW); Airport Technology "Inmarsat-5" (6,98 × 3,59 × 3,27 m, 33,8 m). */
-function b7mp(g,b,nm,lite){const i5=/^INMARSAT 5-F[1-4]$/.test(nm||''),s=/^EUTELSAT 11[57] WEST B/.test(nm||''),[W,H,D]=i5?[3.59,6.98,3.27]:s?[2.1,4.6,2.1]:[3.3,7,3.3];
-  const Q=geoKit(g,b,{W,H,D,mk:'foilS',ny:'foilG',lae:s?0:1,R:s?1.1:1.4,ry:-H*.2,span:i5?33.8:s?40:44,n:i5?5:4,ph:2.4,lite,deck:f=>{if(!lite)quilts(f,2,1,'foilG',.04,55);for(const k of [-1,1])dishTo(f,k*D*.22,D*.15,.3,Math.min(.6,D*.18),lite?{n:6,s:24}:{n:8,s:32});for(let i=lite?1:0;i<3;i++)horn(f,(i-1)*.35,-D*.25,.26)}});
-  if(i5)mark(Q[0],Q[1],.05,0,'Beşer panelli kanatlar','Five-panel wings','Inmarsat-5’in iki kanadında beşer panel var; uçtan uca yaklaşık 33,8 m, hizmetin başında 15 kW üretir.','Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.');
-  else mark(Q[0],Q[1],.05,0,'Kırk metreyi aşan kanatlar','Wings over 40 m','702MP’de uçtan uca yaklaşık 44 m, 702SP’de 40 m.','About 44 m tip to tip on the 702MP and 40 m on the 702SP.')}
+   Kaynak: KeepTrack "BSS-702MP" ve "BSS-702SP" (en yaygın değerler ve uydu listeleri); Wikipedia "Boeing 702" (sürüm tablosu). */
+function b7mp(g,b,nm){const s=/^EUTELSAT 11[57] WEST B/.test(nm||''),[W,H,D]=s?[2.1,4.6,2.1]:[3.3,7,3.3];
+  const Q=geoKit(g,b,{W,H,D,mk:'foilS',ny:'foilG',lae:s?0:1,R:s?1.1:1.4,ry:-H*.2,span:s?40:44,n:5,ph:2.4,deck:f=>{quilts(f,2,2,'foilG',.04,55);for(const k of [-1,1])dishTo(f,k*D*.22,D*.15,.3,Math.min(.6,D*.18),{n:10,s:44});for(let i=0;i<3;i++)horn(f,(i-1)*.35,-D*.25,.26)}});
+  mark(Q[0],Q[1],.05,0,'Kırk metreyi aşan kanatlar','Wings over 40 m','702MP’de uçtan uca yaklaşık 44 m, 702SP’de 40 m.','About 44 m tip to tip on the 702MP and 40 m on the 702SP.')}
 
 fleetAdd({a21:['Lockheed A2100 sabit yörünge gövdesi','Lockheed A2100 geostationary bus',2.4,3500,(g,b,sd,nm)=>a21(g,b,nm)],sb4k:['Spacebus 4000 sabit yörünge gövdesi','Spacebus 4000 geostationary bus',2.4,3500,(g,b,sd,nm)=>sb4k(g,b,nm)],
   b7mp:['Boeing 702MP / 702SP sabit yörünge gövdesi','Boeing 702MP / 702SP geostationary bus',2.4,3500,(g,b,sd,nm)=>b7mp(g,b,nm)]});kitFor('com','a21','sb4k','b7mp');
@@ -6560,9 +6553,9 @@ Object.assign(KIND_M,{atls:KIND_M.rb,blki:KIND_M.rb,n1s2:KIND_M.rb});Object.assi
    Orbital "Intelsat 15" bilgi sayfası (çanaklar, kanat başına dört panel); Wikipedia "GEOStar-2" (uydu listesi) ve "GEOStar-3" (gövde ölçüsü, siparişler);
    KeepTrack "Star-2.4", "Star-2.3", "Geostar-2.4E", "Geostar-3"; Gunter's Space Page "Koreasat 6" (Star-2), "SES 8" (GeoStar-2.4), "Thaicom 6" (GeoStar-2.3),
    "SES 18, 19" ve "Al Yah 3" (GEOStar-3). Al Yah 3 KeepTrack'te Star-2.3 yazılı; Gunter ve Wikipedia GEOStar-3 dediği için GEOStar-3 çizilir.
-   Galaxy 33/34 on birinci turda eşlendi (aşağıda): Gunter ve Wikipedia GEOStar-3, KeepTrack GEOStar-2.4E diyor. Eutelsat 5 West B'yi yalnız Wikipedia listeliyor, eşlenmez.
+   Galaxy 33/34 eşlenmez: KeepTrack GEOStar-2.4E, Wikipedia GEOStar-3 diyor. Eutelsat 5 West B'yi yalnız Wikipedia listeliyor, eşlenmez.
    HYLAS 2 (GEOStar-2) ve HYLAS 4 (GEOStar-3) adla GSAT modelinde kalır: bu çizim GSAT'tan ağır, iki uydu için ayrı kütle tipi açılmadı. */
-function st2(g,b,nm){nm=nm||'';const g3=/^(SES-19|AL YAH 3|GALAXY 3[34])( |$)/.test(nm),v=g3?[2.1,2.3,3.9,22]:/^GALAXY 30( |$)/.test(nm)?[1.7,1.8,5,23]:/^THAICOM [68]( |$)/.test(nm)?[1.7,1.8,5,18]:[1.7,1.8,4.3,18],[W,D,H,span]=v;
+function st2(g,b,nm){nm=nm||'';const g3=/^(SES-19|AL YAH 3)( |$)/.test(nm),v=g3?[2.1,2.3,3.9,22]:/^GALAXY 30( |$)/.test(nm)?[1.7,1.8,5,23]:/^THAICOM [68]( |$)/.test(nm)?[1.7,1.8,5,18]:[1.7,1.8,4.3,18],[W,D,H,span]=v;
   geoKit(g,b,{W,H,D,mk:'foilG',ny:'foilK',R:1.15,ry:-H*.18,span,n:4,ph:1.7,deck:f=>{quilts(f,2,2,'foilK',.04,57);for(const k of [-1,1])horn(f,k*.42,-D*.28,.26);dishTo(f,0,D*.12,.25,.7,{n:10,s:44})}});
   mark(face(g,'pz',W,H,D),0,-H*.3,.03,'Küçük gövde modülü','Small bus module','GEOStar-2 gövde modülü yalnız 1,75 × 1,7 × 1,8 m’dir; yük modülü bunun üstüne oturur. Daha büyük GEOStar-3’ün tabanı 2,1 × 2,3 m’dir.','The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.')}
 // st2i aynı çizimdir; yalnız hesaptaki kütle için ayrı tiptir (aşağıda). Menüde yalnız st2 görünür.
@@ -6601,28 +6594,27 @@ fleetAdd({eomc:['Yer gözlem mikro uydusu (GRUS, IRIDE)','Earth-observation micr
   hy2:['HY-2 okyanus dinamiği uydusu (Haiyang-2)','HY-2 ocean-dynamics satellite (Haiyang-2)',1.8,1500,g=>hy2(g)]});kitFor('opt','eomc');kitFor('sar','hy2');
 FLEET_N.unshift([/^(GRUS|IRIDE)\b/,'eomc'],[/^HAIYANG-2[A-Z]$/,'hy2']);
 Object.assign(KIND_M,{eomc:KIND_M.ghgs,hy2:KIND_M.csk}); // hesap eski tiplerin kütlesiyle kalır
-/* ---- On birinci tur: ^INTELSAT / ^NSS / ^GALAXY / ^ANIK F / ^DIRECTV / ^ASTRA 1 / ^AMC ad kuralı her uyduyu Boeing 702 çiziyordu ----
-   Gövdesi kaynakta yazan Boeing dışı uydular kendi gövde modeline geçer. Çizim var olan modelindir; hesaptaki kütle Boeing 702 (b702) tipinde kalır,
-   bu yüzden her biri için menüde görünmeyen bir ikiz tip açılır (st2i gibi). Kaynaklar: KeepTrack bus sayfaları (ssl-1300, ssl-1300-o, ls-1300, fs-1300,
-   fs-1300hl, eurostar-3000, a2100, a2100ax, a2100axs, bss-702mp), Wikipedia "SSL 1300", "A2100", "Eurostar (satellite bus)", "Boeing 702",
-   Gunter's Space Page ("Intelsat 30, 31", "Astra 1M", "Astra 1N", "Sky-Brasil 1 (Intelsat 32e)", "Anik F1R", "Galaxy 33, 34").
-   b702'de kalanlar: Boeing 702HP (Anik F2, DirecTV 11/12, Galaxy 3C), HS-601HP (Galaxy 13), Spacebus 3000B3 (Galaxy 17, NSS-10; model yok),
-   Spacebus Neo 200 (Astra 1P; model yok). Galaxy 33/34: Gunter ve Wikipedia GEOStar-3 (KeepTrack GEOStar-2.4E), GEOStar-3 olarak çizilir. */
-{const tw={ssl13i:'ssl13',e3ki:'e3k',a21i:'a21',b7mpi:'b7mp'},t={};for(const k in tw){const f=FLEET[tw[k]];t[k]=[f[0],f[1],f[2],FLEET.b702[3],f[4]]}fleetAdd(t);kitFor('com',...Object.keys(tw))}
-FLEET_N.unshift([/^(GALAXY (1[689]|28|3[12567])|INTELSAT (14|17|19|20|30|31|34|36|39|40E|90[2456])|DIRECTV ([58]|14)|NSS-12)( \(.*\))?$/,'ssl13i'],
-  [/^(INTELSAT (10-02|32E)|ANIK F(1R|3)|DIRECTV 15|ASTRA 1[MN])( \(.*\))?$/,'e3ki'],[/^(AMC-(6|14|15)|ASTRA 1(KR|L)|NSS-11)( \(.*\))?$/,'a21i'],
-  [/^INTELSAT (21|22|35E|37E)( \(.*\))?$/,'b7mpi'],[/^GALAXY 3[34]( \(.*\))?$/,'st2i']);
-Object.assign(KIND_M,{ssl13i:KIND_M.b702,e3ki:KIND_M.b702,a21i:KIND_M.b702,b7mpi:KIND_M.b702}); // hesap eski Boeing 702 kütlesiyle kalır
-// Çizimi nesne adına göre değişen tipler (sürüm, boy, açıklık): inceleme ve yakın görünüm bunlara katalog adını verir, havuz yalnız aynı adla yeniden kullanır (inspect.js, near.js)
-const NAME_KINDS=new Set(['czs','cz8a','atls','a21','sb4k','b7mp','st2','a21i','b7mpi','st2i']);
-/* ---- On ikinci tur: Inmarsat-5 F1–F4 ve Inmarsat GX5, ad kuralıyla dev örgü çanaklı mobil haberleşme modeline (geom) düşüyordu ----
-   Inmarsat-5 F1–F4: Boeing 702HP (Boeing "Inmarsat-5" bilgi notu); ölçüler b7mp açıklamasında. Inmarsat GX5: Spacebus 4000 B2 (Thales Alenia Space
-   "Inmarsat GX5 satellite ... now in orbit": "built around the Spacebus 4000 B2 platform", 4 t'un altında); B2 ölçüleri sb4k açıklamasında.
-   Hesap geom kütlesinde kalır (ikiz tipler, menüde yok). geom'dan ağır olmasın diye hafif çizim (geoBus lite, sade güverte). */
-fleetAdd({b7hg:['Boeing 702HP sabit yörünge gövdesi (Inmarsat-5)','Boeing 702HP geostationary bus (Inmarsat-5)',2.4,FLEET.geom[3],(g,b,sd,nm)=>b7mp(g,b,nm,1)],
-  sb4g:[FLEET.sb4k[0],FLEET.sb4k[1],2.4,FLEET.geom[3],(g,b,sd,nm)=>sb4k(g,b,nm,1)]});kitFor('com','b7hg','sb4g');
-FLEET_N.unshift([/^INMARSAT 5-F[1-4]$/,'b7hg'],[/^INMARSAT GX5$/,'sb4g']);
-Object.assign(KIND_M,{b7hg:KIND_M.geom,sb4g:KIND_M.geom});for(const k of ['b7hg','sb4g'])NAME_KINDS.add(k); // hesap eski geom kütlesiyle kalır
+/* ---- Onuncu tur: yanlış modele düşen gruplar ----
+   GNOMES (PlanetiQ), TIANMU-1 ve YUNYAO-1 GNSS radyo örtülme (RO) uydularıdır; HawkEye 360'ın "üç uydu aynı sinyali dinler" etiketli modeliyle çiziliyordu.
+   Kaynak: Gunter's Space Page "GNOMES 1-20" (Blue Canyon X-SAT/ESPA mikro uydu, 41 kg), eoPortal "GNOMES" (~30 kg, üç eksenli, yere bakan S/X antenleri),
+   Gunter's "Tianmu-1 01-22" (GNSS RO, açılır güneş panelleri), eoPortal "Yunyao" (Chang Guang yapımı nano uydular, GNSS RO).
+   Boy ve kanat temsilidir (KeepTrack GNOMES-5: ~0,3 m gövde). RO antenleri yörünge yönünde öne ve arkaya, ufka bakar; konum için tepede bir GNSS anteni vardır.
+   PARUS-6U1 (PARUS-T3) Taipei Tech'in 6U küp uydusudur
+   (nanosats.eu, SatNOGS); Rus Parus uydularının 8 m'lik silindir modeline düşüyordu. Himawari, Elektro-L, GEO-KOMPSAT ve MTG GOES modeliyle
+   GOES-R'ye özgü 8 m manyetometre kolu, Güneş teleskopları (SUVI/EXIS) ve yıldırım haritalayıcısıyla (GLM) çiziliyordu (NOAA GOES-R "Spacecraft" sayfası);
+   bu parçalar onlarda çizilmez. Gövde ve görüntüleyici temsilidir. Hesaptaki kütleler eski tiplerde kalır. */
+function gnro(g){const W=.3,H=.3,D=.45;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilK','foilK'],0,0,0,.012);
+  for(const z of [1,-1]){const f=grp(g,0,-.02,z*D/2,-.25,z>0?0:PI,0);part(f,cbox(.26,.2,.02,.004),'white',0,0,.01);for(let i=0;i<4;i++)for(let j=0;j<2;j++)part(f,box(.045,.045,.006),'gold',(i-1.5)*.06,(j-.5)*.08,.023);
+    if(z>0)mark(f,.1,.1,.03,'Örtülme antenleri (önde ve arkada)','Occultation antennas (fore and aft)','Ufka bakar: GNSS sinyali atmosferden geçerken bükülür; bükülmeden sıcaklık, basınç ve nem profili çıkar.','Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.')}
+  {const f=face(g,'py',W,H,D);gnss(f,0,.08,.12);mark(f,0,.08,.03,'GNSS alıcı anteni','GNSS receiver antenna','Uydunun kendi konumunu ve saatini metre ve nanosaniye düzeyinde bulur.','Gives the satellite its own position to metres and time to nanoseconds.');part(f,box(.12,.1,.01),'cell',0,-.12,.005)}
+  {const f=face(g,'ny',W,H,D);patchAnt(f,-.07,.1,.07);patchAnt(f,.07,.1,.07);mark(f,.07,.1,.02,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.')}
+  for(const s of [-1,1]){const Q=grp(g,s*W/2,.12,0);Q.userData.wing=Q.userData.sun=true;solarPanel(Q,.3,s*.17,0,0,.3,.42,.008,'cfrp');if(s>0)panMark(Q,.17,.008,.1)}
+  kits(g,.24,[['rec',0,0,.1],['bat',-.06,0,-.08],['avi',.06,0,-.1]])}
+fleetAdd({gnro:['GNSS radyo örtülme mikro uydusu (GNOMES, Tianmu-1, Yunyao-1)','GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)',.3,30,g=>gnro(g)],
+  gwx:['sabit yörünge hava uydusu (Himawari, Elektro-L, GEO-KOMPSAT, MTG)','geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)',2.4,2900,(g,b,sd,nm,o)=>FLEET.goes[4](g,b,sd,nm,o,true)],
+  c6u:['6U küp uydu (PARUS-6U)','6U CubeSat (PARUS-6U)',.37,800,(g,b,sd,nm,o)=>MODEL_BUILD.cube(g,CUBE_B,sd,nm,{...o,cu:cubeU(12)})]});
+FLEET_N.unshift([/^(GNOMES|TIANMU-1|YUNYAO-1)\b/,'gnro'],[/^PARUS-6U/,'c6u'],[/^(HIMAWARI|ELEKTRO-L|GEO-KOMPSAT|METEOSAT-12|MTG-)/,'gwx']);kitFor('wx','gwx');
+Object.assign(KIND_M,{gnro:KIND_M.hawk,c6u:KIND_M.cylsat,gwx:KIND_M.goes}); // hesap eski tiplerin kütlesiyle kalır
 </script>
 <script>
 'use strict';
@@ -13556,6 +13548,13 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Geostationärer Satellitenbus Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Dritte Stufe der Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Antriebsmodul von OV1 (Altair-2)",
+"Crosslink antennas (AEHF)":"Querverbindungsantennen (AEHF)",
+"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"AEHF-Satelliten reichen Nachrichten ohne Bodenstation untereinander weiter, über EHF-Funk statt Laser. WGS- und Skynet-Satelliten haben keine.",
+"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"GNSS-Radiookkultations-Mikrosatellit (GNOMES, Tianmu-1, Yunyao-1)",
+"Occultation antennas (fore and aft)":"Okkultationsantennen (vorn und hinten)",
+"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Blicken zum Horizont: GNSS-Signale werden beim Durchgang durch die Atmosphäre gebeugt, und aus der Beugung ergeben sich Profile von Temperatur, Druck und Feuchte.",
+"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Geostationärer Wettersatellit (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
+"6U CubeSat (PARUS-6U)":"6U-CubeSat (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Erdbeobachtungs-Mikrosatellit (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"HY-2-Ozeandynamiksatellit (Haiyang-2)",
 "Radar altimeter":"Radaraltimeter",
@@ -13612,10 +13611,7 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Rideshare":"Mitflug (Rideshare)",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Geostationärer Satellitenbus Orbital GEOStar-2 / GEOStar-3",
 "Small bus module":"Kleines Busmodul",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Das Busmodul des GEOStar-2 misst nur 1,75 × 1,7 × 1,8 m; das Nutzlastmodul sitzt darauf. Der größere GEOStar-3 hat eine Grundfläche von 2,1 × 2,3 m.",
-"Boeing 702HP geostationary bus (Inmarsat-5)":"Geostationärer Satellitenbus Boeing 702HP (Inmarsat-5)",
-"Five-panel wings":"Flügel mit je fünf Paneelen",
-"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Beide Flügel von Inmarsat-5 haben je fünf Paneele; etwa 33,8 m von Spitze zu Spitze, zu Betriebsbeginn 15 kW."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Das Busmodul des GEOStar-2 misst nur 1,75 × 1,7 × 1,8 m; das Nutzlastmodul sitzt darauf. Der größere GEOStar-3 hat eine Grundfläche von 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -17836,6 +17832,13 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plataforma geoestacionaria Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Tercera etapa del Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Módulo de propulsión de OV1 (Altair-2)",
+"Crosslink antennas (AEHF)":"Antenas de enlace entre satélites (AEHF)",
+"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"Los satélites AEHF se pasan los mensajes sin estación terrestre, por radio EHF y no por láser. Los satélites WGS y Skynet no las tienen.",
+"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"Microsatélite de radioocultación GNSS (GNOMES, Tianmu-1, Yunyao-1)",
+"Occultation antennas (fore and aft)":"Antenas de ocultación (delante y detrás)",
+"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Miran al horizonte: las señales GNSS se curvan al atravesar la atmósfera, y esa curvatura da perfiles de temperatura, presión y humedad.",
+"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Satélite meteorológico geoestacionario (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
+"6U CubeSat (PARUS-6U)":"CubeSat 6U (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Microsatélite de observación de la Tierra (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"Satélite de dinámica oceánica HY-2 (Haiyang-2)",
 "Radar altimeter":"Altímetro radar",
@@ -17891,10 +17894,7 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"La antena VHF en el extremo del largo mástil recibe y retransmite los mensajes de los usuarios de ORBCOMM.",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plataforma geoestacionaria Orbital GEOStar-2 / GEOStar-3",
 "Small bus module":"Módulo de plataforma pequeño",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"El módulo de plataforma del GEOStar-2 mide solo 1,75 × 1,7 × 1,8 m; el módulo de carga útil va encima. El GEOStar-3, más grande, tiene una base de 2,1 × 2,3 m.",
-"Boeing 702HP geostationary bus (Inmarsat-5)":"Plataforma geoestacionaria Boeing 702HP (Inmarsat-5)",
-"Five-panel wings":"Alas de cinco paneles",
-"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Cada una de las dos alas de Inmarsat-5 tiene cinco paneles; unos 33,8 m de punta a punta, 15 kW al inicio del servicio."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"El módulo de plataforma del GEOStar-2 mide solo 1,75 × 1,7 × 1,8 m; el módulo de carga útil va encima. El GEOStar-3, más grande, tiene una base de 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -22133,6 +22133,13 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Eurostar E3000 -geostationaarinen satelliittirunko",
 "Nuri (KSLV-II) third stage":"Nurin (KSLV-II) kolmas vaihe",
 "OV1 propulsion module (Altair-2)":"OV1:n työntömoduuli (Altair-2)",
+"Crosslink antennas (AEHF)":"Satelliittien väliset linkkiantennit (AEHF)",
+"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"AEHF-satelliitit välittävät viestejä toisilleen ilman maa-asemaa EHF-radiolla, eivät laserilla. WGS- ja Skynet-satelliiteissa niitä ei ole.",
+"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"GNSS-radiookkultaatiomikrosatelliitti (GNOMES, Tianmu-1, Yunyao-1)",
+"Occultation antennas (fore and aft)":"Okkultaatioantennit (edessä ja takana)",
+"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Katsovat horisonttiin: GNSS-signaalit taipuvat kulkiessaan ilmakehän läpi, ja taipumasta saadaan lämpötilan, paineen ja kosteuden profiilit.",
+"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Geostationaarinen sääsatelliitti (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
+"6U CubeSat (PARUS-6U)":"6U-CubeSat (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Maankuvaus-mikrosatelliitti (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"HY-2-merendynamiikkasatelliitti (Haiyang-2)",
 "Radar altimeter":"Tutkakorkeusmittari",
@@ -22188,10 +22195,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit.",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Orbital GEOStar-2 / GEOStar-3 -geostationaarinen satelliittirunko",
 "Small bus module":"Pieni runkomoduuli",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"GEOStar-2:n runkomoduuli on vain 1,75 × 1,7 × 1,8 m; hyötykuormamoduuli on sen päällä. Suuremman GEOStar-3:n pohja on 2,1 × 2,3 m.",
-"Boeing 702HP geostationary bus (Inmarsat-5)":"Boeing 702HP -geostationaarinen satelliittirunko (Inmarsat-5)",
-"Five-panel wings":"Viisipaneeliset siivet",
-"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Inmarsat-5:n kummassakin siivessä on viisi paneelia; kärjestä kärkeen noin 33,8 m, palvelun alussa 15 kW."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"GEOStar-2:n runkomoduuli on vain 1,75 × 1,7 × 1,8 m; hyötykuormamoduuli on sen päällä. Suuremman GEOStar-3:n pohja on 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -26362,6 +26366,13 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plateforme géostationnaire Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Troisième étage de Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Module de propulsion OV1 (Altair-2)",
+"Crosslink antennas (AEHF)":"Antennes de liaison intersatellite (AEHF)",
+"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"Les satellites AEHF se transmettent les messages sans station au sol, par radio EHF et non par laser. Les satellites WGS et Skynet n’en ont pas.",
+"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"Microsatellite de radio-occultation GNSS (GNOMES, Tianmu-1, Yunyao-1)",
+"Occultation antennas (fore and aft)":"Antennes d’occultation (avant et arrière)",
+"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Regardent l’horizon : les signaux GNSS se courbent en traversant l’atmosphère, et cette courbure donne des profils de température, de pression et d’humidité.",
+"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Satellite météorologique géostationnaire (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
+"6U CubeSat (PARUS-6U)":"CubeSat 6U (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Microsatellite d’observation de la Terre (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"Satellite de dynamique océanique HY-2 (Haiyang-2)",
 "Radar altimeter":"Altimètre radar",
@@ -26417,10 +26428,7 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"L’antenne VHF au bout du long mât reçoit et relaie les messages des utilisateurs ORBCOMM.",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plateforme géostationnaire Orbital GEOStar-2 / GEOStar-3",
 "Small bus module":"Petit module de servitude",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Le module de servitude du GEOStar-2 ne mesure que 1,75 × 1,7 × 1,8 m ; le module de charge utile repose dessus. Le GEOStar-3, plus grand, a une base de 2,1 × 2,3 m.",
-"Boeing 702HP geostationary bus (Inmarsat-5)":"Plateforme géostationnaire Boeing 702HP (Inmarsat-5)",
-"Five-panel wings":"Ailes à cinq panneaux",
-"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Chacune des deux ailes d’Inmarsat-5 compte cinq panneaux ; environ 33,8 m d’une extrémité à l’autre, 15 kW en début de service."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Le module de servitude du GEOStar-2 ne mesure que 1,75 × 1,7 × 1,8 m ; le module de charge utile repose dessus. Le GEOStar-3, plus grand, a une base de 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -30634,6 +30642,13 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plataforma geoestacionária Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Terceiro estágio do Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Módulo de propulsão do OV1 (Altair-2)",
+"Crosslink antennas (AEHF)":"Antenas de enlace entre satélites (AEHF)",
+"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"Os satélites AEHF repassam as mensagens entre si sem estação terrestre, por rádio EHF e não por laser. Os satélites WGS e Skynet não as têm.",
+"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"Microssatélite de radio-ocultação GNSS (GNOMES, Tianmu-1, Yunyao-1)",
+"Occultation antennas (fore and aft)":"Antenas de ocultação (à frente e atrás)",
+"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Olham para o horizonte: os sinais GNSS se curvam ao atravessar a atmosfera, e essa curvatura dá perfis de temperatura, pressão e umidade.",
+"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Satélite meteorológico geoestacionário (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
+"6U CubeSat (PARUS-6U)":"CubeSat 6U (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Microssatélite de observação da Terra (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"Satélite de dinâmica oceânica HY-2 (Haiyang-2)",
 "Radar altimeter":"Altímetro de radar",
@@ -30689,10 +30704,7 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"A antena VHF na ponta da longa haste recebe e retransmite as mensagens dos usuários da ORBCOMM.",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plataforma geoestacionária Orbital GEOStar-2 / GEOStar-3",
 "Small bus module":"Módulo de plataforma pequeno",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"O módulo de plataforma do GEOStar-2 mede apenas 1,75 × 1,7 × 1,8 m; o módulo de carga útil fica por cima. O GEOStar-3, maior, tem uma base de 2,1 × 2,3 m.",
-"Boeing 702HP geostationary bus (Inmarsat-5)":"Plataforma geoestacionária Boeing 702HP (Inmarsat-5)",
-"Five-panel wings":"Asas de cinco painéis",
-"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Cada uma das duas asas do Inmarsat-5 tem cinco painéis; cerca de 33,8 m de ponta a ponta, 15 kW no início do serviço."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"O módulo de plataforma do GEOStar-2 mede apenas 1,75 × 1,7 × 1,8 m; o módulo de carga útil fica por cima. O GEOStar-3, maior, tem uma base de 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
