@@ -26,7 +26,11 @@ const EARTH_LIT=`${SUN_T}
 float h3(vec3 p){p=fract(p*.3183099+.1)*17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 earthLit(vec3 day,vec3 night,float hasN,float w,vec3 n,vec3 v,vec3 s,float x){
-float d=dot(n,s),k=smoothstep(-.1,.08,d),nv=clamp(dot(n,v),0.,1.),lw=smoothstep(.04,-.2,d); // −0,10 sivil, −0,21 denizci, −0,31 astronomik alacakaranlığın sonu
+float d=dot(n,s),k=smoothstep(-.1,.08,d),nv=clamp(dot(n,v),0.,1.),lw=smoothstep(.04,-.2,d);
+/* Uzaktan (bütün Dünya, ~4000 km üstü; fa: 0 → 1): DSCOVR EPIC ve Himawari tam disk görüntülerinde açık deniz tek düze koyu mavidir. Blue Marble ise kıta sahanlığını
+   (Kuzey Denizi, Sunda, Arafura, Patagonya) derin denizin ~13 katı parlak açık mavi boyar: uzaktan bakınca kıyılar geniş açık mavi kuşakla çevriliydi. Su pikseli derin deniz
+   rengine çekilir, parlaklık farkının yalnız dördüncü kökü kalır (sığ deniz ~2 kat açık). Yakın görünüm (karolar, Sentinel-2 denizi) değişmez. */
+float fa=smoothstep(.6,1.4,length(cameraPosition)/length(vW)-1.),ol=dot(day,vec3(.2126,.7152,.0722));day=mix(day,vec3(.0016,.0042,.019)*pow(max(ol,1e-4)/.0045,.25),w*fa*smoothstep(.2,.1,ol)); // −0,10 sivil, −0,21 denizci, −0,31 astronomik alacakaranlığın sonu
 /* Şehir ışıkları: uzay istasyonu fotoğraflarında çoğu sodyum lambasının turuncu-sarısıdır; parlak merkezler (yoğun ışık, yeni LED'ler) beyaza kayar.
    Eskiden hepsi aynı soluk krem rengindeydi. Yakına inince (x) yer ay ışığı tonunda belli belirsiz açılır; eskiden gündüzün yarısına varıyor,
    400 km'den bakınca gece yüzü bulutlu bir gündüz gibi görünüyordu. Şimdi en fazla gündüzün ~%8'i: ışıklar öne çıkar, yer yine seçilir. */
@@ -38,7 +42,7 @@ col+=day*vec3(.3,.38,.6)*.06*smoothstep(-.21,0.,d)*(1.-k); // alacakaranlıkta g
 /* Denizde güneş parıltısı (Cox–Munk): dalga yüzeylerinin eğimi rüzgârla dağılır; Güneş'i göze yansıtan eğimin olasılığı × Fresnel yansıması.
    Tepede yuvarlak ve parlak, alçak Güneş'te ufka doğru uzar ve kızarır (sunT). Yalnız açık suda: deniz buzu ve kar (parlak zemin) yansıtmaz. Bulutlar üstten örter. */
 float hn=max(dot(n,hv),.05),t2=(1.-hn*hn)/(hn*hn),F=min(.02+.98*pow(1.-clamp(dot(hv,v),0.,1.),5.),.05),g=0.; // F: alçak açıda yansıma artar; ekran doymasın diye sınırlı
-if(t2<.5){float r=mix(.6,1.5,n3(n*vec3(23.,31.,27.)));g=F*(exp(-t2*70./r)*8.+exp(-t2*260./r)*90.)/(r*hn*hn*hn*hn);} // r: rüzgârın yer yer değişen pürüzü; durgun yerler keskin ve parlak
+if(t2<.5){float r=mix(.6,1.5,n3(n*vec3(23.,31.,27.)));g=F*(exp(-t2*70./r)*mix(8.,10.,fa)+exp(-t2*260./r)*mix(90.,12.,fa))/(r*hn*hn*hn*hn);} // uzaktan keskin, doymuş beyaz çekirdek yok: EPIC ve Himawari'da parıltı bulutlardan sönük, yumuşak gri-beyaz bir lekedir // r: rüzgârın yer yer değişen pürüzü; durgun yerler keskin ve parlak
 col+=T*sunT(nv)*vec3(1.,.93,.8)*(1.-exp(-g))*w*(1.-smoothstep(.12,.3,dot(day,vec3(.3,.59,.11))))*smoothstep(0.,.04,d); // sunT(nv): yansıyan ışık da havadan geçer
 float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
 return col;}`;

@@ -115,7 +115,9 @@ float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},d=dot
 float l=smoothstep(-.05,.05,h-27.7*th*th)*mix(.3,1.,smoothstep(-.06,.2,d))*(1.-smoothstep(.62,1.,h));
 // Rayleigh: alttaki yoğun hava beyazımsı mavi, yukarı çıktıkça koyu maviye ve karaya söner. Gün batımı kuşağında ışık havada uzun yol alır,
 // mavisi saçılıp gider; alt katman turuncu-kızıl kalır, üstü mavi. Mie: Güneş'e doğru bakınca kenar parlar
-float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d)),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
+// Kızıl kuşak en çok Güneş'e doğru bakınca görünür (ileri saçılma). Güneş arkadayken (DSCOVR EPIC gibi tam aydınlık disk) kenarın her yeri gece-gündüz
+// sınırındadır: eskiden turuncu alt katman ile mavi üst katman birleşip diskin çevresine mor bir çizgi çiziyordu; EPIC'te kenar ince, mavimsi beyazdır
+float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d))*mix(.25,1.,smoothstep(-.6,.3,dot(v,s))),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
 vec3 A=(mix(vec3(.5,.78,1.),vec3(1.,.42,.12),tw*.9)*lo+mix(vec3(.08,.3,1.),vec3(.35,.3,.75),tw*.5)*hi*.6)*l*ph;
 A=1.-exp(-A*1.5); // yumuşak doyma: kenar beyaz bir çizgiye dönüşmez
 A+=vec3(.25,.7,.38)*exp(-pow((h-.8)/.07,2.))*.05*(1.-smoothstep(-.12,.08,d)); // gece hava ışıması: ~95 km'de ince yeşil çizgi (oksijen, 557,7 nm)
