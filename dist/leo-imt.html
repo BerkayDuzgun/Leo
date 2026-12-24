@@ -2503,7 +2503,7 @@ function globeInit(){
   scene.background=cTex(512,512,(g,w,h)=>{const q=g.createRadialGradient(w*.6,h*.4,0,w*.6,h*.4,w*.75);q.addColorStop(0,'#0c1630');q.addColorStop(1,'#03050b');g.fillStyle=q;g.fillRect(0,0,w,h)}); // opak zemin: toplamalı karışımlar doğru görünsün
   const controls=new OrbitControls(camera,canvas);
   Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:FREE_MIN,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
-  G={ice:[],renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
+  G={ice:[],snow:[],renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
 
   // Işık (3B modeller için)
   G.sunLight=new THREE.DirectionalLight(0xffffff,2.9);{const s=G.sunLight.shadow,z=Math.min(innerWidth,innerHeight)<700?1024:2048;G.sunLight.castShadow=true;s.mapSize.set(z,z);s.bias=-.0012;s.radius=1.6;s.intensity=0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false} // gölgeyi yalnız uydu modelleri kullanır (bkz. mdlShadow)
@@ -2512,7 +2512,7 @@ function globeInit(){
   // Dünya: gündüz/gece karışımı, su yansıması, atmosfer kenarı
   G.earth=new THREE.Group();scene.add(G.earth);
   const fb=landTexture();
-  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0},iceA:{value:ICE0()},iceB:{value:ICE0()},iceCA:{value:new THREE.Vector3()},iceCB:{value:new THREE.Vector3()},iceF:{value:0},dGain:{value:GAIN1()}},
+  G.earthMat=new THREE.ShaderMaterial({uniforms:{dayT:{value:fb},nightT:{value:blankTex()},waterT:{value:blankTex()},sun:{value:new THREE.Vector3(1,0,0)},hasNight:{value:0},topoT:{value:blankTex()},relief:{value:0},iceA:{value:ICE0()},iceB:{value:ICE0()},snA:{value:ICE0()},snB:{value:ICE0()},iceCA:{value:new THREE.Vector3()},iceCB:{value:new THREE.Vector3()},iceF:{value:0},dGain:{value:GAIN1()}},
     vertexShader:EARTH_VERT,
     fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform sampler2D dayT,nightT,waterT,topoT;uniform vec3 sun;uniform float hasNight,relief;varying vec2 vUv;varying vec3 vN;varying vec3 vW;
@@ -2524,7 +2524,7 @@ vec3 n=normalize(vN),v=normalize(cameraPosition-vW),s=normalize(sun),e=normalize
 vec2 g=vec2(texture2D(topoT,vUv+vec2(p.x,0.)).r-texture2D(topoT,vUv-vec2(p.x,0.)).r,texture2D(topoT,vUv+vec2(0.,p.y)).r-texture2D(topoT,vUv-vec2(0.,p.y)).r); // dağların gölgeli yüzü
 float rl=(dot(normalize(n-(e*g.x+q*g.y)*2.6*relief),s)-dot(n,s))*smoothstep(-.03,.05,dot(n,s)); // Güneş ufkun altındayken yamaç gölgesi yok: eskiden gece yüzünde de gündüzkü oranda (~%5) çiziliyordu
 vec3 day=texture2D(dayT,vUv).rgb*(1.+clamp(rl*1.3,-.5,.6));
-float w=texture2D(waterT,vUv).r;day=iceOn(day,seaIce(vUv),w);
+float w=texture2D(waterT,vUv).r;day=iceOn(snowOn(day,snowAt(vUv),w),seaIce(vUv),w);
 gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,w,n,v,s,0.),1.);
 #include <colorspace_fragment>
 }`});
@@ -2538,6 +2538,7 @@ gl_FragColor=vec4(earthLit(day,texture2D(nightT,vUv).rgb*3.2,hasNight,w,n,v,s,0.
   tl.load(TEX+'earth-water.png',t=>G.earthMat.uniforms.waterT.value=t,undefined,()=>{});
   new THREE.TextureLoader().load('data/desert-gain.png',t=>{G.earthMat.uniforms.dGain.value=t},undefined,()=>{}); // yakın görünümde çölün rengi (bkz. tiles.js fine)
   for(let k=0;k<4;k++)new THREE.TextureLoader().load('data/sea-ice-'+k+'.png',t=>{t.anisotropy=4;G.ice[k]=t;iceFrame(CLK.t,true)},undefined,()=>{}); // deniz buzu (bkz. SEA_ICE); gelmezse buz yok
+  for(let k=0;k<4;k++)new THREE.TextureLoader().load('data/snow-'+k+'.png',t=>{t.anisotropy=4;G.snow[k]=t;iceFrame(CLK.t,true)},undefined,()=>{}); // mevsimlik kar (bkz. SEA_ICE); gelmezse kar yok
   G.atmo=new THREE.Mesh(new THREE.SphereGeometry(RE*KM*1.018,96,48),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
     uniforms:{sun:{value:new THREE.Vector3(1,0,0)}},
     vertexShader:`#include <common>
@@ -2557,12 +2558,8 @@ float l=smoothstep(-.05,.05,h-27.7*th*th)*mix(.3,1.,smoothstep(-.06,.2,d))*(1.-s
 // mavisi saçılıp gider; alt katman turuncu-kızıl kalır, üstü mavi. Mie: Güneş'e doğru bakınca kenar parlar
 // Kızıl kuşak en çok Güneş'e doğru bakınca görünür (ileri saçılma). Güneş arkadayken (DSCOVR EPIC gibi tam aydınlık disk) kenarın her yeri gece-gündüz
 // sınırındadır: eskiden turuncu alt katman ile mavi üst katman birleşip diskin çevresine mor bir çizgi çiziyordu; EPIC'te kenar ince, mavimsi beyazdır
-// Havanın içinden (uçak, balon, U-2) gün batımı kuşağı yalnız ufkun üstündedir: ışın ufka paralel gidince havada uzun yol alır. Yukarı bakan ışının yolu kısadır, gök mavi kalır;
-// eskiden 5 km'den bakınca bütün gök pembe-mordu. Uzaydan kenara bakan ışınlar hep aşağı doğrudur (çarpan 1): kenar görünümü değişmez.
-// ci: kamera havanın içinde (~35 km altı). Ufuk kuşağında mavi saçılıp gitmiştir; turuncunun üstüne mavi binince kuşak pembe görünüyordu
-float ci=1.-smoothstep(.3,.8,(length(cameraPosition)-${(RE*KM).toFixed(4)})/${(RE*KM*.018).toFixed(5)});
-float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d))*mix(.25,1.,smoothstep(-.6,.3,dot(v,s)))*smoothstep(.4,0.,dot(v,normalize(cameraPosition))),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
-vec3 A=(mix(vec3(.5,.78,1.),vec3(1.,.42,.12),tw*.9)*lo+mix(vec3(.08,.3,1.),vec3(.35,.3,.75),tw*.5)*hi*.6*(1.-.8*tw*ci))*l*ph;
+float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d))*mix(.25,1.,smoothstep(-.6,.3,dot(v,s))),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
+vec3 A=(mix(vec3(.5,.78,1.),vec3(1.,.42,.12),tw*.9)*lo+mix(vec3(.08,.3,1.),vec3(.35,.3,.75),tw*.5)*hi*.6)*l*ph;
 A=1.-exp(-A*1.5); // yumuşak doyma: kenar beyaz bir çizgiye dönüşmez
 A+=vec3(.25,.7,.38)*exp(-pow((h-.8)/.07,2.))*.05*(1.-smoothstep(-.12,.08,d)); // gece hava ışıması: ~95 km'de ince yeşil çizgi (oksijen, 557,7 nm)
 gl_FragColor=vec4(A,1.);}`}));
@@ -2613,8 +2610,8 @@ function glRestored(){tilesReset();spaceRestore();mdlRestore()}
 function GAIN1(){const t=new THREE.DataTexture(new Uint8Array([153,153,153,255]),1,1);t.needsUpdate=true;t.userData.fixed=true;return t}
 function ICE0(){const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;t.userData.fixed=true;return t}
 function iceFrame(t,force){const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth(),dm=new Date(Date.UTC(y,m+1,0)).getUTCDate(),x=m+(d.getUTCDate()-1+d.getUTCHours()/24)/dm-.5,a=Math.floor(x),f=x-a,u=G.earthMat.uniforms;
-  if(!force&&a===G.iceM&&Math.abs(f-u.iceF.value)<1e-4)return;G.iceM=a;const set=(T,C,k)=>{k=(k+12)%12;const tx=G.ice[k/3|0];T.value=tx||G.ice0||(G.ice0=ICE0());C.value.set(0,0,0);if(tx)C.value.setComponent(k%3,1)};
-  set(u.iceA,u.iceCA,a);set(u.iceB,u.iceCB,a+1);u.iceF.value=f}
+  if(!force&&a===G.iceM&&Math.abs(f-u.iceF.value)<1e-4)return;G.iceM=a;const z=G.ice0||(G.ice0=ICE0()),set=(T,S,C,k)=>{k=(k+12)%12;T.value=G.ice[k/3|0]||z;S.value=G.snow[k/3|0]||z;C.value.set(0,0,0);C.value.setComponent(k%3,1)}; // kanal seçimi buz ve kar için ortak; doku yoksa siyah (0)
+  set(u.iceA,u.snA,u.iceCA,a);set(u.iceB,u.snB,u.iceCB,a+1);u.iceF.value=f}
 function blankTex(){const c=document.createElement('canvas');c.width=c.height=2;c.getContext('2d').fillRect(0,0,2,2);return new THREE.CanvasTexture(c)}
 function landTexture(){ // çevrimdışı yedek: kıyı verisinden boyanmış doku
   const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -3643,7 +3640,15 @@ return col;}`;
    Saat tarihine göre iki komşu ay karıştırılır (ay ortaları arasında doğrusal): buz kenarı sıçramaz. Blue Marble'da deniz buzu yoktu, kutup denizleri yıl boyu açık görünüyordu.
    Buz beyaz-gri, buzul karından sönüktür; yer yer çatlak ve parçalı (iki ölçekte gürültü, yalnız ekranda seçilebildiğinde). Yalnız denizde (su maskesi); buzun üstünde güneş parıltısı yok.
    Tek parça doku ve karolar aynı işlevi ve aynı dünya koordinatını kullanır: yakına inince ek yeri olmaz. Gece yüzünde kar gibi sönük kalır (earthLit). */
-const SEA_ICE=`uniform sampler2D iceA,iceB;uniform vec3 iceCA,iceCB;uniform float iceF;varying vec3 vO;
+/* Mevsimlik kar: Blue Marble ve Sentinel-2 yaz görüntüleridir, Ocak'ta da Alpler, Kanada ve Sibirya karsız görünüyordu. NASA MODIS'in karla örtülü alan yüzdesinin
+   2019–2023 aylık ortalaması (data/snow-*.png, 0,25°, tools/snow.mjs) deniz buzuyla aynı ay karışımıyla okunur. Görüntüde yükseklik yok; kar önce çıplak yere düşer: parlak ve yeşil olmayan pikseller (kaya, dağ çayırı, hasattan sonra tarla)
+   az karda bile beyazlar, yeşil vadi ve koyu orman ancak tam örtüde kısmen grileşir (kışın MODIS görüntüsünde Alplerin vadileri ve ormanlar koyu kalır). Tam örtüde (kuzey ormanı, Şubat) orman da kısmen grileşir; karın tonu pikselin parlaklığını izler: orman alacalı, gölgeli yamaç gri kalır, kabartı seçilir.
+   Su maskesi ~10 km'liktir: tümüyle karlı yerde (%85'in üstü) küçük göller de kara gibi işlenir (donmuştur; yoksa karlı arazide maskenin baklava biçimli lekeleri kalıyordu).
+   MODIS büyük göllerde ve denizde kar ölçmez (0), kıyı hücresi bu yüzden eşiğin altında kalır. Kalıcı buzul ve buz örtüsü görüntüde zaten beyazdır, karartılmaz. */
+const SEA_ICE=`uniform sampler2D iceA,iceB,snA,snB;uniform vec3 iceCA,iceCB;uniform float iceF;varying vec3 vO;
+float snowAt(vec2 g){return mix(dot(texture2D(snA,g).rgb,iceCA),dot(texture2D(snB,g).rgb,iceCB),iceF);}
+vec3 snowOn(vec3 day,float f,float w){if(f<.01)return day;float lw=smoothstep(.3,.7,w)*smoothstep(.97,.85,f),l=dot(day,vec3(.2126,.7152,.0722)),s=smoothstep(.015,.12,l)*mix(1.,.35,smoothstep(.02,.2,(day.g-day.r)/(day.g+day.r+1e-4)));
+day=mix(day,max(day,vec3(.84,.87,.92)*clamp(.3+l*5.,.3,1.)),smoothstep(0.,.3,f-(1.-s)*.8)*mix(.4,1.,s)*(1.-lw));return day;}
 float seaIce(vec2 g){return mix(dot(texture2D(iceA,g).rgb,iceCA),dot(texture2D(iceB,g).rgb,iceCB),iceF);}
 vec3 iceOn(vec3 day,float c,inout float w){if(c<.02||w<.01)return day;vec3 p=vO*6371.;float l=length(fwidth(p)),q1=clamp(1.5-l*.3,0.,1.),q2=clamp(1.5-l*1.2,0.,1.),q0=clamp(1.5-l*.02,0.,1.); // l: piksel başına km
 float t=.5+(n3(p*.15)-.5)*.6*q1+(n3(p*.6)-.5)*.4*q2,e=.5+(n3(p*.02)-.5)*q0,a=smoothstep(.15,.7,c+(e-.5)*.3+(t-.5)*.2)*w;
@@ -3668,7 +3673,7 @@ ${SEA_ICE}
    Deniz Sentinel-2'de koyu gri, Blue Marble'da batimetrili mavidir. Su pikseli (kıyı maskesi, koyu ve mavimsi) Blue Marble'ın sığ deniz tonuna boyanır, dalgası ve bulanıklığı kalır;
    NASA karosu (500 m) temiz deniz olan yerde açıkta onun rengine geçilir. Kıyıdaki karışık (kara + deniz) NASA pikselleri kullanılmaz: eskiden 80 km'den kıyı boyunca bulanık bir kuşak görünüyordu.
    30–90 km'den yakında NASA denizi kullanılmaz, orada bulanıktır. */
-vec3 gRef,gDes;float wRef,dRef;vec2 cS;
+vec3 gRef,gDes;float wRef,dRef,gLk;vec2 cS;
 /* Kutuplara yaklaştıkça bir boylam derecesi yerde daralır (cos enlem); karo dokusu ise boylamca eşit aralıklıdır. Ekrandaki bir piksel çok sayıda doku sütununa
    denk gelince GPU kaba mip seviyesine iner ve enlem yönünde de bulanıklaştırır: kutup noktasında koyu bir leke ve ışınsal çizgiler çıkıyordu.
    Boylam yönündeki türev cos(enlem) ile küçültülür: doku yerdeki gerçek ölçeğiyle örneklenir. */
@@ -3680,10 +3685,15 @@ float blu(vec3 c){return smoothstep(.58,.7,c.b/(c.r+c.g+c.b+1e-4));}
 vec3 band(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722)),a=length(cameraPosition)-length(vW);return c*mix(1.,clamp(l,.04,.07)/max(l,1e-4),blu(c)*wRef*(1.-smoothstep(.3,1.2,a)));}
 vec3 fine(vec3 c,float f){if(f<.5)return c;if(f>1.5)return pow(c,vec3(.9))*1.3;
 const vec3 h=vec3(0.,.1,2.7);vec3 land=.6*(1.+h)*pow(c,vec3(.91,.97,1.59))/(1.+h*c);float bq=land.b/(land.r+1e-4);land*=mix(vec3(1.),mix(gDes,vec3(dot(gDes,vec3(.3,.59,.11))),smoothstep(.55,.85,bq)),smoothstep(.95,.85,bq)); // çöl kazancı (yukarıya bkz.)
+float gl=dot(land,vec3(.2126,.7152,.0722));land=mix(land,c*.95,smoothstep(.6,.95,min(c.r,min(c.g,c.b)))); // buz ve kar: eğri beyazı 0,6'ya indiriyordu (Grönland yakından gri, uzaktan Blue Marble'da ~0,95 beyaz); her kanalı parlak pikseller Blue Marble'ın beyazına çekilir, çöl ve kum (mavisi düşük) değişmez
 float cy=smoothstep(.55,.8,(c.g-c.r)/(c.g+c.r+1e-4))*smoothstep(.6,.85,c.b/(c.g+1e-4))*smoothstep(.045,.08,dot(c,vec3(.3,.59,.11)));land.b=mix(land.b,land.g*c.b/(c.g+1e-4),cy); // cy: turkuaz sığ su (resif, sığlık; kıyı içindeki koyu bulanık su değil); mavi kanalın eğrisi onu yeşile çeviriyordu, mavi/yeşil oranı korunur
-float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4)),q=c.b/(c.g+.002),l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)); // k: NASA burada temiz deniz gösteriyor
+float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4))*(1.-gLk),q=c.b/(c.g+.002),l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)); // k: NASA burada temiz deniz gösteriyor (gölde değil)
 float gw=k*wRef*smoothstep(.2,.13,l)*smoothstep(.62,.47,(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4))*smoothstep(.95,1.08,q); // gw: Sentinel-2'de güneş parıltısıyla gri görünen açık deniz (Kızıldeniz, Basra): kara eğrisiyle zeytin grisi oluyordu
-return mix(mix(land,gRef,gw),band(mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef)),wRef*(1.-cy)*smoothstep(.07,.035,l)*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
+vec3 o=mix(mix(land,gRef,gw),band(mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef)),wRef*(1.-cy)*smoothstep(.07,.035,l)*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));
+/* Göl: Blue Marble'da iç sular (Victoria, Baykal, Büyük Göller) neredeyse siyahtır, karşılaştıracak deniz rengi yoktur. Kara eğrisi Sentinel-2'nin koyu kurşuni göl suyunu zeytin rengine,
+   deniz rengi parlak maviye çeviriyordu; ikisi Blue Marble'ın JPEG bloklarıyla değişince göl dama tahtası gibi görünüyordu.
+   Göl, Blue Marble'ın ~8 kat kaba ortalamasından anlaşılır (gLk): koyu ve yeşilimsi siyah; açık denizde mavinin payı ~0,7'dir, gürültü tek tek pikselde kalır. Gölde Sentinel-2'nin rengi korunur, parlaklık kara eğrisinden gelir. */
+return mix(o,c*(gl/max(dot(c,vec3(.2126,.7152,.0722)),1e-4)),wRef*gLk*smoothstep(.1,.06,l)*(1.-cy));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
 /* Derin deniz: Blue Marble'ın denizi batimetri gölgeli boyanmıştır (kuzeybatıdan ışıklı deniz dibi sırtları, çukurlar). Gerçek okyanus yakından düz koyu mavidir;
    yakına inince bu gölge Marmara'da ve Karadeniz'de koyu bulanık lekeler, Bahamalar'da sığlık kenarında koyu bir çizgi olarak görünüyordu.
    Temiz denizde (her iki örnek de belirgin mavi, kıyı maskesi su) renk ~10 km'lik ortalamadan alınır: gölge kaybolur, derinlik tonu kalır.
@@ -3698,16 +3708,10 @@ vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z
 return mix(c,(textureLod(t,q,0.).rgb*g.x+textureLod(t,vec2(r.x,q.y),0.).rgb*h.x)*g.y+(textureLod(t,vec2(q.x,r.y),0.).rgb*g.x+textureLod(t,r,0.).rgb*h.x)*h.y,m);}
 void main(){
 #include <logdepthbuf_fragment>
-cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
+cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);{vec2 z=vec2(textureSize(tR,0));vec3 m=textureLod(tR,uR,max(log2(max(max(length(dFdx(uR)*cS*z),length(dFdy(uR)*cS*z)),1e-6)),0.)+3.).rgb;gLk=smoothstep(.62,.5,m.b/(m.r+m.g+m.b+1e-4))*smoothstep(.012,.006,dot(m,vec3(.2126,.7152,.0722)));}vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
 vec3 day=mix(fine(cA,fA),fine(cB,fB),mixK);
-float wI=w;day=iceOn(day,seaIce(g),wI);
-/* Şehir ışıkları yakında: kaynak 500 m/pikseldir (Black Marble). 20 km'nin altında ekranın bir pikseli 100 m'den küçükken her ışık pikseli kenarı yumuşak ama düz
-   krem bir leke oluyordu; 5 km'den bakınca bütün İstanbul tek renk bir yüzeydi, denize de taşıyordu. Işık, aynı yerin gündüz görüntüsünün (Sentinel-2, 10 m) yapısına
-   dağıtılır: yapılaşmış yer (gri yol, kiremit çatı: kırmızı yeşil/maviden baskın) yanar; orman, çayır ve su (yeşil ya da mavi baskın) karanlık kalır. Yeni yer uydurulmaz: yalnız var olan ışık o pikselin içinde yeniden dağılır. */
-vec3 nl=soft(tN,xN.xy+vUv*xN.zw);float fp=length(fwidth(vO))*6371.,kd=smoothstep(.25,.08,fp)*step(.5,max(fA,fB));
-if(kd>0.){float mx=max(day.r,max(day.g,day.b)),cw=(max(day.g,day.b)-day.r)/(mx+1e-4),y=dot(day,vec3(.3,.59,.11)),lu=smoothstep(.012,.05,y),gr=smoothstep(.62,.25,(mx-min(day.r,min(day.g,day.b)))/(mx+1e-4))*lu,rf=smoothstep(.12,-.02,cw)*lu;
-nl*=mix(1.,(.1*smoothstep(.2,.05,cw)+1.8*gr+.35*rf*(1.-gr)*(.3+.7*min(y/.12,1.)))*(1.-wRef),kd);}
-gl_FragColor=vec4(earthLit(day,nl,hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
+float wI=w;day=iceOn(snowOn(day,snowAt(g),w),seaIce(g),wI);
+gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
 
@@ -3725,7 +3729,7 @@ function tileMesh(n){if(n.mesh)return n.mesh;const w=n.E-n.W,h=n.N-n.S,a=Math.ma
   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;I.push(k,k+a+1,k+1,k+1,k+a+1,k+a+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
   const e=G.earthMat.uniforms,v=()=>({value:new THREE.Vector4(0,0,1,1)}),gx=tileGlobal(n);
-  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,dGain:e.dGain,iceA:e.iceA,iceB:e.iceB,iceCA:e.iceCA,iceCB:e.iceCB,iceF:e.iceF,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
+  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,dGain:e.dGain,iceA:e.iceA,iceB:e.iceB,snA:e.snA,snB:e.snB,iceCA:e.iceCA,iceCB:e.iceCB,iceF:e.iceF,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
   n.mesh=new THREE.Mesh(g,m);n.mesh.frustumCulled=false;n.mesh.matrixAutoUpdate=false;n.mesh.matrix.makeTranslation(n.c.x*RE*KM,n.c.y*RE*KM,n.c.z*RE*KM);n.mesh.matrixWorldNeedsUpdate=true; // köşeler karo merkezine göredir: metre ölçeğinde titreme olmasın
   TL.grp.add(n.mesh);return n.mesh}
 // Karo uv'sinin tek parça dokudaki ve üst karodaki yeri: [x, y, genişlik, yükseklik]
@@ -4011,17 +4015,11 @@ varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=proj
   SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),edgeMat(0xffe9b8,.4));
   G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{cloudLoad();kpLoad()},{timeout:5000});setInterval(kpLoad,3*36e5)}
 
-/* Güneş diski havanın içinden ya da kenarından bakınca kızarır: ışık havada uzun yol alır, mavisi saçılır (Rayleigh + pus). Yol, ışının en alçak noktasının
-   yüksekliğiyle (ölçek yüksekliği 8 km) ve Güneş'in açısıyla (hava kütlesi; ufukta ~38) büyür. Eskiden disk 5 km'de ufuk üstünde de bembeyazdı.
-   Etkin sönüm katsayıları ufuk Güneş'ini turuncu-kızıl (≈ 255,120,30), 10° yükseklikte soluk sarı yapar; uzaydan (hava yolu yok) beyaz kalır. */
-function sunTint(C,sv){const R=RE*KM,L=C.length(),e=C.dot(sv)/L,h=(L-R)/KM;let m;if(e>=0)m=Math.exp(-h/8)/(e+.025);else{const t=(L*Math.sqrt(1-e*e)-R)/KM;m=t<0?0:38*Math.exp(-t/8)}
-  const r=Math.exp(-.02*m),g=Math.exp(-.04*m),b=Math.exp(-.075*m),k=(.6+.4*r)/r;SPC.sun.material.color.setRGB(r*k,g*k,b*k)}
-
 function spaceRestore(){SPC.milky.material.uniforms.t.value=milkyTex();const c=SPC.cloud.material.uniforms.cT;if(c.value){c.value.dispose();c.value=null;cloudLoad()}} // bkz. globe.js → glRestored
 let _spi,_spc;
 function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   _spi=_spi||new THREE.Quaternion();_spc=_spc||new THREE.Vector3();const C=G.camera.position,alt=C.length()-RE*KM,e=moonEci(CLK.t),d=CLK.t/864e5+2440587.5-2451545,M=(134.963+13.064993*d)*D2R,D=(297.85+12.190749*d)*D2R,km=385001-20905*Math.cos(M)-3699*Math.cos(2*D-M)-2956*Math.cos(2*D);
-  SPC.sun.position.copy(sv).multiplyScalar(1500);sunTint(C,sv);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
+  SPC.sun.position.copy(sv).multiplyScalar(1500);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
   {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
   /* Yıldızlar, Samanyolu ve Güneş sonsuz uzaktadır: kamerayla birlikte taşınır (yoksa uzaklaşınca yerleri 5°'ye dek kayıyordu).
      Pozlama: güneşli Dünya ya da Güneş görüntüdeyken gerçek bir fotoğrafta sönük yıldızlar çıkmaz; yıldızlar ve Samanyolu kısılır. */
@@ -5131,9 +5129,9 @@ const FLEET={
     {const p=grp(g,0,1.62,0,-HP,0,0);part(p,cbox(.95,.8,.1,.1),'foilK',0,0,.02);part(p,box(.7,.5,.05),'blk',0,0,.08);part(p,box(.55,.35,.03),'lens',0,0,.1);mark(p,0,0,.14,'Görüntüleyici penceresi','Imager window','Her dönüşte Dünya’nın bir satırını tarar; 12–15 dakikada tam görüntü çıkar.','Scans one line of Earth per spin, building a full image in 12–15 minutes.')}
     {const f=grp(g,0,0,1.05);part(f,disc(1.58,64),'foilS',0,0,.01);part(f,cyl(.85,.85,.5,56),'white',0,0,.25,HP,0,0);around(32,(c,s,a)=>part(f,box(.1,.02,.42),'gold',c*.86,s*.86,.26,0,0,a+HP));part(f,cyl(.4,.4,.45,40),'white',0,0,.72,HP,0,0);around(16,(c,s,a)=>part(f,box(.09,.02,.36),'copper',c*.41,s*.41,.72,0,0,a+HP));helix(f,0,0,1.5,.12);mark(f,0,.85,.4,'Elektronik olarak sabitlenen anten','Electronically despun antenna','Demet, gövdenin dönüşüne karşı elektronik olarak döndürülür ve hep Dünya’ya bakar.','The beam is rotated electronically against the spin so it always faces Earth.')}
     {const f=grp(g,0,0,-1.05,0,PI,0);part(f,disc(1.58,64),'foilG',0,0,.01);ring(f,3,.28,36);part(f,bell(.06,.4,.6,48),'nozzle',0,0,.05,-HP,0,0);around(4,(c,s)=>{part(f,ball(.3,32),'tank',c*.95,s*.95,.1);nozzlePod(f,c*1.4,s*1.4,.1,.05,-HP,0,0)},PI/4);mark(f,.67,.67,.39,'Yakıt küreleri','Propellant spheres','Dönüş, yakıtı dışa iter; pompa gerekmez.','Spin pushes the propellant outwards, so no pump is needed.')}const q=inner(g);part(q,cyl(.35,.4,1.5,40,true),'white',0,0,0,HP,0,0);part(q,disc(.33,40),'mirror',0,0,.2,-HP*.5,0,0);boards(grp(q,.9,0,0),1.5);battery(grp(q,-.9,0,0),1.5)}],
-  goes:['sabit yörünge hava uydusu (GOES / Himawari)','geostationary weather satellite (GOES / Himawari)',2.4,2900,(g,b,sd,nm,o,x)=>{const gs=!x,lm=!x,W=2.3,H=3.2,D=2.4;bodyBox(g,W,H,D,['rad','rad','foilG','foilK','foilK','foilK']);for(const d of ['px','nx'])sideRad(face(g,d,W,H,D),2);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),2,3,'foilK',.05,d==='pz'?5:25);
-    {const f=face(g,'ny',W,H,D);part(f,cbox(2.2,2.3,.1,.03),'cfrp',0,0,.05);tagBrk(part(f,box(1.1,1.2,1.2),'foilS',-.45,.4,.7),{t:'box',w:1.1,h:1.2,d:1.2,mk:'foilS'});part(f,box(.7,.7,.06),'blk',-.45,.4,1.32);part(f,box(.5,.5,.03),'lens',-.45,.4,1.35);part(f,box(1.12,.04,.8),'foilS',-.45,1.02,1.5,.35,0,0);mark(f,-.45,.4,1.4,'Gelişmiş görüntüleyici','Advanced imager','16 bantta on dakikada bir tüm yarımküreyi, gerekirse 30 saniyede bir fırtınayı çeker.','Images the full hemisphere in 16 bands every ten minutes, or a storm every 30 seconds.');if(lm){tagBrk(part(f,box(.7,.7,.7),'foilK',.6,.6,.45),{t:'box',w:.7,h:.7,d:.7,mk:'foilK'});part(f,cyl(.22,.25,.3,36,true),'blk',.6,.6,.9,HP,0,0);part(f,ball(.2,28,.9),'lens',.6,.6,.75,HP,0,0);mark(f,.6,.6,1,'Yıldırım haritalayıcısı','Lightning mapper','Saniyede 500 kare ile şimşekleri sayar; hortum uyarısını erkene çeker.','Counts lightning at 500 frames a second, giving earlier tornado warnings.')}dishTo(f,.5,-.6,.25,.4,{n:12,s:52});horn(f,-.6,-.7,.4);horn(f,-.2,-.8,.3)}
-    {const f=face(g,'py',W,H,D);quilts(f,2,2,'foilG',.05,6);ring(f,2.4,.3,36);part(f,bell(.06,.34,.6,48),'nozzle',0,0,.1,-HP,0,0);for(const s of [-1,1])starTracker(g,1.6,s*.6,1.75,-.6,-.3,s*.4)}if(gs){truss(g,[0,1.2,-1.2],[0,2.6,-8],.14,'cfrp',22);part(g,cbox(.3,.3,.4,.04),'white',0,2.63,-8.1);mark(g,0,2.7,-8.1,'Manyetometre kolu (8 m)','Magnetometer boom (8 m)','Güneş fırtınasının Dünya’ya ulaştığı anı yakalar.','Catches the moment a solar storm reaches Earth.')}{const W=longWing(g,1,1.15,.4,0,5,1.35,3.4,2.1);if(gs){const p=grp(W,1.9,.35,0);tagBrk(part(p,box(.6,.4,.8),'foilG'),{t:'box',w:.6,h:.4,d:.8,mk:'foilG'});for(const z of [-.2,.1])part(p,cyl(.08,.09,.25,24,true),'blk',0,.3,z);mark(p,0,.45,0,'Güneş teleskopları','Solar telescopes','Kanatla birlikte Güneş’i izler; patlamaları morötesi ve X ışınında görür.','Ride the wing to track the Sun and see flares in UV and X-rays.')}}innards(g,W,H,D,2.3)}],
+  goes:['sabit yörünge hava uydusu (GOES / Himawari)','geostationary weather satellite (GOES / Himawari)',2.4,2900,(g,b)=>{const W=2.3,H=3.2,D=2.4;bodyBox(g,W,H,D,['rad','rad','foilG','foilK','foilK','foilK']);for(const d of ['px','nx'])sideRad(face(g,d,W,H,D),2);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),2,3,'foilK',.05,d==='pz'?5:25);
+    {const f=face(g,'ny',W,H,D);part(f,cbox(2.2,2.3,.1,.03),'cfrp',0,0,.05);tagBrk(part(f,box(1.1,1.2,1.2),'foilS',-.45,.4,.7),{t:'box',w:1.1,h:1.2,d:1.2,mk:'foilS'});part(f,box(.7,.7,.06),'blk',-.45,.4,1.32);part(f,box(.5,.5,.03),'lens',-.45,.4,1.35);part(f,box(1.12,.04,.8),'foilS',-.45,1.02,1.5,.35,0,0);mark(f,-.45,.4,1.4,'Gelişmiş görüntüleyici','Advanced imager','16 bantta on dakikada bir tüm yarımküreyi, gerekirse 30 saniyede bir fırtınayı çeker.','Images the full hemisphere in 16 bands every ten minutes, or a storm every 30 seconds.');tagBrk(part(f,box(.7,.7,.7),'foilK',.6,.6,.45),{t:'box',w:.7,h:.7,d:.7,mk:'foilK'});part(f,cyl(.22,.25,.3,36,true),'blk',.6,.6,.9,HP,0,0);part(f,ball(.2,28,.9),'lens',.6,.6,.75,HP,0,0);mark(f,.6,.6,1,'Yıldırım haritalayıcısı','Lightning mapper','Saniyede 500 kare ile şimşekleri sayar; hortum uyarısını erkene çeker.','Counts lightning at 500 frames a second, giving earlier tornado warnings.');dishTo(f,.5,-.6,.25,.4,{n:12,s:52});horn(f,-.6,-.7,.4);horn(f,-.2,-.8,.3)}
+    {const f=face(g,'py',W,H,D);quilts(f,2,2,'foilG',.05,6);ring(f,2.4,.3,36);part(f,bell(.06,.34,.6,48),'nozzle',0,0,.1,-HP,0,0);for(const s of [-1,1])starTracker(g,1.6,s*.6,1.75,-.6,-.3,s*.4)}truss(g,[0,1.2,-1.2],[0,2.6,-8],.14,'cfrp',22);part(g,cbox(.3,.3,.4,.04),'white',0,2.63,-8.1);mark(g,0,2.7,-8.1,'Manyetometre kolu (8 m)','Magnetometer boom (8 m)','Güneş fırtınasının Dünya’ya ulaştığı anı yakalar.','Catches the moment a solar storm reaches Earth.');{const W=longWing(g,1,1.15,.4,0,5,1.35,3.4,2.1),p=grp(W,1.9,.35,0);tagBrk(part(p,box(.6,.4,.8),'foilG'),{t:'box',w:.6,h:.4,d:.8,mk:'foilG'});for(const z of [-.2,.1])part(p,cyl(.08,.09,.25,24,true),'blk',0,.3,z);mark(p,0,.45,0,'Güneş teleskopları','Solar telescopes','Kanatla birlikte Güneş’i izler; patlamaları morötesi ve X ışınında görür.','Ride the wing to track the Sun and see flares in UV and X-rays.')}innards(g,W,H,D,2.3)}],
   tdrs:['röle uydusu (TDRS / Tianlian)','relay satellite (TDRS / Tianlian)',2.2,2500,(g,b)=>{const W=2.2,H=1.8,D=2.2;bodyBox(g,W,H,D,['rad','rad','foilG','foilK','foilG','foilG']);for(const d of ['px','nx'])sideRad(face(g,d,W,H,D),1.8);topDeck(face(g,'py',W,H,D),1.9,'foilG',3);for(const k of [1,-1]){const f=face(g,k>0?'pz':'nz',W,H,D);quilts(f,2,2,'foilG',.05,k*4+9);truss(g,[0,-.4,k*1.1],[0,-.9,k*3.6],.14,'cfrp',8);const d=grp(g,0,-.95,k*4.3,PI+k*.12,0,0);umbrella(d,2.35,.6,20,1.9);if(k>0){mark(d,1.4,.25,0,'Örgü çanak (4,9 m)','Mesh reflector (4.9 m)','Molibden tel üstüne altın kaplama; ISS ve Hubble’ın verisini aktarır.','Gold-plated molybdenum mesh; relays data from the ISS and Hubble.');mark(d,0,1.9,0,'S/Ku/Ka bant besleme','S/Ku/Ka-band feed','Alçaktaki uyduyu izlemek için çanağı sürekli çevirir.','The dish turns constantly to follow a satellite far below.')}}
     {const f=face(g,'ny',W,H,D);part(f,cyl(1,1,.1,6),'white',0,0,.05,HP,0,0);for(let i=0;i<5;i++)for(let j=0;j<6;j++)helix(f,(i-2)*.36,(j-2.5)*.32,.3,.07);mark(f,0,0,.35,'Çoklu erişim dizisi','Multiple-access array','Otuz sarmal, aynı anda birçok uyduyu dinler.','Thirty helices listen to many satellites at once.');dishTo(f,.85,.95,.35,.5,{n:12,s:52})}for(const s of [-1,1]){longWing(g,s,1.1,.2,0,3,2.4,2.6,2);starTracker(g,1.6,s*.4,1,-.5,-.4,s*.4)}stMark(g,.4,1.45,-.5);innards(g,W,H,D,2.1)}],
   xray:['X ışını gözlemevi (XMM-Newton)','X-ray observatory (XMM-Newton)',2.2,3800,(g,b)=>{const r=1.05;bodyCyl(g,r,6.6,'foilK',0,0,0,HP,0,0,64);for(let k=0;k<6;k++)around(12,(c,s,a,i)=>{const p=grp(g,c*r,s*r,(k-2.5)*1.08,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);quilt(q,0,0,.52,1.02,(i+k)%5?'foilK':'foilS',.04,k*12+i)});for(let k=0;k<7;k++)part(g,tor(r*1.03,.025,64,6),'alu',0,0,(k-3)*1.08);bodyCyl(g,1.6,1.4,'foilG',0,0,3.7,HP,0,0,64);around(10,(c,s,a,i)=>{const p=grp(g,c*1.6,s*1.6,3.7,0,0,a-HP),q=grp(p,0,0,0,-HP,0,0);if(i%2)quilt(q,0,0,.9,1.25,'foilG',.05,i);else eqBox(q,0,0,.6,.5,.15,'white',{lab:i})});
@@ -5150,7 +5148,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','gwx','spin','fy2','swot','aqua','sen6','hy2','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','st2','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','gnro','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','eomc','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','fy2','swot','aqua','sen6','hy2','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','st2','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','eomc','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -5303,7 +5301,7 @@ const FLEET3={
     for(const s of [-1,1]){const Q=longWing(g,s,W/2,.4,0,5,2.9,2.4,2.1);for(const t of [-1,1])solarPanel(Q,1.4,s*(W/2+.74+2.9*2.5+.13),0,t*2.45,2.9,2.4,.04)}/* açıklık ~34 m: KeepTrack "TURKSAT 5A" (47306): gövde 4,5 m, açıklık 34 m */innards(g,W,H,D,2.1,{prop:'elec'})}],
   via3:['dev geniş bant uydusu (ViaSat-3 / Jupiter 3)','giant broadband satellite (ViaSat-3 / Jupiter 3)',3,6400,(g,b)=>{const W=2.6,H=5,D=2.8;geoBus(g,W,H,D,'foilK',b,{ny:'foilG'});{const f=face(g,'ny',W,H,D);part(f,cbox(1.9,1.9,.25,.04),'alu',0,0,.12);for(let i=0;i<9;i++)for(let j=0;j<9;j++)part(f,cyl(.085,.05,.16,12,true),'gold',(i-4)*.2,(j-4)*.2,.32,HP,0,0);mark(f,.4,.4,.42,'Besleme dizisi','Feed array','Binlerce demeti isteğe göre biçimlendirir; kapasiteyi gemi ve uçak trafiğine doğru kaydırır.','Shapes thousands of beams on demand and shifts capacity towards ship and aircraft traffic.')}
     for(const s of [-1,1]){truss(g,[0,-1.6,s*D/2],[0,-1.9,s*5.4],.22,'cfrp',8);const d=grp(g,0,-2.3,s*8,PI+s*.2,0,0);umbrella(d,3.4,.8,26,.45);if(s>0)mark(d,2,.3,0,'Örgü çanak','Mesh reflector','Roketin burnunda şemsiye gibi katlanır; uzayda James Webb’in aynasından geniş açılır.','Folds like an umbrella inside the rocket and opens wider than the James Webb mirror.')}for(const s of [-1,1]){const Q=longWing(g,s,W/2,.5,0,8,2.3,3.6,2.4);mark(Q,s*14,.05,-1,'44 metrelik kanat açıklığı','44-metre wingspan','Boeing 767’ye yakın. 25 kilovattan fazla üretir; yaklaşık yirmi evin ihtiyacı.','Close to a Boeing 767. Generates over 25 kilowatts, roughly what twenty homes need.');for(const t of [-1,1]){const p=grp(g,s*1.32,-1.2+t*1,t*.9);nozzlePod(p,0,0,0,.05,0,0,s*HP)}}innards(g,W,H,D,2.5)}],
-  aehf:['korumalı askerî haberleşme (AEHF / WGS)','protected military comms (AEHF / WGS)',2.6,6100,(g,b)=>{const W=2.4,H=3.4,D=2.6;geoBus(g,W,H,D,'foilK',b,{ny:'dark'});for(const s of [-1,1]){const p=grp(g,s*(W/2+.35),.9,-1.9);radiator(Object.assign(grp(p,0,0,0,0,s*HP,0),{w:1,h:1}),0,0,1.1,2.2,3,6,.03);rod(g,[s*W/2,.9,-1.2],[s*(W/2+.35),.9,-1.5],.04,'ti')}{const f=face(g,'ny',W,H,D);part(f,box(2.3,2.5,.06),'cfrp',0,0,.03);for(const [x,y] of [[-.62,.72],[.62,.72]]){part(f,cyl(.5,.54,.2,6),'alu',x,y,.15,HP,0,0);part(f,cyl(.47,.47,.03,6),'arr',x,y,.265,HP,0,0)}mark(f,.62,.72,.3,'Faz dizili antenler','Phased-array antennas','Demeti mikrosaniyede sıçratır; karıştırıcıdan kaçar.','Hop the beam within microseconds to escape jamming.');for(let i=0;i<6;i++){const x=(i%3-1)*.75,y=-.25-(i/3|0)*.7,p=grp(f,x,y,.05);part(p,cyl(.07,.09,.18,24),'ti',0,0,.09,HP,0,0);for(const s of [-1,1])part(p,cbox(.04,.1,.22,.01),'alu',s*.1,0,.24);const d=grp(p,0,0,.36,HP+(i%2?.25:-.2),0,(i%3-1)*.2);dish(d,.3,.08,{n:10,s:44})}mark(f,.75,-.95,.6,'Altı yönlendirilebilir çanak','Six gimballed dishes','Her biri ayrı bir birliği izler: gemi, uçak ya da sahadaki araç.','Each follows a different unit: a ship, an aircraft or a vehicle in the field.');horn(f,0,.75,.35)}for(const s of [-1,1]){const p=grp(g,0,.2,s*D/2,0,s>0?0:PI,0);part(p,cyl(.06,.08,.3,16),'ti',0,0,.15,HP,0,0);const d=grp(p,0,0,.3,HP,0,0);part(d,paraboloid(.25,.06,24),'dish');part(d,cyl(.02,.02,.12,8),'ti',0,.08,0);if(s>0)mark(d,.2,.1,.2,'Uydular arası bağ antenleri (AEHF)','Crosslink antennas (AEHF)','AEHF uyduları iletileri yer istasyonuna uğramadan birbirine aktarır; bağ lazerle değil EHF radyo bandında kurulur. WGS ve Skynet uydularında yoktur.','AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.')}for(const s of [-1,1])longWing(g,s,W/2+.8,-.2,0,5,2.1,2.5,2.2);innards(g,W,H,D,2.3)}],
+  aehf:['korumalı askerî haberleşme (AEHF / WGS)','protected military comms (AEHF / WGS)',2.6,6100,(g,b)=>{const W=2.4,H=3.4,D=2.6;geoBus(g,W,H,D,'foilK',b,{ny:'dark'});for(const s of [-1,1]){const p=grp(g,s*(W/2+.35),.9,-1.9);radiator(Object.assign(grp(p,0,0,0,0,s*HP,0),{w:1,h:1}),0,0,1.1,2.2,3,6,.03);rod(g,[s*W/2,.9,-1.2],[s*(W/2+.35),.9,-1.5],.04,'ti')}{const f=face(g,'ny',W,H,D);part(f,box(2.3,2.5,.06),'cfrp',0,0,.03);for(const [x,y] of [[-.62,.72],[.62,.72]]){part(f,cyl(.5,.54,.2,6),'alu',x,y,.15,HP,0,0);part(f,cyl(.47,.47,.03,6),'arr',x,y,.265,HP,0,0)}mark(f,.62,.72,.3,'Faz dizili antenler','Phased-array antennas','Demeti mikrosaniyede sıçratır; karıştırıcıdan kaçar.','Hop the beam within microseconds to escape jamming.');for(let i=0;i<6;i++){const x=(i%3-1)*.75,y=-.25-(i/3|0)*.7,p=grp(f,x,y,.05);part(p,cyl(.07,.09,.18,24),'ti',0,0,.09,HP,0,0);for(const s of [-1,1])part(p,cbox(.04,.1,.22,.01),'alu',s*.1,0,.24);const d=grp(p,0,0,.36,HP+(i%2?.25:-.2),0,(i%3-1)*.2);dish(d,.3,.08,{n:10,s:44})}mark(f,.75,-.95,.6,'Altı yönlendirilebilir çanak','Six gimballed dishes','Her biri ayrı bir birliği izler: gemi, uçak ya da sahadaki araç.','Each follows a different unit: a ship, an aircraft or a vehicle in the field.');horn(f,0,.75,.35)}for(const s of [-1,1]){const p=grp(g,0,.2,s*D/2);laser(p,1.8,0,0,s*.25,s>0?0:PI)}for(const s of [-1,1])longWing(g,s,W/2+.8,-.2,0,5,2.1,2.5,2.2);innards(g,W,H,D,2.3)}],
 
   /* ---- yer gözlem ---- */
   skys:['SkySat / Pelican','SkySat / Pelican',.6,110,(g,b)=>{const W=.6,H=.95,D=.6;bodyBox(g,W,H,D,['cell','cell','foilK','dark','foilS','foilS']);for(const d of ['px','nx']){const f=face(g,d,W,H,D);cellPlate(f,0,.05,.54,.8,.01)}quilts(face(g,'pz',W,H,D),2,3,'foilS',.014,4);{const f=face(g,'nz',W,H,D);quilts(f,2,3,'foilS',.014,5);eqBox(f,0,.15,.3,.2,.07);umbil(f,0,-.2,.08)}{const f=face(g,'py',W,H,D);quilts(f,2,2,'foilK',.014,3);ring(f,.6,.3,24);around(4,(c,s)=>nozzlePod(f,c*.1,s*.1,.05,.02,-HP,0,0),PI/4);gnss(f,.22,.22,.07);mark(f,.07,.07,.08,'Yeşil yakıtlı iticiler','Green-propellant thrusters','Yörüngeyi alçaltıp görüntüyü keskinleştirmek için kullanıldı.','Were used to lower the orbit and sharpen the images.')}
@@ -6610,27 +6608,6 @@ fleetAdd({eomc:['Yer gözlem mikro uydusu (GRUS, IRIDE)','Earth-observation micr
   hy2:['HY-2 okyanus dinamiği uydusu (Haiyang-2)','HY-2 ocean-dynamics satellite (Haiyang-2)',1.8,1500,g=>hy2(g)]});kitFor('opt','eomc');kitFor('sar','hy2');
 FLEET_N.unshift([/^(GRUS|IRIDE)\b/,'eomc'],[/^HAIYANG-2[A-Z]$/,'hy2']);
 Object.assign(KIND_M,{eomc:KIND_M.ghgs,hy2:KIND_M.csk}); // hesap eski tiplerin kütlesiyle kalır
-/* ---- Onuncu tur: yanlış modele düşen gruplar ----
-   GNOMES (PlanetiQ), TIANMU-1 ve YUNYAO-1 GNSS radyo örtülme (RO) uydularıdır; HawkEye 360'ın "üç uydu aynı sinyali dinler" etiketli modeliyle çiziliyordu.
-   Kaynak: Gunter's Space Page "GNOMES 1-20" (Blue Canyon X-SAT/ESPA mikro uydu, 41 kg), eoPortal "GNOMES" (~30 kg, üç eksenli, yere bakan S/X antenleri),
-   Gunter's "Tianmu-1 01-22" (GNSS RO, açılır güneş panelleri), eoPortal "Yunyao" (Chang Guang yapımı nano uydular, GNSS RO).
-   Boy ve kanat temsilidir (KeepTrack GNOMES-5: ~0,3 m gövde). RO antenleri yörünge yönünde öne ve arkaya, ufka bakar; konum için tepede bir GNSS anteni vardır.
-   PARUS-6U1 (PARUS-T3) Taipei Tech'in 6U küp uydusudur
-   (nanosats.eu, SatNOGS); Rus Parus uydularının 8 m'lik silindir modeline düşüyordu. Himawari, Elektro-L, GEO-KOMPSAT ve MTG GOES modeliyle
-   GOES-R'ye özgü 8 m manyetometre kolu, Güneş teleskopları (SUVI/EXIS) ve yıldırım haritalayıcısıyla (GLM) çiziliyordu (NOAA GOES-R "Spacecraft" sayfası);
-   bu parçalar onlarda çizilmez. Gövde ve görüntüleyici temsilidir. Hesaptaki kütleler eski tiplerde kalır. */
-function gnro(g){const W=.3,H=.3,D=.45;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilK','foilK'],0,0,0,.012);
-  for(const z of [1,-1]){const f=grp(g,0,-.02,z*D/2,-.25,z>0?0:PI,0);part(f,cbox(.26,.2,.02,.004),'white',0,0,.01);for(let i=0;i<4;i++)for(let j=0;j<2;j++)part(f,box(.045,.045,.006),'gold',(i-1.5)*.06,(j-.5)*.08,.023);
-    if(z>0)mark(f,.1,.1,.03,'Örtülme antenleri (önde ve arkada)','Occultation antennas (fore and aft)','Ufka bakar: GNSS sinyali atmosferden geçerken bükülür; bükülmeden sıcaklık, basınç ve nem profili çıkar.','Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.')}
-  {const f=face(g,'py',W,H,D);gnss(f,0,.08,.12);mark(f,0,.08,.03,'GNSS alıcı anteni','GNSS receiver antenna','Uydunun kendi konumunu ve saatini metre ve nanosaniye düzeyinde bulur.','Gives the satellite its own position to metres and time to nanoseconds.');part(f,box(.12,.1,.01),'cell',0,-.12,.005)}
-  {const f=face(g,'ny',W,H,D);patchAnt(f,-.07,.1,.07);patchAnt(f,.07,.1,.07);mark(f,.07,.1,.02,'S/X bant yama anten','S/X-band patch antenna','Görev verisini yere indirir.','Sends payload data to the ground.')}
-  for(const s of [-1,1]){const Q=grp(g,s*W/2,.12,0);Q.userData.wing=Q.userData.sun=true;solarPanel(Q,.3,s*.17,0,0,.3,.42,.008,'cfrp');if(s>0)panMark(Q,.17,.008,.1)}
-  kits(g,.24,[['rec',0,0,.1],['bat',-.06,0,-.08],['avi',.06,0,-.1]])}
-fleetAdd({gnro:['GNSS radyo örtülme mikro uydusu (GNOMES, Tianmu-1, Yunyao-1)','GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)',.3,30,g=>gnro(g)],
-  gwx:['sabit yörünge hava uydusu (Himawari, Elektro-L, GEO-KOMPSAT, MTG)','geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)',2.4,2900,(g,b,sd,nm,o)=>FLEET.goes[4](g,b,sd,nm,o,true)],
-  c6u:['6U küp uydu (PARUS-6U)','6U CubeSat (PARUS-6U)',.37,800,(g,b,sd,nm,o)=>MODEL_BUILD.cube(g,CUBE_B,sd,nm,{...o,cu:cubeU(12)})]});
-FLEET_N.unshift([/^(GNOMES|TIANMU-1|YUNYAO-1)\b/,'gnro'],[/^PARUS-6U/,'c6u'],[/^(HIMAWARI|ELEKTRO-L|GEO-KOMPSAT|METEOSAT-12|MTG-)/,'gwx']);kitFor('wx','gwx');
-Object.assign(KIND_M,{gnro:KIND_M.hawk,c6u:KIND_M.cylsat,gwx:KIND_M.goes}); // hesap eski tiplerin kütlesiyle kalır
 </script>
 <script>
 'use strict';
@@ -13564,13 +13541,6 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Geostationärer Satellitenbus Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Dritte Stufe der Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Antriebsmodul von OV1 (Altair-2)",
-"Crosslink antennas (AEHF)":"Querverbindungsantennen (AEHF)",
-"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"AEHF-Satelliten reichen Nachrichten ohne Bodenstation untereinander weiter, über EHF-Funk statt Laser. WGS- und Skynet-Satelliten haben keine.",
-"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"GNSS-Radiookkultations-Mikrosatellit (GNOMES, Tianmu-1, Yunyao-1)",
-"Occultation antennas (fore and aft)":"Okkultationsantennen (vorn und hinten)",
-"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Blicken zum Horizont: GNSS-Signale werden beim Durchgang durch die Atmosphäre gebeugt, und aus der Beugung ergeben sich Profile von Temperatur, Druck und Feuchte.",
-"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Geostationärer Wettersatellit (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
-"6U CubeSat (PARUS-6U)":"6U-CubeSat (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Erdbeobachtungs-Mikrosatellit (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"HY-2-Ozeandynamiksatellit (Haiyang-2)",
 "Radar altimeter":"Radaraltimeter",
@@ -17848,13 +17818,6 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plataforma geoestacionaria Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Tercera etapa del Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Módulo de propulsión de OV1 (Altair-2)",
-"Crosslink antennas (AEHF)":"Antenas de enlace entre satélites (AEHF)",
-"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"Los satélites AEHF se pasan los mensajes sin estación terrestre, por radio EHF y no por láser. Los satélites WGS y Skynet no las tienen.",
-"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"Microsatélite de radioocultación GNSS (GNOMES, Tianmu-1, Yunyao-1)",
-"Occultation antennas (fore and aft)":"Antenas de ocultación (delante y detrás)",
-"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Miran al horizonte: las señales GNSS se curvan al atravesar la atmósfera, y esa curvatura da perfiles de temperatura, presión y humedad.",
-"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Satélite meteorológico geoestacionario (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
-"6U CubeSat (PARUS-6U)":"CubeSat 6U (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Microsatélite de observación de la Tierra (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"Satélite de dinámica oceánica HY-2 (Haiyang-2)",
 "Radar altimeter":"Altímetro radar",
@@ -22149,13 +22112,6 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Eurostar E3000 -geostationaarinen satelliittirunko",
 "Nuri (KSLV-II) third stage":"Nurin (KSLV-II) kolmas vaihe",
 "OV1 propulsion module (Altair-2)":"OV1:n työntömoduuli (Altair-2)",
-"Crosslink antennas (AEHF)":"Satelliittien väliset linkkiantennit (AEHF)",
-"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"AEHF-satelliitit välittävät viestejä toisilleen ilman maa-asemaa EHF-radiolla, eivät laserilla. WGS- ja Skynet-satelliiteissa niitä ei ole.",
-"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"GNSS-radiookkultaatiomikrosatelliitti (GNOMES, Tianmu-1, Yunyao-1)",
-"Occultation antennas (fore and aft)":"Okkultaatioantennit (edessä ja takana)",
-"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Katsovat horisonttiin: GNSS-signaalit taipuvat kulkiessaan ilmakehän läpi, ja taipumasta saadaan lämpötilan, paineen ja kosteuden profiilit.",
-"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Geostationaarinen sääsatelliitti (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
-"6U CubeSat (PARUS-6U)":"6U-CubeSat (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Maankuvaus-mikrosatelliitti (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"HY-2-merendynamiikkasatelliitti (Haiyang-2)",
 "Radar altimeter":"Tutkakorkeusmittari",
@@ -26382,13 +26338,6 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plateforme géostationnaire Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Troisième étage de Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Module de propulsion OV1 (Altair-2)",
-"Crosslink antennas (AEHF)":"Antennes de liaison intersatellite (AEHF)",
-"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"Les satellites AEHF se transmettent les messages sans station au sol, par radio EHF et non par laser. Les satellites WGS et Skynet n’en ont pas.",
-"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"Microsatellite de radio-occultation GNSS (GNOMES, Tianmu-1, Yunyao-1)",
-"Occultation antennas (fore and aft)":"Antennes d’occultation (avant et arrière)",
-"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Regardent l’horizon : les signaux GNSS se courbent en traversant l’atmosphère, et cette courbure donne des profils de température, de pression et d’humidité.",
-"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Satellite météorologique géostationnaire (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
-"6U CubeSat (PARUS-6U)":"CubeSat 6U (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Microsatellite d’observation de la Terre (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"Satellite de dynamique océanique HY-2 (Haiyang-2)",
 "Radar altimeter":"Altimètre radar",
@@ -30658,13 +30607,6 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plataforma geoestacionária Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Terceiro estágio do Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Módulo de propulsão do OV1 (Altair-2)",
-"Crosslink antennas (AEHF)":"Antenas de enlace entre satélites (AEHF)",
-"AEHF satellites pass messages to each other without a ground station, over EHF radio rather than laser. WGS and Skynet satellites do not have them.":"Os satélites AEHF repassam as mensagens entre si sem estação terrestre, por rádio EHF e não por laser. Os satélites WGS e Skynet não as têm.",
-"GNSS radio-occultation microsatellite (GNOMES, Tianmu-1, Yunyao-1)":"Microssatélite de radio-ocultação GNSS (GNOMES, Tianmu-1, Yunyao-1)",
-"Occultation antennas (fore and aft)":"Antenas de ocultação (à frente e atrás)",
-"Look at the horizon: GNSS signals bend as they pass through the atmosphere, and the bending gives temperature, pressure and humidity profiles.":"Olham para o horizonte: os sinais GNSS se curvam ao atravessar a atmosfera, e essa curvatura dá perfis de temperatura, pressão e umidade.",
-"geostationary weather satellite (Himawari, Elektro-L, GEO-KOMPSAT, MTG)":"Satélite meteorológico geoestacionário (Himawari, Elektro-L, GEO-KOMPSAT, MTG)",
-"6U CubeSat (PARUS-6U)":"CubeSat 6U (PARUS-6U)",
 "Earth-observation microsatellite (GRUS, IRIDE)":"Microssatélite de observação da Terra (GRUS, IRIDE)",
 "HY-2 ocean-dynamics satellite (Haiyang-2)":"Satélite de dinâmica oceânica HY-2 (Haiyang-2)",
 "Radar altimeter":"Altímetro de radar",

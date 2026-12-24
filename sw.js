@@ -4,7 +4,7 @@
    Uydu verisi (CelesTrak, GitHub kopyası) burada saklanmaz; sayfa onu kendi veritabanında (IndexedDB) tutar. */
 const SITE = 'leo-site-2', CDN = 'leo-cdn-1', SCOPE = new URL('./', self.location).href;
 const CDN_HOST = /^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/;
-const EXTRA = ['manifest.webmanifest', 'js/data/history.js', 'data/manifest.json', 'data/yakin.csv', 'data/desert-gain.png', 'data/sea-ice-0.png', 'data/sea-ice-1.png', 'data/sea-ice-2.png', 'data/sea-ice-3.png', 'docs/img/app-192.png', 'fonts/ibm-plex-sans-400-latin.woff2', 'fonts/ibm-plex-sans-400-latin-ext.woff2', 'fonts/ibm-plex-mono-400-latin.woff2', 'fonts/saira-semi-condensed-600-latin.woff2', 'fonts/saira-semi-condensed-600-latin-ext.woff2', 'fonts/saira-semi-condensed-700-latin.woff2', 'fonts/saira-semi-condensed-700-latin-ext.woff2'];
+const EXTRA = ['manifest.webmanifest', 'js/data/history.js', 'data/manifest.json', 'data/yakin.csv', 'data/desert-gain.png', 'data/sea-ice-0.png', 'data/sea-ice-1.png', 'data/sea-ice-2.png', 'data/sea-ice-3.png', 'data/snow-0.png', 'data/snow-1.png', 'data/snow-2.png', 'data/snow-3.png', 'docs/img/app-192.png', 'fonts/ibm-plex-sans-400-latin.woff2', 'fonts/ibm-plex-sans-400-latin-ext.woff2', 'fonts/ibm-plex-mono-400-latin.woff2', 'fonts/saira-semi-condensed-600-latin.woff2', 'fonts/saira-semi-condensed-600-latin-ext.woff2', 'fonts/saira-semi-condensed-700-latin.woff2', 'fonts/saira-semi-condensed-700-latin-ext.woff2'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(SITE), r = await fetch('./', { cache: 'reload' }); if (!r.ok) throw new Error('index');

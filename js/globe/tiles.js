@@ -53,7 +53,15 @@ return col;}`;
    Saat tarihine göre iki komşu ay karıştırılır (ay ortaları arasında doğrusal): buz kenarı sıçramaz. Blue Marble'da deniz buzu yoktu, kutup denizleri yıl boyu açık görünüyordu.
    Buz beyaz-gri, buzul karından sönüktür; yer yer çatlak ve parçalı (iki ölçekte gürültü, yalnız ekranda seçilebildiğinde). Yalnız denizde (su maskesi); buzun üstünde güneş parıltısı yok.
    Tek parça doku ve karolar aynı işlevi ve aynı dünya koordinatını kullanır: yakına inince ek yeri olmaz. Gece yüzünde kar gibi sönük kalır (earthLit). */
-const SEA_ICE=`uniform sampler2D iceA,iceB;uniform vec3 iceCA,iceCB;uniform float iceF;varying vec3 vO;
+/* Mevsimlik kar: Blue Marble ve Sentinel-2 yaz görüntüleridir, Ocak'ta da Alpler, Kanada ve Sibirya karsız görünüyordu. NASA MODIS'in karla örtülü alan yüzdesinin
+   2019–2023 aylık ortalaması (data/snow-*.png, 0,25°, tools/snow.mjs) deniz buzuyla aynı ay karışımıyla okunur. Görüntüde yükseklik yok; kar önce çıplak yere düşer: parlak ve yeşil olmayan pikseller (kaya, dağ çayırı, hasattan sonra tarla)
+   az karda bile beyazlar, yeşil vadi ve koyu orman ancak tam örtüde kısmen grileşir (kışın MODIS görüntüsünde Alplerin vadileri ve ormanlar koyu kalır). Tam örtüde (kuzey ormanı, Şubat) orman da kısmen grileşir; karın tonu pikselin parlaklığını izler: orman alacalı, gölgeli yamaç gri kalır, kabartı seçilir.
+   Su maskesi ~10 km'liktir: tümüyle karlı yerde (%85'in üstü) küçük göller de kara gibi işlenir (donmuştur; yoksa karlı arazide maskenin baklava biçimli lekeleri kalıyordu).
+   MODIS büyük göllerde ve denizde kar ölçmez (0), kıyı hücresi bu yüzden eşiğin altında kalır. Kalıcı buzul ve buz örtüsü görüntüde zaten beyazdır, karartılmaz. */
+const SEA_ICE=`uniform sampler2D iceA,iceB,snA,snB;uniform vec3 iceCA,iceCB;uniform float iceF;varying vec3 vO;
+float snowAt(vec2 g){return mix(dot(texture2D(snA,g).rgb,iceCA),dot(texture2D(snB,g).rgb,iceCB),iceF);}
+vec3 snowOn(vec3 day,float f,float w){if(f<.01)return day;float lw=smoothstep(.3,.7,w)*smoothstep(.97,.85,f),l=dot(day,vec3(.2126,.7152,.0722)),s=smoothstep(.015,.12,l)*mix(1.,.35,smoothstep(.02,.2,(day.g-day.r)/(day.g+day.r+1e-4)));
+day=mix(day,max(day,vec3(.84,.87,.92)*clamp(.3+l*5.,.3,1.)),smoothstep(0.,.3,f-(1.-s)*.8)*mix(.4,1.,s)*(1.-lw));return day;}
 float seaIce(vec2 g){return mix(dot(texture2D(iceA,g).rgb,iceCA),dot(texture2D(iceB,g).rgb,iceCB),iceF);}
 vec3 iceOn(vec3 day,float c,inout float w){if(c<.02||w<.01)return day;vec3 p=vO*6371.;float l=length(fwidth(p)),q1=clamp(1.5-l*.3,0.,1.),q2=clamp(1.5-l*1.2,0.,1.),q0=clamp(1.5-l*.02,0.,1.); // l: piksel başına km
 float t=.5+(n3(p*.15)-.5)*.6*q1+(n3(p*.6)-.5)*.4*q2,e=.5+(n3(p*.02)-.5)*q0,a=smoothstep(.15,.7,c+(e-.5)*.3+(t-.5)*.2)*w;
@@ -78,7 +86,7 @@ ${SEA_ICE}
    Deniz Sentinel-2'de koyu gri, Blue Marble'da batimetrili mavidir. Su pikseli (kıyı maskesi, koyu ve mavimsi) Blue Marble'ın sığ deniz tonuna boyanır, dalgası ve bulanıklığı kalır;
    NASA karosu (500 m) temiz deniz olan yerde açıkta onun rengine geçilir. Kıyıdaki karışık (kara + deniz) NASA pikselleri kullanılmaz: eskiden 80 km'den kıyı boyunca bulanık bir kuşak görünüyordu.
    30–90 km'den yakında NASA denizi kullanılmaz, orada bulanıktır. */
-vec3 gRef,gDes;float wRef,dRef;vec2 cS;
+vec3 gRef,gDes;float wRef,dRef,gLk;vec2 cS;
 /* Kutuplara yaklaştıkça bir boylam derecesi yerde daralır (cos enlem); karo dokusu ise boylamca eşit aralıklıdır. Ekrandaki bir piksel çok sayıda doku sütununa
    denk gelince GPU kaba mip seviyesine iner ve enlem yönünde de bulanıklaştırır: kutup noktasında koyu bir leke ve ışınsal çizgiler çıkıyordu.
    Boylam yönündeki türev cos(enlem) ile küçültülür: doku yerdeki gerçek ölçeğiyle örneklenir. */
@@ -90,10 +98,15 @@ float blu(vec3 c){return smoothstep(.58,.7,c.b/(c.r+c.g+c.b+1e-4));}
 vec3 band(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722)),a=length(cameraPosition)-length(vW);return c*mix(1.,clamp(l,.04,.07)/max(l,1e-4),blu(c)*wRef*(1.-smoothstep(.3,1.2,a)));}
 vec3 fine(vec3 c,float f){if(f<.5)return c;if(f>1.5)return pow(c,vec3(.9))*1.3;
 const vec3 h=vec3(0.,.1,2.7);vec3 land=.6*(1.+h)*pow(c,vec3(.91,.97,1.59))/(1.+h*c);float bq=land.b/(land.r+1e-4);land*=mix(vec3(1.),mix(gDes,vec3(dot(gDes,vec3(.3,.59,.11))),smoothstep(.55,.85,bq)),smoothstep(.95,.85,bq)); // çöl kazancı (yukarıya bkz.)
+float gl=dot(land,vec3(.2126,.7152,.0722));land=mix(land,c*.95,smoothstep(.6,.95,min(c.r,min(c.g,c.b)))); // buz ve kar: eğri beyazı 0,6'ya indiriyordu (Grönland yakından gri, uzaktan Blue Marble'da ~0,95 beyaz); her kanalı parlak pikseller Blue Marble'ın beyazına çekilir, çöl ve kum (mavisi düşük) değişmez
 float cy=smoothstep(.55,.8,(c.g-c.r)/(c.g+c.r+1e-4))*smoothstep(.6,.85,c.b/(c.g+1e-4))*smoothstep(.045,.08,dot(c,vec3(.3,.59,.11)));land.b=mix(land.b,land.g*c.b/(c.g+1e-4),cy); // cy: turkuaz sığ su (resif, sığlık; kıyı içindeki koyu bulanık su değil); mavi kanalın eğrisi onu yeşile çeviriyordu, mavi/yeşil oranı korunur
-float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4)),q=c.b/(c.g+.002),l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)); // k: NASA burada temiz deniz gösteriyor
+float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4))*(1.-gLk),q=c.b/(c.g+.002),l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)); // k: NASA burada temiz deniz gösteriyor (gölde değil)
 float gw=k*wRef*smoothstep(.2,.13,l)*smoothstep(.62,.47,(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4))*smoothstep(.95,1.08,q); // gw: Sentinel-2'de güneş parıltısıyla gri görünen açık deniz (Kızıldeniz, Basra): kara eğrisiyle zeytin grisi oluyordu
-return mix(mix(land,gRef,gw),band(mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef)),wRef*(1.-cy)*smoothstep(.07,.035,l)*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
+vec3 o=mix(mix(land,gRef,gw),band(mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef)),wRef*(1.-cy)*smoothstep(.07,.035,l)*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));
+/* Göl: Blue Marble'da iç sular (Victoria, Baykal, Büyük Göller) neredeyse siyahtır, karşılaştıracak deniz rengi yoktur. Kara eğrisi Sentinel-2'nin koyu kurşuni göl suyunu zeytin rengine,
+   deniz rengi parlak maviye çeviriyordu; ikisi Blue Marble'ın JPEG bloklarıyla değişince göl dama tahtası gibi görünüyordu.
+   Göl, Blue Marble'ın ~8 kat kaba ortalamasından anlaşılır (gLk): koyu ve yeşilimsi siyah; açık denizde mavinin payı ~0,7'dir, gürültü tek tek pikselde kalır. Gölde Sentinel-2'nin rengi korunur, parlaklık kara eğrisinden gelir. */
+return mix(o,c*(gl/max(dot(c,vec3(.2126,.7152,.0722)),1e-4)),wRef*gLk*smoothstep(.1,.06,l)*(1.-cy));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
 /* Derin deniz: Blue Marble'ın denizi batimetri gölgeli boyanmıştır (kuzeybatıdan ışıklı deniz dibi sırtları, çukurlar). Gerçek okyanus yakından düz koyu mavidir;
    yakına inince bu gölge Marmara'da ve Karadeniz'de koyu bulanık lekeler, Bahamalar'da sığlık kenarında koyu bir çizgi olarak görünüyordu.
    Temiz denizde (her iki örnek de belirgin mavi, kıyı maskesi su) renk ~10 km'lik ortalamadan alınır: gölge kaybolur, derinlik tonu kalır.
@@ -108,9 +121,9 @@ vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z
 return mix(c,(textureLod(t,q,0.).rgb*g.x+textureLod(t,vec2(r.x,q.y),0.).rgb*h.x)*g.y+(textureLod(t,vec2(q.x,r.y),0.).rgb*g.x+textureLod(t,r,0.).rgb*h.x)*h.y,m);}
 void main(){
 #include <logdepthbuf_fragment>
-cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
+cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);{vec2 z=vec2(textureSize(tR,0));vec3 m=textureLod(tR,uR,max(log2(max(max(length(dFdx(uR)*cS*z),length(dFdy(uR)*cS*z)),1e-6)),0.)+3.).rgb;gLk=smoothstep(.62,.5,m.b/(m.r+m.g+m.b+1e-4))*smoothstep(.012,.006,dot(m,vec3(.2126,.7152,.0722)));}vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
 vec3 day=mix(fine(cA,fA),fine(cB,fB),mixK);
-float wI=w;day=iceOn(day,seaIce(g),wI);
+float wI=w;day=iceOn(snowOn(day,snowAt(g),w),seaIce(g),wI);
 /* Şehir ışıkları yakında: kaynak 500 m/pikseldir (Black Marble). 20 km'nin altında ekranın bir pikseli 100 m'den küçükken her ışık pikseli kenarı yumuşak ama düz
    krem bir leke oluyordu; 5 km'den bakınca bütün İstanbul tek renk bir yüzeydi, denize de taşıyordu. Işık, aynı yerin gündüz görüntüsünün (Sentinel-2, 10 m) yapısına
    dağıtılır: yapılaşmış yer (gri yol, kiremit çatı: kırmızı yeşil/maviden baskın) yanar; orman, çayır ve su (yeşil ya da mavi baskın) karanlık kalır. Yeni yer uydurulmaz: yalnız var olan ışık o pikselin içinde yeniden dağılır. */
@@ -135,7 +148,7 @@ function tileMesh(n){if(n.mesh)return n.mesh;const w=n.E-n.W,h=n.N-n.S,a=Math.ma
   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;I.push(k,k+a+1,k+1,k+1,k+a+1,k+a+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
   const e=G.earthMat.uniforms,v=()=>({value:new THREE.Vector4(0,0,1,1)}),gx=tileGlobal(n);
-  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,dGain:e.dGain,iceA:e.iceA,iceB:e.iceB,iceCA:e.iceCA,iceCB:e.iceCB,iceF:e.iceF,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
+  const m=new THREE.ShaderMaterial({vertexShader:EARTH_VERT,fragmentShader:TILE_FRAG,uniforms:{tA:{value:null},tB:{value:null},tN:{value:null},waterT:e.waterT,dGain:e.dGain,iceA:e.iceA,iceB:e.iceB,snA:e.snA,snB:e.snB,iceCA:e.iceCA,iceCB:e.iceCB,iceF:e.iceF,tR:{value:null},xR:v(),sun:e.sun,nx:TL.nx,hasNight:{value:0},mixK:{value:1},fA:{value:0},fB:{value:0},xA:v(),xB:v(),xN:v(),xG:{value:new THREE.Vector4(...gx)}}});
   n.mesh=new THREE.Mesh(g,m);n.mesh.frustumCulled=false;n.mesh.matrixAutoUpdate=false;n.mesh.matrix.makeTranslation(n.c.x*RE*KM,n.c.y*RE*KM,n.c.z*RE*KM);n.mesh.matrixWorldNeedsUpdate=true; // köşeler karo merkezine göredir: metre ölçeğinde titreme olmasın
   TL.grp.add(n.mesh);return n.mesh}
 // Karo uv'sinin tek parça dokudaki ve üst karodaki yeri: [x, y, genişlik, yükseklik]
