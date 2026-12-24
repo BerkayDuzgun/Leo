@@ -14,10 +14,14 @@ function fitResize(){const k=fitK(),r=k/(G.fitK||1);G.fitK=k;if(Math.abs(r-1)<.0
   if(G.fly){if(G.fly.toT.lengthSq()<1e-6)G.fly.toC.multiplyScalar(r)}
   else if(G.controls.target.lengthSq()<1e-6)G.camera.position.setLength(clamp(G.camera.position.length()*r,G.controls.minDistance,G.controls.maxDistance))}
 
+// Tekerlek adımı (fare ya da dokunmatik yüzey). Her karede ve her tekerlek olayından hemen önce (touch.js) ayarlanır: dokunmatik ekranlı bilgisayarda
+// son dokunuş parmakla yapıldıysa touchFrame ölçüyü parmağa göre değiştirir; tekerlek o ölçüyle dönünce 5 km'de bir çentik yüksekliğin ~%130'u oluyordu.
+function wheelSpeed(){const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target),alt=G.camera.position.length()-RE*KM;G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):Math.min(1.15,Math.log(1-.22*clamp(alt/Math.max(d,1e-9),0,1))/Math.log(.95))}
 function touchInit(canvas){
   const c=G.controls;G.touch=COARSE;c.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_ROTATE};
   globeKeys(canvas);canvas.style.touchAction=''; // OrbitControls 'none' yazar; kural css'te: sayfada pan-y, tam ekranda none
   G.wrap.addEventListener('pointerdown',e=>{G.touch=e.pointerType==='touch'},true);
+  G.wrap.addEventListener('wheel',()=>{G.touch=false;wheelSpeed()},{capture:true,passive:true}); // tekerlek parmak değildir: adım fareninki gibi (OrbitControls bu olayı ardından işler)
   canvas.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false}); // iki parmak sayfayı kaydırmasın
   const z=document.createElement('div');z.className='gl-zoom';z.innerHTML='<button class="gl-b" data-z="1">+</button><button class="gl-b" data-z="-1">−</button>';G.wrap.appendChild(z);
   const stop=()=>{TCH.hold=0};

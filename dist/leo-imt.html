@@ -2548,7 +2548,8 @@ varying vec3 vN;varying vec3 vW;void main(){vN=normalize(mat3(modelMatrix)*norma
     fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform vec3 sun;varying vec3 vN;varying vec3 vW;void main(){
 #include <logdepthbuf_fragment>
-vec3 v=normalize(vW-cameraPosition),q=cameraPosition-v*dot(cameraPosition,v),s=normalize(sun); // q: ışının Dünya merkezine en yakın noktası
+vec3 v=normalize(vW-cameraPosition),q=cameraPosition+v*max(-dot(cameraPosition,v),0.),s=normalize(sun); // q: ışının Dünya merkezine en yakın noktası (kameranın önünde)
+// Havanın içindeyken (~115 km altı) yukarı bakan ışının en yakın noktası kameranın arkasında, yerin altında kalıyordu: gök yukarıda ufuk kadar parlak, ufkun hemen üstünde koyu bir kuşak çıkıyordu
 float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},d=dot(normalize(q),s),th=asin(clamp(-d,0.,1.)); // h: 0 yer, 1 ≈ 115 km; d: teğet noktasında Güneş'in yüksekliği
 // Güneş battıktan sonra Dünya'nın gölgesi havada yükselir (yükseklik ≈ R·θ²/2): alt katman kararır, üstteki mavi bir süre daha aydınlık kalır
 float l=smoothstep(-.05,.05,h-27.7*th*th)*mix(.3,1.,smoothstep(-.06,.2,d))*(1.-smoothstep(.62,1.,h));
@@ -2821,7 +2822,7 @@ function loop(now){
   // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince.
   // Serbest bakışta tekerlek uzaklığı (hedefe) ölçekler; yere yakınken bir çentik yüzlerce km demekti ve kamera yere çarpıyordu.
   // Yakında bir çentik yüksekliğin ~%22'sidir (dokuz çentikte on kat), uzakta eskisi gibi 1,15.
-  {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):Math.min(1.15,Math.log(1-.22*clamp(alt/Math.max(d,1e-9),0,1))/Math.log(.95))}
+  wheelSpeed();
   touchFrame(dtr);G.controls.update();
   const cr=G.camera.position.length(),minR=RE*KM+GROUND;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.eye)eyeFrame();footFrame();
@@ -3629,7 +3630,10 @@ col+=day*vec3(.3,.38,.6)*.06*smoothstep(-.21,0.,d)*(1.-k); // alacakaranlıkta g
 float hn=max(dot(n,hv),.05),t2=(1.-hn*hn)/(hn*hn),F=min(.02+.98*pow(1.-clamp(dot(hv,v),0.,1.),5.),.05),g=0.; // F: alçak açıda yansıma artar; ekran doymasın diye sınırlı
 if(t2<.5){float r=mix(.6,1.5,n3(n*vec3(23.,31.,27.)));g=F*(exp(-t2*70./r)*mix(8.,10.,fa)+exp(-t2*260./r)*mix(90.,12.,fa))/(r*hn*hn*hn*hn);} // uzaktan keskin, doymuş beyaz çekirdek yok: EPIC ve Himawari'da parıltı bulutlardan sönük, yumuşak gri-beyaz bir lekedir // r: rüzgârın yer yer değişen pürüzü; durgun yerler keskin ve parlak
 col+=T*sunT(nv)*vec3(1.,.93,.8)*(1.-exp(-g))*w*(1.-smoothstep(.12,.3,dot(day,vec3(.3,.59,.11))))*smoothstep(0.,.04,d); // sunT(nv): yansıyan ışık da havadan geçer
-float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
+
+/* fs: Güneş'e doğru bakılıyor mu (ileri saçılma). Gece-gündüz sınırındaki pus en çok Güneş'e doğru bakınca parlak ve kızıldır (ISS'ten gün batımı ufku).
+   Güneş yandayken ya da arkadayken (Himawari'de şafak kenarı) eskiden diskin kenarı boyunca geniş, pembe-kahverengi bir sis görünüyordu; orada pus sönük ve mavimsidir. */
+float hz=pow(1.-nv,4.5),fs=smoothstep(-.6,.3,-dot(v,s));col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55*mix(.25,1.,fs))*(.01+.99*smoothstep(-.12,.18,d)*mix(mix(.35,1.,fs),1.,smoothstep(.05,.25,d))),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
 return col;}`;
 /* Deniz buzu: NASA'nın uydu ölçümü (AMSR2, GIBS) 2019–2023 aylık ortalaması, data/sea-ice-*.png (üç ay bir dosyada, kanal başına bir ay, 0,25°).
    Saat tarihine göre iki komşu ay karıştırılır (ay ortaları arasında doğrusal): buz kenarı sıçramaz. Blue Marble'da deniz buzu yoktu, kutup denizleri yıl boyu açık görünüyordu.
@@ -3891,7 +3895,7 @@ vec3 c=(1.05*pow(max(dc,0.),.75)*sunT(d)+vec3(.55,.7,1.)*.08*smoothstep(-.2,.3,d
 c*=mix(.74,1.,smoothstep(.42,.92,ma))*(1.-clamp((mb-ma)*1.8,-.08,.3)*k);
 // Ufka doğru bulutlar da yer gibi hava pusunun ardında kalır (EARTH_LIT ile aynı pus). Eskiden pus yerine silinip kenardan ~%3 içeride
 // kayboluyorlardı; 400 km'den ufka bakınca bulutsuz bir kuşak görünüyordu.
-float hz=pow(1.-nv,4.5);c=mix(c,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8);
+float hz=pow(1.-nv,4.5),fs=smoothstep(-.6,.3,-dot(v,s));c=mix(c,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55*mix(.25,1.,fs))*(.01+.99*smoothstep(-.12,.18,d)*mix(mix(.35,1.,fs),1.,smoothstep(.05,.25,d))),hz*.8); // fs: tiles.js EARTH_LIT
 float A=a*mix(.45,.94,k),sh=b*.42*k*(1.-A),o=A+sh;
 gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(0.,.05,nv));
 #include <colorspace_fragment>
@@ -4004,7 +4008,7 @@ function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
     see=clamp(1-(o-a)/(h*1.4),0,1)*Math.min(1,a/h)*smooth01((cs+.3)/.9),hid=cs*L<0&&L*L*(1-cs*cs)<R*R,sun=hid?0:clamp(1-(Math.acos(clamp(f.dot(sv),-1,1))-h)/(h*.6),0,1),k=1-Math.max(.75*see,.5*sun);
     SPC.ex=SPC.ex==null?k:SPC.ex+(k-SPC.ex)*.15;SPC.stars.material.uniforms.ex.value=SPC.milky.material.uniforms.ex.value=SPC.ex}
   _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
-  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);const lo=clamp(.12+(alt-.15)/1.1,.12,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*(G.eye?Math.max(lo,.9)*clamp((G.eye.fov-10)/40,0,1):lo)} // alçaktan bakınca yeryüzü görünsün; uydunun gözünden geniş açıda bulutlar fotoğraftaki gibi örter, yaklaştırınca açılır
+  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);const lo=clamp(.12+(alt-.15)/1.1,.12,1)*clamp((alt-.0115)/.0135,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*(G.eye?Math.max(lo,.9)*clamp((G.eye.fov-10)/40,0,1):lo)} // alçaktan bakınca yeryüzü görünsün; uydunun gözünden geniş açıda bulutlar fotoğraftaki gibi örter, yaklaştırınca açılır
   SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.userData.mat.uniforms,k=STM.show?STM_KP[STM.lv]:kpAt(CLK.t);a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((k==null?0:k*2.35-7.5)-a.sh.value)*.04}
   SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}
 </script>
@@ -4103,10 +4107,14 @@ function fitResize(){const k=fitK(),r=k/(G.fitK||1);G.fitK=k;if(Math.abs(r-1)<.0
   if(G.fly){if(G.fly.toT.lengthSq()<1e-6)G.fly.toC.multiplyScalar(r)}
   else if(G.controls.target.lengthSq()<1e-6)G.camera.position.setLength(clamp(G.camera.position.length()*r,G.controls.minDistance,G.controls.maxDistance))}
 
+// Tekerlek adımı (fare ya da dokunmatik yüzey). Her karede ve her tekerlek olayından hemen önce (touch.js) ayarlanır: dokunmatik ekranlı bilgisayarda
+// son dokunuş parmakla yapıldıysa touchFrame ölçüyü parmağa göre değiştirir; tekerlek o ölçüyle dönünce 5 km'de bir çentik yüksekliğin ~%130'u oluyordu.
+function wheelSpeed(){const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target),alt=G.camera.position.length()-RE*KM;G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):Math.min(1.15,Math.log(1-.22*clamp(alt/Math.max(d,1e-9),0,1))/Math.log(.95))}
 function touchInit(canvas){
   const c=G.controls;G.touch=COARSE;c.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_ROTATE};
   globeKeys(canvas);canvas.style.touchAction=''; // OrbitControls 'none' yazar; kural css'te: sayfada pan-y, tam ekranda none
   G.wrap.addEventListener('pointerdown',e=>{G.touch=e.pointerType==='touch'},true);
+  G.wrap.addEventListener('wheel',()=>{G.touch=false;wheelSpeed()},{capture:true,passive:true}); // tekerlek parmak değildir: adım fareninki gibi (OrbitControls bu olayı ardından işler)
   canvas.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false}); // iki parmak sayfayı kaydırmasın
   const z=document.createElement('div');z.className='gl-zoom';z.innerHTML='<button class="gl-b" data-z="1">+</button><button class="gl-b" data-z="-1">−</button>';G.wrap.appendChild(z);
   const stop=()=>{TCH.hold=0};

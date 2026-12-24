@@ -84,7 +84,7 @@ vec3 c=(1.05*pow(max(dc,0.),.75)*sunT(d)+vec3(.55,.7,1.)*.08*smoothstep(-.2,.3,d
 c*=mix(.74,1.,smoothstep(.42,.92,ma))*(1.-clamp((mb-ma)*1.8,-.08,.3)*k);
 // Ufka doğru bulutlar da yer gibi hava pusunun ardında kalır (EARTH_LIT ile aynı pus). Eskiden pus yerine silinip kenardan ~%3 içeride
 // kayboluyorlardı; 400 km'den ufka bakınca bulutsuz bir kuşak görünüyordu.
-float hz=pow(1.-nv,4.5);c=mix(c,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8);
+float hz=pow(1.-nv,4.5),fs=smoothstep(-.6,.3,-dot(v,s));c=mix(c,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55*mix(.25,1.,fs))*(.01+.99*smoothstep(-.12,.18,d)*mix(mix(.35,1.,fs),1.,smoothstep(.05,.25,d))),hz*.8); // fs: tiles.js EARTH_LIT
 float A=a*mix(.45,.94,k),sh=b*.42*k*(1.-A),o=A+sh;
 gl_FragColor=vec4(c*A/max(o,.001),o*op*smoothstep(0.,.05,nv));
 #include <colorspace_fragment>
@@ -197,6 +197,6 @@ function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
     see=clamp(1-(o-a)/(h*1.4),0,1)*Math.min(1,a/h)*smooth01((cs+.3)/.9),hid=cs*L<0&&L*L*(1-cs*cs)<R*R,sun=hid?0:clamp(1-(Math.acos(clamp(f.dot(sv),-1,1))-h)/(h*.6),0,1),k=1-Math.max(.75*see,.5*sun);
     SPC.ex=SPC.ex==null?k:SPC.ex+(k-SPC.ex)*.15;SPC.stars.material.uniforms.ex.value=SPC.milky.material.uniforms.ex.value=SPC.ex}
   _spi.setFromAxisAngle(_spc.set(0,1,0),-G.earth.rotation.y);const cl=_spc.copy(C).applyQuaternion(_spi);
-  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);const lo=clamp(.12+(alt-.15)/1.1,.12,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*(G.eye?Math.max(lo,.9)*clamp((G.eye.fov-10)/40,0,1):lo)} // alçaktan bakınca yeryüzü görünsün; uydunun gözünden geniş açıda bulutlar fotoğraftaki gibi örter, yaklaştırınca açılır
+  const c=SPC.cloud,u=c.material.uniforms,on=LAY.cloud&&!!u.cT.value;c.visible=on;if(on){u.sunL.value.copy(sv).applyQuaternion(_spi);u.camL.value.copy(cl);u.near.value=1-clamp((alt-1.5)/4,0,1);const lo=clamp(.12+(alt-.15)/1.1,.12,1)*clamp((alt-.0115)/.0135,0,1);u.op.value=clamp((now-SPC.t0)/900,0,1)*(G.eye?Math.max(lo,.9)*clamp((G.eye.fov-10)/40,0,1):lo)} // alçaktan bakınca yeryüzü görünsün; uydunun gözünden geniş açıda bulutlar fotoğraftaki gibi örter, yaklaştırınca açılır
   SPC.aur.visible=LAY.aur;if(LAY.aur){const a=SPC.aur.userData.mat.uniforms,k=STM.show?STM_KP[STM.lv]:kpAt(CLK.t);a.sunL.value.copy(sv).applyQuaternion(_spi);a.camL.value.copy(cl);a.t.value=now/1000%5000;a.sh.value+=((k==null?0:k*2.35-7.5)-a.sh.value)*.04}
   SPC.cons.visible=LAY.cons;SPC.bord.visible=LAY.bord;SPC.bord.material.opacity=.42*clamp((alt+.6)/2,.35,1)}

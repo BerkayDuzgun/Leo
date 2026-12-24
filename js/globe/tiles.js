@@ -44,7 +44,10 @@ col+=day*vec3(.3,.38,.6)*.06*smoothstep(-.21,0.,d)*(1.-k); // alacakaranlıkta g
 float hn=max(dot(n,hv),.05),t2=(1.-hn*hn)/(hn*hn),F=min(.02+.98*pow(1.-clamp(dot(hv,v),0.,1.),5.),.05),g=0.; // F: alçak açıda yansıma artar; ekran doymasın diye sınırlı
 if(t2<.5){float r=mix(.6,1.5,n3(n*vec3(23.,31.,27.)));g=F*(exp(-t2*70./r)*mix(8.,10.,fa)+exp(-t2*260./r)*mix(90.,12.,fa))/(r*hn*hn*hn*hn);} // uzaktan keskin, doymuş beyaz çekirdek yok: EPIC ve Himawari'da parıltı bulutlardan sönük, yumuşak gri-beyaz bir lekedir // r: rüzgârın yer yer değişen pürüzü; durgun yerler keskin ve parlak
 col+=T*sunT(nv)*vec3(1.,.93,.8)*(1.-exp(-g))*w*(1.-smoothstep(.12,.3,dot(day,vec3(.3,.59,.11))))*smoothstep(0.,.04,d); // sunT(nv): yansıyan ışık da havadan geçer
-float hz=pow(1.-nv,4.5);col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55)*(.01+.99*smoothstep(-.12,.18,d)),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
+
+/* fs: Güneş'e doğru bakılıyor mu (ileri saçılma). Gece-gündüz sınırındaki pus en çok Güneş'e doğru bakınca parlak ve kızıldır (ISS'ten gün batımı ufku).
+   Güneş yandayken ya da arkadayken (Himawari'de şafak kenarı) eskiden diskin kenarı boyunca geniş, pembe-kahverengi bir sis görünüyordu; orada pus sönük ve mavimsidir. */
+float hz=pow(1.-nv,4.5),fs=smoothstep(-.6,.3,-dot(v,s));col=mix(col,mix(vec3(.42,.66,1.),vec3(.95,.5,.28),smoothstep(-.16,0.,d)*(1.-smoothstep(.04,.24,d))*.55*mix(.25,1.,fs))*(.01+.99*smoothstep(-.12,.18,d)*mix(mix(.35,1.,fs),1.,smoothstep(.05,.25,d))),hz*.8); // ufka doğru hava pusu; gece yarısında hava karanlıktır
 return col;}`;
 /* Deniz buzu: NASA'nın uydu ölçümü (AMSR2, GIBS) 2019–2023 aylık ortalaması, data/sea-ice-*.png (üç ay bir dosyada, kanal başına bir ay, 0,25°).
    Saat tarihine göre iki komşu ay karıştırılır (ay ortaları arasında doğrusal): buz kenarı sıçramaz. Blue Marble'da deniz buzu yoktu, kutup denizleri yıl boyu açık görünüyordu.

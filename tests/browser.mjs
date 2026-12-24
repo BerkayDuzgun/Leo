@@ -151,14 +151,15 @@ const tests = {
       const r = await p.evaluate(() => { const c = G.renderer.domElement.getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }); await p.mouse.move(r[0] + r[2] * fx, r[1] + r[3] * fy);
       const a0 = await alt(), a1 = await wheel(-100); let a = a1, lo = a, n = 0;
       while (n < 20 && a > 5.5) { a = await wheel(-1200); n++; lo = Math.min(lo, a); }
-      await sleep(300); a = await alt(); lo = Math.min(lo, a); const end = a, u1 = await wheel(100), u2 = await wheel(-100); lo = Math.min(lo, u2);
+      await sleep(300); a = await alt(); lo = Math.min(lo, a); const end = a, u1 = await wheel(100), u2 = await wheel(-100); lo = Math.min(lo, u2); await p.evaluate(() => { G.touch = true; }); const t1 = await wheel(100), t2 = await wheel(-100); lo = Math.min(lo, t2); // dokunmatik ekranlı bilgisayar: son dokunuş parmakla, sonra tekerlek
       let m = 0; while (m < 20 && a < 1500) { a = await wheel(1600); m++; }
-      R[k] = { a0: Math.round(a0), hi: +(1 - a1 / a0).toFixed(3), hiKm: Math.round(a0 - a1), n, end: +end.toFixed(2), lo: +lo.toFixed(2), lowUp: +(u1 / end - 1).toFixed(3), lowKm: +(u1 - end).toFixed(2), back: +u2.toFixed(2), m, out: Math.round(a), follow: await p.evaluate(() => !!G.follow) }; }
+      R[k] = { a0: Math.round(a0), hi: +(1 - a1 / a0).toFixed(3), hiKm: Math.round(a0 - a1), n, end: +end.toFixed(2), lo: +lo.toFixed(2), lowUp: +(u1 / end - 1).toFixed(3), lowKm: +(u1 - end).toFixed(2), back: +u2.toFixed(2), touchUp: +(t1 / u2 - 1).toFixed(3), m, out: Math.round(a), follow: await p.evaluate(() => !!G.follow) }; }
     const J = JSON.stringify(R);
     for (const k of ['mid', 'side']) { const x = R[k];
       assert.ok(x.end < 6 && x.lo > 4.9 && x.back > 4.9 && x.back < 6, k + ': yerden 5 km’ye inilmeli, altına değil: ' + J);
       assert.ok(x.hi > .03 && x.hi < .3 && x.hiKm > 300, k + ': yüksekte bir çentik yüksekliğin %3–30’u kadar (yüzlerce km) yaklaştırmalı: ' + J);
       assert.ok(x.lowUp > .1 && x.lowUp < .5 && x.lowKm < 3, k + ': yerin dibinde bir çentik yüksekliğin %10–50’si kadar (birkaç km’den az) uzaklaştırmalı: ' + J);
+      assert.ok(x.touchUp > .1 && x.touchUp < .5, k + ': dokunmatik ekranlı bilgisayarda da tekerlek çentiği aynı ölçüde olmalı: ' + J);
       assert.ok(x.n <= 12 && x.m <= 12 && x.out > 1500, k + ': birkaç büyük adımda inilip geri çıkılmalı: ' + J); assert.equal(x.follow, false, J); }
     assert.deepEqual(p.errs, []); await p.close(); },
   'küre: öne çıkarma, saat, yenilenen veri ve sıfırlanan ekran kartı': async b => {
@@ -531,6 +532,11 @@ const tests = {
     const F = JSON.stringify({ far, sea: o.sea.map(f) });
     assert.ok(far.shelf < 2.5 * far.deep && far.deep > .02, 'uzaktan kıta sahanlığı açık mavi bir kuşak olmamalı: ' + F); assert.ok(Math.max(...o.sea) < .85, 'uzaktan güneş parıltısı doymuş beyaz olmamalı: ' + F);
     assert.ok(far.air[0] < .64 * far.air[1], 'Güneş arkadayken kenar mavimsi olmalı, mor değil: ' + F);
+    // havanın içinden (40 km ve 8 km) tepeye bakınca gök: 40 km’de koyu (havanın çoğu altta kalır), 8 km’de açık mavi. Eskiden ikisi de ufuk kadar parlaktı
+    const zen = await p.evaluate(() => { const g = G.renderer.getContext(), U = G.earthMat.uniforms.sun.value, s = U.clone().normalize(), R = RE * KM, o = {}, n = s.clone().add(new THREE.Vector3().crossVectors(s, new THREE.Vector3(0, 1, 0)).normalize()).normalize(); G.atmo.material.uniforms.sun.value.copy(s); // Güneş 45° yükseklikte, kadrajın dışında
+      for (const h of [.04, .008]) { G.camera.position.copy(n).multiplyScalar(R + h); G.camera.up.copy(s); G.camera.lookAt(n.clone().multiplyScalar(3 * R)); G.camera.updateMatrixWorld(); G.renderer.render(G.scene, G.camera); const W = g.drawingBufferWidth, H = g.drawingBufferHeight, px = new Uint8Array(4); g.readPixels(W >> 1, H >> 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); o[h * 1000] = [px[0], px[1], px[2]] }
+      G.camera.up.set(0, 1, 0); return o });
+    assert.ok(zen[40][2] < .6 * zen[8][2] && zen[8][2] > zen[8][0], 'havanın içinden tepeye bakınca gök yükseldikçe koyulaşmalı: ' + JSON.stringify(zen));
     assert.deepEqual(p.errs, []); await p.close(); },
   'WebGL yokken her küre düğmesi nedenini söyler': async b => {
     const p = await b.newPage(); await p.evaluateOnNewDocument(() => { localStorage.setItem('leo-seen', '1'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.setRequestInterception(true); p.on('request', r => /^(data|blob):/.test(r.url()) || r.url().startsWith(BASE) || /(jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(new URL(r.url()).hostname) ? r.continue() : r.abort());

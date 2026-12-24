@@ -112,7 +112,8 @@ varying vec3 vN;varying vec3 vW;void main(){vN=normalize(mat3(modelMatrix)*norma
     fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform vec3 sun;varying vec3 vN;varying vec3 vW;void main(){
 #include <logdepthbuf_fragment>
-vec3 v=normalize(vW-cameraPosition),q=cameraPosition-v*dot(cameraPosition,v),s=normalize(sun); // q: ışının Dünya merkezine en yakın noktası
+vec3 v=normalize(vW-cameraPosition),q=cameraPosition+v*max(-dot(cameraPosition,v),0.),s=normalize(sun); // q: ışının Dünya merkezine en yakın noktası (kameranın önünde)
+// Havanın içindeyken (~115 km altı) yukarı bakan ışının en yakın noktası kameranın arkasında, yerin altında kalıyordu: gök yukarıda ufuk kadar parlak, ufkun hemen üstünde koyu bir kuşak çıkıyordu
 float h=max(length(q)-${(RE*KM).toFixed(4)},0.)/${(RE*KM*.018).toFixed(5)},d=dot(normalize(q),s),th=asin(clamp(-d,0.,1.)); // h: 0 yer, 1 ≈ 115 km; d: teğet noktasında Güneş'in yüksekliği
 // Güneş battıktan sonra Dünya'nın gölgesi havada yükselir (yükseklik ≈ R·θ²/2): alt katman kararır, üstteki mavi bir süre daha aydınlık kalır
 float l=smoothstep(-.05,.05,h-27.7*th*th)*mix(.3,1.,smoothstep(-.06,.2,d))*(1.-smoothstep(.62,1.,h));
@@ -385,7 +386,7 @@ function loop(now){
   // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince.
   // Serbest bakışta tekerlek uzaklığı (hedefe) ölçekler; yere yakınken bir çentik yüzlerce km demekti ve kamera yere çarpıyordu.
   // Yakında bir çentik yüksekliğin ~%22'sidir (dokuz çentikte on kat), uzakta eskisi gibi 1,15.
-  {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):Math.min(1.15,Math.log(1-.22*clamp(alt/Math.max(d,1e-9),0,1))/Math.log(.95))}
+  wheelSpeed();
   touchFrame(dtr);G.controls.update();
   const cr=G.camera.position.length(),minR=RE*KM+GROUND;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.eye)eyeFrame();footFrame();
