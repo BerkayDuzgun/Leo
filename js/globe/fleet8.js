@@ -667,7 +667,7 @@ function ssl13(g,b){const W=2.2,H=5.6,D=2.4;geoBus(g,W,H,D,'foilK',b,{ny:'foilG'
    Kaynak: Wikipedia "Eurostar (satellite bus)" (kanat "up to 45 m"; Eurostar-3000 uydu listesi); KeepTrack "Eurostar 3000" (en yaygın: 4,5 m boy, 2,4 m çap, 39 m açıklık);
    ESA Connectivity "E3000 Second Generation Solar Array" (panel 3,050 × 2,28 m kısa, 3,915 × 2,28 m uzun). Kanat başına 4 uzun panel: açıklık ~36,5 m. Çanak çapları temsilidir. */
 function e3k(g,b){const W=2.4,H=4.5,D=2.4;geoBus(g,W,H,D,'foilG',b,{ny:'foilK'});
-  {const f=face(g,'ny',W,H,D);quilts(f,2,2,'foilK',.04,41);for(const s of [-1,1]){const d=dishTo(f,s*.55,.45,.55,.48,{n:10,s:44});if(s>0)mark(d,.25,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}for(let i=0;i<4;i++)horn(f,(i-1.5)*.42,-.6,.3)}
+  {const f=face(g,'ny',W,H,D);quilts(f,2,1,'foilK',.04,41);for(const s of [-1,1]){const d=dishTo(f,s*.55,.45,.55,.48,{n:8,s:32});if(s>0)mark(d,.25,.2,.1,'Dünya güvertesindeki çanak','Earth-deck reflector','Gövdenin Dünya’ya bakan yüzündeki çanak; yan çanakların kapsamadığı bir bölgeye ayrı demet verir.','The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.')}for(let i=0;i<4;i++)horn(f,(i-1.5)*.42,-.6,.3)}
   for(const s of [-1,1]){const d=sideRef(g,s,1.3,D/2,-.6,.28);if(s>0)refMark(d,1.3);const Q=longWing(g,s,W/2,.2,0,4,3.915,2.28,3.2);
     if(s>0)mark(Q,W/2+1.12+2.5*3.915,.05,0,'Uzun güneş kanatları','Long solar wings','Her kanatta dört uzun panel; uçtan uca yaklaşık 36 m. En güçlü E3000’ler 45 m’ye kadar açılır.','Four long panels on each wing, about 36 m tip to tip. The most powerful E3000s span up to 45 m.')}innards(g,W,H,D,2.4)}
 
@@ -716,7 +716,7 @@ function sb4k(g,b,nm){nm=nm||'';const v=/^EUTELSAT (7B|21B|16A|174A)/.test(nm)?[
 /* Boeing 702MP: 7 m boy, 3,3 m çap, 44 m açıklık. 702SP: 4,6 m boy, 2,1 m çap, 40 m açıklık.
    Kaynak: KeepTrack "BSS-702MP" ve "BSS-702SP" (en yaygın değerler ve uydu listeleri); Wikipedia "Boeing 702" (sürüm tablosu). */
 function b7mp(g,b,nm){const s=/^EUTELSAT 11[57] WEST B/.test(nm||''),[W,H,D]=s?[2.1,4.6,2.1]:[3.3,7,3.3];
-  const Q=geoKit(g,b,{W,H,D,mk:'foilS',ny:'foilG',lae:s?0:1,R:s?1.1:1.4,ry:-H*.2,span:s?40:44,n:5,ph:2.4,deck:f=>{quilts(f,2,2,'foilG',.04,55);for(const k of [-1,1])dishTo(f,k*D*.22,D*.15,.3,Math.min(.6,D*.18),{n:10,s:44});for(let i=0;i<3;i++)horn(f,(i-1)*.35,-D*.25,.26)}});
+  const Q=geoKit(g,b,{W,H,D,mk:'foilS',ny:'foilG',lae:s?0:1,R:s?1.1:1.4,ry:-H*.2,span:s?40:44,n:4,ph:2.4,deck:f=>{quilts(f,2,1,'foilG',.04,55);for(const k of [-1,1])dishTo(f,k*D*.22,D*.15,.3,Math.min(.6,D*.18),{n:8,s:32});for(let i=0;i<3;i++)horn(f,(i-1)*.35,-D*.25,.26)}});
   mark(Q[0],Q[1],.05,0,'Kırk metreyi aşan kanatlar','Wings over 40 m','702MP’de uçtan uca yaklaşık 44 m, 702SP’de 40 m.','About 44 m tip to tip on the 702MP and 40 m on the 702SP.')}
 
 fleetAdd({a21:['Lockheed A2100 sabit yörünge gövdesi','Lockheed A2100 geostationary bus',2.4,3500,(g,b,sd,nm)=>a21(g,b,nm)],sb4k:['Spacebus 4000 sabit yörünge gövdesi','Spacebus 4000 geostationary bus',2.4,3500,(g,b,sd,nm)=>sb4k(g,b,nm)],
@@ -792,9 +792,9 @@ Object.assign(KIND_M,{atls:KIND_M.rb,blki:KIND_M.rb,n1s2:KIND_M.rb});Object.assi
    Orbital "Intelsat 15" bilgi sayfası (çanaklar, kanat başına dört panel); Wikipedia "GEOStar-2" (uydu listesi) ve "GEOStar-3" (gövde ölçüsü, siparişler);
    KeepTrack "Star-2.4", "Star-2.3", "Geostar-2.4E", "Geostar-3"; Gunter's Space Page "Koreasat 6" (Star-2), "SES 8" (GeoStar-2.4), "Thaicom 6" (GeoStar-2.3),
    "SES 18, 19" ve "Al Yah 3" (GEOStar-3). Al Yah 3 KeepTrack'te Star-2.3 yazılı; Gunter ve Wikipedia GEOStar-3 dediği için GEOStar-3 çizilir.
-   Galaxy 33/34 eşlenmez: KeepTrack GEOStar-2.4E, Wikipedia GEOStar-3 diyor. Eutelsat 5 West B'yi yalnız Wikipedia listeliyor, eşlenmez.
+   Galaxy 33/34 on birinci turda eşlendi (aşağıda): Gunter ve Wikipedia GEOStar-3, KeepTrack GEOStar-2.4E diyor. Eutelsat 5 West B'yi yalnız Wikipedia listeliyor, eşlenmez.
    HYLAS 2 (GEOStar-2) ve HYLAS 4 (GEOStar-3) adla GSAT modelinde kalır: bu çizim GSAT'tan ağır, iki uydu için ayrı kütle tipi açılmadı. */
-function st2(g,b,nm){nm=nm||'';const g3=/^(SES-19|AL YAH 3)( |$)/.test(nm),v=g3?[2.1,2.3,3.9,22]:/^GALAXY 30( |$)/.test(nm)?[1.7,1.8,5,23]:/^THAICOM [68]( |$)/.test(nm)?[1.7,1.8,5,18]:[1.7,1.8,4.3,18],[W,D,H,span]=v;
+function st2(g,b,nm){nm=nm||'';const g3=/^(SES-19|AL YAH 3|GALAXY 3[34])( |$)/.test(nm),v=g3?[2.1,2.3,3.9,22]:/^GALAXY 30( |$)/.test(nm)?[1.7,1.8,5,23]:/^THAICOM [68]( |$)/.test(nm)?[1.7,1.8,5,18]:[1.7,1.8,4.3,18],[W,D,H,span]=v;
   geoKit(g,b,{W,H,D,mk:'foilG',ny:'foilK',R:1.15,ry:-H*.18,span,n:4,ph:1.7,deck:f=>{quilts(f,2,2,'foilK',.04,57);for(const k of [-1,1])horn(f,k*.42,-D*.28,.26);dishTo(f,0,D*.12,.25,.7,{n:10,s:44})}});
   mark(face(g,'pz',W,H,D),0,-H*.3,.03,'Küçük gövde modülü','Small bus module','GEOStar-2 gövde modülü yalnız 1,75 × 1,7 × 1,8 m’dir; yük modülü bunun üstüne oturur. Daha büyük GEOStar-3’ün tabanı 2,1 × 2,3 m’dir.','The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.')}
 // st2i aynı çizimdir; yalnız hesaptaki kütle için ayrı tiptir (aşağıda). Menüde yalnız st2 görünür.
@@ -833,3 +833,15 @@ fleetAdd({eomc:['Yer gözlem mikro uydusu (GRUS, IRIDE)','Earth-observation micr
   hy2:['HY-2 okyanus dinamiği uydusu (Haiyang-2)','HY-2 ocean-dynamics satellite (Haiyang-2)',1.8,1500,g=>hy2(g)]});kitFor('opt','eomc');kitFor('sar','hy2');
 FLEET_N.unshift([/^(GRUS|IRIDE)\b/,'eomc'],[/^HAIYANG-2[A-Z]$/,'hy2']);
 Object.assign(KIND_M,{eomc:KIND_M.ghgs,hy2:KIND_M.csk}); // hesap eski tiplerin kütlesiyle kalır
+/* ---- On birinci tur: ^INTELSAT / ^NSS / ^GALAXY / ^ANIK F / ^DIRECTV / ^ASTRA 1 / ^AMC ad kuralı her uyduyu Boeing 702 çiziyordu ----
+   Gövdesi kaynakta yazan Boeing dışı uydular kendi gövde modeline geçer. Çizim var olan modelindir; hesaptaki kütle Boeing 702 (b702) tipinde kalır,
+   bu yüzden her biri için menüde görünmeyen bir ikiz tip açılır (st2i gibi). Kaynaklar: KeepTrack bus sayfaları (ssl-1300, ssl-1300-o, ls-1300, fs-1300,
+   fs-1300hl, eurostar-3000, a2100, a2100ax, a2100axs, bss-702mp), Wikipedia "SSL 1300", "A2100", "Eurostar (satellite bus)", "Boeing 702",
+   Gunter's Space Page ("Intelsat 30, 31", "Astra 1M", "Astra 1N", "Sky-Brasil 1 (Intelsat 32e)", "Anik F1R", "Galaxy 33, 34").
+   b702'de kalanlar: Boeing 702HP (Anik F2, DirecTV 11/12, Galaxy 3C), HS-601HP (Galaxy 13), Spacebus 3000B3 (Galaxy 17, NSS-10; model yok),
+   Spacebus Neo 200 (Astra 1P; model yok). Galaxy 33/34: Gunter ve Wikipedia GEOStar-3 (KeepTrack GEOStar-2.4E), GEOStar-3 olarak çizilir. */
+{const tw={ssl13i:'ssl13',e3ki:'e3k',a21i:'a21',b7mpi:'b7mp'},t={};for(const k in tw){const f=FLEET[tw[k]];t[k]=[f[0],f[1],f[2],FLEET.b702[3],f[4]]}fleetAdd(t);kitFor('com',...Object.keys(tw))}
+FLEET_N.unshift([/^(GALAXY (1[689]|28|3[12567])|INTELSAT (14|17|19|20|30|31|34|36|39|40E|90[2456])|DIRECTV ([58]|14)|NSS-12)( \(.*\))?$/,'ssl13i'],
+  [/^(INTELSAT (10-02|32E)|ANIK F(1R|3)|DIRECTV 15|ASTRA 1[MN])( \(.*\))?$/,'e3ki'],[/^(AMC-(6|14|15)|ASTRA 1(KR|L)|NSS-11)( \(.*\))?$/,'a21i'],
+  [/^INTELSAT (21|22|35E|37E)( \(.*\))?$/,'b7mpi'],[/^GALAXY 3[34]( \(.*\))?$/,'st2i']);
+Object.assign(KIND_M,{ssl13i:KIND_M.b702,e3ki:KIND_M.b702,a21i:KIND_M.b702,b7mpi:KIND_M.b702}); // hesap eski Boeing 702 kütlesiyle kalır

@@ -699,7 +699,7 @@ test('model: Atlas sürdürücü bölümü, Soyuz Blok I ve N-I ikinci kademesi 
 test('model: GEOStar-2 / GEOStar-3 uyduları ve kaynaklı gövdeler kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const ob = n => ({ n, cls: 'a', id: '1', hi: true, per: 86164 }), k = n => FL.otherKind(ob(n)), m = n => FL.massOf(ob(n));
   const want = { 'KOREASAT 6': 'st2', 'SES-1': 'st2', 'SES-8': 'st2', 'SES-19': 'st2', 'AL YAH 3': 'st2', 'OPTUS D3': 'st2', 'THAICOM 8': 'st2', 'STAR ONE C3': 'st2', 'INTELSAT 15 (IS-15)': 'st2i', 'NSS-9': 'st2i', 'GALAXY 30 (G-30)': 'st2i',
-    'SES-10': 'e3k', 'SES-18': 'eorb', 'KOREASAT 6A': 'sb4k', 'GALAXY 33 (G-33)': 'b702', 'INTELSAT 14 (IS-14)': 'b702', 'HYLAS 4': 'gsat', 'NIMIQ 4': 'e3k', 'BADR-5': 'e3k', 'NUSANTARA SATU': 'ssl13', 'USA 324': 'geo' };
+    'SES-10': 'e3k', 'SES-18': 'eorb', 'KOREASAT 6A': 'sb4k', 'GALAXY 33 (G-33)': 'st2i', 'INTELSAT 14 (IS-14)': 'ssl13i', 'HYLAS 4': 'gsat', 'NIMIQ 4': 'e3k', 'BADR-5': 'e3k', 'NUSANTARA SATU': 'ssl13', 'USA 324': 'geo' };
   for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
   assert.equal(FL.KIND_M.st2, FL.KIND_M.geo); assert.equal(FL.KIND_M.st2i, FL.KIND_M.b702); assert.equal(FL.FLEET.st2[4], FL.FLEET.st2i[4], 'aynı çizim');
   const ns = ['KOREASAT 6', 'INTELSAT 15 (IS-15)', 'NIMIQ 4', 'GALAXY 30 (G-30)'], m0 = [3500, 3450, 3500, 3450]; assert.deepEqual(ns.map(m), m0, 'eski kütleler');
@@ -713,6 +713,20 @@ test('model: GRUS ve IRIDE yer gözlem mikro uydusuna, HY-2 okyanus uydusuna dü
   assert.equal(FL.KIND_M.eomc, FL.KIND_M.ghgs); assert.equal(FL.KIND_M.hy2, FL.KIND_M.csk);
   assert.deepEqual(['GRUS-1A', 'IRIDE-MS2-HEO-1', 'HAIYANG-2B'].map(m), [FL.KIND_M.ghgs, FL.KIND_M.ghgs, FL.KIND_M.csk], 'eski tipin kütlesi');
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['eomc', 'hy2']) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
+test('model: Boeing 702 ad kuralına düşen Boeing dışı uydular kendi gövde modellerine geçer, hesaptaki kütle Boeing 702 kütlesinde kalır', () => {
+  const ob = n => ({ n, cls: 'a', id: '1', hi: true, per: 86164 }), k = n => FL.otherKind(ob(n)), m = n => FL.massOf(ob(n));
+  // KeepTrack bus sayfaları, Wikipedia gövde listeleri, Gunter's Space Page
+  const want = { 'INTELSAT 14 (IS-14)': 'ssl13i', 'INTELSAT 902 (IS-902)': 'ssl13i', 'INTELSAT 40E (IS-40E)': 'ssl13i', 'GALAXY 16 (G-16)': 'ssl13i', 'GALAXY 37 (G-37)': 'ssl13i', 'DIRECTV 5 (TEMPO 1)': 'ssl13i', 'NSS-12': 'ssl13i',
+    'INTELSAT 10-02': 'e3ki', 'INTELSAT 32E (IS-32E)': 'e3ki', 'ANIK F1R': 'e3ki', 'ASTRA 1N': 'e3ki', 'DIRECTV 15': 'e3ki', 'AMC-14': 'a21i', 'ASTRA 1KR': 'a21i', 'NSS-11': 'a21i',
+    'INTELSAT 21 (IS-21)': 'b7mpi', 'INTELSAT 37E (IS-37E)': 'b7mpi', 'GALAXY 33 (G-33)': 'st2i',
+    // Boeing ya da modeli olmayan gövdeler Boeing 702 modelinde kalır
+    'ANIK F2': 'b702', 'DIRECTV 11': 'b702', 'GALAXY 3C (G-3C)': 'b702', 'GALAXY 13 (HORIZONS-1)': 'b702', 'GALAXY 17 (G-17)': 'b702', 'NSS-10': 'b702', 'ASTRA 1P (SES-24)': 'b702', 'INTELSAT 1R': 'b702' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  const tw = { ssl13i: 'ssl13', e3ki: 'e3k', a21i: 'a21', b7mpi: 'b7mp' }, G = FL.FLEET_G().flatMap(g => g[1]);
+  for (const [n, o] of Object.entries(tw)) { assert.equal(FL.KIND_M[n], FL.KIND_M.b702, n); assert.equal(FL.FLEET[n][4], FL.FLEET[o][4], n + ' aynı çizim'); assert.ok(!G.includes(n), n + ' menüde tekrar görünmez'); }
+  const ns = Object.keys(want), m0 = ns.map(() => FL.KIND_M.b702); assert.deepEqual(ns.map(m), m0, 'eski Boeing 702 kütlesi');
+  FL.setPub(true); try { assert.deepEqual(ns.map(m), m0, 'yayımlanmış kütle seçeneği de değiştirmez'); } finally { FL.setPub(false); }
 });
 test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son aydaki yatırım turunun yıllık getirisi tanımsız sayılır', () => {
   const R = full(s => { s.eng.power = 1e9; s.eng.txg = 1e9; s.eng.gt = 1e9; s.eng.geirp = 1e9; s.eng.sgt = 1e9; }), E = R.eng;
