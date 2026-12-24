@@ -24,6 +24,9 @@ const CT_GROUPS=[
 ];
 let tleCfg={mode:'auto',groups:['active','fengyun-1c-debris','cosmos-2251-debris','iridium-33-debris','cosmos-1408-debris',CT_RB],v:2};
 const tleSt={busy:false,err:[],refused:[],fetched:null,oldest:null,timer:null};
+// Ulaşılamayan grup (ağ hatası, zaman aşımı, 5xx) bir sonraki 15 dakikalık kontrole dek kendiliğinden yeniden sorulmaz (1 dk pay: kontrol zamanlayıcısı onu atlamasın). Eskiden sekmeye her dönüşte
+// (visibilitychange) yeniden istenirdi: bağlantı yokken ya da CelesTrak çökükken sekme değiştiren biri dakikada birkaç istek gönderiyordu. Elle yenileme bekletilmez.
+const tleErrT=new Map();
 // CelesTrak reddettiğinde (403 / 429 / "zaten indirdiniz") o grup 2 saat boyunca hiç sorulmaz; sayfa yenilense de geçerlidir.
 const TBACK='leo-tle-backoff-v1',backoff={get:g=>{try{return (JSON.parse(localStorage.getItem(TBACK)||'{}')[g])||0}catch(e){return 0}},set:g=>{try{const b=JSON.parse(localStorage.getItem(TBACK)||'{}');b[g]=Date.now()+CT_MIN_AGE;localStorage.setItem(TBACK,JSON.stringify(b))}catch(e){}}};
 
@@ -128,13 +131,14 @@ async function tleRefresh(manual){
     const mt=man&&man.groups&&man.groups[g]&&+man.groups[g].t; // hazır kopya yeterince yeniyse CelesTrak'e gidilmez
     if(mt&&Date.now()-mt<COPY_MAX){if(rec&&rec.t>=mt){fresh++;continue}const d=await copyGroup(COPY_URL,man,g);if(d){await idb.set('g3:'+g,d);fetched++;continue}}
     if(backoff.get(g)>Date.now()){tleSt.refused.push(g);continue}
+    if(!manual&&Date.now()-(tleErrT.get(g)||0)<CT_CHECK-60e3){tleSt.err.push(g);continue}
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);try{const r=await fetch(CT_URL(g),{cache:'no-store',signal:ac.signal});
       if(r.status===403||r.status===429){backoff.set(g);tleSt.refused.push(g);continue}
       const txt=await r.text();if(!r.ok)throw new Error('HTTP '+r.status);
       if(!/^OBJECT_NAME/.test(txt.trimStart())){backoff.set(g);tleSt.refused.push(g);continue} // CelesTrak "zaten indirdiniz" metni
       const p=parseOMMcsv(txt);if(!p.objs.length&&!p.high.length&&!/^OBJECT_NAME[^\n]*\n\s*$/.test(txt))throw new Error('parse');
-      const ft=+r.headers.get('X-Fetched-At')||Date.now();await idb.set('g3:'+g,{t:Math.min(ft,Date.now()),objs:p.objs,high:p.high,skipped:p.skipped});fetched++}
-    catch(e){tleSt.err.push(g)}finally{clearTimeout(to)}}
+      const ft=+r.headers.get('X-Fetched-At')||Date.now();await idb.set('g3:'+g,{t:Math.min(ft,Date.now()),objs:p.objs,high:p.high,skipped:p.skipped});fetched++;tleErrT.delete(g)}
+    catch(e){tleSt.err.push(g);tleErrT.set(g,Date.now())}finally{clearTimeout(to)}}
   if(tleCfg.mode!=='auto'){tleSt.busy=false;tleInfo();return} // indirme sürerken kaynak değiştirildi
   if(fetched||!TLE){await tleAssemble();tleSt.busy=false;if(LAST)update()}else{tleSt.busy=false;tleInfo()} // yeni veri yoksa küre ve seçim bozulmaz
   if(tleCfg.groups.join()!==gk&&!manual)return tleRefresh(false); // bu arada eklenen grup
