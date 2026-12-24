@@ -4252,4 +4252,5 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"AIS- und Nachrichtenantennen",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Empfangen die Kennungssignale von Schiffen (AIS) und kurze Nachrichten von Geräten am Boden.",
 "VHF antenna boom":"VHF-Antennenausleger",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Die VHF-Antenne am Ende des langen Auslegers empfängt die Nachrichten der ORBCOMM-Nutzer und leitet sie weiter."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Die VHF-Antenne am Ende des langen Auslegers empfängt die Nachrichten der ORBCOMM-Nutzer und leitet sie weiter.",
+"Rideshare":"Mitflug (Rideshare)"};
