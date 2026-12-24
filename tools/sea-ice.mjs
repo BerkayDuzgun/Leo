@@ -32,6 +32,10 @@ const fields = sum.map((s, mo) => {
   for (const pole of [0, 1]) { const ry = pole ? Math.round(H * (1 - 3 / 180)) : Math.round(H * 3 / 180); let t = 0; for (let x = 0; x < W; x++) t += a[ry * W + x]; t /= W; for (let y = pole ? ry : 0; pole ? y < H : y <= ry; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (a[i] < t) a[i] = t; } }
   return a;
 });
+// yaz tabanı: AMSR2 göllerde (Büyük Göller) ve ada kıyılarında yıl boyu %10–30 sahte buz gösterir (Ağustos'ta Michigan Gölü'nde buz). 60°'nin altında erimenin
+// sonundaki iki ayın (kuzeyde Ağustos–Eylül, güneyde Şubat–Mart) değeri o noktanın taban gürültüsüdür, her aydan düşülür. Gerçek mevsimlik buz (Hudson, Baltık, Ohotsk) yazın sıfırdır, değişmez.
+for (let y = 0; y < H; y++) { const lat = 90 - (y + .5) * 180 / H; if (Math.abs(lat) >= 60) continue; const warm = lat > 0 ? [7, 8] : [1, 2];
+  for (let x = 0; x < W; x++) { const i = y * W + x, fl = Math.max(...warm.map(m => fields[m][i])); if (fl > 0) for (const a of fields) a[i] = Math.max(0, a[i] - fl); } }
 for (let k = 0; k < 4; k++) {
   const ch = [0, 1, 2].map(c => Array.from(fields[k * 3 + c], v => Math.round(Math.round(Math.min(1, v) * Q) / Q * 255)));
   const png = await p.evaluate((W, H, r, g, bb) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), d = x.createImageData(W, H); for (let i = 0; i < W * H; i++) { d.data[i * 4] = r[i]; d.data[i * 4 + 1] = g[i]; d.data[i * 4 + 2] = bb[i]; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0); return c.toDataURL('image/png').split(',')[1]; }, W, H, ...ch);

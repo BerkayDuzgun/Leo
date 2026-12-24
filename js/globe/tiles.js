@@ -84,14 +84,23 @@ vec3 fine(vec3 c,float f){if(f<.5)return c;if(f>1.5)return pow(c,vec3(.9))*1.3;
 const vec3 h=vec3(0.,.1,2.7);vec3 land=.6*(1.+h)*pow(c,vec3(.91,.97,1.59))/(1.+h*c);float bq=land.b/(land.r+1e-4);land*=mix(vec3(1.),mix(gDes,vec3(dot(gDes,vec3(.3,.59,.11))),smoothstep(.55,.85,bq)),smoothstep(.95,.85,bq)); // çöl kazancı (yukarıya bkz.)
 float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4)),q=c.b/(c.g+.002); // k: NASA burada temiz deniz gösteriyor
 return mix(land,mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef),wRef*smoothstep(.07,.035,dot(c,vec3(.3,.59,.11)))*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
+/* Derin deniz: Blue Marble'ın denizi batimetri gölgeli boyanmıştır (kuzeybatıdan ışıklı deniz dibi sırtları, çukurlar). Gerçek okyanus yakından düz koyu mavidir;
+   yakına inince bu gölge Marmara'da ve Karadeniz'de koyu bulanık lekeler, Bahamalar'da sığlık kenarında koyu bir çizgi olarak görünüyordu.
+   Temiz denizde (her iki örnek de belirgin mavi, kıyı maskesi su) renk ~10 km'lik ortalamadan alınır: gölge kaybolur, derinlik tonu kalır.
+   Ölçek yerde sabittir (km): uzaktan zaten seçilmeyen ayrıntı değişmez, tek parça dokuya geçişte sıçrama olmaz.
+   Ortalama karonun kendi mip düzeyinden okunur; komşu karonunki kenarda farklı olur. Kenara bir ortalama hücresi kalınca yumuşatma söner: ek yeri çıkmaz. */
+float blu(vec3 c){return smoothstep(.58,.7,c.b/(c.r+c.g+c.b+1e-4));}
+vec3 sea(sampler2D t,vec2 u,vec3 c){vec2 z=vec2(textureSize(t,0)),a=dFdx(u)*cS*z,b=dFdy(u)*cS*z;float p=max(max(length(a),length(b)),1e-6),n=max(log2(p),0.),
+km=max(length(dFdx(vW)),length(dFdy(vW)))*1e3/p,L=log2(10./max(km,1e-3));if(L<n+.05)return c;vec3 m=textureLod(t,u,L).rgb;
+vec2 e=min(u,1.-u)*z/exp2(L);return mix(c,m,blu(c)*blu(m)*wRef*smoothstep(n,n+1.,L)*smoothstep(.5,1.5,min(e.x,e.y)));}
 // Gece ışıkları 500 m/pikseldir: büyütülünce kare kare görünmesin diye kübik yumuşatılır
 vec3 soft(sampler2D t,vec2 u){vec2 z=vec2(textureSize(t,0)),p=u*z-.5,f=fract(p),o=1.-f;float m=1.-smoothstep(.4,.9,max(fwidth(p.x),fwidth(p.y)));vec3 c=texture2D(t,u).rgb;if(m<=0.)return c;p-=f;
 vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z,r=(p+1.5+e/h)/z;
 return mix(c,(textureLod(t,q,0.).rgb*g.x+textureLod(t,vec2(r.x,q.y),0.).rgb*h.x)*g.y+(textureLod(t,vec2(q.x,r.y),0.).rgb*g.x+textureLod(t,r,0.).rgb*h.x)*h.y,m);}
 void main(){
 #include <logdepthbuf_fragment>
-cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;gRef=tx(tR,xR.xy+vUv*xR.zw).rgb;wRef=smoothstep(.35,.85,w);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
-vec3 day=mix(fine(tx(tA,xA.xy+vUv*xA.zw).rgb,fA),fine(tx(tB,xB.xy+vUv*xB.zw).rgb,fB),mixK);
+cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
+vec3 day=mix(fine(cA,fA),fine(cB,fB),mixK);
 float wI=w;day=iceOn(day,seaIce(g),wI);
 gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
