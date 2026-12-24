@@ -27,6 +27,7 @@
 
 ### Faster
 
+- Browser tests: the zoom-to-5-km check no longer takes 13 minutes on GitHub CI (software rendering, 0.3–0.5 s a frame) and no longer starves the test running next to it. It used about 190 single wheel notches with a frame wait after each; now it measures one notch high up and one at the floor (the step size per altitude), descends and climbs back in a few large wheel events, in a 640 × 400 window. The asserts are the same or stricter: the floor at 5 km at the centre and off-centre, step size relative to altitude, zooming back out. The run ends with a summary of every check’s time, longest first (also in the GitHub job summary). `LEO_GL=swiftshader` renders in software as on CI.
 - Browser tests: the extreme-design model check computes each of its two forced designs once per batch instead of once per model (480 recalculations → 12), and the five longest checks start first so neither browser sits idle at the end. At 4× CPU slowdown with two browsers the suite takes 576 s instead of 761 s; no check was dropped.
 - The Engineering step opens about three times faster: the disaster-scenario card draws at once and computes its result a moment later, with identical results.
 - Phones load half-size day and night textures, about 67 MB less graphics memory, and the globe does no position work while the clock is paused.

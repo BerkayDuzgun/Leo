@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, b) => e || !f.startsWith(SITE) ? r.writeHead(404, { 'Content-Type': MIME['.html'] }).end(fs.readFileSync(path.join(SITE, '404.html'))) : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b));
 });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = process.env.LEO_BASE || `http://127.0.0.1:${srv.address().port}/`; // LEO_BASE: başka sunucuda dene (ör. wrangler dev ile Cloudflare)
-const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', ...(process.env.LEO_GL ? ['--use-angle=' + process.env.LEO_GL, '--use-gl=angle'] : [])] }); // LEO_GL=swiftshader: CI gibi yazılımla çiz
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Bekleme sınırları yavaş işlemci benzetiminde (LEO_CPU) orantılı uzar: 2 kat yavaşta ve paralel sınamalarla 30 sn'lik açılış sınırı aşılıyordu.
 // GitHub Actions (CI=true) en az 2 kat: paylaşılan makine yerelden yavaştır. Sınır yalnız hata olunca beklenir; geçen sınama hızlanmaz da yavaşlamaz da.
@@ -139,19 +139,27 @@ const tests = {
     const p = await page(b, { globe: true }); await p.focus('#glWrap canvas'); const c = () => p.evaluate(() => G.camera.position.x), a = await c(); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
     await p.waitForFunction(x => Math.abs(G.camera.position.x - x) > .5, { timeout: TSLOW * 30000 }, a); assert.ok(await p.evaluate(() => Object.keys(FLEET).length) > 190); assert.deepEqual(p.errs, []); },
   'küre: serbest bakışta tekerlekle yerden 5 km’ye dek inilir (ekranın ortasında ve kenarında), adım yüksekliğe göre küçülür, geri çıkılır': async b => {
-    // eskiden en yakın 76 km’ydi (ortada); ekranın kenarındaki bir yere doğru ise imlece yaklaşma hedefi kaydırdığı için ~860 km’de duruluyordu
-    const p = await page(b, { globe: true, lang: 'en' }), alt = () => p.evaluate(() => (G.camera.position.length() - RE * KM) * 1000), R = {};
+    // eskiden en yakın 76 km’ydi (ortada); ekranın kenarındaki bir yere doğru ise imlece yaklaşma hedefi kaydırdığı için ~860 km’de duruluyordu.
+    // Ucuz tutulur: CI’da (yazılımla çizim) her kare ~0,3–0,5 sn sürer; ~190 tek çentik ve her birinden sonra kare beklemek 800 sn’yi aşıp yandaki sınamayı aç bırakıyordu.
+    // Adım ölçüsü tek çentikle (yüksekte ve yerin dibinde) ölçülür; iniş ve çıkış birkaç büyük tekerlek olayıyla (inişte 12, çıkışta 16 çentik; her biri tek denetim adımında) yapılır; her olaydan sonra tek kare beklenir
+    const p = await page(b, { globe: true, lang: 'en', w: 640, h: 400 }), R = {}, // küçük pencere (600’den dar olsa dokunmatik telefon sayılır)
+      alt = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => r((G.camera.position.length() - RE * KM) * 1000)))), // küre döngüsünden sonra kayıtlı: aynı karede, denetim adımından sonra okur
+      wheel = async d => { await p.mouse.wheel({ deltaY: d }); return alt(); };
     for (const [k, fx, fy] of [['mid', .5, .5], ['side', .64, .38]]) {
-      await p.evaluate(() => { Object.assign(LAY, { a: false, h: false, p: false, d: false, mine: false, st: false }); applyLayers(); select(null); toggleFull(true); homeView(); }); // nesne yok: yakına inerken uyduya kapılmasın
-      await p.waitForFunction('!G.fly', { timeout: TSLOW * 20000 }); await sleep(300);
+      await p.evaluate(() => { Object.assign(LAY, { a: false, h: false, p: false, d: false, mine: false, st: false }); applyLayers(); select(null); toggleFull(true); homeView(); if (G.fly) { G.controls.target.copy(G.fly.toT); G.camera.position.copy(G.fly.toC); G.fly = null; } }); // nesne yok: yakına inerken uyduya kapılmasın; başlangıç görünümüne uçmadan geçilir
+      await alt();
       const r = await p.evaluate(() => { const c = G.renderer.domElement.getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }); await p.mouse.move(r[0] + r[2] * fx, r[1] + r[3] * fy);
-      let n = 0, a = await alt(), lo = a, n100 = 0; const a0 = a;
-      while (n < 150 && a > 5.5) { await p.mouse.wheel({ deltaY: -100 }); n++; await sleep(40); a = await alt(); lo = Math.min(lo, a); if (!n100 && a < 100) n100 = n; }
-      await sleep(800); a = await alt(); lo = Math.min(lo, a);
-      for (let i = 0; i < 40; i++) { await p.mouse.wheel({ deltaY: 100 }); await sleep(40); } await sleep(800);
-      R[k] = { a0: Math.round(a0), n, n100, end: +a.toFixed(2), lo: +lo.toFixed(2), out: Math.round(await alt()), follow: await p.evaluate(() => !!G.follow) }; }
+      const a0 = await alt(), a1 = await wheel(-100); let a = a1, lo = a, n = 0;
+      while (n < 20 && a > 5.5) { a = await wheel(-1200); n++; lo = Math.min(lo, a); }
+      await sleep(300); a = await alt(); lo = Math.min(lo, a); const end = a, u1 = await wheel(100), u2 = await wheel(-100); lo = Math.min(lo, u2);
+      let m = 0; while (m < 20 && a < 1500) { a = await wheel(1600); m++; }
+      R[k] = { a0: Math.round(a0), hi: +(1 - a1 / a0).toFixed(3), hiKm: Math.round(a0 - a1), n, end: +end.toFixed(2), lo: +lo.toFixed(2), lowUp: +(u1 / end - 1).toFixed(3), lowKm: +(u1 - end).toFixed(2), back: +u2.toFixed(2), m, out: Math.round(a), follow: await p.evaluate(() => !!G.follow) }; }
     const J = JSON.stringify(R);
-    for (const k of ['mid', 'side']) { const x = R[k]; assert.ok(x.end < 6 && x.lo > 4.9, k + ': yerden 5 km’ye inilmeli, altına değil: ' + J); assert.ok(x.n100 > 15 && x.n100 <= 45 && x.n <= 80, k + ': çentik sayısı makul olmalı: ' + J); assert.ok(x.out > 1000, k + ': geri çıkılmalı: ' + J); assert.equal(x.follow, false, J); }
+    for (const k of ['mid', 'side']) { const x = R[k];
+      assert.ok(x.end < 6 && x.lo > 4.9 && x.back > 4.9 && x.back < 6, k + ': yerden 5 km’ye inilmeli, altına değil: ' + J);
+      assert.ok(x.hi > .03 && x.hi < .3 && x.hiKm > 300, k + ': yüksekte bir çentik yüksekliğin %3–30’u kadar (yüzlerce km) yaklaştırmalı: ' + J);
+      assert.ok(x.lowUp > .1 && x.lowUp < .5 && x.lowKm < 3, k + ': yerin dibinde bir çentik yüksekliğin %10–50’si kadar (birkaç km’den az) uzaklaştırmalı: ' + J);
+      assert.ok(x.n <= 12 && x.m <= 12 && x.out > 1500, k + ': birkaç büyük adımda inilip geri çıkılmalı: ' + J); assert.equal(x.follow, false, J); }
     assert.deepEqual(p.errs, []); await p.close(); },
   'küre: öne çıkarma, saat, yenilenen veri ve sıfırlanan ekran kartı': async b => {
     const p = await page(b, { globe: true }); assert.ok(await p.evaluate(() => POP.ok && POP.objs.length > 1e4)); await p.evaluate(() => { document.querySelector('#glLayersBtn').click(); hlSet('star'); });
@@ -551,5 +559,11 @@ const JOBS = Math.max(2, Math.min(8, +process.env.JOBS || Math.floor(os.cpus().l
 // Sıra yalnız başlama sırasıdır; hiçbir sınama atlanmaz. LEO_CPU=4'te süreler: 330, 230, 120, 85, 80 sn.
 const LONG = ['küre: uç tasarımlarda', 'küre: bütün modellerin geometrisi', 'küre: parça etiketleri', 'küre: yakın model incelemeye', 'küre: harita karoları'], rank = n => { const i = LONG.findIndex(x => n.startsWith(x)); return i < 0 ? LONG.length : i; };
 queue.sort((a, b) => rank(a[0]) - rank(b[0]));
-await Promise.all(Array.from({ length: JOBS }, async () => { for (let it; (it = queue.shift());) await (async ([n, f]) => { const b = await launch(), t = Date.now(); try { await f(b); console.log(`✔ ${n} (${((Date.now() - t) / 1000).toFixed(1)} sn)`); } catch (e) { bad++; console.log(`✖ ${n}\n  ${String(e.message).slice(0, 900)}`); } finally { await b.close(); } })(it); }));
+// sonuç ve süre her sınama için tutulur; sonda en uzundan kısaya özet yazılır (CI günlüğünde hangi sınamanın yavaşladığı ya da düştüğü tek bakışta görünsün)
+const done = [], T0 = Date.now();
+await Promise.all(Array.from({ length: JOBS }, async () => { for (let it; (it = queue.shift());) await (async ([n, f]) => { const b = await launch(), t = Date.now(); try { await f(b); done.push({ n, s: (Date.now() - t) / 1000, ok: true }); console.log(`✔ ${n} (${((Date.now() - t) / 1000).toFixed(1)} sn)`); } catch (e) { bad++; done.push({ n, s: (Date.now() - t) / 1000, ok: false, e: String(e.message).slice(0, 300) }); console.log(`✖ ${n}\n  ${String(e.message).slice(0, 900)}`); } finally { await b.close().catch(() => {}); } })(it); }));
+{ const wall = (Date.now() - T0) / 1000, sum = done.reduce((a, x) => a + x.s, 0), rows = [...done].sort((x, y) => y.s - x.s);
+  console.log(`\n— özet: ${done.length - bad}/${done.length} geçti, ${wall.toFixed(0)} sn (${JOBS} tarayıcı, sınamaların toplamı ${sum.toFixed(0)} sn${process.env.LEO_CPU ? ', LEO_CPU=' + process.env.LEO_CPU : ''}) —`);
+  for (const x of rows) console.log(`${x.ok ? '✔' : '✖'} ${x.s.toFixed(1).padStart(6)} sn  ${x.n.slice(0, 110)}${x.ok ? '' : '\n           ' + x.e.replace(/\s+/g, ' ')}`);
+  if (process.env.GITHUB_STEP_SUMMARY) try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Tarayıcı testleri: ${done.length - bad}/${done.length}, ${wall.toFixed(0)} sn\n\n| | sn | sınama |\n|---|---:|---|\n` + rows.map(x => `| ${x.ok ? '✔' : '✖'} | ${x.s.toFixed(1)} | ${x.n.replace(/\|/g, '/')}${x.ok ? '' : ' — ' + x.e.replace(/[|\n]/g, ' ')} |`).join('\n') + '\n'); } catch {} }
 srv.close(); process.exit(bad ? 1 : 0);
