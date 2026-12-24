@@ -52,7 +52,7 @@ function fundCalc(st,R,slip=0){
   let cap={founders:100,pool:0},post=0;const steps=[];const pool=clamp(nz(U.pool),0,40);
   rounds.forEach((r,i)=>{if(!i&&pool){cap.founders*=1-pool/100;cap.pool=pool}const pre=r.pre||r.amt*4,q=r.amt/(pre+r.amt);for(const k in cap)cap[k]*=1-q;cap[r.k]=q*100;steps.push({...r,pre,post:pre+r.amt,share:q*100,down:pre<post-1e-9,cap:{...cap},bal:bal[r.m]});post=pre+r.amt});
   const last=R.fin.base.rows[R.fin.base.H],mult=Math.max(0,nz(U.exit)),exit=last.rev*mult,yrs=r=>(N-r.m)/12;
-  const pay=exitSplit(exit,cap,rounds,U.pref);steps.forEach(r=>{r.out=pay[r.k];r.moic=r.out/r.amt;r.irr=r.moic>0?Math.pow(r.moic,1/yrs(r))-1:-1});
+  const pay=exitSplit(exit,cap,rounds,U.pref);steps.forEach(r=>{r.out=pay[r.k];r.moic=r.out/r.amt;r.irr=r.moic>0?(yrs(r)>0?Math.pow(r.moic,1/yrs(r))-1:null):-1});
   const raised=rounds.reduce((s,r)=>s+r.amt,0);
   return {...X,own,rounds:steps,noR,bal,need:Math.max(0,-need),needM:low,noRun,runout,be,cap,raised,min:Math.min(...bal),exit,pay,founderOut:pay.founders,ends:noR[N]<=noR[Math.max(0,N-12)]}}
 function fundFill(st,R){ // ihtiyacı karşılayan turlar: tohum bugün, A geliştirmenin ortasında, B fırlatma ödemelerinden önce

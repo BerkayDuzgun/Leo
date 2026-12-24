@@ -696,6 +696,14 @@ test('model: Atlas sürdürücü bölümü, Soyuz Blok I ve N-I ikinci kademesi 
   FL.setPub(true); try { assert.deepEqual(['ATLAS F R/B', 'SL-4 R/B', 'N-1 R/B'].map(m), [3500, 2410, 1500], 'yayımlanmış kuru kütle (GCAT)'); } finally { FL.setPub(false); }
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['atls', 'blki', 'n1s2']) assert.ok(G.includes(n), n + ' inceleme listesinde');
 });
+test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son aydaki yatırım turunun yıllık getirisi tanımsız sayılır', () => {
+  const R = full(s => { s.eng.power = 1e9; s.eng.txg = 1e9; s.eng.gt = 1e9; s.eng.geirp = 1e9; s.eng.sgt = 1e9; }), E = R.eng;
+  for (const [k, v] of [['th.cold', E.th.cold], ['link.maxRate', E.link.maxRate], ['up.max', E.up.max]]) assert.ok(Number.isFinite(v), k + ' ' + v);
+  assert.ok(E.th.cold >= -273.15, 'mutlak sıfırın altına inmez');
+  const n = full(() => {}), m = n.eng; assert.ok(m.th.cold > -50 && m.th.cold < 60 && m.link.maxRate < 1e6, 'olağan girdide değişmez');
+  const Q = full(() => {}), N = X.fundCalc(X.S, Q).N; X.S.fund.seed = { amt: 5, pre: 20, m: N }; const F = X.fundCalc(X.S, Q), r = F.rounds.find(x => x.k === 'seed');
+  assert.equal(r.m, N); assert.equal(r.irr, null, 'çıkışla aynı ayda giren turun yıllık getirisi yok (eskiden Infinity)'); X.S.fund.seed = { amt: 0, pre: 0, m: 0 };
+});
 test('model: kalabalık uydu tipleri (Guowang, ICEYE, GeeSAT, Kinéis) kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = (n) => FL.otherKind({ n, cls: 'a', id: '1' }), m = (n) => FL.massOf({ n, cls: 'a', id: '1' });
   const want = { 'HULIANWANG DIGUI-01': 'gwdg', 'HULIANWANG DIGUI-17': 'gwdg', 'HULIANWANG JISHU-03': 'qian', 'QIANFAN-12': 'qian', 'ICEYE-X27': 'icex', 'STRIX-1': 'strx', 'PIESAT-1 01': 'icey',

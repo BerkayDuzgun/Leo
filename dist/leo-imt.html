@@ -1193,7 +1193,7 @@ function engBase(st,R,E,F,quick){
   const e=st.eng,o=R.o,aA=RE+o.apo,el=clamp(nz(e.elev)||10,0,60)*D2R;E.con.spp??=Math.ceil(R.count/E.con.planes);E.sun=sunCalc(st,R);
   const b=st.reg.band;E.link=null;
   if(b&&FREQ[b]){const d=RE*(Math.sqrt((aA/RE)**2-Math.cos(el)**2)-Math.sin(el)),fspl=92.45+20*Math.log10(d)+20*Math.log10(FREQ[b]),eirp=10*Math.log10(Math.max(.01,nz(e.txp)))+nz(e.txg),cn0=eirp-fspl-ATM[b]-1+nz(e.gt)+228.6,rate=Math.max(.001,nz(e.rate)),ebn0=cn0-10*Math.log10(rate*1e6);
-    E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,(cn0-7.5)/10)/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
+    E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,Math.min(30,(cn0-7.5)/10))/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
     E.link.gb=E.link.margin>=0?rate*E.contact*60/8/1000:0;
     if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,Tx`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
     else if(E.link.margin<3)F('warn',`Bağlantı marjı düşük (${fmt(E.link.margin,1)} dB); en az 3 dB hedefleyin.`,Tx`Link margin is thin (${fmt(E.link.margin,1)} dB); aim for at least 3 dB.`);}
@@ -1229,7 +1229,7 @@ function thermCalc(st,R,E,quick){
   const k=COAT[st.eng.coat]?st.eng.coat:'white',[al,ep]=COAT[k],At=6*E.adc.Ls**2,Q=E.pow.P,C=R.mass*.5*900; // kütlenin yarısı ısıl olarak gövdeye bağlı
   const env=(S0,alb,ir,h)=>{const F=.5*(1-Math.sqrt(1-(RE/(RE+h))**2));return {s:al*S0/4+al*S0*alb*F*.5,ir:ep*ir*F}},rad=t=>SBK*ep*(t+273.15)**4; // W/m²; radyatöre düşen güneşin yönlere göre ortalaması 1/4
   const H=env(1414,.35,258,R.o.per),K=env(1322,.25,216,R.o.apo),flux=rad(TH_HOT)-H.s-H.ir,A=flux>0?Q/flux:Infinity,fit=A<=At,Ar=Math.min(A,At),Qc=.7*Q; // soğuk durumda yükün %70'i çalışır
-  let T=TH_HOT;const P=R.o.period*60,Te=E.sun?E.sun.eclMin*60:P*R.o.ecl,N=200,dt=P/N;if(!quick)for(let o=0;o<40;o++)for(let i=0;i<N;i++){const q=((i*dt<P-Te?K.s:0)+K.ir-rad(T))*Ar+Qc;T+=q*dt/Math.max(C,SBK*ep*Ar*4*308**3*dt*2)}
+  let T=TH_HOT;const P=R.o.period*60,Te=E.sun?E.sun.eclMin*60:P*R.o.ecl,N=200,dt=P/N;if(!quick)for(let o=0;o<40;o++)for(let i=0;i<N;i++){const q=((i*dt<P-Te?K.s:0)+K.ir-rad(T))*Ar+Qc;T=clamp(T+q*dt/Math.max(C,SBK*ep*Ar*4*308**3*dt*2),-273.15,1e4)} // sınır: aşırı güç girişinde sayı taşmasın (−Infinity)
   return {k,al,ep,At,Q,A,rad:Ar,fit,frac:A/At,flux,cold:T,heat:T<TH_COLD?Math.max(0,(rad(TH_COLD)-K.ir)*Ar-Qc):0}}
 /* Uydular arası bağlantı: görüntü çekildikten sonra yere iniş süresi. Bağlantı yokken uydu bir istasyonun üstüne gelmeyi bekler;
    varken veri, o an istasyon gören uyduya komşudan komşuya aktarılır. */
@@ -1355,7 +1355,7 @@ function fundCalc(st,R,slip=0){
   let cap={founders:100,pool:0},post=0;const steps=[];const pool=clamp(nz(U.pool),0,40);
   rounds.forEach((r,i)=>{if(!i&&pool){cap.founders*=1-pool/100;cap.pool=pool}const pre=r.pre||r.amt*4,q=r.amt/(pre+r.amt);for(const k in cap)cap[k]*=1-q;cap[r.k]=q*100;steps.push({...r,pre,post:pre+r.amt,share:q*100,down:pre<post-1e-9,cap:{...cap},bal:bal[r.m]});post=pre+r.amt});
   const last=R.fin.base.rows[R.fin.base.H],mult=Math.max(0,nz(U.exit)),exit=last.rev*mult,yrs=r=>(N-r.m)/12;
-  const pay=exitSplit(exit,cap,rounds,U.pref);steps.forEach(r=>{r.out=pay[r.k];r.moic=r.out/r.amt;r.irr=r.moic>0?Math.pow(r.moic,1/yrs(r))-1:-1});
+  const pay=exitSplit(exit,cap,rounds,U.pref);steps.forEach(r=>{r.out=pay[r.k];r.moic=r.out/r.amt;r.irr=r.moic>0?(yrs(r)>0?Math.pow(r.moic,1/yrs(r))-1:null):-1});
   const raised=rounds.reduce((s,r)=>s+r.amt,0);
   return {...X,own,rounds:steps,noR,bal,need:Math.max(0,-need),needM:low,noRun,runout,be,cap,raised,min:Math.min(...bal),exit,pay,founderOut:pay.founders,ends:noR[N]<=noR[Math.max(0,N-12)]}}
 function fundFill(st,R){ // ihtiyacı karşılayan turlar: tohum bugün, A geliştirmenin ortasında, B fırlatma ödemelerinden önce
@@ -1426,7 +1426,7 @@ const eclM=R=>R.eng?.sun?R.eng.sun.eclMin:R.o.eclMin; // gösterilen en uzun gö
 /* ---------- komut bağlantısı (yerden uyduya) ---------- */
 const UPF={L:1.64,S:2.07,C:6.2,X:7.2,Ku:14.25,Ka:29}; // GHz, her bandın yerden uzaya bölümü (yaklaşık)
 function upCalc(st,R,E){const b=st.reg.band;if(!b||!UPF[b]||!E.link)return null;const e=st.eng,f=UPF[b],fspl=92.45+20*Math.log10(E.link.d)+20*Math.log10(f),k=Math.max(.01,nz(e.urate)),cn0=nz(e.geirp)-fspl-ATM[b]-1+nz(e.sgt)+228.6,ebn0=cn0-10*Math.log10(k*1e3);
-  return {f,fspl,cn0,ebn0,margin:ebn0-4.5,rate:k,max:Math.pow(10,(cn0-7.5)/10)/1e3}}
+  return {f,fspl,cn0,ebn0,margin:ebn0-4.5,rate:k,max:Math.pow(10,Math.min(30,(cn0-7.5)/10))/1e3}}
 
 /* ---------- en yüksek hızın bant sınırı (yalnızca gösterim) ----------
    Güç bütçesi bant genişliğini bilmez: güçlü bir bağlantıda 3 dB marjla bulunan hız, bir uyduya ayrılabilen frekans genişliğini aşar.
@@ -8912,7 +8912,7 @@ function mktBlocks(R){if(!S.mkt.on)return [];const M=mktCalc(S,R),N=REVN(),yr=L(
 function fundBlocks(R){const F=fundCalc(S,R),N=FRN(),every=F.N>96?12:6,rows=[[{v:L('Açılış kasası','Opening cash'),b:1},moDate(0),'–','–',cm(F.own),...(F.rounds.length?[cm(F.own)]:[])]];let i0=0;for(;i0<=F.N;){const m=Math.min(i0+every,F.N+1);let a=0,b=0;for(let t=i0;t<m;t++){a+=F.inn[t];b+=F.out[t]}rows.push([L(`${i0}–${m}. ay`,Tx`months ${i0}–${m}`),moDate(m),cm(a),cm(b),{v:cm(F.noR[m-1]),t:F.noR[m-1]<0?'bad':'good'},...(F.rounds.length?[{v:cm(F.bal[m-1]),t:F.bal[m-1]<0?'bad':'good'}]:[])]);i0=m}
   return [{t:'h',x:L('Yatırım ihtiyacı ve kasa','Funding need and cash')},{t:'kpis',n:5,items:[K4(L('Gereken yatırım','Funding needed'),cm(F.need),cu()),K4(L('En derin ay','Lowest month'),moDate(F.needM)),K4(L('Planlanan turlar','Planned rounds'),cm(F.raised),cu()),K4(L('Para biter','Cash runs out'),F.rounds.length?(F.runout==null?L('bitmiyor','never'):moDate(F.runout)):F.noRun==null?L('bitmiyor','never'):moDate(F.noRun),'',(F.rounds.length?F.runout:F.noRun)==null?'good':'bad'),K4(L('Kurucu payı','Founder share'),fmt(F.cap.founders,0),'%')]},
    {t:'chart',f:(R,W,th)=>chFund(F,W,th),cap:L('Aylık kasa. Kesikli çizgi yatırım alınmadığında durumdur.','Monthly cash. The dashed line is the case without funding.')},nB(fundNotes(F,R)),
-   ...(F.rounds.length?[{t:'table',cols:[[L('Tur','Round'),.18],[L('Ay','Month'),.16,'r'],[L('Tutar','Amount'),.13,'r'],[L('Önceki değer','Pre-money'),.15,'r'],[L('Verilen pay','Share sold'),.12,'r'],[L('Kazanç katı','Multiple'),.13,'r'],[L('Yıllık getiri','Annual return'),.13,'r']],rows:F.rounds.map(r=>[{v:N[r.k],b:1},moDate(r.m),cm(r.amt),cm(r.pre),pct(fmt(r.share,1)),fmt(r.moic,1)+'×',pct(fmt(r.irr*100,0))])},
+   ...(F.rounds.length?[{t:'table',cols:[[L('Tur','Round'),.18],[L('Ay','Month'),.16,'r'],[L('Tutar','Amount'),.13,'r'],[L('Önceki değer','Pre-money'),.15,'r'],[L('Verilen pay','Share sold'),.12,'r'],[L('Kazanç katı','Multiple'),.13,'r'],[L('Yıllık getiri','Annual return'),.13,'r']],rows:F.rounds.map(r=>[{v:N[r.k],b:1},moDate(r.m),cm(r.amt),cm(r.pre),pct(fmt(r.share,1)),fmt(r.moic,1)+'×',r.irr==null?'–':pct(fmt(r.irr*100,0))])},
      {t:'table',cols:[[L('Hisse (%)','Ownership (%)'),.3],...F.rounds.map(r=>[L('sonra: ','after: ')+N[r.k],.7/F.rounds.length,'r'])],rows:['founders','pool',...F.rounds.map(r=>r.k)].map(k=>[{v:N[k],b:1},...F.rounds.map(r=>r.cap[k]==null?'–':fmt(r.cap[k],1))])}]:[]),
    {t:'table',z:7.8,cols:[[L('Dönem','Period'),.2],[L('Bitiş','End'),.16,'r'],[L('Giren','In'),.15,'r'],[L('Çıkan','Out'),.15,'r'],[L('Kasa (yatırımsız)','Cash (no funding)'),.17,'r'],...(F.rounds.length?[[L('Kasa (turlarla)','Cash (with rounds)'),.17,'r']]:[])],rows},...(F.rounds.length?[{t:'p',z:7.8,c:PAL.muted,x:L('“Giren” sütununda gelir ve krediler var; yatırım turlarından gelen para yalnız son sütunda görünür.','The In column shows revenue and loans; money from funding rounds appears only in the last column.')}]:[]),
    {t:'h',x:L('Fırlatma gecikirse','If the launch is late')},{t:'table',z:7.8,cols:[[L('Gecikme','Delay'),.25],[L('Yeni fırlatma','New launch date'),.25,'r'],[L('Gereken yatırım','Funding needed'),.25,'r'],[L('Para biter','Cash runs out'),.25,'r']],rows:slipRows(R).map(([a,b,c,d,e])=>[{v:a,b:1},b,c,{v:d,t:e?'bad':'good'}])},{t:'p',z:7.8,c:PAL.muted,x:slipNote()},

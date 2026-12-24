@@ -17,7 +17,7 @@ const eclM=R=>R.eng?.sun?R.eng.sun.eclMin:R.o.eclMin; // gösterilen en uzun gö
 /* ---------- komut bağlantısı (yerden uyduya) ---------- */
 const UPF={L:1.64,S:2.07,C:6.2,X:7.2,Ku:14.25,Ka:29}; // GHz, her bandın yerden uzaya bölümü (yaklaşık)
 function upCalc(st,R,E){const b=st.reg.band;if(!b||!UPF[b]||!E.link)return null;const e=st.eng,f=UPF[b],fspl=92.45+20*Math.log10(E.link.d)+20*Math.log10(f),k=Math.max(.01,nz(e.urate)),cn0=nz(e.geirp)-fspl-ATM[b]-1+nz(e.sgt)+228.6,ebn0=cn0-10*Math.log10(k*1e3);
-  return {f,fspl,cn0,ebn0,margin:ebn0-4.5,rate:k,max:Math.pow(10,(cn0-7.5)/10)/1e3}}
+  return {f,fspl,cn0,ebn0,margin:ebn0-4.5,rate:k,max:Math.pow(10,Math.min(30,(cn0-7.5)/10))/1e3}}
 
 /* ---------- en yüksek hızın bant sınırı (yalnızca gösterim) ----------
    Güç bütçesi bant genişliğini bilmez: güçlü bir bağlantıda 3 dB marjla bulunan hız, bir uyduya ayrılabilen frekans genişliğini aşar.

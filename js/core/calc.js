@@ -236,7 +236,7 @@ function engBase(st,R,E,F,quick){
   const e=st.eng,o=R.o,aA=RE+o.apo,el=clamp(nz(e.elev)||10,0,60)*D2R;E.con.spp??=Math.ceil(R.count/E.con.planes);E.sun=sunCalc(st,R);
   const b=st.reg.band;E.link=null;
   if(b&&FREQ[b]){const d=RE*(Math.sqrt((aA/RE)**2-Math.cos(el)**2)-Math.sin(el)),fspl=92.45+20*Math.log10(d)+20*Math.log10(FREQ[b]),eirp=10*Math.log10(Math.max(.01,nz(e.txp)))+nz(e.txg),cn0=eirp-fspl-ATM[b]-1+nz(e.gt)+228.6,rate=Math.max(.001,nz(e.rate)),ebn0=cn0-10*Math.log10(rate*1e6);
-    E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,(cn0-7.5)/10)/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
+    E.link={d,fspl,eirp,cn0,ebn0,margin:ebn0-4.5,maxRate:Math.pow(10,Math.min(30,(cn0-7.5)/10))/1e6,rate,atm:ATM[b],f:FREQ[b],band:b};
     E.link.gb=E.link.margin>=0?rate*E.contact*60/8/1000:0;
     if(E.link.margin<0)F('bad',`Bağlantı kapanmıyor: marj ${fmt(E.link.margin,1)} dB. Veri hızını düşürün ya da anten kazancını artırın.`,Tx`The link does not close: margin ${fmt(E.link.margin,1)} dB. Lower the data rate or raise antenna gain.`);
     else if(E.link.margin<3)F('warn',`Bağlantı marjı düşük (${fmt(E.link.margin,1)} dB); en az 3 dB hedefleyin.`,Tx`Link margin is thin (${fmt(E.link.margin,1)} dB); aim for at least 3 dB.`);}
@@ -272,7 +272,7 @@ function thermCalc(st,R,E,quick){
   const k=COAT[st.eng.coat]?st.eng.coat:'white',[al,ep]=COAT[k],At=6*E.adc.Ls**2,Q=E.pow.P,C=R.mass*.5*900; // kütlenin yarısı ısıl olarak gövdeye bağlı
   const env=(S0,alb,ir,h)=>{const F=.5*(1-Math.sqrt(1-(RE/(RE+h))**2));return {s:al*S0/4+al*S0*alb*F*.5,ir:ep*ir*F}},rad=t=>SBK*ep*(t+273.15)**4; // W/m²; radyatöre düşen güneşin yönlere göre ortalaması 1/4
   const H=env(1414,.35,258,R.o.per),K=env(1322,.25,216,R.o.apo),flux=rad(TH_HOT)-H.s-H.ir,A=flux>0?Q/flux:Infinity,fit=A<=At,Ar=Math.min(A,At),Qc=.7*Q; // soğuk durumda yükün %70'i çalışır
-  let T=TH_HOT;const P=R.o.period*60,Te=E.sun?E.sun.eclMin*60:P*R.o.ecl,N=200,dt=P/N;if(!quick)for(let o=0;o<40;o++)for(let i=0;i<N;i++){const q=((i*dt<P-Te?K.s:0)+K.ir-rad(T))*Ar+Qc;T+=q*dt/Math.max(C,SBK*ep*Ar*4*308**3*dt*2)}
+  let T=TH_HOT;const P=R.o.period*60,Te=E.sun?E.sun.eclMin*60:P*R.o.ecl,N=200,dt=P/N;if(!quick)for(let o=0;o<40;o++)for(let i=0;i<N;i++){const q=((i*dt<P-Te?K.s:0)+K.ir-rad(T))*Ar+Qc;T=clamp(T+q*dt/Math.max(C,SBK*ep*Ar*4*308**3*dt*2),-273.15,1e4)} // sınır: aşırı güç girişinde sayı taşmasın (−Infinity)
   return {k,al,ep,At,Q,A,rad:Ar,fit,frac:A/At,flux,cold:T,heat:T<TH_COLD?Math.max(0,(rad(TH_COLD)-K.ir)*Ar-Qc):0}}
 /* Uydular arası bağlantı: görüntü çekildikten sonra yere iniş süresi. Bağlantı yokken uydu bir istasyonun üstüne gelmeyi bekler;
    varken veri, o an istasyon gören uyduya komşudan komşuya aktarılır. */
