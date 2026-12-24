@@ -50,24 +50,34 @@ async function load(g, offline) {
   return { txt, t: Date.now(), src: 'CelesTrak' };
 }
 
+// Ana grup alınamazsa (CelesTrak kapalı ya da sınır) data dalındaki eski kopya yerinde kalır. Kopya 36 saatten gençse bu bir
+// arıza sayılmaz: iş akışı uyarı yazar ve 75 koduyla "yazacak bir şey yok" der (yanlış "başarısız" e-postası gitmez).
+// Kopya eskiyse ya da hiç yoksa gerçek hata verilir. 6 saatlik çizelgede bu, üst üste altı kaçırılan indirme demektir.
+export const STALE = 36 * 3600e3, SKIP = 75;
+export const keepOld = (oldMan, now = Date.now()) => { const a = oldMan && oldMan.groups && oldMan.groups.active; return !!(a && a.t && now - a.t < STALE); };
+function giveUp(oldMan, why) {
+  if (keepOld(oldMan)) { console.log(`::warning::${why}; eski kopya korunuyor (${new Date(oldMan.groups.active.t).toISOString()})`); process.exit(SKIP); }
+  console.log(`::error::${why}; eski kopya yok ya da 36 saatten eski`); process.exit(1);
+}
+
 async function main() {
   const args = process.argv.slice(2), offline = args.includes('--onbellek'), out = path.resolve(ROOT, args.find(a => !a.startsWith('--')) || 'data'), man = { v: 2, t: 0, groups: {} };
   fs.mkdirSync(out, { recursive: true });
   let oldMan = {}; try { oldMan = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')); } catch {}
   const old = oldMan.groups || {};
   for (const g of GROUPS) {
-    let d = null; try { d = await load(g, offline); } catch (e) { console.error('alınamadı', e.message); if (g === 'active') process.exit(1); }
+    let d = null; try { d = await load(g, offline); } catch (e) { console.error('alınamadı', e.message); if (g === 'active') giveUp(oldMan, 'aktif uydu listesi alınamadı: ' + e.message.slice(0, 160)); }
     if (!d) { // yan grup alınamadıysa en çok 14 günlük eski kopyası korunur
       const o = old[g]; if (o && Date.now() - o.t < 14 * 864e5 && fs.existsSync(path.join(out, o.file))) { man.groups[g] = o; console.log(g, 'eski kopya korundu'); }
       continue;
     }
     const s = shrink(d.txt);
-    if (g === 'active' && s.n < 5000) { console.error('aktif uydu listesi eksik görünüyor:', s.n); process.exit(1); }
+    if (g === 'active' && s.n < 5000) giveUp(oldMan, 'aktif uydu listesi eksik görünüyor: ' + s.n);
     const gz = zlib.gzipSync(s.csv, { level: 9 }), file = g + '.csv.gz';
     fs.writeFileSync(path.join(out, file), gz); man.groups[g] = { t: Math.round(d.t), n: s.n, skipped: s.skipped, file };
     console.log(g, s.n, 'nesne', (gz.length / 1024).toFixed(0) + ' KB', d.src);
   }
-  if (!man.groups.active) process.exit(1); // ana grup olmadan eski kopyanın üstüne yazılmaz
+  if (!man.groups.active) giveUp(oldMan, 'aktif uydu listesi yok'); // ana grup olmadan eski kopyanın üstüne yazılmaz
   const os = oldMan.socrates, keepS = os && fs.existsSync(path.join(out, os.file)) && Date.now() - os.t < 8 * 864e5;
   if (keepS && (offline || Date.now() - os.t < SOC_MIN)) man.socrates = os; // günde iki kereden sık indirilmez
   else if (!offline) try {

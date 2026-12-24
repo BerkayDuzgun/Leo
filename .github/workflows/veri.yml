@@ -17,18 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       # Depodaki geliştirme önbelleği kullanılmasın diye veri boş bir klasöre indirilir.
+      # CelesTrak geçici olarak veri vermezse veri.mjs 75 ile çıkar: eski kopya yerinde kalır, iş başarılı sayılır, yazma adımı atlanır.
       - name: Verileri indir
+        id: indir
         run: |
           mkdir -p "$RUNNER_TEMP/is/tools"
           cp tools/veri.mjs "$RUNNER_TEMP/is/tools/"
           git clone -q --depth 1 -b data "https://github.com/${{ github.repository }}.git" "$RUNNER_TEMP/is/cikti" && rm -rf "$RUNNER_TEMP/is/cikti/.git" || true
-          node "$RUNNER_TEMP/is/tools/veri.mjs" cikti
+          set +e; node "$RUNNER_TEMP/is/tools/veri.mjs" cikti; c=$?; set -e
+          if [ $c -eq 75 ]; then echo "atla=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit $c
       - name: data dalına yaz
+        if: steps.indir.outputs.atla != '1'
         run: |
           cd "$RUNNER_TEMP/is/cikti"
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json

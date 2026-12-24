@@ -177,6 +177,13 @@ test('paylaşım bağlantısı yeni girdileri de taşır', async () => {
   const q = await X.shareDecode(await X.shareEncode(p));
   assert.equal(q.mkt.gov.n, 77); assert.equal(q.fund.a.amt, 12); assert.equal(q.img.lat, -33.5); assert.equal(q.mkt.on, true);
 });
+test('veri kopyası: CelesTrak veri vermezse 36 saatten genç eski kopya korunur, daha eskisi hata sayılır', async () => {
+  const { keepOld, STALE, SKIP } = await import('../tools/veri.mjs'), now = Date.UTC(2026, 11, 24);
+  assert.equal(SKIP, 75); assert.equal(STALE, 36 * 3600e3);
+  assert.equal(keepOld({ groups: { active: { t: now - 7 * 3600e3 } } }, now), true);
+  assert.equal(keepOld({ groups: { active: { t: now - 37 * 3600e3 } } }, now), false);
+  assert.equal(keepOld({ groups: {} }, now), false); assert.equal(keepOld({}, now), false); assert.equal(keepOld(undefined, now), false);
+});
 test('veri kopyası: gereken sütunlar kalır, yüksek yörünge ayrılır', async () => {
   const { shrink } = await import('../tools/veri.mjs');
   const csv = 'OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n' +
