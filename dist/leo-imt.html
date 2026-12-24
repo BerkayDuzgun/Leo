@@ -5107,7 +5107,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','fy2','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','fy2','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -6478,6 +6478,46 @@ function fy2(g,b){const q=grp(g,0,0,0);MODEL_BUILD.spin(q,3.2);q.scale.set(2.1/3
 fleetAdd({og2:['ORBCOMM OG2 (AIS ve mesaj uydusu)','ORBCOMM OG2 (AIS and messaging satellite)',1,172,g=>og2(g)],fy2:['Fengyun-2 (dönen hava uydusu)','Fengyun-2 (spinning weather satellite)',2.1,1380,(g,b)=>fy2(g,b)]});kitFor('com','og2');
 FLEET_N.unshift([/^ORBCOMM FM1\d\d$/,'og2'],[/^FENGYUN[- ]?2[A-H]?\b|^FY-2/,'fy2'],[/^(THAICOM 4|EUTELSAT 117 WEST A)( \(.*\))?$/,'ssl13'],[/^KOREASAT 116( \(.*\))?$/,'e3k'],[/^KOREASAT 5( \(.*\))?$/,'sb4k']);
 Object.assign(KIND_M,{og2:KIND_M.com,fy2:KIND_M.geo}); // hesap eski sınıfın kütlesiyle kalır: OG2 adla genel haberleşme uydusu, Fengyun-2 genel sabit yörünge uydusuydu
+
+/* ---- Sekizinci tur: genel roket gövdesine düşen eski kademeler: Atlas sürdürücü bölümü, Soyuz Blok I, N-I ikinci kademesi ----
+   Hesaptaki kütleler genel roket gövdesinde (rb) kalır (aşağıdaki Object.assign); yalnız görünüm değişir. Eksenler stage() ile aynı: +Z yük tarafı, −Z motor. */
+
+/* Atlas sürdürücü bölümü (katalogda ATLAS D / F / H R/B, ATLAS 14E … 75E R/B): "bir buçuk kademeli" Atlas'ta iki güçlendirici motor eteğiyle birlikte
+   iki dakika sonra düşer; tek LR105 sürdürücü motoru ve iki LR101 ayar motoru olan gövde yörüngeye kadar gider. Tank, basınçla biçimini koruyan ince
+   paslanmaz çelik "balon"dur. Ø 3,05 m; boy Atlas D 22,0 m, E/F 20,0 m, H 21,2 m.
+   Kaynak: GCAT stages "Atlas D" (22,0 × 3,05 m, kuru 3400 kg), "Atlas E" / "Atlas F" (20,0 × 3,05 m, ~3500 kg), "Atlas H" (21,2 × 3,05 m, 4240 kg);
+   Wikipedia "SM-65 Atlas" (bir buçuk kademe, balon tank, 1 × LR-105, 2 × LR-101, Ø 3,05 m). Uçtaki koni ve lüle boyları temsilidir. ATLAS 2A R/B ayrı bir araçtır, eşlenmez. */
+function rbAtls(g,nm){const n=nm||'',L=/^ATLAS D\b/.test(n)?22:/^ATLAS H\b/.test(n)?21.2:20,r=1.525,zt=L/2,ct=2.6,zb=-L/2+2.75,zc=zt-ct;
+  bodyCyl(g,r,zc-zb,'alu',0,0,(zc+zb)/2,HP,0,0,72);for(let k=0;k<6;k++)part(g,tor(r*1.003,.018,72,6),'alu',0,0,zb+.3+k*(zc-zb-.6)/5);
+  cone(g,.8,r,ct,'alu',zc+ct/2);part(g,tor(.8,.03,48,6),'ti',0,0,zt);rbAdapter(grp(g,0,0,zt),.8,0);decal(wallAt(g,r*.71,r*.71,PI/4,zc-3),'ATLAS',1.6,.5,0,0,.03);
+  for(const s of [-1,1])part(g,cbox(.3,.14,zc-zb-.4,.03),'alu',0,s*r*1.02,(zc+zb)/2);
+  mark(g,-r*.71,r*.71,(zc+zb)/2,'Balon tankı','Balloon tank','İnce paslanmaz çeliktir ve biçimini yalnız iç basınçla korur; basınç olmasa kendi ağırlığıyla çökerdi.','Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.');
+  rbSkirt(g,r,zb,.35,'alu');part(g,ball(r*.97,48,HP),'foilS',0,0,zb,-HP,0,0).scale.y=.3;
+  {const z=zb-.3;liqEngine(g,0,0,z,.6,2.15,.3);mark(g,.6,0,z-2.4,'Sürdürücü motor (LR105)','Sustainer engine (LR105)','Kalkıştan yörüngeye dek çalışır; iki güçlendirici motor eteğiyle birlikte yaklaşık iki dakika sonra düşer.','Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.')}
+  for(const s of [-1,1])liqEngine(g,s*(r-.25),0,zb-.05,.11,.32,.07);mark(g,r-.25,.11,zb-.5,'Ayar motorları (LR101)','Vernier engines (LR101)','İki küçük motor; dönmeyi denetler ve sürdürücü sustuktan sonra son hızı ayarlar.','Two small engines that control roll and trim the final speed after the sustainer shuts down.');
+  const q=inner(g);part(q,ball(r*.95,40,HP),'ghost',0,0,zb+(zc-zb)*.32,HP,0,0).scale.y=.4}
+
+/* Soyuz üçüncü kademesi Blok I (katalogda SL-4 R/B): Ø 2,66 m, boy 6,7 m, kuru ~2,4 t; dört yanma odalı RD-0110 motoru. Ara kafes Blok A'da kalır,
+   Blok I'nın alt eteği ayrılmadan sonra atılır; yörüngede tank gövdesi ve açıktaki motor kalır.
+   Kaynak: GCAT stages "11S510" (6,7 × 2,66 m, kuru 2410 kg, RD-0110) ve "11A57I" (Blok I, 6,7 × 2,66 m, 2350 kg). Dört küçük yönlendirme lülesi temsilidir. */
+function rbBlki(g){const r=1.33,zt=3.35,z0=-1.55;bodyCyl(g,r,zt-.35-z0,'white',0,0,(zt-.35+z0)/2,HP,0,0,72);for(let k=0;k<4;k++)part(g,tor(r*1.004,.02,72,6),'alu',0,0,z0+.3+k*(zt-.95-z0)/3);skirtRivets(g,r,zt-.39,64);
+  rbSkirt(g,r,zt,.35,'alu');rbDeck(g,r,zt,.7,6);part(g,cyl(r,r*.85,.3,72,true),'foilK',0,0,z0-.15,HP,0,0);part(g,cyl(r*.98,r*.83,.3,72,true),'blk',0,0,z0-.15,HP,0,0);part(g,ball(r*.85,48,HP),'foilS',0,0,z0-.25,-HP,0,0).scale.y=.3;
+  rbTanks(g,-r*.71,r*.71,1);around(4,(c,s,a,i)=>part(g,ball(.19,24),i%2?'tank':'copper',c*.95,s*.95,z0-.7),0);rbSpheres(g,.95,0,z0-.7);
+  {const z=z0-.5;around(4,(c,s)=>liqEngine(g,c*.4,s*.4,z,.26,1.2,.15),PI/4);around(4,(c,s)=>liqEngine(g,c*.92,s*.92,z-.05,.07,.22,.05),PI/4+PI/4);
+    mark(g,.4*.71+.26,.4*.71,z-1.3,'RD-0110 motoru','RD-0110 engine','Tek turbopompa dört yanma odasını besler; türbin egzozunu püskürten dört küçük lüle kademeyi yönlendirir.','One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.')}}
+
+/* N-I ikinci kademesi (katalogda N-1 R/B): Ø 1,62 m, boy 5,4 m, kuru ~500 kg; Mitsubishi LE-3 motoru (azot tetroksit / Aerozine 50). N-I, ABD'nin Thor-Delta'sından
+   Japonya'da lisansla üretilen roketti. Kaynak: GCAT stages "LE-3" (5,4 × 1,62 m, kuru 500? kg); Wikipedia "N-I (rocket)" (LE-3, N2O4 / A-50, 52,9 kN). */
+function rbN1s2(g){const r=.81,zt=2.7,z0=-1.0;rbSkirt(g,r,zt,.55,'whip');rbDeck(g,r,zt,.42,4);bodyCyl(g,r,zt-.55-z0,'white',0,0,(zt-.55+z0)/2,HP,0,0,64);for(let k=0;k<3;k++)part(g,tor(r*1.005,.015,64,6),'alu',0,0,z0+.4+k*(zt-1.35-z0)/2);
+  part(g,cyl(r,r*.9,.3,64,true),'alu',0,0,z0-.15,HP,0,0);part(g,cyl(r*.98,r*.88,.3,64,true),'blk',0,0,z0-.15,HP,0,0);part(g,ball(r*.88,40,HP),'foilS',0,0,z0-.2,-HP,0,0).scale.y=.3;rbTanks(g,r*.71,-r*.71,.6);
+  around(2,(c,s,a,i)=>part(g,ball(.16,20),i?'tank':'copper',c*.5,s*.5,z0-.45),HP);rbSpheres(g,0,.5,z0-.45);
+  {const z=z0-.3;liqEngine(g,0,0,z,.42,1.2,.2);mark(g,.42,0,z-1.3,'LE-3 motoru','LE-3 engine','Mitsubishi yapımı; azot tetroksit ve Aerozine 50 yakar, ikisi karışınca kendiliğinden tutuşur.','Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.')}}
+
+fleetAdd({atls:['Atlas sürdürücü bölümü (Atlas D / E / F / H)','Atlas sustainer section (Atlas D/E/F/H)',3.05,1500,(g,b,sd,nm)=>rbAtls(g,nm)],blki:['Soyuz üçüncü kademesi (Blok I)','Soyuz third stage (Blok I)',2.66,1500,g=>rbBlki(g)],
+  n1s2:['N-I ikinci kademesi (LE-3)','N-I second stage (LE-3)',1.62,1500,g=>rbN1s2(g)]});for(const k of ['atls','blki','n1s2'])RB_KINDS.add(k);
+STAGE_N.unshift([/^ATLAS ([DEFH]|\d+[EF]) R\/B$/,'atls'],[/^SL-4 R\/B$/,'blki'],[/^N-1 R\/B$/,'n1s2'],[/^[A-Z0-9-]+ & SL-19 R\/B$/,'rok2']);
+// Hesap eski genel kademe (rb) kütlesiyle kalır (KIND_M.rb yok: CLS_M.p). Yayımlanmış kuru kütle (GCAT): Atlas E/F ~3500, Blok I 2410 kg.
+Object.assign(KIND_M,{atls:KIND_M.rb,blki:KIND_M.rb,n1s2:KIND_M.rb});Object.assign(PUB_M,{atls:3500,blki:2410});
 </script>
 <script>
 'use strict';
@@ -13411,6 +13451,19 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Geostationärer Satellitenbus Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Dritte Stufe der Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Antriebsmodul von OV1 (Altair-2)",
+"Atlas sustainer section (Atlas D/E/F/H)":"Atlas-Marschtriebwerksstufe (Atlas D/E/F/H)",
+"Soyuz third stage (Blok I)":"Dritte Stufe der Sojus (Blok I)",
+"N-I second stage (LE-3)":"Zweite Stufe der N-I (LE-3)",
+"Balloon tank":"Ballontank",
+"Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.":"Dünner Edelstahl, der seine Form nur durch den Innendruck behält; ohne ihn würde der Tank unter seinem eigenen Gewicht zusammenbrechen.",
+"Sustainer engine (LR105)":"Marschtriebwerk (LR105)",
+"Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.":"Läuft vom Start bis in die Umlaufbahn; die beiden Boostertriebwerke fallen nach etwa zwei Minuten mit ihrer Schürze ab.",
+"Vernier engines (LR101)":"Steuertriebwerke (LR101)",
+"Two small engines that control roll and trim the final speed after the sustainer shuts down.":"Zwei kleine Triebwerke, die das Rollen steuern und nach Brennschluss des Marschtriebwerks die Endgeschwindigkeit feinjustieren.",
+"RD-0110 engine":"Triebwerk RD-0110",
+"One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.":"Eine Turbopumpe speist vier Brennkammern; vier kleine Düsen, aus denen das Turbinenabgas strömt, steuern die Stufe.",
+"LE-3 engine":"Triebwerk LE-3",
+"Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.":"Von Mitsubishi gebaut; verbrennt Distickstofftetroxid und Aerozine 50, die sich bei Kontakt selbst entzünden.",
 "Earth-deck reflector":"Reflektor auf dem Erddeck",
 "The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"Die Schüssel auf der erdzugewandten Seite liefert einen eigenen Strahl für eine Region, die die seitlichen Reflektoren nicht abdecken.",
 "North communications panel":"Nördliches Kommunikationspaneel",
@@ -17663,6 +17716,19 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plataforma geoestacionaria Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Tercera etapa del Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Módulo de propulsión de OV1 (Altair-2)",
+"Atlas sustainer section (Atlas D/E/F/H)":"Sección sustentadora del Atlas (Atlas D/E/F/H)",
+"Soyuz third stage (Blok I)":"Tercera etapa del Soyuz (Blok I)",
+"N-I second stage (LE-3)":"Segunda etapa del N-I (LE-3)",
+"Balloon tank":"Tanque globo",
+"Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.":"Acero inoxidable delgado que solo mantiene su forma con presión interna; sin ella, el tanque se hundiría bajo su propio peso.",
+"Sustainer engine (LR105)":"Motor sustentador (LR105)",
+"Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.":"Funciona desde el despegue hasta la órbita; los dos motores aceleradores se desprenden con su faldón a los dos minutos aproximadamente.",
+"Vernier engines (LR101)":"Motores vernier (LR101)",
+"Two small engines that control roll and trim the final speed after the sustainer shuts down.":"Dos motores pequeños que controlan el alabeo y ajustan la velocidad final después de que se apaga el sustentador.",
+"RD-0110 engine":"Motor RD-0110",
+"One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.":"Una sola turbobomba alimenta cuatro cámaras de combustión; cuatro toberas pequeñas que expulsan el escape de la turbina orientan la etapa.",
+"LE-3 engine":"Motor LE-3",
+"Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.":"Fabricado por Mitsubishi; quema tetróxido de nitrógeno y Aerozine 50, que se inflaman al entrar en contacto.",
 "Earth-deck reflector":"Reflector en la cara a la Tierra",
 "The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"La antena de la cara que mira a la Tierra da un haz propio a una región que los reflectores laterales no cubren.",
 "North communications panel":"Panel de comunicaciones norte",
@@ -21933,6 +21999,19 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Eurostar E3000 -geostationaarinen satelliittirunko",
 "Nuri (KSLV-II) third stage":"Nurin (KSLV-II) kolmas vaihe",
 "OV1 propulsion module (Altair-2)":"OV1:n työntömoduuli (Altair-2)",
+"Atlas sustainer section (Atlas D/E/F/H)":"Atlasin ylläpitomoottoriosa (Atlas D/E/F/H)",
+"Soyuz third stage (Blok I)":"Sojuzin kolmas vaihe (Blok I)",
+"N-I second stage (LE-3)":"N-I:n toinen vaihe (LE-3)",
+"Balloon tank":"Ilmapallosäiliö",
+"Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.":"Ohutta ruostumatonta terästä, joka pysyy muodossaan vain sisäisen paineen ansiosta; ilman sitä säiliö luhistuisi oman painonsa alle.",
+"Sustainer engine (LR105)":"Ylläpitomoottori (LR105)",
+"Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.":"Toimii lähdöstä kiertoradalle asti; kaksi apumoottoria irtoavat helmansa kanssa noin kahden minuutin kuluttua.",
+"Vernier engines (LR101)":"Ohjausmoottorit (LR101)",
+"Two small engines that control roll and trim the final speed after the sustainer shuts down.":"Kaksi pientä moottoria, jotka hallitsevat kiertoa ja hienosäätävät loppunopeuden ylläpitomoottorin sammuttua.",
+"RD-0110 engine":"RD-0110-moottori",
+"One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.":"Yksi turbopumppu syöttää neljää palotilaa; neljä pientä suutinta, joista turbiinin pakokaasu purkautuu, ohjaa vaihetta.",
+"LE-3 engine":"LE-3-moottori",
+"Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.":"Mitsubishin valmistama; polttaa typpitetroksidia ja Aerozine 50:tä, jotka syttyvät kosketuksesta.",
 "Earth-deck reflector":"Maakannen heijastin",
 "The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"Maata kohti olevan kannen lautasantenni antaa oman keilan alueelle, jota sivuheijastimet eivät kata.",
 "North communications panel":"Pohjoinen viestintäpaneeli",
@@ -26135,6 +26214,19 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plateforme géostationnaire Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Troisième étage de Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Module de propulsion OV1 (Altair-2)",
+"Atlas sustainer section (Atlas D/E/F/H)":"Section de croisière de l’Atlas (Atlas D/E/F/H)",
+"Soyuz third stage (Blok I)":"Troisième étage du Soyouz (Blok I)",
+"N-I second stage (LE-3)":"Deuxième étage du N-I (LE-3)",
+"Balloon tank":"Réservoir ballon",
+"Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.":"Acier inoxydable mince qui ne garde sa forme que sous pression interne ; sans elle, le réservoir s’effondrerait sous son propre poids.",
+"Sustainer engine (LR105)":"Moteur de croisière (LR105)",
+"Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.":"Fonctionne du décollage jusqu’à l’orbite ; les deux moteurs d’appoint se détachent avec leur jupe après environ deux minutes.",
+"Vernier engines (LR101)":"Moteurs vernier (LR101)",
+"Two small engines that control roll and trim the final speed after the sustainer shuts down.":"Deux petits moteurs qui contrôlent le roulis et ajustent la vitesse finale après l’arrêt du moteur de croisière.",
+"RD-0110 engine":"Moteur RD-0110",
+"One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.":"Une seule turbopompe alimente quatre chambres de combustion ; quatre petites tuyères soufflant les gaz de la turbine orientent l’étage.",
+"LE-3 engine":"Moteur LE-3",
+"Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.":"Construit par Mitsubishi ; brûle du peroxyde d’azote et de l’Aérozine 50, qui s’enflamment au contact.",
 "Earth-deck reflector":"Réflecteur sur la face Terre",
 "The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"L’antenne de la face tournée vers la Terre fournit un faisceau distinct à une région que les réflecteurs latéraux ne couvrent pas.",
 "North communications panel":"Panneau de communication nord",
@@ -30380,6 +30472,19 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "Eurostar E3000 geostationary bus":"Plataforma geoestacionária Eurostar E3000",
 "Nuri (KSLV-II) third stage":"Terceiro estágio do Nuri (KSLV-II)",
 "OV1 propulsion module (Altair-2)":"Módulo de propulsão do OV1 (Altair-2)",
+"Atlas sustainer section (Atlas D/E/F/H)":"Seção sustentadora do Atlas (Atlas D/E/F/H)",
+"Soyuz third stage (Blok I)":"Terceiro estágio do Soyuz (Blok I)",
+"N-I second stage (LE-3)":"Segundo estágio do N-I (LE-3)",
+"Balloon tank":"Tanque balão",
+"Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.":"Aço inoxidável fino que só mantém a forma sob pressão interna; sem ela, o tanque desabaria sob o próprio peso.",
+"Sustainer engine (LR105)":"Motor sustentador (LR105)",
+"Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.":"Funciona da decolagem até a órbita; os dois motores auxiliares se soltam com a saia após cerca de dois minutos.",
+"Vernier engines (LR101)":"Motores vernier (LR101)",
+"Two small engines that control roll and trim the final speed after the sustainer shuts down.":"Dois motores pequenos que controlam a rolagem e ajustam a velocidade final depois que o sustentador desliga.",
+"RD-0110 engine":"Motor RD-0110",
+"One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.":"Uma única turbobomba alimenta quatro câmaras de combustão; quatro bocais pequenos que expelem o escape da turbina orientam o estágio.",
+"LE-3 engine":"Motor LE-3",
+"Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.":"Construído pela Mitsubishi; queima tetróxido de nitrogênio e Aerozine 50, que se inflamam ao contato.",
 "Earth-deck reflector":"Refletor na face voltada para a Terra",
 "The dish on the Earth-facing deck gives a separate beam to a region the side reflectors do not cover.":"A antena da face voltada para a Terra dá um feixe próprio a uma região que os refletores laterais não cobrem.",
 "North communications panel":"Painel de comunicações norte",
