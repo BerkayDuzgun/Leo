@@ -744,3 +744,43 @@ function fy2(g,b){const q=grp(g,0,0,0);MODEL_BUILD.spin(q,3.2);q.scale.set(2.1/3
 fleetAdd({og2:['ORBCOMM OG2 (AIS ve mesaj uydusu)','ORBCOMM OG2 (AIS and messaging satellite)',1,172,g=>og2(g)],fy2:['Fengyun-2 (dönen hava uydusu)','Fengyun-2 (spinning weather satellite)',2.1,1380,(g,b)=>fy2(g,b)]});kitFor('com','og2');
 FLEET_N.unshift([/^ORBCOMM FM1\d\d$/,'og2'],[/^FENGYUN[- ]?2[A-H]?\b|^FY-2/,'fy2'],[/^(THAICOM 4|EUTELSAT 117 WEST A)( \(.*\))?$/,'ssl13'],[/^KOREASAT 116( \(.*\))?$/,'e3k'],[/^KOREASAT 5( \(.*\))?$/,'sb4k']);
 Object.assign(KIND_M,{og2:KIND_M.com,fy2:KIND_M.geo}); // hesap eski sınıfın kütlesiyle kalır: OG2 adla genel haberleşme uydusu, Fengyun-2 genel sabit yörünge uydusuydu
+
+/* ---- Sekizinci tur: genel roket gövdesine düşen eski kademeler: Atlas sürdürücü bölümü, Soyuz Blok I, N-I ikinci kademesi ----
+   Hesaptaki kütleler genel roket gövdesinde (rb) kalır (aşağıdaki Object.assign); yalnız görünüm değişir. Eksenler stage() ile aynı: +Z yük tarafı, −Z motor. */
+
+/* Atlas sürdürücü bölümü (katalogda ATLAS D / F / H R/B, ATLAS 14E … 75E R/B): "bir buçuk kademeli" Atlas'ta iki güçlendirici motor eteğiyle birlikte
+   iki dakika sonra düşer; tek LR105 sürdürücü motoru ve iki LR101 ayar motoru olan gövde yörüngeye kadar gider. Tank, basınçla biçimini koruyan ince
+   paslanmaz çelik "balon"dur. Ø 3,05 m; boy Atlas D 22,0 m, E/F 20,0 m, H 21,2 m.
+   Kaynak: GCAT stages "Atlas D" (22,0 × 3,05 m, kuru 3400 kg), "Atlas E" / "Atlas F" (20,0 × 3,05 m, ~3500 kg), "Atlas H" (21,2 × 3,05 m, 4240 kg);
+   Wikipedia "SM-65 Atlas" (bir buçuk kademe, balon tank, 1 × LR-105, 2 × LR-101, Ø 3,05 m). Uçtaki koni ve lüle boyları temsilidir. ATLAS 2A R/B ayrı bir araçtır, eşlenmez. */
+function rbAtls(g,nm){const n=nm||'',L=/^ATLAS D\b/.test(n)?22:/^ATLAS H\b/.test(n)?21.2:20,r=1.525,zt=L/2,ct=2.6,zb=-L/2+2.75,zc=zt-ct;
+  bodyCyl(g,r,zc-zb,'alu',0,0,(zc+zb)/2,HP,0,0,72);for(let k=0;k<6;k++)part(g,tor(r*1.003,.018,72,6),'alu',0,0,zb+.3+k*(zc-zb-.6)/5);
+  cone(g,.8,r,ct,'alu',zc+ct/2);part(g,tor(.8,.03,48,6),'ti',0,0,zt);rbAdapter(grp(g,0,0,zt),.8,0);decal(wallAt(g,r*.71,r*.71,PI/4,zc-3),'ATLAS',1.6,.5,0,0,.03);
+  for(const s of [-1,1])part(g,cbox(.3,.14,zc-zb-.4,.03),'alu',0,s*r*1.02,(zc+zb)/2);
+  mark(g,-r*.71,r*.71,(zc+zb)/2,'Balon tankı','Balloon tank','İnce paslanmaz çeliktir ve biçimini yalnız iç basınçla korur; basınç olmasa kendi ağırlığıyla çökerdi.','Thin stainless steel that keeps its shape only under internal pressure; without it the tank would collapse under its own weight.');
+  rbSkirt(g,r,zb,.35,'alu');part(g,ball(r*.97,48,HP),'foilS',0,0,zb,-HP,0,0).scale.y=.3;
+  {const z=zb-.3;liqEngine(g,0,0,z,.6,2.15,.3);mark(g,.6,0,z-2.4,'Sürdürücü motor (LR105)','Sustainer engine (LR105)','Kalkıştan yörüngeye dek çalışır; iki güçlendirici motor eteğiyle birlikte yaklaşık iki dakika sonra düşer.','Runs from lift-off to orbit; the two booster engines drop away with their skirt after about two minutes.')}
+  for(const s of [-1,1])liqEngine(g,s*(r-.25),0,zb-.05,.11,.32,.07);mark(g,r-.25,.11,zb-.5,'Ayar motorları (LR101)','Vernier engines (LR101)','İki küçük motor; dönmeyi denetler ve sürdürücü sustuktan sonra son hızı ayarlar.','Two small engines that control roll and trim the final speed after the sustainer shuts down.');
+  const q=inner(g);part(q,ball(r*.95,40,HP),'ghost',0,0,zb+(zc-zb)*.32,HP,0,0).scale.y=.4}
+
+/* Soyuz üçüncü kademesi Blok I (katalogda SL-4 R/B): Ø 2,66 m, boy 6,7 m, kuru ~2,4 t; dört yanma odalı RD-0110 motoru. Ara kafes Blok A'da kalır,
+   Blok I'nın alt eteği ayrılmadan sonra atılır; yörüngede tank gövdesi ve açıktaki motor kalır.
+   Kaynak: GCAT stages "11S510" (6,7 × 2,66 m, kuru 2410 kg, RD-0110) ve "11A57I" (Blok I, 6,7 × 2,66 m, 2350 kg). Dört küçük yönlendirme lülesi temsilidir. */
+function rbBlki(g){const r=1.33,zt=3.35,z0=-1.55;bodyCyl(g,r,zt-.35-z0,'white',0,0,(zt-.35+z0)/2,HP,0,0,72);for(let k=0;k<4;k++)part(g,tor(r*1.004,.02,72,6),'alu',0,0,z0+.3+k*(zt-.95-z0)/3);skirtRivets(g,r,zt-.39,64);
+  rbSkirt(g,r,zt,.35,'alu');rbDeck(g,r,zt,.7,6);part(g,cyl(r,r*.85,.3,72,true),'foilK',0,0,z0-.15,HP,0,0);part(g,cyl(r*.98,r*.83,.3,72,true),'blk',0,0,z0-.15,HP,0,0);part(g,ball(r*.85,48,HP),'foilS',0,0,z0-.25,-HP,0,0).scale.y=.3;
+  rbTanks(g,-r*.71,r*.71,1);around(4,(c,s,a,i)=>part(g,ball(.19,24),i%2?'tank':'copper',c*.95,s*.95,z0-.7),0);rbSpheres(g,.95,0,z0-.7);
+  {const z=z0-.5;around(4,(c,s)=>liqEngine(g,c*.4,s*.4,z,.26,1.2,.15),PI/4);around(4,(c,s)=>liqEngine(g,c*.92,s*.92,z-.05,.07,.22,.05),PI/4+PI/4);
+    mark(g,.4*.71+.26,.4*.71,z-1.3,'RD-0110 motoru','RD-0110 engine','Tek turbopompa dört yanma odasını besler; türbin egzozunu püskürten dört küçük lüle kademeyi yönlendirir.','One turbopump feeds four combustion chambers; four small nozzles blowing the turbine exhaust steer the stage.')}}
+
+/* N-I ikinci kademesi (katalogda N-1 R/B): Ø 1,62 m, boy 5,4 m, kuru ~500 kg; Mitsubishi LE-3 motoru (azot tetroksit / Aerozine 50). N-I, ABD'nin Thor-Delta'sından
+   Japonya'da lisansla üretilen roketti. Kaynak: GCAT stages "LE-3" (5,4 × 1,62 m, kuru 500? kg); Wikipedia "N-I (rocket)" (LE-3, N2O4 / A-50, 52,9 kN). */
+function rbN1s2(g){const r=.81,zt=2.7,z0=-1.0;rbSkirt(g,r,zt,.55,'whip');rbDeck(g,r,zt,.42,4);bodyCyl(g,r,zt-.55-z0,'white',0,0,(zt-.55+z0)/2,HP,0,0,64);for(let k=0;k<3;k++)part(g,tor(r*1.005,.015,64,6),'alu',0,0,z0+.4+k*(zt-1.35-z0)/2);
+  part(g,cyl(r,r*.9,.3,64,true),'alu',0,0,z0-.15,HP,0,0);part(g,cyl(r*.98,r*.88,.3,64,true),'blk',0,0,z0-.15,HP,0,0);part(g,ball(r*.88,40,HP),'foilS',0,0,z0-.2,-HP,0,0).scale.y=.3;rbTanks(g,r*.71,-r*.71,.6);
+  around(2,(c,s,a,i)=>part(g,ball(.16,20),i?'tank':'copper',c*.5,s*.5,z0-.45),HP);rbSpheres(g,0,.5,z0-.45);
+  {const z=z0-.3;liqEngine(g,0,0,z,.42,1.2,.2);mark(g,.42,0,z-1.3,'LE-3 motoru','LE-3 engine','Mitsubishi yapımı; azot tetroksit ve Aerozine 50 yakar, ikisi karışınca kendiliğinden tutuşur.','Built by Mitsubishi; burns nitrogen tetroxide and Aerozine 50, which ignite on contact.')}}
+
+fleetAdd({atls:['Atlas sürdürücü bölümü (Atlas D / E / F / H)','Atlas sustainer section (Atlas D/E/F/H)',3.05,1500,(g,b,sd,nm)=>rbAtls(g,nm)],blki:['Soyuz üçüncü kademesi (Blok I)','Soyuz third stage (Blok I)',2.66,1500,g=>rbBlki(g)],
+  n1s2:['N-I ikinci kademesi (LE-3)','N-I second stage (LE-3)',1.62,1500,g=>rbN1s2(g)]});for(const k of ['atls','blki','n1s2'])RB_KINDS.add(k);
+STAGE_N.unshift([/^ATLAS ([DEFH]|\d+[EF]) R\/B$/,'atls'],[/^SL-4 R\/B$/,'blki'],[/^N-1 R\/B$/,'n1s2'],[/^[A-Z0-9-]+ & SL-19 R\/B$/,'rok2']);
+// Hesap eski genel kademe (rb) kütlesiyle kalır (KIND_M.rb yok: CLS_M.p). Yayımlanmış kuru kütle (GCAT): Atlas E/F ~3500, Blok I 2410 kg.
+Object.assign(KIND_M,{atls:KIND_M.rb,blki:KIND_M.rb,n1s2:KIND_M.rb});Object.assign(PUB_M,{atls:3500,blki:2410});

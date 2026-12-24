@@ -677,6 +677,18 @@ test('model: kalabalık kademe grupları, Rodnik ve Jilin-1 kendi modellerine d�
   for (const n of ['cz4', 'ps4', 'peg', 'scout', 'ius1', 'ius2', 'briz', 'blkl', 'soz']) assert.ok(FL.RB_KINDS.has(n), n + ' takla atan kademe');
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of Object.keys(old)) assert.ok(G.includes(n), n + ' inceleme listesinde');
 });
+test('model: Atlas sürdürücü bölümü, Soyuz Blok I ve N-I ikinci kademesi kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const k = n => FL.otherKind({ n, cls: 'p', id: '1' }), m = n => FL.massOf({ n, cls: 'p', id: '1' });
+  const want = { 'ATLAS D R/B': 'atls', 'ATLAS F R/B': 'atls', 'ATLAS H R/B': 'atls', 'ATLAS 75E R/B': 'atls', 'ATLAS 35F R/B': 'atls', 'ATLAS 2A R/B': 'rb', 'SL-4 R/B': 'blki', 'N-1 R/B': 'n1s2', 'N-2 R/B': 'rb',
+    'MONITOR-E & SL-19 R/B': 'rok2', 'THOR ALTAIR R/B': 'rb', 'SL-8 R/B': 'sl8', 'SL-14 R/B': 'tsyk' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  // GCAT: Atlas D 22,0 m, E/F 20,0 m, H 21,2 m, Ø 3,05 m; Blok I Ø 2,66 m; LE-3 kademesi Ø 1,62 m
+  near(FL.KIND_B.atls, 3.05, 1e-9); near(FL.KIND_B.blki, 2.66, 1e-9); near(FL.KIND_B.n1s2, 1.62, 1e-9);
+  for (const n of ['atls', 'blki', 'n1s2']) { assert.ok(FL.RB_KINDS.has(n), n + ' takla atan kademe'); assert.equal(FL.KIND_M[n], FL.KIND_M.rb, n); }
+  assert.deepEqual(['ATLAS F R/B', 'SL-4 R/B', 'N-1 R/B', 'MONITOR-E & SL-19 R/B'].map(m), [1500, 1500, 1500, 1500], 'eski genel kademe kütlesi');
+  FL.setPub(true); try { assert.deepEqual(['ATLAS F R/B', 'SL-4 R/B', 'N-1 R/B'].map(m), [3500, 2410, 1500], 'yayımlanmış kuru kütle (GCAT)'); } finally { FL.setPub(false); }
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['atls', 'blki', 'n1s2']) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
 test('model: kalabalık uydu tipleri (Guowang, ICEYE, GeeSAT, Kinéis) kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = (n) => FL.otherKind({ n, cls: 'a', id: '1' }), m = (n) => FL.massOf({ n, cls: 'a', id: '1' });
   const want = { 'HULIANWANG DIGUI-01': 'gwdg', 'HULIANWANG DIGUI-17': 'gwdg', 'HULIANWANG JISHU-03': 'qian', 'QIANFAN-12': 'qian', 'ICEYE-X27': 'icex', 'STRIX-1': 'strx', 'PIESAT-1 01': 'icey',
