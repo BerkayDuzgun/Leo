@@ -706,6 +706,14 @@ test('model: GEOStar-2 / GEOStar-3 uyduları ve kaynaklı gövdeler kendi modell
   FL.setPub(true); try { assert.deepEqual(ns.map(m), m0, 'yayımlanmış kütle seçeneği de değiştirmez'); } finally { FL.setPub(false); }
   const G = FL.FLEET_G().flatMap(g => g[1]); assert.ok(G.includes('st2')); assert.ok(!G.includes('st2i'), 'kütle için ayrı tip menüde tekrar görünmez');
 });
+test('model: GRUS ve IRIDE yer gözlem mikro uydusuna, HY-2 okyanus uydusuna düşer, hesaptaki kütle değişmez', () => {
+  const k = n => FL.otherKind({ n, cls: 'a', id: '1' }), m = n => FL.massOf({ n, cls: 'a', id: '1' });
+  const want = { 'GRUS-1A': 'eomc', 'GRUS-3A': 'eomc', 'IRIDE-MS2-HEO-1': 'eomc', 'GHGSAT-C1': 'ghgs', 'HAIYANG-2A': 'hy2', 'HAIYANG-2D': 'hy2', 'HAIYANG-3A': 'csk', 'COSMO-SKYMED 1': 'csk' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.equal(FL.KIND_M.eomc, FL.KIND_M.ghgs); assert.equal(FL.KIND_M.hy2, FL.KIND_M.csk);
+  assert.deepEqual(['GRUS-1A', 'IRIDE-MS2-HEO-1', 'HAIYANG-2B'].map(m), [FL.KIND_M.ghgs, FL.KIND_M.ghgs, FL.KIND_M.csk], 'eski tipin kütlesi');
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['eomc', 'hy2']) assert.ok(G.includes(n), n + ' inceleme listesinde');
+});
 test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son aydaki yatırım turunun yıllık getirisi tanımsız sayılır', () => {
   const R = full(s => { s.eng.power = 1e9; s.eng.txg = 1e9; s.eng.gt = 1e9; s.eng.geirp = 1e9; s.eng.sgt = 1e9; }), E = R.eng;
   for (const [k, v] of [['th.cold', E.th.cold], ['link.maxRate', E.link.maxRate], ['up.max', E.up.max]]) assert.ok(Number.isFinite(v), k + ' ' + v);

@@ -806,3 +806,30 @@ FLEET_N.unshift([/^(KOREASAT 6|SES-[1238]|SES-19|AL YAH 3|AMAZONAS 4A|AZERSPACE 
   [/^(NIMIQ 4|BADR-5|EUTELSAT HOTBIRD 13C|EUTELSAT 7 WEST A)( \(.*\))?$/,'e3k'],[/^(ECHOSTAR 14|HISPASAT 30W-5|NUSANTARA SATU)( \(.*\))?$/,'ssl13']);
 // Hesap yerine geçilen tipin kütlesiyle kalır: st2 genel sabit yörünge uydusu (geo), st2i adla eşlenen Boeing 702 (b702).
 Object.assign(KIND_M,{st2:KIND_M.geo,st2i:KIND_M.b702});
+
+/* ---- Dokuzuncu tur: yanlış modele düşen gruplar ----
+   GRUS (Axelspace, 80 kg optik mikro uydu) ve IRIDE (HEO 70 kg; EAGLET2) metan ölçen 15 kg'lık GHGSat modeliyle, "kızılötesi gaz kamerası" etiketiyle çiziliyordu.
+   Kaynak: Gunter's Space Page "GRUS 1A, …" (80 kg, 2,5 m pankromatik); Wikipedia "IRIDE" (HEO 70 kg; HEO ve EAGLET2 alt kümeleri, 39 uydu). Artık genel optik mikro uydu modeliyle çizilirler.
+   HY-2 (Haiyang-2A–2E) okyanus dinamiği uyduları COSMO-SkyMed'in radar anteniyle çiziliyordu; HY-2'de sentetik açıklıklı radar yoktur: Ku/C bant radar altimetresi,
+   dönen saçılımölçer ve mikrodalga görüntüleyici taşır, tek açılır güneş kanadı vardır (Gunter's Space Page "HY 2"). Gövde ve kanat ölçüleri temsilidir.
+   Hesaptaki kütleler eski tiplerde kalır (aşağıdaki Object.assign). */
+function hy2(g){const W=1.8,H=1.8,D=3.0;bodyBox(g,W,H,D,['foilG','foilG','foilK','foilG','foilG','foilG'],0,0,0,.025);
+  {const f=face(g,'ny',W,H,D);const a=dishTo(f,0,.75,0,.6,{n:10,s:44});mark(a,.3,.2,.1,'Radar altimetresi','Radar altimeter','Deniz yüzeyinin yüksekliğini Ku ve C bantlarında santimetre düzeyinde ölçer; dalga boyu ve rüzgâr hızı da buradan çıkar.','Measures sea-surface height in Ku and C band to a few centimetres; wave height and wind speed come from it too.');
+    const s=grp(f,.25,-.75,0);part(s,cyl(.08,.1,.25,24),'alu',0,0,.125,HP,0,0);const d=dishTo(s,0,0,.25,.5,{n:10,s:44});mark(d,.25,.2,.1,'Dönen saçılımölçer','Rotating scatterometer','Dönerek geniş bir şeridi tarar; denizden yansıyan radar sinyalinden rüzgârın hızını ve yönünü bulur.','Spins to sweep a wide swath and finds wind speed and direction from the radar echo off the sea.');
+    const m=grp(f,-.55,-.2,0);part(m,cyl(.28,.28,.4,32),'foilS',0,0,.2,HP,0,0);part(m,disc(.26,32),'dark',0,0,.41);mark(m,0,.28,.4,'Mikrodalga görüntüleyici','Microwave imager','Deniz yüzeyi sıcaklığını, su buharını ve yağmuru bulutun içinden ölçer.','Measures sea-surface temperature, water vapour and rain, even through cloud.')}
+  {const f=face(g,'py',W,H,D);quilts(f,2,3,'foilG',.03,83);gnss(f,.5,.9,.16);ttc(f,-.5,.9,.12)}starTracker(g,.4,-.6,H/2,.9,0,0);
+  {const f=face(g,'nx',W,H,D);radiator(f,0,0,D*.8,H*.7,3,2,.012)}
+  wing(g,1,W,3,1.6,1.8,0,0);innards(g,W,H,D,1.8)}
+/* GRUS / IRIDE: ~80 kg optik mikro uydu (Gunter's "GRUS 1A"; Wikipedia "IRIDE"); ortak mikro uydu modelinden hafif, GHGSat'ın üçgen bütçesinde */
+function eomc(g){const W=.5,H=.55,D=.7;bodyBox(g,W,H,D,['rad','rad','foilK','foilS','foilG','foilG']);
+  for(const d of ['px','nx']){const f=face(g,d,W,H,D);radiator(f,0,0,D*.7,H*.6,2,2,.008)}
+  {const f=face(g,'ny',W,H,D);part(f,box(.48,.68,.015),'cfrp',0,0,.008);part(f,cyl(.15,.16,.28,40,true),'foilS',0,.1,.15,HP,0,0);part(f,cyl(.14,.14,.28,40,true),'blk',0,.1,.155,HP,0,0);part(f,paraboloid(.135,.03,32),'mirror',0,.1,.03,HP,0,0);part(f,cyl(.035,.035,.035,16),'dark',0,.1,.25,HP,0,0);around(3,(c,s)=>part(f,box(.11,.007,.018),'blk',c*.08,.1+s*.08,.26,0,0,Math.atan2(s,c)));
+    mark(f,0,.1,.3,'Küçük teleskop','Small telescope','Büyük uydunun onda biri fiyatına metre düzeyinde görüntü; açık, onlarcasıyla kapatılır.','Metre-class images at a tenth of the price; flying dozens makes up the difference.');patchAnt(f,-.15,-.22,.1);lensCam(f,.15,-.22,.06)}
+  {const f=face(g,'py',W,H,D);quilts(f,1,2,'foilK',.015,31);gnss(f,.12,.2,.06);ttc(f,-.12,.2,.05)}
+  {const f=face(g,'nz',W,H,D);quilts(f,2,2,'foilG',.015,7);ring(f,.5,.4,12)}
+  for(const s of [-1,1]){const Q=grp(g,s*W/2,.1,0);Q.userData.wing=Q.userData.sun=true;part(Q,cyl(.02,.02,.04,12),'alu',s*.02,0,0,0,0,HP);for(let i=0;i<2;i++)solarPanel(Q,.5,s*(.32+i*.56),0,0,.54,.6,.012,'cfrp');if(s>0)panMark(Q,.6,.01,.15)}
+  kits(g,.36,[['fpa',0,-.05,.12],['rec',0,.08,-.05],['bat',-.1,0,-.2],['avi',.1,0,-.2]])}
+fleetAdd({eomc:['Yer gözlem mikro uydusu (GRUS, IRIDE)','Earth-observation microsatellite (GRUS, IRIDE)',.7,80,g=>eomc(g)],
+  hy2:['HY-2 okyanus dinamiği uydusu (Haiyang-2)','HY-2 ocean-dynamics satellite (Haiyang-2)',1.8,1500,g=>hy2(g)]});kitFor('opt','eomc');kitFor('sar','hy2');
+FLEET_N.unshift([/^(GRUS|IRIDE)\b/,'eomc'],[/^HAIYANG-2[A-Z]$/,'hy2']);
+Object.assign(KIND_M,{eomc:KIND_M.ghgs,hy2:KIND_M.csk}); // hesap eski tiplerin kütlesiyle kalır
