@@ -26,12 +26,14 @@ function nearScan(){
   if(LAY.mine&&G.mineDef)for(let i=0;i<G.mineDef.sats.length&&i<600;i++){const d=dist({kind:'mine',i});if(d<NEAR_R)put({kind:'mine',i},d)}
   for(const c of POPC){if(!POP.pts[c].visible)continue;const idx=POP.cls?.[c]||[],a=POP.geo[c].attributes.position.array;for(let j=0;j<idx.length;j++){const x=a[3*j]-C.x,y=a[3*j+1]-C.y,z=a[3*j+2]-C.z,q=x*x+y*y+z*z;if(q<R2)put({kind:'pop',i:idx[j]},Math.sqrt(q))}}
   for(const b of best)add(b.h,b.d);return cand.slice(0,NEAR_MAX)}
+// Havuzdan aynı tipte bir model alır; çizimi ada göre değişen tiplerde (NAME_KINDS) yalnız aynı adla kurulmuş olanı
+function nearPoolTake(o){const kind=otherKind(o),j=NR.pool.findIndex(m=>m.userData.kind===kind&&(!NAME_KINDS.has(kind)||m.userData.nm===(o.n||'')));return j>=0?NR.pool.splice(j,1)[0]:null}
 function nearFrame(now){
   const spec=G.mineDef?S.m.name+S.m.type+S.sus.prop+S.sus.brightness+MYKIND+LAST?.mass:'';
   if(NR.objs!==POP.objs||NR.def!==G.mineDef||NR.spec!==spec){nearClear();NR.objs=POP.objs;NR.def=G.mineDef;NR.spec=spec}
   if(CLK.warp>60&&CLK.play){nearClear();return} // hızlandırılmış zamanda nesneler ekrandan akıp gider
   if(now-NR.scan>220){NR.scan=now;NR.want=nearScan();const keys=new Set(NR.want.map(w=>hKey(w.h)));NR.list=NR.list.filter(e=>keys.has(hKey(e.h))||(nearDrop(e),false))}
-  if(now-NR.build>110){const w=(NR.want||[]).find(w=>!NR.list.some(e=>hKey(e.h)===hKey(w.h)));if(w){NR.build=now;const kind=w.h.kind==='pop'?otherKind(POP.objs[w.h.i]):'',j=kind?NR.pool.findIndex(m=>m.userData.kind===kind):-1,m=j>=0?NR.pool.splice(j,1)[0]:inspModel(w.h);G.scene.add(m);NR.list.push({h:w.h,m,t0:now,a:hKey(w.h).length*.7+w.h.i%7})}}
+  if(now-NR.build>110){const w=(NR.want||[]).find(w=>!NR.list.some(e=>hKey(e.h)===hKey(w.h)));if(w){NR.build=now;const o=w.h.kind==='pop'?POP.objs[w.h.i]:null,m=(o&&nearPoolTake(o))||inspModel(w.h);G.scene.add(m);NR.list.push({h:w.h,m,t0:now,a:hKey(w.h).length*.7+w.h.i%7})}}
   let main=null;const fk=G.follow&&hKey(G.follow);
   for(const e of NR.list){const m=e.m;m.visible=modelPose(m,e.h);if(!m.visible)continue;const k=1-(1-Math.min(1,(now-e.t0)/450))**3;modelScale(m,k);const kd=m.userData.kind;if(TUMBLE(kd))m.rotateX(e.a+now*.00012);else modelSun(m);if(hKey(e.h)===fk)main=e}
   if(main&&!G.fly)G.controls.minDistance=modelMinDist(main.m);

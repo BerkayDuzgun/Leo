@@ -664,7 +664,7 @@ const FL = (() => {
   const c = { console, Math, Object, Set, Map, Array, RegExp, MODEL_BUILD: {}, KIND_B: {}, KIND_M: vm.runInNewContext('(' + /const KIND_M=(\{[^}]*\})/.exec(fs.readFileSync(path.join(ROOT, 'js/globe/conj.js'), 'utf8'))[1] + ')'), L: (a, b) => b, kitFor() {}, moreDetail() {} }; vm.createContext(c);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, ''), mo = rd('js/globe/models.js'), ok = mo.slice(mo.indexOf('function otherKind'));
   vm.runInContext(html.match(/js\/globe\/fleet\d*\.js/g).map(rd).join('\n;\n') + '\n;' + ok.slice(0, ok.indexOf('\nconst KIND_N')) + '\n;' + /const massOf=.*/.exec(rd('js/globe/conj.js'))[0].replace(/^const massOf=/, 'const CLS_M={a:500,p:1500,d:2},pubOn=()=>!!globalThis.PUBM,massOf=') +
-    '\n;globalThis.__f={fleetKind,otherKind,massOf,KIND_M,KIND_B,RB_KINDS,FLEET,FLEET_G,PUB_M,setPub:v=>globalThis.PUBM=v};', c); return c.__f;
+    '\n;globalThis.__f={fleetKind,otherKind,massOf,KIND_M,KIND_B,RB_KINDS,FLEET,FLEET_G,PUB_M,NAME_KINDS,setPub:v=>globalThis.PUBM=v};', c); return c.__f;
 })();
 test('model: kalabalık kademe grupları, Rodnik ve Jilin-1 kendi modellerine düşer, hesaptaki kütle değişmez', () => {
   const k = (n, cls = 'p') => FL.otherKind({ n, cls, id: '1' }), m = (n, cls = 'p') => FL.massOf({ n, cls, id: '1' });
@@ -727,6 +727,18 @@ test('model: Boeing 702 ad kuralına düşen Boeing dışı uydular kendi gövde
   for (const [n, o] of Object.entries(tw)) { assert.equal(FL.KIND_M[n], FL.KIND_M.b702, n); assert.equal(FL.FLEET[n][4], FL.FLEET[o][4], n + ' aynı çizim'); assert.ok(!G.includes(n), n + ' menüde tekrar görünmez'); }
   const ns = Object.keys(want), m0 = ns.map(() => FL.KIND_M.b702); assert.deepEqual(ns.map(m), m0, 'eski Boeing 702 kütlesi');
   FL.setPub(true); try { assert.deepEqual(ns.map(m), m0, 'yayımlanmış kütle seçeneği de değiştirmez'); } finally { FL.setPub(false); }
+});
+test('model: Inmarsat-5 ve GX5 gövde modellerine düşer, hesap geom kütlesinde kalır; ada göre çizilen her tip NAME_KINDS listesinde', () => {
+  const ob = n => ({ n, cls: 'a', id: '1', hi: true, per: 86164 }), k = n => FL.otherKind(ob(n)), m = n => FL.massOf(ob(n));
+  // Boeing "Inmarsat-5" bilgi notu (702HP); Thales Alenia Space "Inmarsat GX5 ... now in orbit" (Spacebus 4000 B2)
+  const want = { 'INMARSAT 5-F1': 'b7hg', 'INMARSAT 5-F4': 'b7hg', 'INMARSAT GX5': 'sb4g', 'INMARSAT 4-F3': 'geom', 'INMARSAT 6-F1': 'geom', 'INMARSAT 3-F1': 'geom' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.equal(FL.KIND_M.b7hg, FL.KIND_M.geom); assert.equal(FL.KIND_M.sb4g, FL.KIND_M.geom); const ns = Object.keys(want), m0 = ns.map(() => FL.KIND_M.geom);
+  assert.deepEqual(ns.map(m), m0); FL.setPub(true); try { assert.deepEqual(ns.map(m), m0, 'yayımlanmış kütle seçeneği de değiştirmez'); } finally { FL.setPub(false); }
+  const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['b7hg', 'sb4g']) assert.ok(!G.includes(n), n + ' menüde tekrar görünmez');
+  // inceleme katalog adını yalnız NAME_KINDS tiplerine verir: çizimi ada bağlı her tip listede olmalı (yoksa sürüm, boy ya da açıklık incelemede görünmez)
+  const uses = Object.keys(FL.FLEET).filter(n => /(?<![\p{L}\w])nm(?![\p{L}\w])/u.test(String(FL.FLEET[n][4]).replace(/g,b,(sd|seed),nm\b/g, ''))).sort(); // yalnız ortak çizime aktaran sarmalayıcılar sayılmaz
+  assert.deepEqual(uses, [...FL.NAME_KINDS].sort(), 'ada göre çizilen tipler');
 });
 test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son aydaki yatırım turunun yıllık getirisi tanımsız sayılır', () => {
   const R = full(s => { s.eng.power = 1e9; s.eng.txg = 1e9; s.eng.gt = 1e9; s.eng.geirp = 1e9; s.eng.sgt = 1e9; }), E = R.eng;

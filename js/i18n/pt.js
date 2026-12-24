@@ -4264,4 +4264,7 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"A antena VHF na ponta da longa haste recebe e retransmite as mensagens dos usuários da ORBCOMM.",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plataforma geoestacionária Orbital GEOStar-2 / GEOStar-3",
 "Small bus module":"Módulo de plataforma pequeno",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"O módulo de plataforma do GEOStar-2 mede apenas 1,75 × 1,7 × 1,8 m; o módulo de carga útil fica por cima. O GEOStar-3, maior, tem uma base de 2,1 × 2,3 m."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"O módulo de plataforma do GEOStar-2 mede apenas 1,75 × 1,7 × 1,8 m; o módulo de carga útil fica por cima. O GEOStar-3, maior, tem uma base de 2,1 × 2,3 m.",
+"Boeing 702HP geostationary bus (Inmarsat-5)":"Plataforma geoestacionária Boeing 702HP (Inmarsat-5)",
+"Five-panel wings":"Asas de cinco painéis",
+"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Cada uma das duas asas do Inmarsat-5 tem cinco painéis; cerca de 33,8 m de ponta a ponta, 15 kW no início do serviço."};

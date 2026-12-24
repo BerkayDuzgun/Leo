@@ -4289,4 +4289,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit.",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Orbital GEOStar-2 / GEOStar-3 -geostationaarinen satelliittirunko",
 "Small bus module":"Pieni runkomoduuli",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"GEOStar-2:n runkomoduuli on vain 1,75 × 1,7 × 1,8 m; hyötykuormamoduuli on sen päällä. Suuremman GEOStar-3:n pohja on 2,1 × 2,3 m."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"GEOStar-2:n runkomoduuli on vain 1,75 × 1,7 × 1,8 m; hyötykuormamoduuli on sen päällä. Suuremman GEOStar-3:n pohja on 2,1 × 2,3 m.",
+"Boeing 702HP geostationary bus (Inmarsat-5)":"Boeing 702HP -geostationaarinen satelliittirunko (Inmarsat-5)",
+"Five-panel wings":"Viisipaneeliset siivet",
+"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Inmarsat-5:n kummassakin siivessä on viisi paneelia; kärjestä kärkeen noin 33,8 m, palvelun alussa 15 kW."};

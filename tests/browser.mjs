@@ -205,7 +205,7 @@ const tests = {
       // altıncı tur: Nuri üçüncü kademesi 3,5 × 2,6 m (Wikipedia "Nuri (rocket)")
       nuri: [2.55, 2.8, 3.3, 3.6],
       // sekizinci tur (GCAT): Atlas E/F 20,0 × 3,05 m (yan kablo kanalları dahil); Blok I 6,7 × 2,66 m; N-I ikinci kademesi (LE-3) 5,4 × 1,62 m
-      atls: [3.0, 3.3, 19.5, 20.4], blki: [2.6, 2.85, 6.4, 7.0], n1s2: [1.58, 1.75, 5.1, 5.6] }, old = { eomc: 'ghgs', hy2: 'csk', atls: 'rb', blki: 'rb', n1s2: 'rb', cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', trtg: 'titn', cntt: 'titn', jlsp: 'micro', cz6a: 'cz5', cz8a: 'cz5', cz12: 'cz5', nuri: 'rb', ov1p: 'rb', ssl13: 'geo', e3k: 'geo', a21: 'geo', sb4k: 'geo', b7mp: 'geo', jl1: 'micro', gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk', strx: 'icey', cnsp: 'gees', bro6: 'hawk', y30: 'yao', qpss: 'umb', capl: 'umb', pelc: 'skys', tev2: 'cube', stl6: 'cube', hrm3: 'micro', og2: 'com', fy2: 'spin', st2: 'geo', st2i: 'b702', ssl13i: 'b702', e3ki: 'b702', a21i: 'b702', b7mpi: 'b702' };
+      atls: [3.0, 3.3, 19.5, 20.4], blki: [2.6, 2.85, 6.4, 7.0], n1s2: [1.58, 1.75, 5.1, 5.6] }, old = { eomc: 'ghgs', hy2: 'csk', atls: 'rb', blki: 'rb', n1s2: 'rb', cz4: 'czs', ps4: 'solid', peg: 'solid', scout: 'solid', ius1: 'solid', ius2: 'solid', briz: 'freg', blkl: 'dm', rok2: 'rb', soz: 'dm', trtg: 'titn', cntt: 'titn', jlsp: 'micro', cz6a: 'cz5', cz8a: 'cz5', cz12: 'cz5', nuri: 'rb', ov1p: 'rb', ssl13: 'geo', e3k: 'geo', a21: 'geo', sb4k: 'geo', b7mp: 'geo', jl1: 'micro', gwdg: 'qian', icex: 'icey', gee1: 'gees', kins: 'hawk', strx: 'icey', cnsp: 'gees', bro6: 'hawk', y30: 'yao', qpss: 'umb', capl: 'umb', pelc: 'skys', tev2: 'cube', stl6: 'cube', hrm3: 'micro', og2: 'com', fy2: 'spin', st2: 'geo', st2i: 'b702', ssl13i: 'b702', e3ki: 'b702', a21i: 'b702', b7mpi: 'b702', b7hg: 'geom', sb4g: 'geom' };
     const o = await p.evaluate(ks => Object.fromEntries(ks.map(k => { const m = buildModel(k, KIND_M[k] || 500, 1, ''), s = m.userData.bb.getSize(new THREE.Vector3()); let t = 0;
       m.traverse(x => { if (x.isMesh) t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; }); disposeTree(m); return [k, [s.x, s.y, s.z, t, m.userData.marks.length]]; })), [...new Set([...Object.keys(want), ...Object.keys(old), ...Object.values(old), 'slk2', 'sdtc', 'qian', 'oneweb'])]);
     for (const [k, [d0, d1, l0, l1]] of Object.entries(want)) { const [x, y, z, t, n] = o[k]; assert.ok(x >= d0 && x <= d1 && y >= d0 && y <= d1, `${k} çap ${x} ${y}`); assert.ok(z >= l0 && z <= l1, `${k} boy ${z}`); assert.ok(n >= 2, k + ' etiket'); }
@@ -244,6 +244,24 @@ const tests = {
     assert.deepEqual(gs.slice(0, 5).map(x => Math.round(x[0])), [18, 18, 22, 23, 22], 'GEOStar açıklıkları ' + gs.slice(0, 5)); assert.ok(gs[1][1] - gs[0][1] > .5, 'Star-2.3 (5 m) Star-2.4’ten (4,3 m) uzun: ' + gs[1] + ' / ' + gs[0]);
     assert.deepEqual(gs.slice(5), [true, 'st2,st2,st2,st2,st2,st2i,st2i,st2i,gsat,e3k,e3k,e3k,e3k,ssl13,ssl13,ssl13,e3k,sb4k,ssl13i,geo'], 'GEOStar ve kaynaklı gövde eşleşmeleri; hesap kütlesi eski tipte');
     assert.ok(o.ssl13[1] > o.e3k[1] + .8, `SSL 1300 gövdesi (5,6 m) E3000'den (4,5 m) uzun: ${o.ssl13[1]} ${o.e3k[1]}`);
+    assert.deepEqual(p.errs, []); },
+  'küre: incelemede katalog adı modele ulaşır: aynı tipin ad sürümleri farklı ölçüde (Atlas D / E, GEOStar-2 / GEOStar-3, Inmarsat-5); yakın görünüm havuzu adı ayırır': async b => {
+    const p = await page(b, { globe: true });
+    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), at = re => POP.objs.findIndex(o => re.test(o.n));
+      for (let k = 0; k < 150 && at(/^SES-19$/) < 0; k++) await w(100);
+      const out = {}; for (const [key, re] of [['atD', /^ATLAS D R\/B$/], ['atE', /^ATLAS \d+E R\/B$/], ['s8', /^SES-8$/], ['s19', /^SES-19$/], ['i5', /^INMARSAT 5-F2$/], ['gx5', /^INMARSAT GX5$/]]) {
+        const i = at(re); if (i < 0) { out[key] = 'none'; continue; } select({ kind: 'pop', i }); inspStart(); await w(200); // gerçek arayüz yolu: seçim ve yakından inceleme
+        const s = G.insp.m.userData.bb.getSize(new THREE.Vector3()); out[key] = [G.insp.kind, +s.x.toFixed(2), +s.z.toFixed(2)]; inspEnd(false); select(null); await w(100); }
+      // yakın görünüm havuzu: SES-8 için kurulmuş model SES-19'a verilmez, ikinci SES-8'e verilir; ad sürümü olmayan tipte ad aranmaz
+      for (const m of NR.pool.splice(0)) disposeTree(m); // incelemeden dönen modeller havuza girmiş olabilir
+      const h8 = { kind: 'pop', i: at(/^SES-8$/) }, m8 = inspModel(h8); NR.pool.push(m8); const o19 = POP.objs[at(/^SES-19$/)], o8 = POP.objs[h8.i];
+      out.pool = [nearPoolTake(o19) === null, nearPoolTake(o8) === m8, NR.pool.includes(m8)]; disposeTree(m8);
+      const ho = { kind: 'pop', i: at(/^INMARSAT 4-F3$/) }, mg = inspModel(ho); NR.pool.push(mg); out.pool.push(nearPoolTake({ ...POP.objs[ho.i], n: 'INMARSAT 3-F1' }) === mg); disposeTree(mg); return out; });
+    // Atlas D 22,0 m, E 20,0 m (GCAT); Star-2.4 18 m, GEOStar-3 22 m (KeepTrack); Inmarsat-5 33,8 m (Airport Technology); GX5 Spacebus 4000 B2 30 m
+    assert.deepEqual([r.atD[0], r.atE[0], r.s8[0], r.s19[0], r.i5[0], r.gx5[0]], ['atls', 'atls', 'st2', 'st2', 'b7hg', 'sb4g'], JSON.stringify(r));
+    assert.ok(r.atD[2] >= 21.6 && r.atD[2] <= 22.4 && r.atE[2] >= 19.5 && r.atE[2] <= 20.4, 'Atlas D / E boyu incelemede: ' + r.atD + ' / ' + r.atE);
+    assert.deepEqual([r.s8[1], r.s19[1], r.i5[1], r.gx5[1]].map(Math.round), [18, 22, 34, 30], 'açıklıklar incelemede: ' + JSON.stringify(r));
+    assert.deepEqual(r.pool, [true, true, false, true], 'havuz: ad sürümlü tipte yalnız aynı ad, öteki tiplerde tipe göre');
     assert.deepEqual(p.errs, []); },
   'küre: yakından inceleme durumu nesneler arasında sızmaz; yan yana yazıları, ölçüler ve yelken etiketi doğru (bilgisayar ve telefon)': async b => {
     const p = await page(b, { globe: true, lang: 'en' });

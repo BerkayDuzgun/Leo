@@ -4264,4 +4264,7 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Rideshare":"Mitflug (Rideshare)",
 "Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Geostationärer Satellitenbus Orbital GEOStar-2 / GEOStar-3",
 "Small bus module":"Kleines Busmodul",
-"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Das Busmodul des GEOStar-2 misst nur 1,75 × 1,7 × 1,8 m; das Nutzlastmodul sitzt darauf. Der größere GEOStar-3 hat eine Grundfläche von 2,1 × 2,3 m."};
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Das Busmodul des GEOStar-2 misst nur 1,75 × 1,7 × 1,8 m; das Nutzlastmodul sitzt darauf. Der größere GEOStar-3 hat eine Grundfläche von 2,1 × 2,3 m.",
+"Boeing 702HP geostationary bus (Inmarsat-5)":"Geostationärer Satellitenbus Boeing 702HP (Inmarsat-5)",
+"Five-panel wings":"Flügel mit je fünf Paneelen",
+"Each of the two Inmarsat-5 wings has five panels; about 33.8 m tip to tip, giving 15 kW at the start of service.":"Beide Flügel von Inmarsat-5 haben je fünf Paneele; etwa 33,8 m von Spitze zu Spitze, zu Betriebsbeginn 15 kW."};

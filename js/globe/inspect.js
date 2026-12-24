@@ -5,9 +5,10 @@
 const INSP={lab:true,ray:false,spin:false,shot:false,dim:false};
 
 // Modelin kurulum girdileri; aynı girdiyle kurulmuş model (ik) yeniden kurulmadan kullanılabilir
+// Katalog nesnesinin adı yalnız çizimi ada göre değişen tiplere (NAME_KINDS: sürüm, boy, açıklık) verilir; öteki tiplerde ad gövdeye yazı olarak basılırdı
 function inspArgs(h,force){const I=hInfo(h),R=LAST,mass=I.mine?R.mass:massOf(I.o),kind=force||(I.mine?ourKind(R):otherKind(I.o));
-  return [kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:'',I.mine?ourSpec():{}]}
-function inspModel(h,force){const a=inspArgs(h,force),m=buildModel(...a);m.userData.ik=JSON.stringify(a);return m}
+  return [kind,mass,parseInt(I.o?.id)||7,I.mine?S.m.name:NAME_KINDS.has(kind)?I.o?.n||'':'',I.mine?ourSpec():{}]}
+function inspModel(h,force){const a=inspArgs(h,force),m=buildModel(...a);m.userData.ik=JSON.stringify(a);m.userData.nm=a[3];return m}
 // Yaklaşınca çizilen model ile inceleme modeli aynıdır: biri ötekine devredilir (büyük modeli kurmak telefonda saniyeyi bulur)
 const nearTake=h=>{const k=JSON.stringify(inspArgs(h)),i=NR.list.findIndex(e=>hKey(e.h)===hKey(h)&&e.m.userData.ik===k);if(i<0)return null;const m=NR.list.splice(i,1)[0].m;m.visible=true;return m};
 function inspStart(){
