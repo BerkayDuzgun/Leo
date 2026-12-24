@@ -784,3 +784,25 @@ fleetAdd({atls:['Atlas sürdürücü bölümü (Atlas D / E / F / H)','Atlas sus
 STAGE_N.unshift([/^ATLAS ([DEFH]|\d+[EF]) R\/B$/,'atls'],[/^SL-4 R\/B$/,'blki'],[/^N-1 R\/B$/,'n1s2'],[/^[A-Z0-9-]+ & SL-19 R\/B$/,'rok2']);
 // Hesap eski genel kademe (rb) kütlesiyle kalır (KIND_M.rb yok: CLS_M.p). Yayımlanmış kuru kütle (GCAT): Atlas E/F ~3500, Blok I 2410 kg.
 Object.assign(KIND_M,{atls:KIND_M.rb,blki:KIND_M.rb,n1s2:KIND_M.rb});Object.assign(PUB_M,{atls:3500,blki:2410});
+/* ---- Dokuzuncu tur: Orbital (bugün Northrop Grumman) STAR-2 / GEOStar-2 ve GEOStar-3 sabit yörünge gövdeleri ----
+   GEOStar-2 gövde modülü 1,75 × 1,7 × 1,8 m (Y × G × U), yük modülü üstüne oturur; 5,55 kW'a kadar yük gücü, iki çok panelli güneş kanadı.
+   Uydu boyu ve açıklık sürüme göre (KeepTrack, kataloğun en yaygın değerleri): Star-2.4 4,3 m boy, 18 m açıklık; Star-2.3 5 m, 18 m; GEOStar-2.4E 5 m, 23 m.
+   GEOStar-3: gövde 3,0–3,9 × 2,1 × 2,3 m (üst değer çizilir), açıklık 22 m. Intelsat 15'te iki 2,3 m açılır çanak ve 1,4 m güverte çanağı vardır; öteki uydular için temsilidir.
+   Kaynak: Orbital "GEOStar-2 Bus" veri sayfası (manualsdir; gövde ölçüleri, 3325 kg en çok fırlatma kütlesi, 5550 W, uydu geçmişi listesi);
+   Orbital "Intelsat 15" bilgi sayfası (çanaklar, kanat başına dört panel); Wikipedia "GEOStar-2" (uydu listesi) ve "GEOStar-3" (gövde ölçüsü, siparişler);
+   KeepTrack "Star-2.4", "Star-2.3", "Geostar-2.4E", "Geostar-3"; Gunter's Space Page "Koreasat 6" (Star-2), "SES 8" (GeoStar-2.4), "Thaicom 6" (GeoStar-2.3),
+   "SES 18, 19" ve "Al Yah 3" (GEOStar-3). Al Yah 3 KeepTrack'te Star-2.3 yazılı; Gunter ve Wikipedia GEOStar-3 dediği için GEOStar-3 çizilir.
+   Galaxy 33/34 eşlenmez: KeepTrack GEOStar-2.4E, Wikipedia GEOStar-3 diyor. Eutelsat 5 West B'yi yalnız Wikipedia listeliyor, eşlenmez.
+   HYLAS 2 (GEOStar-2) ve HYLAS 4 (GEOStar-3) adla GSAT modelinde kalır: bu çizim GSAT'tan ağır, iki uydu için ayrı kütle tipi açılmadı. */
+function st2(g,b,nm){nm=nm||'';const g3=/^(SES-19|AL YAH 3)( |$)/.test(nm),v=g3?[2.1,2.3,3.9,22]:/^GALAXY 30( |$)/.test(nm)?[1.7,1.8,5,23]:/^THAICOM [68]( |$)/.test(nm)?[1.7,1.8,5,18]:[1.7,1.8,4.3,18],[W,D,H,span]=v;
+  geoKit(g,b,{W,H,D,mk:'foilG',ny:'foilK',R:1.15,ry:-H*.18,span,n:4,ph:1.7,deck:f=>{quilts(f,2,2,'foilK',.04,57);for(const k of [-1,1])horn(f,k*.42,-D*.28,.26);dishTo(f,0,D*.12,.25,.7,{n:10,s:44})}});
+  mark(face(g,'pz',W,H,D),0,-H*.3,.03,'Küçük gövde modülü','Small bus module','GEOStar-2 gövde modülü yalnız 1,75 × 1,7 × 1,8 m’dir; yük modülü bunun üstüne oturur. Daha büyük GEOStar-3’ün tabanı 2,1 × 2,3 m’dir.','The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.')}
+// st2i aynı çizimdir; yalnız hesaptaki kütle için ayrı tiptir (aşağıda). Menüde yalnız st2 görünür.
+{const f=(g,b,sd,nm)=>st2(g,b,nm),t=['Orbital GEOStar-2 / GEOStar-3 sabit yörünge gövdesi','Orbital GEOStar-2 / GEOStar-3 geostationary bus',2.3,3500,f];
+  fleetAdd({st2:t,st2i:[t[0],t[1],2.3,3450,f]});kitFor('com','st2','st2i')}
+FLEET_N.unshift([/^(KOREASAT 6|SES-[1238]|SES-19|AL YAH 3|AMAZONAS 4A|AZERSPACE 1|HORIZONS-2|MEASAT-3A|MEXSAT 3|OPTUS D[1-3]|SKY MEXICO-1|STAR ONE C3|THAICOM [68]|THOR 5)( \(.*\))?$/,'st2'],
+  [/^(INTELSAT (11|15|16|18|23|28)|NSS-9|GALAXY 30)( \(.*\))?$/,'st2i'],
+  // gövdesi iki kaynakta yazan, genel modele düşen uydular var olan gövde modellerine (Gunter's Space Page ve KeepTrack bus listeleri)
+  [/^(NIMIQ 4|BADR-5|EUTELSAT HOTBIRD 13C|EUTELSAT 7 WEST A)( \(.*\))?$/,'e3k'],[/^(ECHOSTAR 14|HISPASAT 30W-5|NUSANTARA SATU)( \(.*\))?$/,'ssl13']);
+// Hesap yerine geçilen tipin kütlesiyle kalır: st2 genel sabit yörünge uydusu (geo), st2i adla eşlenen Boeing 702 (b702).
+Object.assign(KIND_M,{st2:KIND_M.geo,st2i:KIND_M.b702});

@@ -4260,4 +4260,7 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"Antenas AIS y de mensajería",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Captan las señales de identificación de los barcos (AIS) y los mensajes cortos de dispositivos en tierra.",
 "VHF antenna boom":"Mástil de la antena VHF",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"La antena VHF en el extremo del largo mástil recibe y retransmite los mensajes de los usuarios de ORBCOMM."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"La antena VHF en el extremo del largo mástil recibe y retransmite los mensajes de los usuarios de ORBCOMM.",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plataforma geoestacionaria Orbital GEOStar-2 / GEOStar-3",
+"Small bus module":"Módulo de plataforma pequeño",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"El módulo de plataforma del GEOStar-2 mide solo 1,75 × 1,7 × 1,8 m; el módulo de carga útil va encima. El GEOStar-3, más grande, tiene una base de 2,1 × 2,3 m."};

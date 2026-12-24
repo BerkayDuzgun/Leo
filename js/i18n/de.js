@@ -4253,4 +4253,7 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Empfangen die Kennungssignale von Schiffen (AIS) und kurze Nachrichten von Geräten am Boden.",
 "VHF antenna boom":"VHF-Antennenausleger",
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Die VHF-Antenne am Ende des langen Auslegers empfängt die Nachrichten der ORBCOMM-Nutzer und leitet sie weiter.",
-"Rideshare":"Mitflug (Rideshare)"};
+"Rideshare":"Mitflug (Rideshare)",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Geostationärer Satellitenbus Orbital GEOStar-2 / GEOStar-3",
+"Small bus module":"Kleines Busmodul",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Das Busmodul des GEOStar-2 misst nur 1,75 × 1,7 × 1,8 m; das Nutzlastmodul sitzt darauf. Der größere GEOStar-3 hat eine Grundfläche von 2,1 × 2,3 m."};

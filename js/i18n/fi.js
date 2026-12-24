@@ -4278,4 +4278,7 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"AIS- ja viestiantennit",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Vastaanottavat laivojen tunnistelähetykset (AIS) ja maassa olevien laitteiden lyhyet viestit.",
 "VHF antenna boom":"VHF-antennipuomi",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit.",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Orbital GEOStar-2 / GEOStar-3 -geostationaarinen satelliittirunko",
+"Small bus module":"Pieni runkomoduuli",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"GEOStar-2:n runkomoduuli on vain 1,75 × 1,7 × 1,8 m; hyötykuormamoduuli on sen päällä. Suuremman GEOStar-3:n pohja on 2,1 × 2,3 m."};

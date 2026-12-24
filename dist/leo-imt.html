@@ -5120,7 +5120,7 @@ const fleetAdd=t=>{for(const k in t){const [,,b,m,f]=FLEET[k]=t[k];MODEL_BUILD[k
 fleetAdd(FLEET);
 Object.assign(KIND_M,{nav:2000,irid:560});
 const RB_KINDS=new Set(['rb','sl8','cent','f9','freg']),TUMBLE=k=>k==='deb'||RB_KINDS.has(k); // terk edilmiş gövdeler takla atar
-const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','fy2','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
+const FLEET_G=()=>[[L('Yer gözlem ve bilim','Earth observation and science'),['eo','imec','gok2','gok1','rasa','eo1','sen2','lnd8','eos','ple','skys','pelc','jl1','jlsp','nusa','glob','sar','tsxr','icey','icex','strx','umb','qpss','capl','wx','goes','spin','fy2','swot','aqua','sen6','smos','grace','swarm','tele','jwst','chan','xray','ferm','nust','nisr','cygf','tiros','ball','yao','y30','wv','carto','resp','kano','snt1','csk','rcm','alos','envi','metm','fy3','metop','jpss','goce','ecar','swft','gaia','eucl','ices','pace','aeol','gpmc','clou','biom','tess','kepl','spit','sphx','sdoo','soho','prb3','eprb','plnk','wmap','cobe','gpbb']],[L('Haberleşme ve konumlama','Communications and navigation'),['tk6a','tk5a','tk3a','tk4a','eorb','via3','aehf','com','geo','ssl13','e3k','a21','sb4k','b7mp','st2','geom','flat','slk1','slk15','slk2','sdtc','kuip','qian','qiob','gwdg','oneweb','ast','irnx','irid','glst','orbc','og2','o3b','tdrs','sda','sbir','nav','gpsr','gpsf','gps3','gali','beid','glon','glok','glk2','cylsat','b702','dfh4','gsat','expr','astr','moln','hs37','i6','qzs','irns','gone','rodn','rasv','gees','gee1','cnsp','ferg']],[L('Küçük uydular ve servis','Small satellites and servicing'),['micro','conn','hawk','kins','bro6','tev2','stl6','hrm3','cube','dove','lemr','srv','mev','adrj','ions','tian','ghgs','aero','sitr','pock','lsai','bils','itup','elsd','vard']],[L('İstasyonlar ve araçlar','Stations and spacecraft'),['iss','css','mirs','mod','drgn','shut','x37b','caps','drgc','soyuz','prog','cygn','tzho','strl','orin','htv','atv','shnz','gene','ship']],[L('Derin uzay','Deep space'),['voyg','cass','newh','juno','park','rose','lucy','eclp','juic','hay2','osrx','dart','psyc','mroo','bepi','pion','gall','lroo','ch3l','vene']],[L('Uzay tarihi','Space history'),['sput','vang','tels','expl','echo','sync','osca','coro','vela','seas','vost','gemi','apol','lunm','saly','skyl','tir1','spu3','dfh1','lan1','merc','bura']],[L('Roketler ve enkaz','Rockets and debris'),['rb','sl8','f9','sl16','czs','cz4','cent','freg','dm','dlt2','titn','trtg','cntt','ari4','bloe','tsyk','solid','rok2','briz','blkl','soz','ps4','peg','scout','ov1p','ius1','ius2','agen','kick','ar5','ar6','h2a','cz3','cz5','cz6a','cz8a','cz12','nuri','atls','blki','n1s2','gslv','dl4','elec','s4b','cenv','ngs2','alph','avum','kkv','deb']]];
 
 // Nesne adı → tip. İlk eşleşen kazanır; hiçbiri uymazsa otherKind() genel tiplere bakar.
 const FLEET_N=[[/^ISS OBJECT/,'cube'],[/^STARLINK-[3-9]\d{4}/,'slk2'],[/^ONEWEB/,'oneweb'],[/^IRIDIUM 1[0-8]\d$/,'irnx'],[/SPACEMOBILE|BLUEBIRD|BLUEWALKER/,'ast'],[/^ORBCOMM FM0?([1-9]|[12]\d|3\d)$/,'orbc'],
@@ -6531,6 +6531,28 @@ fleetAdd({atls:['Atlas sürdürücü bölümü (Atlas D / E / F / H)','Atlas sus
 STAGE_N.unshift([/^ATLAS ([DEFH]|\d+[EF]) R\/B$/,'atls'],[/^SL-4 R\/B$/,'blki'],[/^N-1 R\/B$/,'n1s2'],[/^[A-Z0-9-]+ & SL-19 R\/B$/,'rok2']);
 // Hesap eski genel kademe (rb) kütlesiyle kalır (KIND_M.rb yok: CLS_M.p). Yayımlanmış kuru kütle (GCAT): Atlas E/F ~3500, Blok I 2410 kg.
 Object.assign(KIND_M,{atls:KIND_M.rb,blki:KIND_M.rb,n1s2:KIND_M.rb});Object.assign(PUB_M,{atls:3500,blki:2410});
+/* ---- Dokuzuncu tur: Orbital (bugün Northrop Grumman) STAR-2 / GEOStar-2 ve GEOStar-3 sabit yörünge gövdeleri ----
+   GEOStar-2 gövde modülü 1,75 × 1,7 × 1,8 m (Y × G × U), yük modülü üstüne oturur; 5,55 kW'a kadar yük gücü, iki çok panelli güneş kanadı.
+   Uydu boyu ve açıklık sürüme göre (KeepTrack, kataloğun en yaygın değerleri): Star-2.4 4,3 m boy, 18 m açıklık; Star-2.3 5 m, 18 m; GEOStar-2.4E 5 m, 23 m.
+   GEOStar-3: gövde 3,0–3,9 × 2,1 × 2,3 m (üst değer çizilir), açıklık 22 m. Intelsat 15'te iki 2,3 m açılır çanak ve 1,4 m güverte çanağı vardır; öteki uydular için temsilidir.
+   Kaynak: Orbital "GEOStar-2 Bus" veri sayfası (manualsdir; gövde ölçüleri, 3325 kg en çok fırlatma kütlesi, 5550 W, uydu geçmişi listesi);
+   Orbital "Intelsat 15" bilgi sayfası (çanaklar, kanat başına dört panel); Wikipedia "GEOStar-2" (uydu listesi) ve "GEOStar-3" (gövde ölçüsü, siparişler);
+   KeepTrack "Star-2.4", "Star-2.3", "Geostar-2.4E", "Geostar-3"; Gunter's Space Page "Koreasat 6" (Star-2), "SES 8" (GeoStar-2.4), "Thaicom 6" (GeoStar-2.3),
+   "SES 18, 19" ve "Al Yah 3" (GEOStar-3). Al Yah 3 KeepTrack'te Star-2.3 yazılı; Gunter ve Wikipedia GEOStar-3 dediği için GEOStar-3 çizilir.
+   Galaxy 33/34 eşlenmez: KeepTrack GEOStar-2.4E, Wikipedia GEOStar-3 diyor. Eutelsat 5 West B'yi yalnız Wikipedia listeliyor, eşlenmez.
+   HYLAS 2 (GEOStar-2) ve HYLAS 4 (GEOStar-3) adla GSAT modelinde kalır: bu çizim GSAT'tan ağır, iki uydu için ayrı kütle tipi açılmadı. */
+function st2(g,b,nm){nm=nm||'';const g3=/^(SES-19|AL YAH 3)( |$)/.test(nm),v=g3?[2.1,2.3,3.9,22]:/^GALAXY 30( |$)/.test(nm)?[1.7,1.8,5,23]:/^THAICOM [68]( |$)/.test(nm)?[1.7,1.8,5,18]:[1.7,1.8,4.3,18],[W,D,H,span]=v;
+  geoKit(g,b,{W,H,D,mk:'foilG',ny:'foilK',R:1.15,ry:-H*.18,span,n:4,ph:1.7,deck:f=>{quilts(f,2,2,'foilK',.04,57);for(const k of [-1,1])horn(f,k*.42,-D*.28,.26);dishTo(f,0,D*.12,.25,.7,{n:10,s:44})}});
+  mark(face(g,'pz',W,H,D),0,-H*.3,.03,'Küçük gövde modülü','Small bus module','GEOStar-2 gövde modülü yalnız 1,75 × 1,7 × 1,8 m’dir; yük modülü bunun üstüne oturur. Daha büyük GEOStar-3’ün tabanı 2,1 × 2,3 m’dir.','The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.')}
+// st2i aynı çizimdir; yalnız hesaptaki kütle için ayrı tiptir (aşağıda). Menüde yalnız st2 görünür.
+{const f=(g,b,sd,nm)=>st2(g,b,nm),t=['Orbital GEOStar-2 / GEOStar-3 sabit yörünge gövdesi','Orbital GEOStar-2 / GEOStar-3 geostationary bus',2.3,3500,f];
+  fleetAdd({st2:t,st2i:[t[0],t[1],2.3,3450,f]});kitFor('com','st2','st2i')}
+FLEET_N.unshift([/^(KOREASAT 6|SES-[1238]|SES-19|AL YAH 3|AMAZONAS 4A|AZERSPACE 1|HORIZONS-2|MEASAT-3A|MEXSAT 3|OPTUS D[1-3]|SKY MEXICO-1|STAR ONE C3|THAICOM [68]|THOR 5)( \(.*\))?$/,'st2'],
+  [/^(INTELSAT (11|15|16|18|23|28)|NSS-9|GALAXY 30)( \(.*\))?$/,'st2i'],
+  // gövdesi iki kaynakta yazan, genel modele düşen uydular var olan gövde modellerine (Gunter's Space Page ve KeepTrack bus listeleri)
+  [/^(NIMIQ 4|BADR-5|EUTELSAT HOTBIRD 13C|EUTELSAT 7 WEST A)( \(.*\))?$/,'e3k'],[/^(ECHOSTAR 14|HISPASAT 30W-5|NUSANTARA SATU)( \(.*\))?$/,'ssl13']);
+// Hesap yerine geçilen tipin kütlesiyle kalır: st2 genel sabit yörünge uydusu (geo), st2i adla eşlenen Boeing 702 (b702).
+Object.assign(KIND_M,{st2:KIND_M.geo,st2i:KIND_M.b702});
 </script>
 <script>
 'use strict';
@@ -13509,7 +13531,10 @@ I18N.de={"You can search every setting and result with Ctrl+K, and the Compare s
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Empfangen die Kennungssignale von Schiffen (AIS) und kurze Nachrichten von Geräten am Boden.",
 "VHF antenna boom":"VHF-Antennenausleger",
 "The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Die VHF-Antenne am Ende des langen Auslegers empfängt die Nachrichten der ORBCOMM-Nutzer und leitet sie weiter.",
-"Rideshare":"Mitflug (Rideshare)"};
+"Rideshare":"Mitflug (Rideshare)",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Geostationärer Satellitenbus Orbital GEOStar-2 / GEOStar-3",
+"Small bus module":"Kleines Busmodul",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Das Busmodul des GEOStar-2 misst nur 1,75 × 1,7 × 1,8 m; das Nutzlastmodul sitzt darauf. Der größere GEOStar-3 hat eine Grundfläche von 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -17774,7 +17799,10 @@ I18N.es={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"Antenas AIS y de mensajería",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Captan las señales de identificación de los barcos (AIS) y los mensajes cortos de dispositivos en tierra.",
 "VHF antenna boom":"Mástil de la antena VHF",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"La antena VHF en el extremo del largo mástil recibe y retransmite los mensajes de los usuarios de ORBCOMM."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"La antena VHF en el extremo del largo mástil recibe y retransmite los mensajes de los usuarios de ORBCOMM.",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plataforma geoestacionaria Orbital GEOStar-2 / GEOStar-3",
+"Small bus module":"Módulo de plataforma pequeño",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"El módulo de plataforma del GEOStar-2 mide solo 1,75 × 1,7 × 1,8 m; el módulo de carga útil va encima. El GEOStar-3, más grande, tiene una base de 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -22057,7 +22085,10 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"AIS- ja viestiantennit",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Vastaanottavat laivojen tunnistelähetykset (AIS) ja maassa olevien laitteiden lyhyet viestit.",
 "VHF antenna boom":"VHF-antennipuomi",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit.",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Orbital GEOStar-2 / GEOStar-3 -geostationaarinen satelliittirunko",
+"Small bus module":"Pieni runkomoduuli",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"GEOStar-2:n runkomoduuli on vain 1,75 × 1,7 × 1,8 m; hyötykuormamoduuli on sen päällä. Suuremman GEOStar-3:n pohja on 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -26272,7 +26303,10 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"Antennes AIS et de messagerie",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Captent les signaux d’identification des navires (AIS) et les messages courts des appareils au sol.",
 "VHF antenna boom":"Mât d’antenne VHF",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"L’antenne VHF au bout du long mât reçoit et relaie les messages des utilisateurs ORBCOMM."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"L’antenne VHF au bout du long mât reçoit et relaie les messages des utilisateurs ORBCOMM.",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plateforme géostationnaire Orbital GEOStar-2 / GEOStar-3",
+"Small bus module":"Petit module de servitude",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"Le module de servitude du GEOStar-2 ne mesure que 1,75 × 1,7 × 1,8 m ; le module de charge utile repose dessus. Le GEOStar-3, plus grand, a une base de 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';
@@ -30530,7 +30564,10 @@ I18N.pt={"You can search every setting and result with Ctrl+K, and the Compare s
 "AIS and messaging antennas":"Antenas AIS e de mensagens",
 "Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Captam os sinais de identificação dos navios (AIS) e mensagens curtas de dispositivos em solo.",
 "VHF antenna boom":"Haste da antena VHF",
-"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"A antena VHF na ponta da longa haste recebe e retransmite as mensagens dos usuários da ORBCOMM."};
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"A antena VHF na ponta da longa haste recebe e retransmite as mensagens dos usuários da ORBCOMM.",
+"Orbital GEOStar-2 / GEOStar-3 geostationary bus":"Plataforma geoestacionária Orbital GEOStar-2 / GEOStar-3",
+"Small bus module":"Módulo de plataforma pequeno",
+"The GEOStar-2 bus module is only 1.75 × 1.7 × 1.8 m; the payload module sits on top of it. The larger GEOStar-3 has a 2.1 × 2.3 m base.":"O módulo de plataforma do GEOStar-2 mede apenas 1,75 × 1,7 × 1,8 m; o módulo de carga útil fica por cima. O GEOStar-3, maior, tem uma base de 2,1 × 2,3 m."};
 </script>
 <script>
 'use strict';

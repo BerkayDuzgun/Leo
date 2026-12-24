@@ -696,6 +696,16 @@ test('model: Atlas sürdürücü bölümü, Soyuz Blok I ve N-I ikinci kademesi 
   FL.setPub(true); try { assert.deepEqual(['ATLAS F R/B', 'SL-4 R/B', 'N-1 R/B'].map(m), [3500, 2410, 1500], 'yayımlanmış kuru kütle (GCAT)'); } finally { FL.setPub(false); }
   const G = FL.FLEET_G().flatMap(g => g[1]); for (const n of ['atls', 'blki', 'n1s2']) assert.ok(G.includes(n), n + ' inceleme listesinde');
 });
+test('model: GEOStar-2 / GEOStar-3 uyduları ve kaynaklı gövdeler kendi modellerine düşer, hesaptaki kütle değişmez', () => {
+  const ob = n => ({ n, cls: 'a', id: '1', hi: true, per: 86164 }), k = n => FL.otherKind(ob(n)), m = n => FL.massOf(ob(n));
+  const want = { 'KOREASAT 6': 'st2', 'SES-1': 'st2', 'SES-8': 'st2', 'SES-19': 'st2', 'AL YAH 3': 'st2', 'OPTUS D3': 'st2', 'THAICOM 8': 'st2', 'STAR ONE C3': 'st2', 'INTELSAT 15 (IS-15)': 'st2i', 'NSS-9': 'st2i', 'GALAXY 30 (G-30)': 'st2i',
+    'SES-10': 'e3k', 'SES-18': 'eorb', 'KOREASAT 6A': 'sb4k', 'GALAXY 33 (G-33)': 'b702', 'INTELSAT 14 (IS-14)': 'b702', 'HYLAS 4': 'gsat', 'NIMIQ 4': 'e3k', 'BADR-5': 'e3k', 'NUSANTARA SATU': 'ssl13', 'USA 324': 'geo' };
+  for (const [n, t] of Object.entries(want)) assert.equal(k(n), t, n);
+  assert.equal(FL.KIND_M.st2, FL.KIND_M.geo); assert.equal(FL.KIND_M.st2i, FL.KIND_M.b702); assert.equal(FL.FLEET.st2[4], FL.FLEET.st2i[4], 'aynı çizim');
+  const ns = ['KOREASAT 6', 'INTELSAT 15 (IS-15)', 'NIMIQ 4', 'GALAXY 30 (G-30)'], m0 = [3500, 3450, 3500, 3450]; assert.deepEqual(ns.map(m), m0, 'eski kütleler');
+  FL.setPub(true); try { assert.deepEqual(ns.map(m), m0, 'yayımlanmış kütle seçeneği de değiştirmez'); } finally { FL.setPub(false); }
+  const G = FL.FLEET_G().flatMap(g => g[1]); assert.ok(G.includes('st2')); assert.ok(!G.includes('st2i'), 'kütle için ayrı tip menüde tekrar görünmez');
+});
 test('uç girdiler: aşırı güç ya da anten kazancı sonsuz/NaN üretmez, son aydaki yatırım turunun yıllık getirisi tanımsız sayılır', () => {
   const R = full(s => { s.eng.power = 1e9; s.eng.txg = 1e9; s.eng.gt = 1e9; s.eng.geirp = 1e9; s.eng.sgt = 1e9; }), E = R.eng;
   for (const [k, v] of [['th.cold', E.th.cold], ['link.maxRate', E.link.maxRate], ['up.max', E.up.max]]) assert.ok(Number.isFinite(v), k + ' ' + v);
