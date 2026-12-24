@@ -3669,19 +3669,25 @@ vec3 gRef,gDes;float wRef,dRef;vec2 cS;
    denk gelince GPU kaba mip seviyesine iner ve enlem yönünde de bulanıklaştırır: kutup noktasında koyu bir leke ve ışınsal çizgiler çıkıyordu.
    Boylam yönündeki türev cos(enlem) ile küçültülür: doku yerdeki gerçek ölçeğiyle örneklenir. */
 vec4 tx(sampler2D t,vec2 u){return textureGrad(t,u,dFdx(u)*cS,dFdy(u)*cS);}
+float blu(vec3 c){return smoothstep(.58,.7,c.b/(c.r+c.g+c.b+1e-4));}
+/* Ortalama, kıyıya ~10 km kalınca karayı da içine aldığından söner; geniş gölgeler (Marmara'nın kuzey çukuru, Bahamalar'da sığlık duvarı) 10 km'den de geniştir.
+   Yere yakınken (yükseklik ~1200 km'nin altı) temiz denizin parlaklığı açık deniz aralığına (Blue Marble'da ~0,04–0,07) sıkıştırılır: renk tonu kalır, koyu lekeler ve çizgiler kalkar.
+   Uzaktan görünüm değişmez. */
+vec3 band(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722)),a=length(cameraPosition)-length(vW);return c*mix(1.,clamp(l,.04,.07)/max(l,1e-4),blu(c)*wRef*(1.-smoothstep(.3,1.2,a)));}
 vec3 fine(vec3 c,float f){if(f<.5)return c;if(f>1.5)return pow(c,vec3(.9))*1.3;
 const vec3 h=vec3(0.,.1,2.7);vec3 land=.6*(1.+h)*pow(c,vec3(.91,.97,1.59))/(1.+h*c);float bq=land.b/(land.r+1e-4);land*=mix(vec3(1.),mix(gDes,vec3(dot(gDes,vec3(.3,.59,.11))),smoothstep(.55,.85,bq)),smoothstep(.95,.85,bq)); // çöl kazancı (yukarıya bkz.)
-float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4)),q=c.b/(c.g+.002); // k: NASA burada temiz deniz gösteriyor
-return mix(land,mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef),wRef*smoothstep(.07,.035,dot(c,vec3(.3,.59,.11)))*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
+float cy=smoothstep(.55,.8,(c.g-c.r)/(c.g+c.r+1e-4))*smoothstep(.6,.85,c.b/(c.g+1e-4))*smoothstep(.045,.08,dot(c,vec3(.3,.59,.11)));land.b=mix(land.b,land.g*c.b/(c.g+1e-4),cy); // cy: turkuaz sığ su (resif, sığlık; kıyı içindeki koyu bulanık su değil); mavi kanalın eğrisi onu yeşile çeviriyordu, mavi/yeşil oranı korunur
+float k=smoothstep(.55,.7,gRef.b/(gRef.r+gRef.g+gRef.b+1e-4)),q=c.b/(c.g+.002),l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)); // k: NASA burada temiz deniz gösteriyor
+float gw=k*wRef*smoothstep(.2,.13,l)*smoothstep(.62,.47,(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4))*smoothstep(.95,1.08,q); // gw: Sentinel-2'de güneş parıltısıyla gri görünen açık deniz (Kızıldeniz, Basra): kara eğrisiyle zeytin grisi oluyordu
+return mix(mix(land,gRef,gw),band(mix(c*vec3(1.6,3.2,4.5),gRef,k*dRef)),wRef*(1.-cy)*smoothstep(.07,.035,l)*mix(smoothstep(1.08,1.3,q),smoothstep(.75,1.05,q),k));} // su: koyu ve mavimsi; NASA kıyıyı karışık gösteriyorsa yalnız belirgin mavi (Sentinel-2 denizinde mavi yeşilin ~2,5 katı, koyu ormanda yeşilden az)
 /* Derin deniz: Blue Marble'ın denizi batimetri gölgeli boyanmıştır (kuzeybatıdan ışıklı deniz dibi sırtları, çukurlar). Gerçek okyanus yakından düz koyu mavidir;
    yakına inince bu gölge Marmara'da ve Karadeniz'de koyu bulanık lekeler, Bahamalar'da sığlık kenarında koyu bir çizgi olarak görünüyordu.
    Temiz denizde (her iki örnek de belirgin mavi, kıyı maskesi su) renk ~10 km'lik ortalamadan alınır: gölge kaybolur, derinlik tonu kalır.
    Ölçek yerde sabittir (km): uzaktan zaten seçilmeyen ayrıntı değişmez, tek parça dokuya geçişte sıçrama olmaz.
    Ortalama karonun kendi mip düzeyinden okunur; komşu karonunki kenarda farklı olur. Kenara bir ortalama hücresi kalınca yumuşatma söner: ek yeri çıkmaz. */
-float blu(vec3 c){return smoothstep(.58,.7,c.b/(c.r+c.g+c.b+1e-4));}
 vec3 sea(sampler2D t,vec2 u,vec3 c){vec2 z=vec2(textureSize(t,0)),a=dFdx(u)*cS*z,b=dFdy(u)*cS*z;float p=max(max(length(a),length(b)),1e-6),n=max(log2(p),0.),
 km=max(length(dFdx(vW)),length(dFdy(vW)))*1e3/p,L=log2(10./max(km,1e-3));if(L<n+.05)return c;vec3 m=textureLod(t,u,L).rgb;
-vec2 e=min(u,1.-u)*z/exp2(L);return mix(c,m,blu(c)*blu(m)*wRef*smoothstep(n,n+1.,L)*smoothstep(.5,1.5,min(e.x,e.y)));}
+vec2 e=min(u,1.-u)*z/exp2(L);return band(mix(c,m,blu(c)*blu(m)*wRef*smoothstep(n,n+1.,L)*smoothstep(.5,1.5,min(e.x,e.y))));}
 // Gece ışıkları 500 m/pikseldir: büyütülünce kare kare görünmesin diye kübik yumuşatılır
 vec3 soft(sampler2D t,vec2 u){vec2 z=vec2(textureSize(t,0)),p=u*z-.5,f=fract(p),o=1.-f;float m=1.-smoothstep(.4,.9,max(fwidth(p.x),fwidth(p.y)));vec3 c=texture2D(t,u).rgb;if(m<=0.)return c;p-=f;
 vec2 a=o*o*o/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,e=f*f*f/6.,g=a+b,h=1.-g,q=(p-.5+b/g)/z,r=(p+1.5+e/h)/z;
