@@ -49,7 +49,7 @@ function nearGrab(x,y,tol=2.2,max=1){if(!GL.ready||G.follow||G.insp||G.fly||GL.s
 const flyHeld=()=>!!G.fly&&(!!G.follow||!!G.fly.hold); // uyduya giden ya da ondan ayrılan uçuş yarıda kesilirse bakış sıçrar
 function nearRelease(){if(!G.grab)return false;if(!G.follow||G.insp){G.grab=false;return false}
   if(G.fly||G.camera.position.distanceTo(G.controls.target)<1.8)return false;
-  G.grab=false;select(null);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),G.camera.position.clone().setLength(Math.max(G.camera.position.length(),RE*KM*1.25)),700);G.fly.hold=true;return true}
+  G.grab=false;select(null);G.controls.minDistance=FREE_MIN;flyTo(new THREE.Vector3(),G.camera.position.clone().setLength(Math.max(G.camera.position.length(),RE*KM*1.25)),700);G.fly.hold=true;return true}
 function nearInput(el){let pd=0;
   G.wrap.addEventListener('wheel',e=>{if(e.target!==el)return;if(!flyHeld()&&(e.deltaY<0?!nearGrab(e.clientX,e.clientY):!nearRelease()))return;e.preventDefault();e.stopPropagation()},{capture:true,passive:false});
   el.addEventListener('touchstart',()=>{pd=0},{passive:true});

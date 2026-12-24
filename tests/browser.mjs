@@ -138,6 +138,21 @@ const tests = {
   '3B küre açılır, ok tuşları döndürür': async b => {
     const p = await page(b, { globe: true }); await p.focus('#glWrap canvas'); const c = () => p.evaluate(() => G.camera.position.x), a = await c(); for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
     await p.waitForFunction(x => Math.abs(G.camera.position.x - x) > .5, { timeout: TSLOW * 30000 }, a); assert.ok(await p.evaluate(() => Object.keys(FLEET).length) > 190); assert.deepEqual(p.errs, []); },
+  'küre: serbest bakışta tekerlekle yerden 5 km’ye dek inilir (ekranın ortasında ve kenarında), adım yüksekliğe göre küçülür, geri çıkılır': async b => {
+    // eskiden en yakın 76 km’ydi (ortada); ekranın kenarındaki bir yere doğru ise imlece yaklaşma hedefi kaydırdığı için ~860 km’de duruluyordu
+    const p = await page(b, { globe: true, lang: 'en' }), alt = () => p.evaluate(() => (G.camera.position.length() - RE * KM) * 1000), R = {};
+    for (const [k, fx, fy] of [['mid', .5, .5], ['side', .64, .38]]) {
+      await p.evaluate(() => { Object.assign(LAY, { a: false, h: false, p: false, d: false, mine: false, st: false }); applyLayers(); select(null); toggleFull(true); homeView(); }); // nesne yok: yakına inerken uyduya kapılmasın
+      await p.waitForFunction('!G.fly', { timeout: TSLOW * 20000 }); await sleep(300);
+      const r = await p.evaluate(() => { const c = G.renderer.domElement.getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }); await p.mouse.move(r[0] + r[2] * fx, r[1] + r[3] * fy);
+      let n = 0, a = await alt(), lo = a, n100 = 0; const a0 = a;
+      while (n < 150 && a > 5.5) { await p.mouse.wheel({ deltaY: -100 }); n++; await sleep(40); a = await alt(); lo = Math.min(lo, a); if (!n100 && a < 100) n100 = n; }
+      await sleep(800); a = await alt(); lo = Math.min(lo, a);
+      for (let i = 0; i < 40; i++) { await p.mouse.wheel({ deltaY: 100 }); await sleep(40); } await sleep(800);
+      R[k] = { a0: Math.round(a0), n, n100, end: +a.toFixed(2), lo: +lo.toFixed(2), out: Math.round(await alt()), follow: await p.evaluate(() => !!G.follow) }; }
+    const J = JSON.stringify(R);
+    for (const k of ['mid', 'side']) { const x = R[k]; assert.ok(x.end < 6 && x.lo > 4.9, k + ': yerden 5 km’ye inilmeli, altına değil: ' + J); assert.ok(x.n100 > 15 && x.n100 <= 45 && x.n <= 80, k + ': çentik sayısı makul olmalı: ' + J); assert.ok(x.out > 1000, k + ': geri çıkılmalı: ' + J); assert.equal(x.follow, false, J); }
+    assert.deepEqual(p.errs, []); await p.close(); },
   'küre: öne çıkarma, saat, yenilenen veri ve sıfırlanan ekran kartı': async b => {
     const p = await page(b, { globe: true }); assert.ok(await p.evaluate(() => POP.ok && POP.objs.length > 1e4)); await p.evaluate(() => { document.querySelector('#glLayersBtn').click(); hlSet('star'); });
     await p.waitForFunction('HL.on&&HL.idx.length>5000&&/Starlink/.test(document.querySelector("#glHl").innerText)', { timeout: TSLOW * 20000 }); await p.evaluate(() => document.querySelector('#glHl button').click()); assert.deepEqual(await p.evaluate(() => [HL.k, HL.pts.visible, POP.pts.a.material.opacity, document.querySelector('#glHl').hidden]), ['', false, .9, true]);

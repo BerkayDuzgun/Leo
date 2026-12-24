@@ -2444,7 +2444,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tleCfg.mo
      düzleminde döndürülür (ucuz ve akıcı). Worker yoksa dairesel yörünge + J2 yaklaşımına düşülür. */
 
 const GL={ready:false,failed:false,late:false,lang:null};
-const KM=1/1000, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
+/* Serbest bakışta yaklaşma sınırı yüksekliktir: kamera yerden GROUND (5 km) yakına inmez (karolar 13. düzeyde ~8 m/piksel). OrbitControls'ün minDistance'ı
+   hedefe uzaklıktır; imlece yaklaşırken hedef Dünya'nın merkezinden kayar. Eskiden 1,012 R idi: ortada en çok 76 km'ye, ekranın kenarındaki bir yere
+   ise ancak ~860 km'ye inilebiliyordu. FREE_MIN yalnız hedefin içine girmeyi önler. */
+const KM=1/1000, GROUND=.005, FREE_MIN=1e-4, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
 const TEX='https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/';
 const CLK={t:Date.now(),warp:1,play:true,last:0,live:true}; // live: saat gerçek zamanı izler (1×, oynuyor, zaman kaydırılmamış)
 const POP={objs:[],P:null,Q:null,W:null,tw:0,busy:false,worker:null,ok:false,v:-1,cls:null,geo:{},pts:{}};
@@ -2499,7 +2502,7 @@ function globeInit(){
   camera.position.set(14,9,16);
   scene.background=cTex(512,512,(g,w,h)=>{const q=g.createRadialGradient(w*.6,h*.4,0,w*.6,h*.4,w*.75);q.addColorStop(0,'#0c1630');q.addColorStop(1,'#03050b');g.fillStyle=q;g.fillRect(0,0,w,h)}); // opak zemin: toplamalı karışımlar doğru görünsün
   const controls=new OrbitControls(camera,canvas);
-  Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:RE*KM*1.012,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
+  Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:FREE_MIN,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
   G={ice:[],renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
 
   // Işık (3B modeller için)
@@ -2749,7 +2752,7 @@ function followSel(){if(G.insp)return inspEnd(true);if(!G.sel)return;G.follow=G.
   const back=p.clone().normalize().multiplyScalar(.11).add(p.clone().cross(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(.09));
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
-function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(14,9,16))}
+function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=FREE_MIN;flyTo(new THREE.Vector3(),fitV(14,9,16))}
 const litSat=()=>{const s=G.earthMat.uniforms.sun.value;let b=0,m=-2;G.mineDef.sats.forEach((x,i)=>{const d=toS(...minePos(x,CLK.t)).normalize().dot(s);if(d>m){m=d;b=i}});return {kind:'mine',i:b}}; // gündüz tarafındaki uydu
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'); // "türksat" → TURKSAT, "İMECE" → IMECE
@@ -2813,12 +2816,14 @@ function loop(now){
   if(G.follow&&!G.fly&&!G.insp?.fly){const q=objPos(G.follow);if(q){const p=toS(q[0],q[1],q[2]);if(G.insp?.side)p.add(inspCtr());const d=p.clone().sub(G.controls.target);G.controls.target.add(d);G.camera.position.add(d)}}
   if(G.fly&&G.follow&&!GL.sim){const q=objPos(G.follow);if(q){const d=toS(...q).sub(G.fly.toT);G.fly.toT.add(d);G.fly.toC.add(d)}} // uçuş sürerken uydu da ilerler
   if(G.fly){const k=clamp((now-G.fly.t0)/G.fly.ms,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;G.controls.target.lerpVectors(G.fly.fromT,G.fly.toT,e);G.camera.position.lerpVectors(G.fly.fromC,G.fly.toC,e);if(k>=1)G.fly=null}
-  // yüzeye yaklaştıkça döndürme yavaşlar; kamera Dünya'nın içine giremez
-  const alt=G.camera.position.length()-RE*KM;G.controls.rotateSpeed=G.follow||GL.sim?.5:clamp(alt/RE/KM*1.2,.04,.6);
-  // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince
-  {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):1.15}
+  // yüzeye yaklaştıkça döndürme yavaşlar (yere yakın sürüklemede yer imleçle gitsin, kaçmasın); kamera Dünya'nın içine giremez
+  const alt=G.camera.position.length()-RE*KM;G.controls.rotateSpeed=G.follow||GL.sim?.5:clamp(alt/RE/KM*1.2,.003,.6);
+  // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince.
+  // Serbest bakışta tekerlek uzaklığı (hedefe) ölçekler; yere yakınken bir çentik yüzlerce km demekti ve kamera yere çarpıyordu.
+  // Yakında bir çentik yüksekliğin ~%22'sidir (dokuz çentikte on kat), uzakta eskisi gibi 1,15.
+  {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):Math.min(1.15,Math.log(1-.22*clamp(alt/Math.max(d,1e-9),0,1))/Math.log(.95))}
   touchFrame(dtr);G.controls.update();
-  const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
+  const cr=G.camera.position.length(),minR=RE*KM+GROUND;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.eye)eyeFrame();footFrame();
   if(G.hoverEv&&!G.eye){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
   {const c=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':''),p=CLK.play?'❚❚':'▶'; // yazı değişmedikçe sayfaya dokunulmaz: her karede yeniden yerleşim hesaplanmasın
@@ -4055,7 +4060,7 @@ function nearGrab(x,y,tol=2.2,max=1){if(!GL.ready||G.follow||G.insp||G.fly||GL.s
 const flyHeld=()=>!!G.fly&&(!!G.follow||!!G.fly.hold); // uyduya giden ya da ondan ayrılan uçuş yarıda kesilirse bakış sıçrar
 function nearRelease(){if(!G.grab)return false;if(!G.follow||G.insp){G.grab=false;return false}
   if(G.fly||G.camera.position.distanceTo(G.controls.target)<1.8)return false;
-  G.grab=false;select(null);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),G.camera.position.clone().setLength(Math.max(G.camera.position.length(),RE*KM*1.25)),700);G.fly.hold=true;return true}
+  G.grab=false;select(null);G.controls.minDistance=FREE_MIN;flyTo(new THREE.Vector3(),G.camera.position.clone().setLength(Math.max(G.camera.position.length(),RE*KM*1.25)),700);G.fly.hold=true;return true}
 function nearInput(el){let pd=0;
   G.wrap.addEventListener('wheel',e=>{if(e.target!==el)return;if(!flyHeld()&&(e.deltaY<0?!nearGrab(e.clientX,e.clientY):!nearRelease()))return;e.preventDefault();e.stopPropagation()},{capture:true,passive:false});
   el.addEventListener('touchstart',()=>{pd=0},{passive:true});
@@ -4349,7 +4354,7 @@ function eyeStart(h){if(!h||GL.sim||G.kess||!objPos(h))return;
    <div class="row"><button class="gl-b" data-gl="e:down">${L('Tam aşağı','Straight down')}</button><button class="gl-b" data-gl="e:hor">${L('Ufka bak','Look at horizon')}</button><button class="gl-b" data-gl="e:lock" aria-pressed="false">${L('Noktayı izle','Track this spot')}</button><button class="gl-b" data-gl="e:in" aria-label="${L('Yaklaş','Zoom in')}">+</button><button class="gl-b" data-gl="e:out" aria-label="${L('Uzaklaş','Zoom out')}">−</button><button class="gl-b pri" data-gl="e:x">${L('Çık','Exit')}</button></div>`;
   G.wrap.appendChild(e);G.eye.el=e;G.eye.cv=e.querySelector('canvas');G.wrap.classList.add('eye')}
 function eyeEnd(back){const y=G?.eye;if(!y)return;G.eye=null;y.el.remove();G.wrap.classList.remove('eye');G.controls.enabled=true;G.camera.fov=45;G.camera.updateProjectionMatrix();camUp(new THREE.Vector3(0,1,0));applyLayers();
-  const p=toS(...(objPos(y.h)||[RE+500,0,0]));G.controls.target.set(0,0,0);G.camera.position.copy(p).setLength(Math.max(p.length()*1.6,16));G.controls.minDistance=RE*KM*1.012;
+  const p=toS(...(objPos(y.h)||[RE+500,0,0]));G.controls.target.set(0,0,0);G.camera.position.copy(p).setLength(Math.max(p.length()*1.6,16));G.controls.minDistance=FREE_MIN;
   if(back)select(y.h);else{G.sel=null;G.selLine.visible=G.selPt.visible=false}}
 function eyeAct(a){const y=G.eye;if(!y)return;y.yaw=((y.yaw+180)%360+360)%360-180;if(a==='x')eyeEnd(true);else if(a==='lock'){y.free=!!y.lock;eyeLock(!y.lock)}else if(a==='down'){eyeLock(false);y.to=[0,0]}else if(a==='hor'){eyeLock(false);if(y.fov<30)y.fov=60;const r=toS(...objPos(y.h)).length();y.to=[Math.asin(RE*KM/r)/D2R-Math.min(6,y.fov*.12),0]}else eyeZoom(a==='in'?.75:1/.75)}
 const eyeZoom=k=>{const y=G.eye;y.fov=clamp(y.fov*k,eyeMin(),75)};
@@ -6952,7 +6957,7 @@ function kessStart(sc='now'){
     fragmentShader:fh+`varying float k;void main(){\n#include <logdepthbuf_fragment>\nfloat d=length(gl_PointCoord-.5)*2.;float f=pow(max(0.,1.-d),2.5);gl_FragColor=vec4(mix(vec3(1.,.55,.2),vec3(1.),f)*f*k*1.6,f*k);}`});
   const grp=new THREE.Group(),p1=new THREE.Points(g,m),p2=new THREE.Points(g2,m2);p1.frustumCulled=p2.frustumCulled=false;grp.add(p1,p2);G.scene.add(grp);
   G.kess={sc,r,sm,w,grp,m,m2,y:keepY,T:0,warp:CLK.warp,hud:0};CLK.warp=60;$('#glWarp').value='60';CLK.play=true;POP.pts.d.visible=false;for(const c of ['a','p'])POP.pts[c].material.opacity=.4;
-  G.follow=null;toggleFull(true);if(!keepY){G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(13,8,15))}
+  G.follow=null;toggleFull(true);if(!keepY){G.controls.minDistance=FREE_MIN;flyTo(new THREE.Vector3(),fitV(13,8,15))}
   const N2=KSN(),h=$('#glHud');h.hidden=false;h.classList.add('kess');h.innerHTML=`<b>${L('Yörüngenin geleceği','The future of the orbit')}</b><div class="gl-big num" id="ksY"></div><div class="seg">${['now','good','stop'].map(k=>`<label><input type="radio" name="kessc" value="${k}" ${k===sc?'checked':''}><span>${N2[k][0]}</span></label>`).join('')}</div>
    <input type="range" id="ksYr" min="0" max="${r.Y}" step="0.1" value="0" aria-label="${L('Yıl','Year')}"><dl><dt>${L('İzlenebilir parça','Trackable fragments')}</dt><dd id="ksD"></dd><dt>${L('Çarpışma','Collisions')}</dt><dd id="ksC"></dd><dt>${L('Kaybedilen uydu','Satellites lost')}</dt><dd id="ksL"></dd></dl><small class="ks-cap">${L('İrtifaya göre parça sayısı (200–2000 km)','Fragments by altitude (200–2000 km)')}</small><canvas id="ksCv" width="632" height="120"></canvas>
    <small class="ks-cap">${L(`Bir nokta ≈ ${fmt(w,w<10?1:0)} parça. Sayılar modelden, konumlar temsili.`,Tx`One dot ≈ ${fmt(w,w<10?1:0)} fragments. Counts are from the model; positions are illustrative.`)}</small><div class="row" style="gap:5px;margin-top:6px"><button class="gl-b" id="ksPlay">❚❚</button><button class="gl-b pri" id="ksExit">${L('Çık','Exit')}</button></div>`;
@@ -7017,7 +7022,7 @@ varying vec3 c;varying float al;void main(){
 gl_FragColor=vec4(c,al);}`});
   const grp=new THREE.Group(),p=new THREE.Points(g,m);p.frustumCulled=false;grp.add(p);G.scene.add(grp);
   G.kess={hist:true,all:true,frame:histFrame,grp,m,d,w:1,y:opt.from??9,y1:opt.to??d.last+.99,s:opt.s||55,T:0,warp:CLK.warp,hud:0,show:!!opt.show};
-  CLK.warp=60;$('#glWarp').value='60';CLK.play=true;applyLayers();G.follow=null;toggleFull(true);G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(12,8.5,14.5));
+  CLK.warp=60;$('#glWarp').value='60';CLK.play=true;applyLayers();G.follow=null;toggleFull(true);G.controls.minDistance=FREE_MIN;flyTo(new THREE.Vector3(),fitV(12,8.5,14.5));
   const h=$('#glHud');h.hidden=false;h.classList.add('kess','hist');h.innerHTML=`<b>${L('Uzay çağı: 1957’den bugüne','The space age: 1957 to today')}</b><div class="gl-big num" id="hsY"></div><small id="hsM" aria-live="polite"></small>
    <input type="range" id="hsYr" min="9" max="${d.last}" step="1" value="9" aria-label="${L('Yıl','Year')}">
    <dl><dt>${L('Yörüngedeki nesne','Objects in orbit')}</dt><dd id="hsN"></dd>${[L('Uydu','Satellites'),L('Roket gövdesi','Rocket bodies'),L('Enkaz parçası','Debris')].map((t,i)=>`<dt><i style="background:${HCOL[i]}"></i>${t}</dt><dd id="hsC${i}"></dd>`).join('')}<dt>${L('Bugüne dek düşen','Re-entered so far')}</dt><dd id="hsC3"></dd></dl>

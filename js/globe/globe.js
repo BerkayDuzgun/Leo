@@ -8,7 +8,10 @@
      düzleminde döndürülür (ucuz ve akıcı). Worker yoksa dairesel yörünge + J2 yaklaşımına düşülür. */
 
 const GL={ready:false,failed:false,late:false,lang:null};
-const KM=1/1000, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
+/* Serbest bakışta yaklaşma sınırı yüksekliktir: kamera yerden GROUND (5 km) yakına inmez (karolar 13. düzeyde ~8 m/piksel). OrbitControls'ün minDistance'ı
+   hedefe uzaklıktır; imlece yaklaşırken hedef Dünya'nın merkezinden kayar. Eskiden 1,012 R idi: ortada en çok 76 km'ye, ekranın kenarındaki bir yere
+   ise ancak ~860 km'ye inilebiliyordu. FREE_MIN yalnız hedefin içine girmeyi önler. */
+const KM=1/1000, GROUND=.005, FREE_MIN=1e-4, SAT_URL='https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm';
 const TEX='https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/';
 const CLK={t:Date.now(),warp:1,play:true,last:0,live:true}; // live: saat gerçek zamanı izler (1×, oynuyor, zaman kaydırılmamış)
 const POP={objs:[],P:null,Q:null,W:null,tw:0,busy:false,worker:null,ok:false,v:-1,cls:null,geo:{},pts:{}};
@@ -63,7 +66,7 @@ function globeInit(){
   camera.position.set(14,9,16);
   scene.background=cTex(512,512,(g,w,h)=>{const q=g.createRadialGradient(w*.6,h*.4,0,w*.6,h*.4,w*.75);q.addColorStop(0,'#0c1630');q.addColorStop(1,'#03050b');g.fillStyle=q;g.fillRect(0,0,w,h)}); // opak zemin: toplamalı karışımlar doğru görünsün
   const controls=new OrbitControls(camera,canvas);
-  Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:RE*KM*1.012,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
+  Object.assign(controls,{enableDamping:true,dampingFactor:.09,zoomToCursor:true,minDistance:FREE_MIN,maxDistance:160,rotateSpeed:.6,zoomSpeed:1.15,panSpeed:.6});
   G={ice:[],renderer,scene,camera,controls,canvas,wrap,follow:null,sel:null,fly:null,simAuto:true,proj:new THREE.Matrix4(),tmp:new THREE.Vector3(),lastW:0,lastH:0,visible:true};
 
   // Işık (3B modeller için)
@@ -313,7 +316,7 @@ function followSel(){if(G.insp)return inspEnd(true);if(!G.sel)return;G.follow=G.
   const back=p.clone().normalize().multiplyScalar(.11).add(p.clone().cross(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(.09));
   flyTo(p,p.clone().add(back));G.controls.minDistance=.0003}
 function flyTo(target,camPos,ms=1100){G.fly={t0:performance.now(),ms,fromT:G.controls.target.clone(),toT:target.clone(),fromC:G.camera.position.clone(),toC:camPos.clone()}}
-function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=RE*KM*1.012;flyTo(new THREE.Vector3(),fitV(14,9,16))}
+function homeView(){if(G.insp)inspEnd();G.follow=null;G.controls.minDistance=FREE_MIN;flyTo(new THREE.Vector3(),fitV(14,9,16))}
 const litSat=()=>{const s=G.earthMat.uniforms.sun.value;let b=0,m=-2;G.mineDef.sats.forEach((x,i)=>{const d=toS(...minePos(x,CLK.t)).normalize().dot(s);if(d>m){m=d;b=i}});return {kind:'mine',i:b}}; // gündüz tarafındaki uydu
 function mineView(){if(!G.mineDef)return;select({kind:'mine',i:0});followSel()}
 const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'); // "türksat" → TURKSAT, "İMECE" → IMECE
@@ -377,12 +380,14 @@ function loop(now){
   if(G.follow&&!G.fly&&!G.insp?.fly){const q=objPos(G.follow);if(q){const p=toS(q[0],q[1],q[2]);if(G.insp?.side)p.add(inspCtr());const d=p.clone().sub(G.controls.target);G.controls.target.add(d);G.camera.position.add(d)}}
   if(G.fly&&G.follow&&!GL.sim){const q=objPos(G.follow);if(q){const d=toS(...q).sub(G.fly.toT);G.fly.toT.add(d);G.fly.toC.add(d)}} // uçuş sürerken uydu da ilerler
   if(G.fly){const k=clamp((now-G.fly.t0)/G.fly.ms,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;G.controls.target.lerpVectors(G.fly.fromT,G.fly.toT,e);G.camera.position.lerpVectors(G.fly.fromC,G.fly.toC,e);if(k>=1)G.fly=null}
-  // yüzeye yaklaştıkça döndürme yavaşlar; kamera Dünya'nın içine giremez
-  const alt=G.camera.position.length()-RE*KM;G.controls.rotateSpeed=G.follow||GL.sim?.5:clamp(alt/RE/KM*1.2,.04,.6);
-  // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince
-  {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):1.15}
+  // yüzeye yaklaştıkça döndürme yavaşlar (yere yakın sürüklemede yer imleçle gitsin, kaçmasın); kamera Dünya'nın içine giremez
+  const alt=G.camera.position.length()-RE*KM;G.controls.rotateSpeed=G.follow||GL.sim?.5:clamp(alt/RE/KM*1.2,.003,.6);
+  // takipte imlece değil nesneye yaklaşılır; uzaktayken tekerlek hızlı, yakında ince.
+  // Serbest bakışta tekerlek uzaklığı (hedefe) ölçekler; yere yakınken bir çentik yüzlerce km demekti ve kamera yere çarpıyordu.
+  // Yakında bir çentik yüksekliğin ~%22'sidir (dokuz çentikte on kat), uzakta eskisi gibi 1,15.
+  {const on=!!(G.follow||G.insp)&&!GL.sim,d=G.camera.position.distanceTo(G.controls.target);G.controls.zoomToCursor=!on;G.controls.zoomSpeed=on?clamp(1.6+1.3*Math.log10(d/5e-6),1.6,6):Math.min(1.15,Math.log(1-.22*clamp(alt/Math.max(d,1e-9),0,1))/Math.log(.95))}
   touchFrame(dtr);G.controls.update();
-  const cr=G.camera.position.length(),minR=RE*KM+.025;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
+  const cr=G.camera.position.length(),minR=RE*KM+GROUND;if(cr<minR)G.camera.position.multiplyScalar(minR/cr);
   if(G.eye)eyeFrame();footFrame();
   if(G.hoverEv&&!G.eye){const h=pick(G.hoverEv),tip=$('#glTip');if(h){const I=hInfo(h),r=G.canvas.getBoundingClientRect();tip.innerHTML=`<b>${esc(I.name)}</b><br>${esc(I.sub)}`;tip.style.left=(G.hoverEv.clientX-r.left+12)+'px';tip.style.top=(G.hoverEv.clientY-r.top+12)+'px';tip.hidden=false;G.canvas.style.cursor='pointer'}else{tip.hidden=true;G.canvas.style.cursor=''}G.hoverEv=null}
   {const c=new Date(CLK.t).toISOString().replace('T',' ').slice(0,19)+' UTC'+(Math.abs(CLK.t-Date.now())>5e3?' *':''),p=CLK.play?'❚❚':'▶'; // yazı değişmedikçe sayfaya dokunulmaz: her karede yeniden yerleşim hesaplanmasın
