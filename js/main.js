@@ -180,7 +180,8 @@ async function start(d){
   if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=typeof DecompressionStream==='function'||h[2]!=='1'?1:2;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   if(!SHARED)S=merge(defaults(),d&&d.m?d:own);
   if(TABS.includes(h))S.tab=h;
-  S.lang='en';const lg=langSaved(),lu=langUrl();if(lu)$('link[rel=canonical]')?.setAttribute('href',SITE+'?lang='+lu);try{await langLoad(lg);S.lang=lg}catch(e){}
+  // ?lang= sayfasının asıl adresi sayfanın kendi alan adındadır (yayında SITE_URL ile değişir); eskiden leoimt.com'da da Vercel adresi yazılıyordu
+  S.lang='en';const lg=langSaved(),lu=langUrl();{const c=$('link[rel=canonical]');if(lu&&c)c.href=new URL('/?lang='+lu,c.href).href}try{await langLoad(lg);S.lang=lg}catch(e){}
   renderAll();
   tleBoot();swFetch(false);
   if(bad)toast(bad===2?L('Bu tarayıcı paylaşım bağlantısını açamıyor. Tarayıcınızı güncelleyin ya da başka bir tarayıcı deneyin.','This browser cannot open the share link. Update it or try another browser.'):L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));

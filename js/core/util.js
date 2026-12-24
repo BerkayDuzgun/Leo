@@ -23,8 +23,11 @@ const LANGKEY='leo-lang';
 // ?lang=tr gibi bir bağlantı dili seçer ve seçim saklanır
 const langUrl=()=>{try{const l=new URLSearchParams(location.search).get('lang');return Object.hasOwn(LANGS,l)?l:null}catch(e){return null}};
 const langSaved=()=>{const u=langUrl();try{if(u){localStorage.setItem(LANGKEY,u);return u}const l=localStorage.getItem(LANGKEY);return Object.hasOwn(LANGS,l)?l:'en'}catch(e){return u||'en'}};
+/* Adıyla sonradan istenen dosyalar (dil sözlükleri, geçmiş verisi) adreste sürüm taşır: yayında tools/pack.mjs içerik özetini yazar (?v=…).
+   CDN ya da tarayıcı eski sözlüğü saatlerce saklasa da yeni uygulama yeni sözlüğü alır. Geliştirirken ve tek dosyada boştur. */
+const ASSET_V={};const assetUrl=f=>f+(ASSET_V[f]?'?v='+ASSET_V[f]:'');
 const langLoads={};
-const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/i18n/${l}.js`;s.onload=()=>I18N[l]?ok():no(Error(l));s.onerror=()=>{delete langLoads[l];s.remove();no(Error(l))};document.head.appendChild(s)});
+const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=assetUrl(`js/i18n/${l}.js`);s.onload=()=>I18N[l]?ok():no(Error(l));s.onerror=()=>{delete langLoads[l];s.remove();no(Error(l))};document.head.appendChild(s)});
 // Açılışta gerekmeyen büyük kütüphaneler: ilk ihtiyaçta ya da sayfa oturduktan sonra boşta iner (js/ui/app.js). Biri inmezse sonraki istekte yeniden denenir.
 const EXT={Plotly:['plotly.js/2.27.0/plotly.min.js','sha384-Hl48Kq2HifOWdXEjMsKo6qxqvRLTYqIGbvlENBmkHAxZKIGCXv43H6W1jA671RzC'],jspdf:['jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk']},extLoads={};
 const extLib=k=>window[k]?Promise.resolve():extLoads[k]??=new Promise((ok,no)=>{const s=document.createElement('script'),bad=()=>{delete extLoads[k];s.remove();no(Error(k))};s.src='https://cdnjs.cloudflare.com/ajax/libs/'+EXT[k][0];s.integrity=EXT[k][1];s.crossOrigin='anonymous';s.onload=()=>window[k]?ok():bad();s.onerror=bad;document.head.appendChild(s)});

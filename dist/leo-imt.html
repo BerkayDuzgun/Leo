@@ -772,8 +772,11 @@ const LANGKEY='leo-lang';
 // ?lang=tr gibi bir bağlantı dili seçer ve seçim saklanır
 const langUrl=()=>{try{const l=new URLSearchParams(location.search).get('lang');return Object.hasOwn(LANGS,l)?l:null}catch(e){return null}};
 const langSaved=()=>{const u=langUrl();try{if(u){localStorage.setItem(LANGKEY,u);return u}const l=localStorage.getItem(LANGKEY);return Object.hasOwn(LANGS,l)?l:'en'}catch(e){return u||'en'}};
+/* Adıyla sonradan istenen dosyalar (dil sözlükleri, geçmiş verisi) adreste sürüm taşır: yayında tools/pack.mjs içerik özetini yazar (?v=…).
+   CDN ya da tarayıcı eski sözlüğü saatlerce saklasa da yeni uygulama yeni sözlüğü alır. Geliştirirken ve tek dosyada boştur. */
+const ASSET_V={};const assetUrl=f=>f+(ASSET_V[f]?'?v='+ASSET_V[f]:'');
 const langLoads={};
-const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/i18n/${l}.js`;s.onload=()=>I18N[l]?ok():no(Error(l));s.onerror=()=>{delete langLoads[l];s.remove();no(Error(l))};document.head.appendChild(s)});
+const langLoad=l=>l==='en'||l==='tr'||I18N[l]?Promise.resolve():langLoads[l]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=assetUrl(`js/i18n/${l}.js`);s.onload=()=>I18N[l]?ok():no(Error(l));s.onerror=()=>{delete langLoads[l];s.remove();no(Error(l))};document.head.appendChild(s)});
 // Açılışta gerekmeyen büyük kütüphaneler: ilk ihtiyaçta ya da sayfa oturduktan sonra boşta iner (js/ui/app.js). Biri inmezse sonraki istekte yeniden denenir.
 const EXT={Plotly:['plotly.js/2.27.0/plotly.min.js','sha384-Hl48Kq2HifOWdXEjMsKo6qxqvRLTYqIGbvlENBmkHAxZKIGCXv43H6W1jA671RzC'],jspdf:['jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk']},extLoads={};
 const extLib=k=>window[k]?Promise.resolve():extLoads[k]??=new Promise((ok,no)=>{const s=document.createElement('script'),bad=()=>{delete extLoads[k];s.remove();no(Error(k))};s.src='https://cdnjs.cloudflare.com/ajax/libs/'+EXT[k][0];s.integrity=EXT[k][1];s.crossOrigin='anonymous';s.onload=()=>window[k]?ok():bad();s.onerror=bad;document.head.appendChild(s)});
@@ -6981,7 +6984,7 @@ function histCount(d,last){ // ay ay yörüngedeki sayı: [uydu, roket, enkaz, o
   for(const a of c)for(let m=1;m<=last;m++)a[m]+=a[m-1];return c}
 function histLoad(){ // tek dosya sürümünde veri sayfanın içindedir; sitede ayrı dosyadan bir kez yüklenir
   if(HIST.d)return Promise.resolve(HIST.d);if(HIST.t)return HIST.t;
-  return HIST.t=new Promise((ok,no)=>{if(window.LEO_HIST)return ok();const s=document.createElement('script');s.src='js/data/history.js';s.onload=ok;s.onerror=()=>no(new Error('history.js'));document.head.appendChild(s)})
+  return HIST.t=new Promise((ok,no)=>{if(window.LEO_HIST)return ok();const s=document.createElement('script');s.src=assetUrl('js/data/history.js');s.onload=ok;s.onerror=()=>no(new Error('history.js'));document.head.appendChild(s)})
     .then(async()=>{const q=window.LEO_HIST,b=Uint8Array.from(atob(q.z),c=>c.charCodeAt(0)),r=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       const d=histUnpack(r,q.n);d.date=q.date;d.last=(+q.date.slice(0,4)-1957)*12+ +q.date.slice(5,7)-1;d.cnt=histCount(d,d.last);q.z='';return HIST.d=d}).catch(e=>{HIST.t=null;throw e})}
 async function histStart(opt={}){
@@ -30702,7 +30705,8 @@ async function start(d){
   if(h.startsWith('p='))try{S=await shareDecode(h.slice(2));S.example=false;SHARED=true}catch(e){bad=typeof DecompressionStream==='function'||h[2]!=='1'?1:2;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   if(!SHARED)S=merge(defaults(),d&&d.m?d:own);
   if(TABS.includes(h))S.tab=h;
-  S.lang='en';const lg=langSaved(),lu=langUrl();if(lu)$('link[rel=canonical]')?.setAttribute('href',SITE+'?lang='+lu);try{await langLoad(lg);S.lang=lg}catch(e){}
+  // ?lang= sayfasının asıl adresi sayfanın kendi alan adındadır (yayında SITE_URL ile değişir); eskiden leoimt.com'da da Vercel adresi yazılıyordu
+  S.lang='en';const lg=langSaved(),lu=langUrl();{const c=$('link[rel=canonical]');if(lu&&c)c.href=new URL('/?lang='+lu,c.href).href}try{await langLoad(lg);S.lang=lg}catch(e){}
   renderAll();
   tleBoot();swFetch(false);
   if(bad)toast(bad===2?L('Bu tarayıcı paylaşım bağlantısını açamıyor. Tarayıcınızı güncelleyin ya da başka bir tarayıcı deneyin.','This browser cannot open the share link. Update it or try another browser.'):L('Paylaşım bağlantısı bozuk ya da eksik kopyalanmış.','The share link is broken or was copied incompletely.'));

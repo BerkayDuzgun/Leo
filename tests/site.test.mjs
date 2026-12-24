@@ -23,6 +23,10 @@ test('Cloudflare yayını: wrangler.jsonc Vercel ile aynı klasörü yayınlar, 
   assert.equal(w.assets.directory.replace(/^\.\//, ''), JSON.parse(read('vercel.json')).outputDirectory); assert.equal(w.assets.not_found_handling, '404-page');
   assert.match(read('tools/pack.mjs'), /put\('_headers'/, 'başlıklar Cloudflare için de yazılır');
 });
+test('Cloudflare yayını: HSTS ve sw.js başlığı yazılır; ?lang= sayfasının asıl adresi sayfanın kendi alan adındadır (Vercel adresi değil)', () => {
+  const p = read('tools/pack.mjs'); assert.match(p, /Strict-Transport-Security/); assert.match(p, /\/sw\.js\\n  Cache-Control: no-cache/);
+  const m = read('js/main.js'); assert.match(m, /new URL\('\/\?lang='\+lu,c\.href\)/); assert.doesNotMatch(m, /canonical[^\n]*SITE\+/);
+});
 test('JavaScript kapalıyken uyarı Türkçe ve İngilizce, dili işaretli', () => {
   const n = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1]; assert.match(n, /<p lang="tr">[^<]*JavaScript gerektirir/); assert.match(n, /<p lang="en">[^<]*needs JavaScript/);
 });
@@ -67,7 +71,7 @@ test('sonradan inen kütüphaneler: sürüm ve özet yazılı, açılışı bekl
 // sw.js'i sahte önbellekle çalıştırır: net(adres) → gövde ya da null (bağlantı koptu)
 async function swBox(net) {
   const SC = 'https://x.test/', abs = u => new URL(u.url ?? u, SC).href, box = new Map(), on = {}, res = b => { const r = new Response(b); Object.defineProperty(r, 'type', { value: 'basic' }); r.clone = () => res(b); return r; };
-  const fetch = async q => { const b = net(abs(q)); if (b == null) throw new TypeError('ağ'); return res(b); }, open = async n => { const m = box.get(n) ?? box.set(n, new Map()).get(n), c = { match: async q => m.get(abs(q)), put: async (q, r) => { m.set(abs(q), r); }, keys: async () => [...m.keys()].map(url => ({ url })), delete: async q => m.delete(abs(q)), add: async q => m.set(abs(q), await fetch(q)), addAll: async l => { const r = await Promise.all(l.map(fetch)); l.forEach((q, i) => m.set(abs(q), r[i])); } }; return c; };
+  const fetch = async q => { const b = net(abs(q)); if (b == null) throw new TypeError('ağ'); return res(b); }, open = async n => { const m = box.get(n) ?? box.set(n, new Map()).get(n), bare = u => u.split('?')[0], c = { match: async (q, o) => o?.ignoreSearch ? [...m].find(([u]) => bare(u) === bare(abs(q)))?.[1] : m.get(abs(q)), put: async (q, r) => { m.set(abs(q), r); }, keys: async (q, o) => [...m.keys()].filter(u => !q || (o?.ignoreSearch ? bare(u) === bare(abs(q)) : u === abs(q))).map(url => ({ url })), delete: async q => m.delete(abs(q)), add: async q => m.set(abs(q), await fetch(q)), addAll: async l => { const r = await Promise.all(l.map(fetch)); l.forEach((q, i) => m.set(abs(q), r[i])); } }; return c; };
   new Function('self', 'caches', 'fetch', read('sw.js'))({ location: new URL(SC + 'sw.js'), addEventListener: (t, f) => { on[t] = f; }, skipWaiting() {}, clients: { claim() {} } }, { open, keys: async () => [...box.keys()], delete: async k => box.delete(k) }, fetch);
   const fire = async (t, o = {}) => { const w = []; let out; on[t]({ ...o, waitUntil: p => w.push(p), respondWith: p => { out = p; } }); const r = await out; for (const p of w) await p; return r; };
   return { SC, fire, text: async u => { const r = await (await open('leo-site-2')).match(u); return r && r.clone().text(); } };
@@ -81,6 +85,12 @@ test('çevrimdışı: yarım inen güncelleme eski sürümü bozmaz', async () =
 });
 test('çevrimdışı: ilk ziyarette inen dil sözlüğü saklanır, başka site saklanmaz', async () => {
   const b = await swBox(() => 'x'); await b.fire('message', { data: { type: 'keep', urls: [b.SC + 'js/i18n/de.js', 'https://baska.test/a.js'] } }); assert.equal(await b.text('js/i18n/de.js'), 'x'); assert.equal(await b.text('https://baska.test/a.js'), undefined); assert.match(read('js/ui/app.js'), /js\/i18n\//);
+});
+test('yayından sonra eski dil sözlüğü gelmez: adresi içerik özetini taşır, önbellekte tek sürüm kalır, çevrimdışı eskisi açılır', async () => {
+  assert.match(read('js/core/util.js'), /assetUrl\(`js\/i18n\//); assert.match(read('js/globe/history.js'), /assetUrl\('js\/data\/history\.js'\)/); assert.match(read('tools/pack.mjs'), /const ASSET_V=/, 'yayında özetler pakete yazılır');
+  let on = true; const b = await swBox(u => on ? 'sözlük ' + u.split('=')[1] : null), get = v => b.fire('fetch', { request: { method: 'GET', mode: 'no-cors', url: b.SC + 'js/i18n/de.js?v=' + v, headers: new Headers() } });
+  await get('aaa'); await get('bbb'); assert.equal(await b.text('js/i18n/de.js?v=aaa'), undefined, 'eski sürüm silinir'); assert.equal(await b.text('js/i18n/de.js?v=bbb'), 'sözlük bbb');
+  on = false; assert.equal(await (await get('ccc')).text(), 'sözlük bbb', 'çevrimdışı saklanan sürüm açılır');
 });
 test('koddaki her İngilizce cümle beş sözlükte de var (tek sözcükler ve kısaltmalar İngilizce kalabilir)', async () => {
   const { usedStrings } = await import('./i18n-scan.mjs'), used = usedStrings(ROOT), D = {}, words = s => (s.match(/\p{L}{2,}/gu) || []).length;

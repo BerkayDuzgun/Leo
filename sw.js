@@ -33,10 +33,12 @@ async function keep(urls) {
 const keepOwn = async urls => { const c = await caches.open(SITE); await Promise.allSettled(urls.filter(u => u.startsWith(SCOPE)).slice(0, 40).map(async u => { if (!await c.match(u, { ignoreSearch: true })) await c.add(u); })); };
 self.addEventListener('message', e => { if (e.data?.type === 'keep' && Array.isArray(e.data.urls)) e.waitUntil(Promise.all([keep(e.data.urls), keepOwn(e.data.urls)])); });
 
+// Sürüm taşıyan adres (js/i18n/de.js?v=…): yenisi saklanınca aynı dosyanın eski sürümleri silinir, önbellek her yayında büyümesin
+async function putOnly(c, req, r) { await c.put(req, r); if (new URL(req.url).search) for (const o of await c.keys(req, { ignoreSearch: true })) if (o.url !== req.url) await c.delete(o); }
 async function siteFirst(req, e) {
   const c = await caches.open(SITE), key = req.mode === 'navigate' ? SCOPE : req, old = () => c.match(key, { ignoreSearch: true });
   let to; const net = fetch(req);
-  e.waitUntil(net.then(r => r.ok && r.type === 'basic' && (req.mode === 'navigate' ? savePage(r.clone()) : c.put(key, r.clone()))).catch(() => {}));
+  e.waitUntil(net.then(r => r.ok && r.type === 'basic' && (req.mode === 'navigate' ? savePage(r.clone()) : putOnly(c, req, r.clone()))).catch(() => {}));
   try { return await Promise.race([net, new Promise((_, no) => { to = setTimeout(no, 4000, new Error('yavaş')); })]); }
   catch { return (await old()) || net; } finally { clearTimeout(to); }
 }

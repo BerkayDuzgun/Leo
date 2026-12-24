@@ -20,7 +20,7 @@ function histCount(d,last){ // ay ay yörüngedeki sayı: [uydu, roket, enkaz, o
   for(const a of c)for(let m=1;m<=last;m++)a[m]+=a[m-1];return c}
 function histLoad(){ // tek dosya sürümünde veri sayfanın içindedir; sitede ayrı dosyadan bir kez yüklenir
   if(HIST.d)return Promise.resolve(HIST.d);if(HIST.t)return HIST.t;
-  return HIST.t=new Promise((ok,no)=>{if(window.LEO_HIST)return ok();const s=document.createElement('script');s.src='js/data/history.js';s.onload=ok;s.onerror=()=>no(new Error('history.js'));document.head.appendChild(s)})
+  return HIST.t=new Promise((ok,no)=>{if(window.LEO_HIST)return ok();const s=document.createElement('script');s.src=assetUrl('js/data/history.js');s.onload=ok;s.onerror=()=>no(new Error('history.js'));document.head.appendChild(s)})
     .then(async()=>{const q=window.LEO_HIST,b=Uint8Array.from(atob(q.z),c=>c.charCodeAt(0)),r=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       const d=histUnpack(r,q.n);d.date=q.date;d.last=(+q.date.slice(0,4)-1957)*12+ +q.date.slice(5,7)-1;d.cnt=histCount(d,d.last);q.z='';return HIST.d=d}).catch(e=>{HIST.t=null;throw e})}
 async function histStart(opt={}){

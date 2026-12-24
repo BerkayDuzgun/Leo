@@ -17,11 +17,13 @@ fs.rmSync(OUT, { recursive: true, force: true });
 for (const f of ['manifest.webmanifest', 'robots.txt', 'sitemap.xml', '404.html', 'LICENSE', 'NOTICE']) fs.cpSync(path.join(ROOT, f), path.join(OUT, f));
 for (const d of ['data', 'docs/img', 'fonts', 'dist']) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
 // Adıyla sonradan istenen dosyalar yerinde kalır
-for (const f of ['js/data/history.js', ...fs.readdirSync(path.join(ROOT, 'js/i18n')).map(f => 'js/i18n/' + f)]) put(f, await min(read(f)));
+// Adıyla sonradan istenen dosyalar yerinde kalır; adresleri içerik özetiyle sürüm taşır (js/core/util.js, ASSET_V): Cloudflare tarayıcıya bunları 4 saat sakla diyor,
+// yayından sonra yeni uygulama eski sözlükle açılmasın
+const ver = {}; for (const f of ['js/data/history.js', ...fs.readdirSync(path.join(ROOT, 'js/i18n')).map(f => 'js/i18n/' + f)]) { const s = await min(read(f)); put(f, s); ver[f] = crypto.createHash('sha256').update(s).digest('hex').slice(0, 10); }
 
 let html = read('index.html').replace(/\r\n/g, '\n'); const tag = /<script src="(js\/[^"]+)"( defer)?><\/script>\n?/g;
 const all = [...html.matchAll(tag)].map(m => ({ f: m[1], late: !!m[2] })), first = 'js/ui/splash.js'; // açılış ekranı gövdenin başında, ayrı çalışır
-const join = async l => min(l.map(x => read(x.f)).join('\n;\n'));
+const join = async l => min(l.map(x => read(x.f).replace('const ASSET_V={};', () => 'const ASSET_V=' + JSON.stringify(ver) + ';')).join('\n;\n'));
 const app = hashed('js/app.js', await join(all.filter(x => !x.late && x.f !== first))), models = hashed('js/models.js', await join(all.filter(x => x.late))), splash = hashed('js/splash.js', await min(read(first)));
 const last = all.filter(x => !x.late).at(-1).f;
 html = html.replace(tag, (m, f) => f === first ? `<script src="${splash}"></script>\n` : f === last ? `<script src="${app}"></script>\n<script src="${models}" defer></script>\n` : '');
@@ -39,6 +41,8 @@ put('sw.js', read('sw.js').trimEnd() + `\n// sürüm ${crypto.createHash('sha256
 const vh = JSON.parse(read('vercel.json')).headers, block = (p, h) => p + '\n' + h.map(x => `  ${x.key}: ${x.value}`).join('\n');
 // Sayfanın kendisi: Cloudflare araya betik eklemesin (istatistik, Rocket Loader); eklerse güvenlik kuralı engeller, konsola hata düşer
 const page = '  Cache-Control: public, max-age=0, must-revalidate, no-transform';
-put('_headers', [block('/*', vh[0].headers), ...['/', '/index.html'].map(p => p + '\n' + page), ...[app, models, splash, style].map(f => block('/' + f, vh[1].headers)), block('/fonts/*', vh[2].headers)].join('\n\n') + '\n');
+// Vercel HSTS'i kendisi ekler, Cloudflare eklemiyordu. sw.js her yayında değişir: tarayıcı onu saklamasın (Cloudflare .js dosyalarına 4 saat diyor)
+const hsts = { key: 'Strict-Transport-Security', value: 'max-age=31536000' };
+put('_headers', [block('/*', [...vh[0].headers, hsts]), '/sw.js\n  Cache-Control: no-cache', ...['/', '/index.html'].map(p => p + '\n' + page), ...[app, models, splash, style].map(f => block('/' + f, vh[1].headers)), block('/fonts/*', vh[2].headers)].join('\n\n') + '\n');
 const kb = f => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
 console.log(`${all.length} betik → ${app} (${kb(app)}), ${models} (${kb(models)}); ${style} (${kb(style)}) → yayin/`);
