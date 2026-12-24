@@ -4191,4 +4191,10 @@ I18N.fr={"You can search every setting and result with Ctrl+K, and the Compare s
 "BEAM expandable module":"Module gonflable BEAM",
 "A test module launched folded and inflated in orbit; it is now used for storage.":"Un module d’essai lancé replié et gonflé en orbite ; il sert aujourd’hui de stockage.",
 "Bishop airlock":"Sas Bishop",
-"A commercial airlock that releases trash bags and small satellites from the station.":"Un sas commercial qui largue hors de la station des sacs de déchets et de petits satellites."};
+"A commercial airlock that releases trash bags and small satellites from the station.":"Un sas commercial qui largue hors de la station des sacs de déchets et de petits satellites.",
+"ORBCOMM OG2 (AIS and messaging satellite)":"ORBCOMM OG2 (satellite AIS et de messagerie)",
+"Fengyun-2 (spinning weather satellite)":"Fengyun-2 (satellite météo en rotation)",
+"AIS and messaging antennas":"Antennes AIS et de messagerie",
+"Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Captent les signaux d’identification des navires (AIS) et les messages courts des appareils au sol.",
+"VHF antenna boom":"Mât d’antenne VHF",
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"L’antenne VHF au bout du long mât reçoit et relaie les messages des utilisateurs ORBCOMM."};

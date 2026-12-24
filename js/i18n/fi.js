@@ -4259,4 +4259,10 @@ I18N.fi={"You can search every setting and result with Ctrl+K, and the Compare s
 "BEAM expandable module":"BEAM-täytettävä moduuli",
 "A test module launched folded and inflated in orbit; it is now used for storage.":"Kokeilumoduuli, joka laukaistiin kokoon taitettuna ja täytettiin kiertoradalla; nyt sitä käytetään varastona.",
 "Bishop airlock":"Bishop-ilmalukko",
-"A commercial airlock that releases trash bags and small satellites from the station.":"Kaupallinen ilmalukko, jonka kautta asemalta päästetään ulos jätesäkkejä ja pienoissatelliitteja."};
+"A commercial airlock that releases trash bags and small satellites from the station.":"Kaupallinen ilmalukko, jonka kautta asemalta päästetään ulos jätesäkkejä ja pienoissatelliitteja.",
+"ORBCOMM OG2 (AIS and messaging satellite)":"ORBCOMM OG2 (AIS- ja viestisatelliitti)",
+"Fengyun-2 (spinning weather satellite)":"Fengyun-2 (pyörivä sääsatelliitti)",
+"AIS and messaging antennas":"AIS- ja viestiantennit",
+"Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.":"Vastaanottavat laivojen tunnistelähetykset (AIS) ja maassa olevien laitteiden lyhyet viestit.",
+"VHF antenna boom":"VHF-antennipuomi",
+"The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.":"Pitkän puomin päässä oleva VHF-antenni vastaanottaa ja välittää ORBCOMM-käyttäjien viestit."};

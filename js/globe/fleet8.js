@@ -708,8 +708,8 @@ function a21(g,b,nm){const s=/^(VINASAT-2|BSAT-3[BC])/.test(nm||''),[W,D,H]=s?[1
 
 /* Thales Alenia Space Spacebus 4000: taban ~2,2 × 2,0 m; boy sürüme göre B3 3,7 m, C3 5,1 m, C4 5,5 m (B2 için KeepTrack 5 m).
    Açıklık B2 ve B3 30 m, C3 38 m, C4 37 m. Kaynak: Wikipedia "Spacebus" (taban ve sürüm boyları; Spacebus 4000 uyduları);
-   KeepTrack "Spacebus 4000B2 / B3 / C3 / C4" (açıklık, B2 boyu ve uydu listeleri). */
-function sb4k(g,b,nm){nm=nm||'';const v=/^EUTELSAT (7B|21B|16A|174A)/.test(nm)?[5.1,38,5]:/^(HELLAS-SAT 3|SGDC|EUTELSAT (8 WEST B|36B))/.test(nm)?[5.5,37,5]:/^RASCOM/.test(nm)?[3.7,30,4]:[5.0,30,4],W=2.0,D=2.2,H=v[0];
+   KeepTrack "Spacebus 4000B2 / B3 / C3 / C4" (açıklık, B2 boyu ve uydu listeleri). Tek C1 Koreasat 5: 4 m boy; gücü B3 ile aynı (8,5 kW) olduğundan açıklık B3'ünki (Wikipedia "Spacebus"; Gunter's Space Page "Koreasat 5"). */
+function sb4k(g,b,nm){nm=nm||'';const v=/^EUTELSAT (7B|21B|16A|174A)/.test(nm)?[5.1,38,5]:/^(HELLAS-SAT 3|SGDC|EUTELSAT (8 WEST B|36B))/.test(nm)?[5.5,37,5]:/^RASCOM/.test(nm)?[3.7,30,4]:/^KOREASAT 5( \(|$)/.test(nm)?[4.0,30,4]:[5.0,30,4],W=2.0,D=2.2,H=v[0];
   geoKit(g,b,{W,H,D,mk:'foilK',ny:'foilG',R:1.1,ry:-H*.22,span:v[1],n:v[2],ph:2.3,deck:f=>{quilts(f,2,2,'foilG',.04,53);for(let i=0;i<3;i++)horn(f,(i-1)*.45,.6,.28);dishTo(f,0,-.4,.3,.5,{n:10,s:44})}});
   mark(face(g,'pz',W,H,D),0,H*.3,.03,'Uzatılabilen gövde','Stretchable body','Spacebus 4000’in tabanı hep yaklaşık 2,2 × 2,0 m’dir; daha çok yük için gövde 3,7 m’den 5,5 m’ye kadar uzatılır.','The Spacebus 4000 base stays about 2.2 × 2.0 m; for more payload the body is stretched from 3.7 m up to 5.5 m.')}
 
@@ -725,3 +725,22 @@ FLEET_N.unshift([/^(ASTRA 4A|ECHOSTAR 10|NIMIQ 2|JCSAT-(3A|5A|12|13|17)|ARABSAT-
   [/^(KOREASAT (5A|6A|7)|MERAH PUTIH 2|NILESAT (201|301)|BANGABANDHUSAT-1|TELKOM 3S|ATHENA-FIDUS|THOR 6|RASCOM-QAF 1R|EUTELSAT (7B|21B|16A|174A|8 WEST B|36B)|HELLAS-SAT 3|SGDC)( \(.*\))?$/,'sb4k'],
   [/^(HORIZONS-3E|AMOS-17|JCSAT-18|NUSANTARA LIMA|EUTELSAT 11[57] WEST B)( \(.*\))?$/,'b7mp']);
 Object.assign(KIND_M,{a21:KIND_M.geo,sb4k:KIND_M.geo,b7mp:KIND_M.geo}); // hesap genel sabit yörünge uydusunun kütlesiyle kalır. Adsız (menüden seçilen) Spacebus en kalabalık B2 sürümüyle çizilir.
+/* ORBCOMM OG2 (FM103–FM119): SN-100A gövdesi, ~1 × 0,5 × 0,5 m kutu, tek açılır galyum arsenit güneş paneli (400 W), VHF anteni; uçtan uca ~13 m.
+   Kaynak: KeepTrack "SN-100A" (1 m boy, 0,5 m çap, 13 m açıklık, "kutu + panel + anten"); Wikipedia "Orbcomm (satellite)" (SN-100A, 172 kg, 400 W, AIS);
+   Airport Technology "Orbcomm launch" (tek GaAs panel, 400 W); Gunter's Space Page "Orbcomm FM101 … FM119 (OG2)". Panel üç parçalı ~1,5 m², VHF bomu kalan açıklığı doldurur (temsilî). */
+function og2(g){const W=.5,H=.5,D=1.0;bodyBox(g,W,H,D,['rad','rad','foilK','dark','foilG','foilG'],0,0,0,.03);
+  {const f=face(g,'ny',W,H,D);patchAnt(f,0,.25,.2);for(const s of [-1,1])helix(f,s*.13,-.22,.3,.035);
+    mark(f,0,.25,.03,'AIS ve haberleşme antenleri','AIS and messaging antennas','Gemilerin kimlik yayınlarını (AIS) ve yerdeki cihazların kısa mesajlarını toplar.','Pick up ships’ identity broadcasts (AIS) and short messages from devices on the ground.')}
+  quilts(face(g,'py',W,H,D),1,2,'foilK',.012,73);for(const d of ['pz','nz'])quilts(face(g,d,W,H,D),1,1,'foilG',.012,d==='pz'?75:77);
+  {const Q=grp(g,0,.05,0);Q.userData.wing=Q.userData.sun=true;rod(Q,[W/2,0,0],[W/2+.15,0,0],.025,'cfrp',8);for(let i=0;i<3;i++)solarPanel(Q,.5,W/2+.15+.45+i*.95,0,0,.9,.55,.02);panMark(Q,W/2+.15+1.4,.02,.1)}
+  {const x1=-(13-(W/2+.15+3*.95)),x0=x1+1.5;rod(g,[-W/2,.1,0],[x0,.1,0],.022,'alu',8);for(let k=1;k<8;k++)part(g,tor(.03,.006,12,4),'ti',-W/2+(x0+W/2)*k/8,.1,0,0,HP,0);
+    part(g,cyl(.01,.01,1.5,8),'copper',(x0+x1)/2,.1,0,0,0,HP);for(const s of [-1,1])part(g,cyl(.006,.006,.7,6),'copper',x0,.1,s*.35,HP,0,0);
+    mark(g,x0,.14,0,'VHF anten bomu','VHF antenna boom','Uzun bomun ucundaki VHF anteni, ORBCOMM kullanıcılarının mesajlarını alır ve iletir.','The VHF antenna at the end of the long boom receives and relays ORBCOMM users’ messages.')}
+  {const q=starTracker(g,.4,.12,H/2,-.3,-.4,.4);stMark(q,.04,.1,0)}innards(g,W,H,D,.4,{prop:'chem'})}
+
+/* Fengyun-2 (2G, 2H): dönerek dengelenen silindir, 2,1 m çap, yörüngede toplam yükseklik ~4,5 m (anten direğiyle). Meteosat çizimi gövde çapına göre daraltılır.
+   Kaynak: Gunter's Space Page "Feng Yun 2A … 2H" (2,1 m çap, ~4,5 m yükseklik, dakikada 100 tur). */
+function fy2(g,b){const q=grp(g,0,0,0);MODEL_BUILD.spin(q,3.2);q.scale.set(2.1/3.2,2.1/3.2,1)}
+fleetAdd({og2:['ORBCOMM OG2 (AIS ve mesaj uydusu)','ORBCOMM OG2 (AIS and messaging satellite)',1,172,g=>og2(g)],fy2:['Fengyun-2 (dönen hava uydusu)','Fengyun-2 (spinning weather satellite)',2.1,1380,(g,b)=>fy2(g,b)]});kitFor('com','og2');
+FLEET_N.unshift([/^ORBCOMM FM1\d\d$/,'og2'],[/^FENGYUN[- ]?2[A-H]?\b|^FY-2/,'fy2'],[/^(THAICOM 4|EUTELSAT 117 WEST A)( \(.*\))?$/,'ssl13'],[/^KOREASAT 116( \(.*\))?$/,'e3k'],[/^KOREASAT 5( \(.*\))?$/,'sb4k']);
+Object.assign(KIND_M,{og2:KIND_M.com,fy2:KIND_M.geo}); // hesap eski sınıfın kütlesiyle kalır: OG2 adla genel haberleşme uydusu, Fengyun-2 genel sabit yörünge uydusuydu
