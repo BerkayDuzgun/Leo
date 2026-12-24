@@ -418,6 +418,7 @@ The [technical notes](docs/TECHNICAL.md) cover the formulas, the scoring rules, 
 | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) | Close approaches in the next seven days |
 | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Earth imagery and clouds |
 | [AMSR2 sea ice concentration](https://nsidc.org/data/au_si25) via NASA GIBS (JAXA GCOM-W1 AMSR2; NASA NSIDC DAAC) | Seasonal sea ice on the globe: monthly means for 2019–2023, built once into `data/sea-ice-*.png` (0.5°, three months per file, one month per colour channel) |
+| [MODIS/Terra monthly snow cover (MOD10CM)](https://nsidc.org/data/mod10cm) via NASA GIBS (NASA NSIDC DAAC) | Seasonal snow on land: monthly means for 2019–2023, built once into `data/snow-*.png` (0.25°, three months per file) by `tools/snow.mjs` |
 | [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017) | Closer ground imagery, 10 m per pixel. Its low-resolution global mosaic, compared with Blue Marble, gives the desert colour correction in `data/desert-gain.png` |
 | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics, GIS User Community) | Building-level imagery. On by default only on localhost; a published site needs an ArcGIS key in `js/globe/tiles.js` |
 | [NOAA SWPC](https://www.swpc.noaa.gov) | Solar activity, and the Kp index for the aurora on the globe |

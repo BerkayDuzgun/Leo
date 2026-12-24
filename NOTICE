@@ -53,7 +53,10 @@ Loaded from the internet when the site runs
   the daily VIIRS NOAA-20 image used for clouds. The sea ice in
   data/sea-ice-*.png is a 2019-2023 monthly mean built from the GIBS layer
   AMSRU2_Sea_Ice_Concentration_25km (AMSR-E/AMSR2 Unified L3 Daily 25 km sea
-  ice concentration, NASA NSIDC DAAC; AMSR2 data from JAXA GCOM-W1).
+  ice concentration, NASA NSIDC DAAC; AMSR2 data from JAXA GCOM-W1). The
+  seasonal snow in data/snow-*.png is a 2019-2023 monthly mean built from the
+  GIBS layer MODIS_Terra_L3_Snow_Cover_Monthly_Average_Pct (MODIS/Terra Snow
+  Cover Monthly L3 Global 0.05Deg CMG, MOD10CM, NASA NSIDC DAAC).
   We acknowledge the use of imagery provided by services from NASA's Global
   Imagery Browse Services (GIBS), part of NASA's Earth Science Data and
   Information System (ESDIS).
