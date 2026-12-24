@@ -2557,8 +2557,12 @@ float l=smoothstep(-.05,.05,h-27.7*th*th)*mix(.3,1.,smoothstep(-.06,.2,d))*(1.-s
 // mavisi saçılıp gider; alt katman turuncu-kızıl kalır, üstü mavi. Mie: Güneş'e doğru bakınca kenar parlar
 // Kızıl kuşak en çok Güneş'e doğru bakınca görünür (ileri saçılma). Güneş arkadayken (DSCOVR EPIC gibi tam aydınlık disk) kenarın her yeri gece-gündüz
 // sınırındadır: eskiden turuncu alt katman ile mavi üst katman birleşip diskin çevresine mor bir çizgi çiziyordu; EPIC'te kenar ince, mavimsi beyazdır
-float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d))*mix(.25,1.,smoothstep(-.6,.3,dot(v,s))),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
-vec3 A=(mix(vec3(.5,.78,1.),vec3(1.,.42,.12),tw*.9)*lo+mix(vec3(.08,.3,1.),vec3(.35,.3,.75),tw*.5)*hi*.6)*l*ph;
+// Havanın içinden (uçak, balon, U-2) gün batımı kuşağı yalnız ufkun üstündedir: ışın ufka paralel gidince havada uzun yol alır. Yukarı bakan ışının yolu kısadır, gök mavi kalır;
+// eskiden 5 km'den bakınca bütün gök pembe-mordu. Uzaydan kenara bakan ışınlar hep aşağı doğrudur (çarpan 1): kenar görünümü değişmez.
+// ci: kamera havanın içinde (~35 km altı). Ufuk kuşağında mavi saçılıp gitmiştir; turuncunun üstüne mavi binince kuşak pembe görünüyordu
+float ci=1.-smoothstep(.3,.8,(length(cameraPosition)-${(RE*KM).toFixed(4)})/${(RE*KM*.018).toFixed(5)});
+float lo=exp(-h*11.),hi=exp(-h*3.4),tw=smoothstep(-.24,.02,d)*(1.-smoothstep(.02,.36,d))*mix(.25,1.,smoothstep(-.6,.3,dot(v,s)))*smoothstep(.4,0.,dot(v,normalize(cameraPosition))),ph=1.+1.5*pow(max(dot(v,s),0.),6.);
+vec3 A=(mix(vec3(.5,.78,1.),vec3(1.,.42,.12),tw*.9)*lo+mix(vec3(.08,.3,1.),vec3(.35,.3,.75),tw*.5)*hi*.6*(1.-.8*tw*ci))*l*ph;
 A=1.-exp(-A*1.5); // yumuşak doyma: kenar beyaz bir çizgiye dönüşmez
 A+=vec3(.25,.7,.38)*exp(-pow((h-.8)/.07,2.))*.05*(1.-smoothstep(-.12,.08,d)); // gece hava ışıması: ~95 km'de ince yeşil çizgi (oksijen, 557,7 nm)
 gl_FragColor=vec4(A,1.);}`}));
@@ -3697,7 +3701,13 @@ void main(){
 cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
 vec3 day=mix(fine(cA,fA),fine(cB,fB),mixK);
 float wI=w;day=iceOn(day,seaIce(g),wI);
-gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
+/* Şehir ışıkları yakında: kaynak 500 m/pikseldir (Black Marble). 20 km'nin altında ekranın bir pikseli 100 m'den küçükken her ışık pikseli kenarı yumuşak ama düz
+   krem bir leke oluyordu; 5 km'den bakınca bütün İstanbul tek renk bir yüzeydi, denize de taşıyordu. Işık, aynı yerin gündüz görüntüsünün (Sentinel-2, 10 m) yapısına
+   dağıtılır: yapılaşmış yer (gri yol, kiremit çatı: kırmızı yeşil/maviden baskın) yanar; orman, çayır ve su (yeşil ya da mavi baskın) karanlık kalır. Yeni yer uydurulmaz: yalnız var olan ışık o pikselin içinde yeniden dağılır. */
+vec3 nl=soft(tN,xN.xy+vUv*xN.zw);float fp=length(fwidth(vO))*6371.,kd=smoothstep(.25,.08,fp)*step(.5,max(fA,fB));
+if(kd>0.){float mx=max(day.r,max(day.g,day.b)),cw=(max(day.g,day.b)-day.r)/(mx+1e-4),y=dot(day,vec3(.3,.59,.11)),lu=smoothstep(.012,.05,y),gr=smoothstep(.62,.25,(mx-min(day.r,min(day.g,day.b)))/(mx+1e-4))*lu,rf=smoothstep(.12,-.02,cw)*lu;
+nl*=mix(1.,(.1*smoothstep(.2,.05,cw)+1.8*gr+.35*rf*(1.-gr)*(.3+.7*min(y/.12,1.)))*(1.-wRef),kd);}
+gl_FragColor=vec4(earthLit(day,nl,hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
 
@@ -4001,11 +4011,17 @@ varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=proj
   SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),edgeMat(0xffe9b8,.4));
   G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{cloudLoad();kpLoad()},{timeout:5000});setInterval(kpLoad,3*36e5)}
 
+/* Güneş diski havanın içinden ya da kenarından bakınca kızarır: ışık havada uzun yol alır, mavisi saçılır (Rayleigh + pus). Yol, ışının en alçak noktasının
+   yüksekliğiyle (ölçek yüksekliği 8 km) ve Güneş'in açısıyla (hava kütlesi; ufukta ~38) büyür. Eskiden disk 5 km'de ufuk üstünde de bembeyazdı.
+   Etkin sönüm katsayıları ufuk Güneş'ini turuncu-kızıl (≈ 255,120,30), 10° yükseklikte soluk sarı yapar; uzaydan (hava yolu yok) beyaz kalır. */
+function sunTint(C,sv){const R=RE*KM,L=C.length(),e=C.dot(sv)/L,h=(L-R)/KM;let m;if(e>=0)m=Math.exp(-h/8)/(e+.025);else{const t=(L*Math.sqrt(1-e*e)-R)/KM;m=t<0?0:38*Math.exp(-t/8)}
+  const r=Math.exp(-.02*m),g=Math.exp(-.04*m),b=Math.exp(-.075*m),k=(.6+.4*r)/r;SPC.sun.material.color.setRGB(r*k,g*k,b*k)}
+
 function spaceRestore(){SPC.milky.material.uniforms.t.value=milkyTex();const c=SPC.cloud.material.uniforms.cT;if(c.value){c.value.dispose();c.value=null;cloudLoad()}} // bkz. globe.js → glRestored
 let _spi,_spc;
 function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   _spi=_spi||new THREE.Quaternion();_spc=_spc||new THREE.Vector3();const C=G.camera.position,alt=C.length()-RE*KM,e=moonEci(CLK.t),d=CLK.t/864e5+2440587.5-2451545,M=(134.963+13.064993*d)*D2R,D=(297.85+12.190749*d)*D2R,km=385001-20905*Math.cos(M)-3699*Math.cos(2*D-M)-2956*Math.cos(2*D);
-  SPC.sun.position.copy(sv).multiplyScalar(1500);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
+  SPC.sun.position.copy(sv).multiplyScalar(1500);sunTint(C,sv);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
   {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
   /* Yıldızlar, Samanyolu ve Güneş sonsuz uzaktadır: kamerayla birlikte taşınır (yoksa uzaklaşınca yerleri 5°'ye dek kayıyordu).
      Pozlama: güneşli Dünya ya da Güneş görüntüdeyken gerçek bir fotoğrafta sönük yıldızlar çıkmaz; yıldızlar ve Samanyolu kısılır. */

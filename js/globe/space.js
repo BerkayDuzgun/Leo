@@ -184,11 +184,17 @@ varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=proj
   SPC.aur=aurora();SPC.bord=new THREE.LineSegments(skyLines(SKY_DATA.b,20,RE*KM*1.0007,skyDir),edgeMat(0xffe9b8,.4));
   G.earth.add(SPC.cloud,SPC.aur,SPC.bord);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{cloudLoad();kpLoad()},{timeout:5000});setInterval(kpLoad,3*36e5)}
 
+/* Güneş diski havanın içinden ya da kenarından bakınca kızarır: ışık havada uzun yol alır, mavisi saçılır (Rayleigh + pus). Yol, ışının en alçak noktasının
+   yüksekliğiyle (ölçek yüksekliği 8 km) ve Güneş'in açısıyla (hava kütlesi; ufukta ~38) büyür. Eskiden disk 5 km'de ufuk üstünde de bembeyazdı.
+   Etkin sönüm katsayıları ufuk Güneş'ini turuncu-kızıl (≈ 255,120,30), 10° yükseklikte soluk sarı yapar; uzaydan (hava yolu yok) beyaz kalır. */
+function sunTint(C,sv){const R=RE*KM,L=C.length(),e=C.dot(sv)/L,h=(L-R)/KM;let m;if(e>=0)m=Math.exp(-h/8)/(e+.025);else{const t=(L*Math.sqrt(1-e*e)-R)/KM;m=t<0?0:38*Math.exp(-t/8)}
+  const r=Math.exp(-.02*m),g=Math.exp(-.04*m),b=Math.exp(-.075*m),k=(.6+.4*r)/r;SPC.sun.material.color.setRGB(r*k,g*k,b*k)}
+
 function spaceRestore(){SPC.milky.material.uniforms.t.value=milkyTex();const c=SPC.cloud.material.uniforms.cT;if(c.value){c.value.dispose();c.value=null;cloudLoad()}} // bkz. globe.js → glRestored
 let _spi,_spc;
 function spaceFrame(now,sv){ // sv: Güneş yönü (sahne)
   _spi=_spi||new THREE.Quaternion();_spc=_spc||new THREE.Vector3();const C=G.camera.position,alt=C.length()-RE*KM,e=moonEci(CLK.t),d=CLK.t/864e5+2440587.5-2451545,M=(134.963+13.064993*d)*D2R,D=(297.85+12.190749*d)*D2R,km=385001-20905*Math.cos(M)-3699*Math.cos(2*D-M)-2956*Math.cos(2*D);
-  SPC.sun.position.copy(sv).multiplyScalar(1500);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
+  SPC.sun.position.copy(sv).multiplyScalar(1500);sunTint(C,sv);toS(e[0]*km,e[1]*km,e[2]*km,SPC.moon.position);
   {const x=SPC.moon.position.clone().normalize().negate(),y=new THREE.Vector3(0,1,0).addScaledVector(x,-x.y).normalize(),z=new THREE.Vector3().crossVectors(x,y);SPC.moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
   /* Yıldızlar, Samanyolu ve Güneş sonsuz uzaktadır: kamerayla birlikte taşınır (yoksa uzaklaşınca yerleri 5°'ye dek kayıyordu).
      Pozlama: güneşli Dünya ya da Güneş görüntüdeyken gerçek bir fotoğrafta sönük yıldızlar çıkmaz; yıldızlar ve Samanyolu kısılır. */

@@ -111,7 +111,13 @@ void main(){
 cS=vec2(max(vC,.002),1.);vec2 g=xG.xy+vUv*xG.zw;float w=tx(waterT,g).r;gDes=tx(dGain,g).rgb+.4;wRef=smoothstep(.35,.85,w);vec2 uR=xR.xy+vUv*xR.zw,uA=xA.xy+vUv*xA.zw,uB=xB.xy+vUv*xB.zw;gRef=sea(tR,uR,tx(tR,uR).rgb);vec3 cA=tx(tA,uA).rgb,cB=tx(tB,uB).rgb;if(fA<.5)cA=sea(tA,uA,cA);if(fB<.5)cB=sea(tB,uB,cB);dRef=smoothstep(.03,.09,distance(cameraPosition,vW));
 vec3 day=mix(fine(cA,fA),fine(cB,fB),mixK);
 float wI=w;day=iceOn(day,seaIce(g),wI);
-gl_FragColor=vec4(earthLit(day,soft(tN,xN.xy+vUv*xN.zw),hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
+/* Şehir ışıkları yakında: kaynak 500 m/pikseldir (Black Marble). 20 km'nin altında ekranın bir pikseli 100 m'den küçükken her ışık pikseli kenarı yumuşak ama düz
+   krem bir leke oluyordu; 5 km'den bakınca bütün İstanbul tek renk bir yüzeydi, denize de taşıyordu. Işık, aynı yerin gündüz görüntüsünün (Sentinel-2, 10 m) yapısına
+   dağıtılır: yapılaşmış yer (gri yol, kiremit çatı: kırmızı yeşil/maviden baskın) yanar; orman, çayır ve su (yeşil ya da mavi baskın) karanlık kalır. Yeni yer uydurulmaz: yalnız var olan ışık o pikselin içinde yeniden dağılır. */
+vec3 nl=soft(tN,xN.xy+vUv*xN.zw);float fp=length(fwidth(vO))*6371.,kd=smoothstep(.25,.08,fp)*step(.5,max(fA,fB));
+if(kd>0.){float mx=max(day.r,max(day.g,day.b)),cw=(max(day.g,day.b)-day.r)/(mx+1e-4),y=dot(day,vec3(.3,.59,.11)),lu=smoothstep(.012,.05,y),gr=smoothstep(.62,.25,(mx-min(day.r,min(day.g,day.b)))/(mx+1e-4))*lu,rf=smoothstep(.12,-.02,cw)*lu;
+nl*=mix(1.,(.1*smoothstep(.2,.05,cw)+1.8*gr+.35*rf*(1.-gr)*(.3+.7*min(y/.12,1.)))*(1.-wRef),kd);}
+gl_FragColor=vec4(earthLit(day,nl,hasNight,wI,normalize(vN),normalize(cameraPosition-vW),normalize(sun),nx),1.);
 #include <colorspace_fragment>
 }`;
 
