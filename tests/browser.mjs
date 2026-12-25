@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, b) => e || !f.startsWith(SITE) ? r.writeHead(404, { 'Content-Type': MIME['.html'] }).end(fs.readFileSync(path.join(SITE, '404.html'))) : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b));
 });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const BASE = process.env.LEO_BASE || `http://127.0.0.1:${srv.address().port}/`; // LEO_BASE: başka sunucuda dene (ör. wrangler dev ile Cloudflare)
-const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', ...(process.env.LEO_GL ? ['--use-angle=' + process.env.LEO_GL, '--use-gl=angle'] : [])] }); // LEO_GL=swiftshader: CI gibi yazılımla çiz
+const launch = () => puppeteer.launch({ executablePath: exe, headless: true, protocolTimeout: TSLOW * 120000, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', ...(process.env.LEO_GL ? ['--use-angle=' + process.env.LEO_GL, '--use-gl=angle'] : [])] }); // LEO_GL=swiftshader: CI gibi yazılımla çiz
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Bekleme sınırları yavaş işlemci benzetiminde (LEO_CPU) orantılı uzar: 2 kat yavaşta ve paralel sınamalarla 30 sn'lik açılış sınırı aşılıyordu.
 // GitHub Actions (CI=true) en az 2 kat: paylaşılan makine yerelden yavaştır. Sınır yalnız hata olunca beklenir; geçen sınama hızlanmaz da yavaşlamaz da.
@@ -55,13 +55,14 @@ async function page(b, { q = '', w = 1280, h = 860, lang, globe = false, pre, sl
 const BAD = /undefined|NaN|\[object|\{\d+[?}]/;
 const tests = {
   'risk: yayımlanmış kütle ve boyutlar seçeneği kapalı gelir, açınca küp uydu kesiti küçülür, kapatınca her metin eskisine döner': async b => {
-    const p = await page(b, { lang: 'en' }), txt = () => p.evaluate(async () => { await new Promise(r => setTimeout(r, 100)); return document.querySelector('#conjBox').innerText.replace('3D view loading…', ''); }); // küre bu arada yüklenebilir
+    const p = await page(b, { lang: 'en' }), txt = () => p.evaluate(async () => { await new Promise(r => setTimeout(r, 100)); return document.querySelector('#conjBox').innerText.replace('3D view loading…', ''); }), // küre bu arada yüklenebilir
+      next = async prev => { let a = await txt(), b2; for (let k = 0; k < TSLOW * 100; k++) { b2 = await txt(); if (b2 === a && b2 !== prev) break; a = b2 } return b2 }; // tıklamadan sonra metin değişip iki okumada aynı kalana dek: yavaş makinede 100 ms yetmiyordu
     await p.waitForFunction('!!TLE&&!tleSt.busy', { timeout: TSLOW * 90000 }); // takip verisi ortada gelirse liste değişir: önce yerleşsin
     await p.evaluate(() => { S.m.mass = 4; S.m.alt = 600; update(); showTab('risk'); }); const off = await txt();
     assert.equal(await p.evaluate(() => document.querySelector('#f-env-pubm').checked), false); assert.match(off, /Use published masses and sizes/); assert.match(off, /Default: [\d,]+ kg for a /);
-    const rhb = s => +/hard-body radius ([\d.]+) m/.exec(s)[1]; await p.click('#f-env-pubm'); const on = await txt();
+    const rhb = s => +/hard-body radius ([\d.]+) m/.exec(s)[1]; await p.click('#f-env-pubm'); const on = await next(off);
     assert.equal(await p.evaluate(() => S.env.pubm), true); assert.ok(rhb(on) < rhb(off), rhb(on) + ' < ' + rhb(off)); assert.match(on, /the published mass where there is one/); assert.doesNotMatch(on, BAD);
-    await p.click('#f-env-pubm'); assert.equal(await txt(), off, 'kapatınca aynı metin'); assert.deepEqual(p.errs, []); await p.close(); },
+    await p.click('#f-env-pubm'); assert.equal(await next(on), off, 'kapatınca aynı metin'); assert.deepEqual(p.errs, []); await p.close(); },
   'bütün adımlar açılır, taşma ve bozuk metin yok (bilgisayar ve telefon)': async b => {
     for (const w of [1280, 390]) { const p = await page(b, { w });
       for (const t of await p.evaluate(() => TABS)) { const o = await p.evaluate(async t => { showTab(t); await new Promise(r => setTimeout(r, 150)); const d = document.documentElement; return [d.scrollWidth - d.clientWidth, document.querySelector('#p-' + t).innerText]; }, t); assert.ok(o[0] <= 1, `${w} ${t}: ${o[0]} px taşma`); assert.ok(o[1].length > 200, t); assert.doesNotMatch(o[1], BAD, t); }
@@ -273,11 +274,12 @@ const tests = {
       o.again = [G.insp.kind, document.querySelector('#glKind').value, INSP.dim, !!document.querySelector('#glInfo [data-gl="i:dim"][aria-pressed="true"]')];
       inspSwap(''); await __settle(); o.auto = [G.insp.kind, document.querySelector('#glKind').value, MYKIND];
       INSP.spin = true; inspUI(); sideSet('iss'); await __settle(); o.inSide = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]'), document.querySelector('.gl-info .insp label+small').textContent];
-      sideSet(''); await __settle(); o.after = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]')];
+      sideSet(''); await __settle(); o.after = [INSP.lab, INSP.spin, !!document.querySelector('#glInfo [data-gl="i:dim"]')]; return o; });
+    Object.assign(r, await p.evaluate(async () => { const o = {}; // iki parçada: yazılımla çizimde (CI) tek uzun çağrı protokol süresini aşabilir
       // açılan yelkenin etiketi ve yan yana ölçüsü yelkeni de sayar
       inspAct('sail'); await __settle(); o.sail = [...document.querySelectorAll('.gl-marks button')].map(e => e.textContent).filter(t => /sail/.test(t));
       const s0 = sideMax(G.insp.m), b0 = G.insp.m.userData.bb.getSize(new THREE.Vector3()); o.sailBox = [s0, Math.max(b0.x, b0.y, b0.z), G.insp.m.userData.D.sail.side];
-      sideSet('cube'); await __settle(); o.sailSide = document.querySelector('.gl-side .s0').textContent; inspAct('sail'); await __settle(); o.closedSide = document.querySelector('.gl-side .s0').textContent; sideSet(''); inspEnd(true); return o; });
+      sideSet('cube'); await __settle(); o.sailSide = document.querySelector('.gl-side .s0').textContent; inspAct('sail'); await __settle(); o.closedSide = document.querySelector('.gl-side .s0').textContent; sideSet(''); inspEnd(true); return o; }));
     assert.equal(r.close, 'Close'); assert.equal(r.play, 'Pause / resume');
     assert.deepEqual(r.again, ['tele', 'tele', false, false]); assert.deepEqual(r.auto, ['eo', '', '']);
     assert.deepEqual(r.inSide.slice(0, 3), [false, false, false]); assert.match(r.inSide[3], /^[A-Z]/); assert.deepEqual(r.after, [true, true, true]);
@@ -410,7 +412,7 @@ const tests = {
     const p = await page(b, { globe: true, lang: 'en', w: 390, h: 844 });
     // yük altında veri ve dokular geç gelir: katalog küreye geçmeden yakın modeller kurulursa yeni liste onları atar; geç gelen doku ve nokta katmanı bellek sayımını değiştirir
     await p.waitForNetworkIdle({ idleTime: 500, timeout: TSLOW * 60000 });
-    const r = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // gölgelendiriciler boşta derlenir: ilk yaklaşmada model malzemeleri için yeni program pek kalmaz
       if (!MDL) mdlInit(); mdlWarm(); await MDL.warmP; await frame(); toggleFull(true); o.texUp = mdlTex().filter(t => !G.renderer.properties.get(t).__webglTexture).length; /* model dokuları da önceden yüklenir: sonradan gelen bir model doku sayımını değiştirmez */ const p0 = G.renderer.info.programs.length;
       const built = [], same = k => built.filter(x => x === k).length; const ob = window.buildModel; window.buildModel = (...a) => { built.push(JSON.stringify(a)); return ob(...a) };
@@ -422,14 +424,20 @@ const tests = {
       await w(800); o.builtOnLeave = same(ik) - b0; // başka yakın nesnelerin modelleri kurulabilir; aynısı kurulmaz
       // zorlanmış tipte katalog modeli geri verilmez, atılır
       const i = POP.objs.findIndex(q => /^ISS \(ZARYA/.test(q.n)); select({ kind: 'pop', i }); inspStart(); inspSwap('cube'); const cm = G.insp.m; inspEnd(true); o.forcedKept = NR.list.some(e => e.m === cm) || NR.pool.includes(cm);
-      window.buildModel = ob;
+      window.buildModel = ob; window.__M = { o, frame, w };
+      return o; });
+    // üç parçada: yazılımla çizimde (CI) tek uzun çağrı 120 sn protokol süresini aşıyordu
+    await p.evaluate(() => { const { o, frame } = __M;
       // sızıntı: modeller atılınca geometri ve doku sayısı başlangıca döner (harita karoları ayrı, sınırlı bir önbellektir)
       const mem = async () => { inspEnd(false); select(null); G.follow = G.fly = null; G.controls.target.set(0, 0, 0); const sd = G.earthMat.uniforms.sun.value.clone().normalize(); for (const d of [12, 18, 30, 50]) { G.camera.position.copy(sd).multiplyScalar(-d); if (!nearScan().length) break } nearClear(); while (NR.pool.length) disposeTree(NR.pool.pop()); await frame(); o.near = (o.near || 0) + NR.list.length; const fc = []; G.scene.traverse(q => { if (q.frustumCulled) { fc.push(q); q.frustumCulled = false } }); G.renderer.render(G.scene, G.camera); fc.forEach(q => q.frustumCulled = true); /* görüş dışındaki nesneler de (Ay gibi) bir kez çizilir: ilk çizimde yüklenen ağ ve doku iki sayımda da yer alır */ /* kamera Güneş’in karşısında, yakınında nesne olmayan bir yerde: yakın model kalmaz, Güneş görüntüsü her ölçümde çizilir (ilk çizimde bir kez yüklenen ortak kaynaklar sayımı bozmaz) */ let t = 0, x = 0; for (const n of TL.node.values()) { if (n.mesh) t++; for (const k of ['d', 'n']) if (n[k]?.t) x++ } const m = G.renderer.info.memory; return [m.geometries - t, m.textures - x] };
       const K = ['iss', 'css', 'tk4a', 'tele', 'eo', 'cube', 'sput', 'jwst'], cycle = async () => { select({ kind: 'mine', i: 0 }); inspStart(); for (const k of K) { inspSwap(k); if (k === 'tele') { inspRay(true); sideSet('iss') } await frame() } sideSet(''); inspSwap(''); inspEnd(true); await frame() };
       // Dünyanın su ve kabartma haritası, Ay ve bulut dokuları CDN'den sonradan gelir (o zamana dek 2 piksellik yer tutucu durur); yük altında ağ boşaldıktan sonra da yerine konabilir. İlk ölçümden önce beklenir: geç gelen doku sızıntı sayılmasın
-      const ph = () => { const L = []; G.scene.traverse(q => { for (const m of [].concat(q.material || [])) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map(x => x?.value)]) if (v?.isTexture && v.image && v.image.width <= 2 && !v.userData?.fixed) L.push(q.name || q.type) }); return L }, t0 = performance.now(); for (let k = 0; k < 300 && ph().length; k++) await w(100); o.wait = [Math.round(performance.now() - t0), ph()];
-      await cycle(); let m0 = await mem(); for (let k = 0; k < 10; k++) { await w(1000); const m = await mem(); if (String(m) === String(m0)) break; m0 = m } /* bulut gibi başta boş (null) olan dokular da geç gelebilir: sayım iki ölçüm üst üste aynı olunca başlar */ for (let n = 0; n < 4; n++) await cycle(); o.mem = [m0, await mem()];
-      return o; });
+      const ph = () => { const L = []; G.scene.traverse(q => { for (const m of [].concat(q.material || [])) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map(x => x?.value)]) if (v?.isTexture && v.image && v.image.width <= 2 && !v.userData?.fixed) L.push(q.name || q.type) }); return L };
+      Object.assign(__M, { mem, cycle, ph }); });
+    await p.evaluate(async () => { const { o, w, mem, cycle, ph } = __M, t0 = performance.now(); for (let k = 0; k < 300 && ph().length; k++) await w(100); o.wait = [Math.round(performance.now() - t0), ph()];
+      await cycle(); let m0 = await mem(); for (let k = 0; k < 10; k++) { await w(1000); const m = await mem(); if (String(m) === String(m0)) break; m0 = m } /* bulut gibi başta boş (null) olan dokular da geç gelebilir: sayım iki ölçüm üst üste aynı olunca başlar */ o.m0 = m0 });
+    for (let n = 0; n < 4; n++) await p.evaluate(() => __M.cycle());
+    const r = await p.evaluate(async () => { const { o, mem } = __M; o.mem = [o.m0, await mem()]; return o; });
     assert.ok(r.newPrograms <= 4, 'new programs ' + r.newPrograms); assert.equal(r.same, true); assert.equal(r.builtOnEnter, 0); assert.equal(r.back, true); assert.deepEqual(r.clean, [0, 0, false]); assert.equal(r.builtOnLeave, 0);
     assert.equal(r.texUp, 0, "model textures not uploaded"); assert.equal(r.forcedKept, false); assert.equal(r.near, 0); assert.deepEqual(r.mem[1], r.mem[0]);
     const c = await p.evaluate(() => { const a = cbox(1, .5, .3, .05), b = cbox(1, .5, .3, .05), z = cbox0(1, .5, .3, .05); a.translate(1, 0, 0); return [a !== b, b.attributes.position.array.join() === z.attributes.position.array.join(), JSON.stringify(b.groups) === JSON.stringify(z.groups)] });
