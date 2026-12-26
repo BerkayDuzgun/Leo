@@ -1,0 +1,60 @@
+{
+ "v": 2,
+ "t": 1798291761577,
+ "groups": {
+  "active": {
+   "t": 1798291760308,
+   "n": 17001,
+   "skipped": 0,
+   "file": "active.csv.gz"
+  },
+  "fengyun-1c-debris": {
+   "t": 1798291760669,
+   "n": 1993,
+   "skipped": 0,
+   "file": "fengyun-1c-debris.csv.gz"
+  },
+  "cosmos-2251-debris": {
+   "t": 1798291760836,
+   "n": 581,
+   "skipped": 0,
+   "file": "cosmos-2251-debris.csv.gz"
+  },
+  "iridium-33-debris": {
+   "t": 1798291760978,
+   "n": 109,
+   "skipped": 0,
+   "file": "iridium-33-debris.csv.gz"
+  },
+  "cosmos-1408-debris": {
+   "t": 1798291761118,
+   "n": 2,
+   "skipped": 0,
+   "file": "cosmos-1408-debris.csv.gz"
+  },
+  "rocket-bodies": {
+   "t": 1798291761285,
+   "n": 2212,
+   "skipped": 0,
+   "file": "rocket-bodies.csv.gz"
+  },
+  "last-30-days": {
+   "t": 1798291761445,
+   "n": 172,
+   "skipped": 0,
+   "file": "last-30-days.csv.gz"
+  },
+  "stations": {
+   "t": 1798291761577,
+   "n": 17,
+   "skipped": 0,
+   "file": "stations.csv.gz"
+  }
+ },
+ "socrates": {
+  "t": 1798265895646,
+  "n": 77,
+  "of": 152411,
+  "file": "yakin.csv"
+ }
+}
